@@ -59,7 +59,7 @@ anti-aim pipeline.
 ## Support me
 
 The launcher includes copy buttons for the public addresses on
-[sofie's profile](https://e-z.bio/sofiette):
+[my profile](https://e-z.bio/sofiette):
 
 | Currency | Address |
 | --- | --- |

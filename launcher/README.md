@@ -2,7 +2,7 @@
 
 The Windows launcher for the bundled local Femboycum build. The corner badge is FEM; GitHub is the only external destination exposed by the launcher. The UI uses system fonts and an authored FEM mark; [ASSET_NOTICES.md](ASSET_NOTICES.md) records artwork generation.
 
-The internal **Support me** dialog displays the creator's public Litecoin, Bitcoin, and Ethereum addresses copied from the corresponding labeled buttons on the creator's profile. Addresses are bundled as fixed text with full-address selection, copy buttons, and copied/error feedback. The launcher does not fetch addresses at runtime or initiate transactions. See [CHANGELOG.md](CHANGELOG.md).
+The internal **Support me** dialog displays my public Litecoin, Bitcoin, and Ethereum addresses copied from the corresponding labeled buttons on my profile. Addresses are bundled as fixed text with full-address selection, copy buttons, and copied/error feedback. The launcher does not fetch addresses at runtime or initiate transactions. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Build
 
