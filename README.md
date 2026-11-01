@@ -52,6 +52,9 @@ because `uniform_random_exp_tables.inc` is withheld. Its independent component
 tests do not establish complete game integration. See
 [reconstruction build status](FemboyCum/BUILDING.md) and
 [recorded validation](FemboyCum/VALIDATION.md).
+The [combat reconstruction map](FemboyCum/research-tools/COMBAT_FRONTIER.md)
+separates recovered components from the unfinished resolver, ragebot and
+anti-aim pipeline.
 
 ## Support me
 
