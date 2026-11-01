@@ -33,7 +33,7 @@ pub async fn load_git_metadata() -> Result<LauncherGitMetadata, LauncherError> {
         releases: vec![LauncherVersion {
             tag: "local".into(),
             name: "Latest local build".into(),
-            changelog: "FEM launcher badge and original app artwork.\nGitHub is the only external launcher link.\nPink default theme for new profiles.\nManaged server starts hidden and stops when CS:GO closes.".into(),
+            changelog: "Support me section with Litecoin, Bitcoin and Ethereum addresses.\nCopy addresses with visible confirmation and manual-copy fallback.\nFEM branding and the existing GitHub link are preserved.\nManaged local server and existing profiles are unchanged.".into(),
             updated_at: "2026-11-01T00:00:00Z".into(),
             url: String::new(), assets: Vec::new(),
         }],

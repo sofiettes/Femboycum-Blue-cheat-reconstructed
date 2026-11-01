@@ -5,8 +5,8 @@ source reconstruction for Femboycum.
 
 ## Download
 
-For a compiled portable bundle, download `Femboycum-1.1.4-Windows.zip` from
-[release 1.1.4](https://github.com/sofiettes/Femboycum-Blue-cheat-reconstructed/releases/tag/v1.1.4).
+For a compiled portable bundle, download `Femboycum-1.1.5-Windows.zip` from
+[release 1.1.5](https://github.com/sofiettes/Femboycum-Blue-cheat-reconstructed/releases/tag/v1.1.5).
 Extract the complete `Femboycum` folder and run `FemboycumLauncher.exe`.
 The launcher, local server, DLL, and injector are included together; a supported
 legacy CS:GO installation is still required.
@@ -17,7 +17,7 @@ profiles and data links. The release ZIP contains no personal profiles.
 
 | Component | Source | Status |
 | --- | --- | --- |
-| Desktop launcher | [launcher](launcher) | Svelte / Tauri; FEM branding and one GitHub link |
+| Desktop launcher | [launcher](launcher) | Svelte / Tauri; FEM branding, GitHub link and Support me dialog |
 | Local server and parser | [runtime/server/rust-server](runtime/server/rust-server) | Rust; local HTTP and WebSocket service |
 | Wrapper and injector | [runtime](runtime) | C++ source; requires the separately supplied original core |
 | Native reconstruction | [FemboyCum](FemboyCum) | Experimental independent component models and tests |
@@ -52,6 +52,17 @@ because `uniform_random_exp_tables.inc` is withheld. Its independent component
 tests do not establish complete game integration. See
 [reconstruction build status](FemboyCum/BUILDING.md) and
 [recorded validation](FemboyCum/VALIDATION.md).
+
+## Support me
+
+The launcher includes copy buttons for the public addresses on
+[sofie's profile](https://e-z.bio/sofiette):
+
+| Currency | Address |
+| --- | --- |
+| Litecoin | `ltc1qlydpjsmtcw472v59nwluxmc0c5z8aenwrwxnmv` |
+| Bitcoin | `bc1q79k2stu4lwhhwnw8x65laqt2ut84gnq0qkxlq6` |
+| Ethereum | `0xbAaE14aa90f98f0F380Dc65f94CF0293738558F2` |
 
 ## License and provenance
 
