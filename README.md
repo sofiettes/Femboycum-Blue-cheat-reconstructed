@@ -3,6 +3,18 @@
 Launcher, local server, historical CS:GO runtime wrapper, and ongoing native
 source reconstruction for Femboycum.
 
+## Download
+
+For a compiled portable bundle, download `Femboycum-1.1.4-Windows.zip` from
+[release 1.1.4](https://github.com/sofiettes/Femboycum-Blue-cheat-reconstructed/releases/tag/v1.1.4).
+Extract the complete `Femboycum` folder and run `FemboycumLauncher.exe`.
+The launcher, local server, DLL, and injector are included together; a supported
+legacy CS:GO installation is still required.
+
+When updating an existing installation, close its game, launcher, and server
+first, back up `nl_cloud`, and replace only the runtime files. Keep existing
+profiles and data links. The release ZIP contains no personal profiles.
+
 | Component | Source | Status |
 | --- | --- | --- |
 | Desktop launcher | [launcher](launcher) | Svelte / Tauri; FEM branding and one GitHub link |
@@ -29,8 +41,11 @@ beside it. Preserve existing `nl_cloud` profiles when replacing runtime files.
 ## Native reconstruction
 
 The original native core is still a precompiled binary, not recovered source.
-It is excluded from this repository, as are private binary seed inputs,
-compiled runtime outputs, user profiles, logs, and certificates.
+It is excluded from the Git source tree, as are private binary seed inputs,
+compiled runtime outputs, user profiles, logs, and certificates. The portable
+release combines the compiled launcher and server with the separately supplied
+original precompiled runtime. That native core is binary-only and is not
+relicensed as project source.
 
 The separate experimental reconstruction currently cannot build its full DLL
 because `uniform_random_exp_tables.inc` is withheld. Its independent component

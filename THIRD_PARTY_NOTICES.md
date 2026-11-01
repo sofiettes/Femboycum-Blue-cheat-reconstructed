@@ -17,7 +17,8 @@
   wrapper remain intact.
 
 The original native core, helper blobs, protocol seed/key binary files,
-compiled runtime outputs, profiles, and logs are excluded. They are not
-relicensed by this repository. The launcher uses system fonts and newly
+compiled runtime outputs, profiles, and logs are excluded from the Git source
+tree. Portable release assets include the supplied precompiled native runtime;
+it is not relicensed as project source. The launcher uses system fonts and newly
 authored FEM artwork rather than redistributing the snapshot's undocumented
 font/image assets.
