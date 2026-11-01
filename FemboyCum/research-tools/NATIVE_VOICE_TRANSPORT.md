@@ -65,3 +65,10 @@ ignored send returns, and explicit destruction. No original engine or protected
 core code is executed. This adapter does not by itself install a Lua backend,
 bind a running game, or establish in-game delivery. The remaining Lua conventions
 are recorded in [the call reconstruction](VOICE_CALL_RECONSTRUCTION.md).
+
+The optional `fc_lua_native_voice_x86` interface target now supplies
+`LuaNativeVoiceBackend`, a stable-address factory with an immutable binding
+snapshot and a fresh transport per invocation. Its independent real-LuaJIT to
+authored-x86 fixture covers normal/error/default-handler/nested calls without
+Core or original-module execution. Applications still explicitly bind the
+factory and establish all pointed-to object/module lifetimes.

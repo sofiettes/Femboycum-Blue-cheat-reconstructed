@@ -104,3 +104,35 @@ fingerprint, RVAs and calling-convention evidence are recorded in
 [the transport scope](research-tools/NATIVE_VOICE_TRANSPORT.md). No game engine
 code was executed by the fixture. Matching live bindings, a game integration
 test, and the full native reconstruction remain outstanding.
+
+## Native Lua arguments, handler and transport bridge, 2026-11-01
+
+Installed IDA pass 12 corroborated **1,041 selected instruction rows** for the
+method binding, incoming `{L,2,top}` descriptor, default `sol.🔩` handler lookup,
+protected-call arguments and status 5 error path. This establishes the selected
+callback slot and ignored extra arguments without emulating the complete native
+usertype registration maps. A separate userdata checkpoint corroborated **2,774
+rows**, narrowing the raw pointer/metatable representation while leaving original
+retained-userdata validity unresolved.
+
+The bridge now reads the per-call default handler after engine/channel gates and
+before callback capture. Nonnil nonfunctions and failing handlers preserve status
+5; protected callback errors still log and can send partial bytes. Handler lookup
+and setup failures preserve their original Lua error object and unwind the session
+before raising it. Tests cover global metatable lookup effects, gate timing,
+handler snapshots, nested calls, transformed-error retention and writer validity.
+
+The updated standalone fixture passed **1,105 authored checks**, including its
+80-budget callback and new 64-budget handler-lookup allocation-failure sweeps.
+The independent concrete factory fixture passed **30 C++ checks plus Lua
+assertions**, connecting source-built LuaJIT/Event/writer behavior to authored
+x86 engine/channel/message routines. The pure controller and ABI fixtures also
+passed again: four selected independent CTests in total. No Core input was
+required for these four targets.
+
+A separate private-input build passed all four selected Lua suites (voice call,
+host, Event and owned writer); host coverage remains 174 checks. These are
+authored/candidate execution tests, not execution of the original protected core
+or game engine. They do not establish native malformed-callback outcomes,
+historical runtime-version identity, live game transport, or complete ragebot/
+anti-aim behavior. The public full Core/DLL dependency gap remains unchanged.

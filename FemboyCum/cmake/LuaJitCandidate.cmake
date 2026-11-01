@@ -120,6 +120,14 @@ target_link_libraries(fc_lua_components PUBLIC fc_bit_writer fc_voice_message
 add_dependencies(fc_lua_components fc_luajit_candidate_build)
 target_compile_options(fc_lua_components PRIVATE /W4 /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
 
+# Explicit application opt-in: the factory adds no discovery or native bindings.
+if(WIN32 AND MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4 AND TARGET fc_voice_transport_x86)
+  add_library(fc_lua_native_voice_x86 INTERFACE)
+  target_include_directories(fc_lua_native_voice_x86 INTERFACE "${_fc_lj_root}/include")
+  target_compile_features(fc_lua_native_voice_x86 INTERFACE cxx_std_20)
+  target_link_libraries(fc_lua_native_voice_x86 INTERFACE fc_lua_components fc_voice_transport_x86)
+endif()
+
 add_library(fc_lua_host STATIC "${_fc_lj_root}/src/lua_host.cpp")
 target_include_directories(fc_lua_host PUBLIC "${_fc_lj_root}/include")
 target_link_libraries(fc_lua_host PUBLIC fc_core fc_lua_components)
@@ -135,6 +143,17 @@ add_custom_command(TARGET fc_experimental POST_BUILD
   VERBATIM)
 
 if(BUILD_TESTING)
+  if(TARGET fc_lua_native_voice_x86)
+    add_executable(fc_lua_native_voice_x86_tests "${_fc_lj_root}/tests/lua_native_voice_x86_tests.cpp")
+    target_link_libraries(fc_lua_native_voice_x86_tests PRIVATE fc_lua_native_voice_x86)
+    target_compile_options(fc_lua_native_voice_x86_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+    add_dependencies(fc_lua_native_voice_x86_tests fc_luajit_candidate_build)
+    add_custom_command(TARGET fc_lua_native_voice_x86_tests POST_BUILD
+      COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${_fc_lj_dll}" "$<TARGET_FILE_DIR:fc_lua_native_voice_x86_tests>"
+      VERBATIM)
+    add_test(NAME experimental.lua_native_voice_x86 COMMAND fc_lua_native_voice_x86_tests)
+  endif()
+
   # This authored Lua integration fixture exercises the components without Core.
   add_executable(fc_lua_voice_call_tests "${_fc_lj_root}/tests/lua_voice_call_tests.cpp")
   target_link_libraries(fc_lua_voice_call_tests PRIVATE fc_lua_components)

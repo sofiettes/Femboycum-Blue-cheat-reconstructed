@@ -83,7 +83,9 @@ The candidate writer lease remains active through logging and message handling,
 then retires during result cleanup immediately before the controller's stack
 writer dies. Original retained-userdata validity and the native userdata ABI
 remain unresolved; this expiry rule is authored policy, not recovered native
-retention behavior. The separately built [x86 transport](NATIVE_VOICE_TRANSPORT.md)
+retention behavior. The [userdata checkpoint](BORROWED_WRITER_USERDATA.md)
+establishes a raw pointer cell and selected non-owning metatable behavior;
+it does not recover a native lease. The separately built [x86 transport](NATIVE_VOICE_TRANSPORT.md)
 now expresses concrete engine effects for explicitly supplied bindings; live
 engine discovery and original userdata retention remain unresolved.
 
@@ -94,17 +96,35 @@ it must outlive the Lua state. Each voice call obtains a separate transport
 session, including nested calls. `LuaJitCandidateHost::bind_voice_calls()` exposes
 the same optional configuration before host initialization.
 
-The candidate convention is `events.voice_message:call(callback)`. It takes the
-first value after the Event receiver as the callable and ignores additional
-values. Native analysis establishes an incoming descriptor index and one writer
-argument; its exact correspondence to Lua slot 2 and excess-argument handling
-remain unproved. These are candidate conventions rather than native ABI claims.
+The selected native member takes the first value after the Event receiver,
+Lua slot 2, as the callable and ignores additional incoming values. Installed
+IDA pass 12 confirms the binding descriptor, shared invoker's `{L, 2, top}`
+argument range, and the voice handler's consumption of its first index. It
+passes one writer argument and requests MULTRET. This pins the selected method's
+argument behavior without emulating the full native usertype registration maps.
+`events.voice_message:call(callback)` follows that selection in the candidate.
 Lua-callable tables and non-callable values are passed to protected Lua invocation
 without a new function-type check. A protected error is logged and can still lead
 to the zero or partially filled message defined above. Registered Event callbacks
 are not traversed by this special route.
 
-Preparation allocates the writer wrapper, context userdata and closure before
+After the engine/channel gates and before capturing the callback, the native
+protected-function constructor reads the global `sol.🔩` (eight UTF-8 bytes).
+Nil selects no error handler. Every nonnil value is captured without a new
+function-type filter and supplied as the protected call's error handler; an
+extra Event argument is not an error handler. Each invocation snapshots the
+global independently, including nested calls. Who initializes that native
+global and the original logging formatter are still unresolved.
+
+The bridge now performs that lookup at the same stage, inside a protected
+trampoline. A separate protected trampoline invokes the captured callback with
+the selected handler. Status 2 and status 5 both log and continue to the overflow
+gate, preserving partial writer contents, including edits made by the handler.
+The native VM's function-tag/reentry checks corroborate status 5 for error-handler
+failure. Native malformed/missing callback outcomes were not executed; the
+candidate's tested outcomes do not establish complete original-runtime parity.
+
+Preparation allocates the writer wrapper, context userdata, error slot and closures before
 C++ session owners exist. While those owners are alive, allocating Lua work is
 inside protected calls. A strong outer stack root retains the wrapper across GC.
 All callback return values, including nil holes, remain rooted through message
@@ -112,13 +132,19 @@ handling; an error object is retained on the same basis. Cleanup retires the
 borrow and removes those results. A retained internal trampoline checks its
 context's active state and cannot access an expired stack writer.
 
+If handler lookup or callback setup itself fails, a rooted error slot and trivial
+C++ exception marker let the session owner unwind before the outer Lua entry
+raises the original error object. This protected nonlocal-exit strategy is
+authored; it does not classify setup failure as a completed callback or fabricate
+a send. Successful handler lookup and callback capture retain their native order.
+
 The owned writer factory remains available. Borrowed wrappers use a separate
 candidate metatable and fresh/active/retired state. Manual `__gc` retires a lease
 without destroying its caller-owned writer. A retired lease cannot reactivate.
 The protected-call API/error-handler structure was checked with installed IDA;
 the pinned source-built LuaJIT remains a candidate, not an identified historical
-runtime. Native optional error-handler configuration and logging formatting are
-not reproduced by this bridge.
+runtime. The per-call default-handler lookup is reproduced; original default
+handler initialization and logging formatting remain unresolved.
 
 ## Validation
 
@@ -132,10 +158,17 @@ parity or in-game acceptance test.
 `fc_lua_voice_call_tests` additionally exercises the real source-built x86 LuaJIT
 candidate without linking Core: callable/non-callable values, normal/error/
 overflow paths, nested sessions, GC, manual finalization, MULTRET retention,
-backend exceptions, and an 80-budget allocation-failure sweep. These fixtures use
+backend exceptions, an 80-budget callback allocation-failure sweep and a separate
+64-budget handler-lookup sweep. These fixtures use
 authored transports and do not send game traffic.
 
 The `fc_voice_transport_x86` target supplies the selected Microsoft x86 engine ABI
 without changing this controller or its default Lua backend. Its static engine
 evidence, message storage distinction, authored ABI tests, and binding requirements
 are documented [separately](NATIVE_VOICE_TRANSPORT.md).
+
+`LuaNativeVoiceBackend` supplies the explicit per-call factory for that transport
+when applications link `fc_lua_native_voice_x86`. The independent
+`fc_lua_native_voice_x86_tests` fixture connects the real source-built LuaJIT
+candidate through Event/writer handling to authored x86 engine/message/channel
+routines. It still does not resolve live game bindings or replace the core.

@@ -70,7 +70,7 @@ public:
     State& operator=(const State&) = delete;
 };
 
-struct Probe { bool first{}; bool second{}; bool writer_active{}; };
+struct Probe { bool first{}; bool second{}; bool writer_active{}; bool handler_alive{}; };
 int probe_returns(lua_State* state) noexcept {
     auto* probe = static_cast<Probe*>(lua_touserdata(state, 1));
     lua_gc(state, LUA_GCCOLLECT, 0);
@@ -82,6 +82,13 @@ int probe_returns(lua_State* state) noexcept {
         lua_pop(state, 1);
         lua_rawgeti(state, -1, 2);
         probe->second = !lua_isnil(state, -1);
+        lua_pop(state, 1);
+    }
+    lua_pop(state, 1);
+    lua_getglobal(state, "voice_handler_weak");
+    if (lua_istable(state, -1)) {
+        lua_rawgeti(state, -1, 1);
+        probe->handler_alive = !lua_isnil(state, -1);
         lua_pop(state, 1);
     }
     lua_pop(state, 1);
@@ -98,6 +105,11 @@ int probe_returns(lua_State* state) noexcept {
 }
 
 enum class Failure { None, Factory, Engine, Ready, Channel, Log };
+int channel_hook(lua_State* state) noexcept {
+    lua_getglobal(state, "voice_channel_hook");
+    lua_call(state, 0, 0);
+    return 0;
+}
 struct Observation {
     unsigned engine_queries{};
     unsigned ready_queries{};
@@ -148,6 +160,7 @@ public:
     bool channel{true};
     bool observe_returns{};
     bool observe_writer{};
+    bool run_channel_hook{};
     Failure failure{Failure::None};
     unsigned live_sessions{};
     std::deque<Observation> observations;
@@ -181,6 +194,8 @@ bool Session::engine_ready() {
 bool Session::acquire_channel() {
     ++observation_.channel_queries;
     if (failure_ == Failure::Channel) throw std::runtime_error("authored channel query failure");
+    if (factory_.run_channel_hook && lua_cpcall(factory_.state, &channel_hook, nullptr) != 0)
+        throw std::runtime_error("authored channel hook failed");
     return channel_;
 }
 void Session::log_callback_error(std::uint32_t status) {
@@ -484,6 +499,182 @@ void returned_values_lifetime() {
     normal_session(factory, observation);
 }
 
+void default_error_handler() {
+    Factory factory;
+    State lua(&factory);
+    factory.state = lua.value;
+    run(lua.value, R"lua(
+        local key = "sol.\240\159\148\169"
+        local first, second, extra = 0, 0, 0
+        rawset(_G, key, function(problem)
+            first = first + 1
+            assert(problem == "callback problem")
+            assert(voice_retained_writer:snapshot().bit_cursor == 3)
+            voice_retained_writer:write_bits(1, 1)
+            return { handled = true }
+        end)
+        events.voice_message:call(function(w)
+            voice_retained_writer = w
+            w:write_bits(5, 3)
+            rawset(_G, key, function() second = second + 1 end)
+            error("callback problem", 0)
+        end, function() extra = extra + 1 end)
+        assert(first == 1 and second == 0 and extra == 0)
+        assert(not pcall(function() voice_retained_writer:snapshot() end))
+        rawset(_G, key, nil)
+    )lua");
+    const auto& handled = factory.observations.back();
+    check(handled.status == LUA_ERRRUN && handled.logs == 1 && handled.sends == 1 &&
+          handled.message.section_number == 13,
+          "captured default handler, writer lifetime or extra-argument handling differs");
+    normal_session(factory, handled);
+
+    // Nonnil handlers are passed through without a function-only filter. The
+    // native VM's function-tag check also rules out an __call table here.
+    run(lua.value, R"lua(
+        local key = "sol.\240\159\148\169"
+        for _,handler in ipairs({false, 42, "not a function", setmetatable({}, {
+            __call = function() error("must not invoke handler __call") end
+        }), function() error("handler failed") end}) do
+            rawset(_G, key, handler)
+            events.voice_message:call(function(w)
+                w:write_bits(9, 32)
+                error("callback failed")
+            end)
+        end
+        rawset(_G, key, nil)
+    )lua");
+    for (std::size_t index = 1; index < 6; ++index) {
+        const auto& observation = factory.observations[index];
+        check(observation.status == LUA_ERRERR && observation.logs == 1 &&
+              observation.sends == 1 && observation.message.section_number == 9,
+              "handler failure did not preserve status 5 and partial send");
+        normal_session(factory, observation);
+    }
+
+    factory.run_channel_hook = true;
+    run(lua.value, R"lua(
+        local key = "sol.\240\159\148\169"
+        local stale, current = 0, 0
+        rawset(_G, key, function() stale = stale + 1 end)
+        voice_channel_hook = function()
+            rawset(_G, key, function() current = current + 1 end)
+        end
+        events.voice_message:call(function() error("after channel query") end)
+        assert(stale == 0 and current == 1)
+        rawset(_G, key, nil)
+    )lua");
+    factory.run_channel_hook = false;
+    normal_session(factory, factory.observations.back());
+
+    run(lua.value, R"lua(
+        local key = "sol.\240\159\148\169"
+        local outer, inner = 0, 0
+        rawset(_G, key, function() outer = outer + 1 end)
+        events.voice_message:call(function(w)
+            w:write_bits(1, 32)
+            rawset(_G, key, function() inner = inner + 1 end)
+            events.voice_message:call(function(nested)
+                nested:write_bits(2, 32)
+                error("inner error")
+            end)
+            error("outer error")
+        end)
+        assert(outer == 1 and inner == 1)
+        rawset(_G, key, nil)
+    )lua");
+    const auto& outer = factory.observations[7];
+    const auto& inner = factory.observations[8];
+    check(outer.status == LUA_ERRRUN && inner.status == LUA_ERRRUN &&
+          outer.message.section_number == 1 && inner.message.section_number == 2,
+          "nested calls did not preserve separate handler snapshots");
+    normal_session(factory, outer);
+    normal_session(factory, inner);
+}
+
+void handler_lookup_gates_and_failure() {
+    Factory factory;
+    State lua(&factory);
+    factory.state = lua.value;
+    run(lua.value, R"lua(
+        local key = "sol.\240\159\148\169"
+        voice_old_global_metatable = getmetatable(_G)
+        voice_handler_lookups = 0
+        rawset(_G, key, nil)
+        setmetatable(_G, { __index = function(_, name)
+            if name == key then
+                voice_handler_lookups = voice_handler_lookups + 1
+                return nil
+            end
+        end })
+    )lua");
+    for (unsigned gate = 0; gate < 3; ++gate) {
+        factory.engine = gate != 0; factory.ready = gate != 1; factory.channel = gate != 2;
+        run(lua.value, R"lua(
+            events.voice_message:call(function() error("early gate callback") end)
+            assert(voice_handler_lookups == 0)
+        )lua");
+        normal_session(factory, factory.observations.back());
+    }
+    factory.engine = factory.ready = factory.channel = true;
+    run(lua.value, R"lua(
+        events.voice_message:call(function() end)
+        assert(voice_handler_lookups == 1)
+        local problem = {}
+        setmetatable(_G, { __index = function(_, name)
+            if name == "sol.\240\159\148\169" then error(problem) end
+        end })
+        local ok, actual = pcall(function()
+            events.voice_message:call(function() error("lookup must abort setup") end)
+        end)
+        assert(not ok and rawequal(actual, problem))
+        setmetatable(_G, voice_old_global_metatable)
+    )lua");
+    const auto& failed = factory.observations.back();
+    check(failed.channel_queries == 1 && failed.logs == 0 && failed.constructed == 0 &&
+          failed.sends == 0, "handler lookup failure was treated as a completed callback");
+    normal_session(factory, failed);
+    run(lua.value, "events.voice_message:call(function(w) w:write_bits(7,3) end)");
+    check(factory.observations.back().message.section_number == 7,
+          "voice route failed to recover after protected handler lookup failure");
+    normal_session(factory, factory.observations.back());
+}
+
+void handled_error_lifetime() {
+    Factory factory;
+    State lua(&factory);
+    factory.state = lua.value;
+    factory.observe_returns = true;
+    run(lua.value, R"lua(
+        local key = "sol.\240\159\148\169"
+        voice_return_weak = setmetatable({}, { __mode = "v" })
+        voice_handler_weak = setmetatable({}, { __mode = "v" })
+        local handler = function(problem)
+            assert(problem == "original")
+            local transformed = newproxy(true)
+            voice_return_weak[1] = transformed
+            return transformed, "discarded extra handler return"
+        end
+        voice_handler_weak[1] = handler
+        rawset(_G, key, handler)
+        handler = nil
+        events.voice_message:call(function(w)
+            voice_retained_writer = w
+            rawset(_G, key, nil)
+            error("original", 0)
+        end)
+        rawset(_G, key, nil)
+        collectgarbage("collect"); collectgarbage("collect")
+        assert(voice_return_weak[1] == nil)
+    )lua");
+    const auto& observation = factory.observations.back();
+    for (unsigned index = 0; index < 3; ++index)
+        check(observation.probe_status[index] == 0 && observation.probes[index].first &&
+              observation.probes[index].writer_active && !observation.probes[index].handler_alive,
+              "error result/writer or temporary handler lifetime differs during native message effects");
+    normal_session(factory, observation);
+}
+
 void backend_exceptions() {
     for (const auto failure : {Failure::Factory,Failure::Engine,Failure::Ready,Failure::Channel,Failure::Log}) {
         Factory factory;
@@ -523,6 +714,65 @@ int read_fault_stage(lua_State* state) noexcept {
     stage->value = static_cast<int>(lua_tointeger(state, -1));
     return 0;
 }
+
+void handler_lookup_allocation_failures() {
+    Factory factory;
+    State lua(&factory);
+    factory.state = lua.value;
+    run(lua.value, R"lua(
+        local key = "sol.\240\159\148\169"
+        voice_fault_stage = 0
+        voice_fault_counter = 0
+        setmetatable(_G, { __index = function(_, name)
+            if name == key then
+                voice_fault_stage = 1
+                voice_fault_counter = voice_fault_counter + 1
+                local allocation = string.rep("handler lookup allocation", 100)
+                    .. tostring(voice_fault_counter)
+                local handler = function(problem) return allocation .. tostring(problem) end
+                voice_fault_stage = 2
+                return handler
+            end
+        end })
+        voice_fault_chunk = function()
+            events.voice_message:call(function(w)
+                voice_fault_stage = 3
+                w:write_bits(7, 3)
+            end)
+        end
+    )lua");
+    unsigned lookup_failures{};
+    for (std::size_t budget = 0; budget < 64; ++budget) {
+        run(lua.value, "voice_fault_stage=0");
+        const auto before = factory.observations.size();
+        AllocationControl control;
+        control.original = lua_getallocf(lua.value, &control.userdata);
+        control.budget = budget;
+        lua_setallocf(lua.value, &bounded_allocator, &control);
+        const int status = lua_cpcall(lua.value, &invoke_fault_chunk, nullptr);
+        lua_setallocf(lua.value, control.original, control.userdata);
+        lua_settop(lua.value, 0);
+        check(factory.live_sessions == 0, "handler lookup allocation failure bypassed session cleanup");
+        Stage stage;
+        check(lua_cpcall(lua.value, &read_fault_stage, &stage) == 0,
+              "handler lookup fault stage inspection failed");
+        lua_settop(lua.value, 0);
+        if (control.failures && stage.value == 1) {
+            ++lookup_failures;
+            check(status != 0 && factory.observations.size() == before + 1,
+                  "handler lookup allocation failure did not abort the prepared session");
+            const auto& observation = factory.observations.back();
+            check(observation.logs == 0 && observation.sends == 0 && observation.constructed == 0,
+                  "handler lookup allocation failure was logged or sent as a callback error");
+        }
+        run(lua.value, "voice_fault_chunk(); assert(voice_fault_stage == 3)");
+        check(factory.observations.back().message.section_number == 7,
+              "voice call did not recover after handler lookup allocation failure");
+    }
+    check(lookup_failures != 0, "allocation sweep did not reach a protected handler lookup failure");
+    for (const auto& observation : factory.observations) normal_session(factory, observation);
+}
+
 void allocation_failures() {
     Factory factory;
     State lua(&factory);
@@ -582,6 +832,10 @@ int main() {
         normal_and_error_calls();
         guards_and_nesting();
         returned_values_lifetime();
+        default_error_handler();
+        handler_lookup_gates_and_failure();
+        handled_error_lifetime();
+        handler_lookup_allocation_failures();
         backend_exceptions();
         allocation_failures();
         std::cout << "standalone Lua voice-call candidate checks: " << checks << '\n';

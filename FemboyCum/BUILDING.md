@@ -67,8 +67,8 @@ From an initialized MSVC x86 developer environment (`cl`, `link`, `lib`, `mt`,
 
 ```powershell
 cmake -S . -B build/lua-components -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DFC_ENABLE_LUAJIT_CANDIDATE=ON
-cmake --build build/lua-components --target fc_lua_voice_call_tests --parallel 3
-ctest --test-dir build/lua-components --output-on-failure -R '^experimental\.lua_voice_call$'
+cmake --build build/lua-components --target fc_lua_voice_call_tests fc_lua_native_voice_x86_tests --parallel 3
+ctest --test-dir build/lua-components --output-on-failure -R '^experimental\.lua_(voice_call|native_voice_x86)$'
 ```
 
 The Visual Studio generator route continues to initialize its x86 environment
@@ -76,6 +76,13 @@ through `vcvarsall.bat`. Both routes verify pinned upstream hashes and compile a
 fresh build-directory copy; they do not accept an original/prebuilt Lua DLL as
 the runtime input. See [voice call scope](research-tools/VOICE_CALL_RECONSTRUCTION.md)
 for the explicit transport-backend requirement and candidate lifetime policy.
+
+Applications with explicitly resolved matching native bindings can instantiate
+`fc::LuaNativeVoiceBackend`, link `fc_lua_native_voice_x86`, and supply that
+factory to the installer or `LuaJitCandidateHost::bind_voice_calls()` before
+initialization. Keep the factory and pointed-to engine/message/logger objects
+alive through Lua state closure. Each call gets its own transport session.
+This adds no interface discovery, game attachment, or default DLL bootstrap.
 
 `-DFC_ENABLE_DETOURS_CANDIDATE=ON` enables the pinned Detours source and authored local-function tests. These three tests can be built independently of Core:
 
