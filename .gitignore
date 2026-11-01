@@ -1,0 +1,37 @@
+# Local builds and dependency caches
+**/node_modules/
+**/target/
+**/.svelte-kit/
+**/build/
+launcher/build/
+launcher/.codex-tools/
+launcher/tools/obfuscation-report.json
+**/.vs/
+**/Release/
+**/Debug/
+**/__pycache__/
+
+# Executable outputs and private historical inputs
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.bin
+*.zip
+*.pem
+*.i64
+*.id0
+*.id1
+*.user
+runtime/server/data/*
+!runtime/server/data/README.md
+runtime/neverlose/bins/*
+!runtime/neverlose/bins/README.md
+
+# Persistent user data and credentials never belong in source control
+**/nl_cloud/
+**/certs/
+.env
+*.env
+**/logs/

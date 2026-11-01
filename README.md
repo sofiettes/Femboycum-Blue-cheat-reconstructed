@@ -1,82 +1,50 @@
 # FemboyCum
 
-**An open-source-oriented CS:GO reverse-engineering and software reconstruction project.**
+Launcher, local server, historical CS:GO runtime wrapper, and ongoing native
+source reconstruction for Femboycum.
 
-FemboyCum explores the architecture and behavior of historical CS:GO native software through C++20 development, independent implementations, controlled experiments, and technical research.
+| Component | Source | Status |
+| --- | --- | --- |
+| Desktop launcher | [launcher](launcher) | Svelte / Tauri; FEM branding and one GitHub link |
+| Local server and parser | [runtime/server/rust-server](runtime/server/rust-server) | Rust; local HTTP and WebSocket service |
+| Wrapper and injector | [runtime](runtime) | C++ source; requires the separately supplied original core |
+| Native reconstruction | [FemboyCum](FemboyCum) | Experimental independent component models and tests |
 
-The project focuses on understanding and rebuilding individual software components, with an emphasis on readable source code, reproducible testing, and documented limitations.
+## Build
 
-> **Development status:** Experimental. The public release candidate is incomplete, does not currently build in full, and requires licensing and redistribution review before publication.
+The launcher requires Bun, Rust, the Windows SDK, and MSVC C++ build tools:
 
-## Features and research areas
-
-- **Native C++ architecture:** Experimental DLL interfaces, lifecycle management, and callback dispatch.
-- **Configuration system:** Transactional configuration management and setting models.
-- **Lua integration:** Experimental LuaJIT bindings and callback handling.
-- **Rendering and UI:** Recording renderer, text presentation, and mock adapters.
-- **State management:** Event handling, resource ownership, and lifecycle experiments.
-- **Serialization:** Bit-writing and protobuf-related research utilities.
-- **Testing:** Independently authored unit tests and bounded behavioral comparisons.
-
-## Current development status
-
-FemboyCum is an ongoing reconstruction project, not a complete replacement for the original Neverlose CS:GO software.
-
-Several components have independently implemented source code and tests. Other systems remain partially understood, incomplete, or dependent on unavailable material.
-
-**Known limitations:**
-
-- The full project currently cannot build because a required proprietary data table is excluded.
-- Native game integration and complete startup have not been established.
-- Historical configuration compatibility remains incomplete.
-- In-game functionality has not been independently validated.
-- Certain reconstructed models require redistribution-rights review.
-
-See [BUILDING.md](BUILDING.md) for current build instructions and limitations.
-
-## Technologies
-
-- C++20
-- CMake
-- Microsoft Visual C++
-- Windows SDK
-- LuaJIT
-- Microsoft Detours
-- Python
-
-## Project structure
-
-```text
-include/         Public interfaces and headers
-src/             Native implementation
-recovered/       Experimental semantic models
-tests/           Independent tests
-tools/           Development utilities
-cmake/           Build integration
-third_party/     Third-party dependencies and notices
-research-tools/  Selected research utilities
+```powershell
+cd launcher
+bun install --frozen-lockfile --ignore-scripts
+bun run check
+bun run tauri build --no-bundle --target x86_64-pc-windows-msvc
 ```
 
-## Development roadmap
+See [launcher instructions](launcher/README.md) and
+[server / wrapper instructions](runtime/BUILDING.md) for prerequisites and
+private runtime inputs. The launcher expects its server, DLL, and injector
+beside it. Preserve existing `nl_cloud` profiles when replacing runtime files.
 
-The long-term goal is to improve the completeness, reliability, and reproducibility of the independently implemented components.
+## Native reconstruction
 
-Current priorities include resolving redistribution rights, restoring a fully buildable public configuration, improving compatibility testing, and documenting unresolved behavior.
+The original native core is still a precompiled binary, not recovered source.
+It is excluded from this repository, as are private binary seed inputs,
+compiled runtime outputs, user profiles, logs, and certificates.
 
-## Contributing
+The separate experimental reconstruction currently cannot build its full DLL
+because `uniform_random_exp_tables.inc` is withheld. Its independent component
+tests do not establish complete game integration. See
+[reconstruction build status](FemboyCum/BUILDING.md) and
+[recorded validation](FemboyCum/VALIDATION.md).
 
-Contributions, bug reports, documentation improvements, and independently authored implementations are welcome.
+## License and provenance
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Project source is provided under [GPL-3.0](LICENSE). Distinct third-party
+components retain their own licenses and notices; see
+[third-party notices](THIRD_PARTY_NOTICES.md). Existing upstream source names
+and authorship notices are preserved. The imported runtime snapshot is recorded
+in [its manifest](runtime/IMPORT_MANIFEST.json).
 
-Do not submit proprietary binaries, protected payloads, copied commercial source code, credentials, or material you do not have permission to distribute.
-
-## Legal and licensing
-
-This project is an independent research effort and is not affiliated with, endorsed by, or maintained by Neverlose.
-
-Third-party components retain their respective licenses.
-
-**A project-wide open-source license has not yet been established.** Until the licensing review is complete, do not assume that the entire repository is available for unrestricted reuse or redistribution.
-
-See [PROVENANCE.md](PROVENANCE.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Publishing launcher, wrapper, and server source does not make the original
+closed-source native core open source or establish rights to redistribute it.

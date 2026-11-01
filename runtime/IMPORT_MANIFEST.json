@@ -1,0 +1,1541 @@
+{
+  "source_snapshot": "Femboycum-source-2026-10-22.zip",
+  "files": [
+    {
+      "source": "FemboyLose/.gitignore",
+      "path": "runtime/.gitignore",
+      "sha256": "aa13e149071762633f1fe3bfb155da2f6e7553561309460cb473947bd46685dc",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/LICENSE",
+      "path": "runtime/LICENSE",
+      "sha256": "a8a8cb5d308c233bbed5772a307d190d452978dbd3ad4d56bcc1455867a4800c",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/README.md",
+      "path": "runtime/README.md",
+      "sha256": "eec9c1b203f64ed12810b1f4838a6c0a817961946f7be134de8af5095e7f4e2d",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/detours/include/detours.h",
+      "path": "runtime/detours/include/detours.h",
+      "sha256": "d9870cd2815958a335ff041c4d53d1951a8b7014a84d1c6e1b689b91607e09c9",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/detours/x86/detours.lib",
+      "sha256": "38b9d0bdb18bc0ea8181a0be4316dc1b68abd3348ade6685c6bc2e6c86ec5a36",
+      "disposition": "excluded",
+      "reason": "Binary dependency or seed asset; not source code"
+    },
+    {
+      "source": "FemboyLose/injector/injector.vcxproj",
+      "path": "runtime/injector/injector.vcxproj",
+      "sha256": "6c53b61e3664e02a2265a162e5236925bb54b8237bb6792028285c5ff4eee6ce",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/injector/main.cpp",
+      "path": "runtime/injector/main.cpp",
+      "sha256": "57389494ea99af231f20a52ae4899af63d3d1bea6b3ea6b64f92cba8bc04a589",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/aa_handler.lua",
+      "path": "runtime/libraries/open_source/aa_handler.lua",
+      "sha256": "8d3eeeef3f8276892f956dfc462706fb0abe544bbe81fb52aa24c83cbf0f03e9",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/aes.lua",
+      "path": "runtime/libraries/open_source/aes.lua",
+      "sha256": "b57bb2939e396363a1a316b6165809313176168224bd9a4da39839cb0677014a",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/animatables.lua",
+      "path": "runtime/libraries/open_source/animatables.lua",
+      "sha256": "81b432308b98ac157e81a6e1ab8c7d364314dd993706e5f9cdb9fd110d197acf",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/animating.lua",
+      "path": "runtime/libraries/open_source/animating.lua",
+      "sha256": "c5135611f577454eff000e6ffaf5c06cf4168390870a433210b58d3a55cf0a82",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/animations.lua",
+      "path": "runtime/libraries/open_source/animations.lua",
+      "sha256": "7b77dc1062bc57e4bd6f77e24f1f0ad53ec1f49b57c8c63c61070a23c068df56",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/animations_aai.lua",
+      "path": "runtime/libraries/open_source/animations_aai.lua",
+      "sha256": "2ea5b1b79e1deed7541bd89e6b723d6a90c5e25c00451b271b369d6a32563629",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/anti_aim.lua",
+      "path": "runtime/libraries/open_source/anti_aim.lua",
+      "sha256": "e38ae26fe7bc35e42bf757a3bf379aa994959e89c17f4c87939bfad33cdb5a66",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/anti_aim_states.lua",
+      "path": "runtime/libraries/open_source/anti_aim_states.lua",
+      "sha256": "a8fde52925268743642435c041eba9158f9ef409ad52c7e17e6b09bcb7b5e83b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/avatar.lua",
+      "path": "runtime/libraries/open_source/avatar.lua",
+      "sha256": "b94669ec380e5ab9616457f02ac628251435ca622cae891b117cb03a5162fe30",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/b_renderer.lua",
+      "path": "runtime/libraries/open_source/b_renderer.lua",
+      "sha256": "92b510bc8e444a86c08feeac9f76448d783e48e6beda117bef12e2f97366893b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/base64.lua",
+      "path": "runtime/libraries/open_source/base64.lua",
+      "sha256": "886f7b3348c8c6799bad65a569e7906f0955c96d2188d0cc1a5b7d8b5e94b21d",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/beams.lua",
+      "path": "runtime/libraries/open_source/beams.lua",
+      "sha256": "41efccbb8c2aee62cfbc1f0caa2da91d91f7322c969a19b4f3a284016ff7f6ab",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/better_avatars.lua",
+      "path": "runtime/libraries/open_source/better_avatars.lua",
+      "sha256": "6577ed7c0d86e5a3d8f38b9d6962459cfe07baa50d8f4764994de37d643e0d06",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/better_draglib.lua",
+      "path": "runtime/libraries/open_source/better_draglib.lua",
+      "sha256": "f85ac48a656bc4dba5f4fc27fac5a08dd26200754202c9043d9b8cf18bf541ff",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/better_json.lua",
+      "path": "runtime/libraries/open_source/better_json.lua",
+      "sha256": "e84efdee731482a0a97258da9897b3258a9d5e8584a987345a6fc7497ce34587",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/bomb.lua",
+      "path": "runtime/libraries/open_source/bomb.lua",
+      "sha256": "f2524fe8ca7dacb93567d3613c3d1bf76656f7dd09bdde4c3d983870ddae19f4",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/bomb_info.lua",
+      "path": "runtime/libraries/open_source/bomb_info.lua",
+      "sha256": "cc5b5385f71b49d5497b5bcdc2bcbe9a415c280ed480adb70c91e004940ad95b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/cbor.lua",
+      "path": "runtime/libraries/open_source/cbor.lua",
+      "sha256": "fb0e72111eecd3340f12b46e7edb8c957891de1590e38e5bc3fb36d9e9552301",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/cipherer.lua",
+      "path": "runtime/libraries/open_source/cipherer.lua",
+      "sha256": "3e320533d4d150fd000ff2d346b14cb4e595f84d53a4be3909d82548379df011",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/circuit.lua",
+      "path": "runtime/libraries/open_source/circuit.lua",
+      "sha256": "17c26089fcf66955e314154185ff64301191341245a3d27bd6ed63a853a94833",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/clipboard.lua",
+      "path": "runtime/libraries/open_source/clipboard.lua",
+      "sha256": "952ab1bd407d4b033c888ce724354667b10d244767ba35fae0beb9d8e6b5daea",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/color_print.lua",
+      "path": "runtime/libraries/open_source/color_print.lua",
+      "sha256": "e99802b22a63f130f3cf62ffcd725dcea3fe706aff8fec83758b11042dea4b27",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/crc32.lua",
+      "path": "runtime/libraries/open_source/crc32.lua",
+      "sha256": "a15d1caef7e7e97ac5f2c74038148f527a7772515e2bbd05ff653a963120c62f",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/cron.lua",
+      "path": "runtime/libraries/open_source/cron.lua",
+      "sha256": "a3d050d37bbfd116d2490298d9768de8670fd079dff44e18cc8ee708c93d1012",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/csgo_weapons.lua",
+      "path": "runtime/libraries/open_source/csgo_weapons.lua",
+      "sha256": "1baf3fa3b9f3d8813155a777bb6e1d75403431e145cea0504beb1aae7a21b5fc",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/debugoverlay.lua",
+      "path": "runtime/libraries/open_source/debugoverlay.lua",
+      "sha256": "d5796ca3320e2dbe3381dee01cb5c85057d826ae72842a0ab37c48581efc01fa",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/discord_webhooks.lua",
+      "path": "runtime/libraries/open_source/discord_webhooks.lua",
+      "sha256": "e7720946724f27eb64b29f24e81681589d24b00f5e81b8592072fdc0af1687a2",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/dkjson.lua",
+      "path": "runtime/libraries/open_source/dkjson.lua",
+      "sha256": "29047bbb382553986f75600b8b514370d1f5a01bfc5798fc734cc9589ca7feda",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/drag.lua",
+      "path": "runtime/libraries/open_source/drag.lua",
+      "sha256": "739527d2e990cdf10a738817d2fd4b2575103cc30259e5d181d6801baac37145",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/drag_lib.lua",
+      "path": "runtime/libraries/open_source/drag_lib.lua",
+      "sha256": "c8f590a74f81ba68a7b3e8bc9178b0b74e12e1d30df6250306bce2e53040b3b7",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/drag_system.lua",
+      "path": "runtime/libraries/open_source/drag_system.lua",
+      "sha256": "6954ec299cf1e7c38ddc765b3c1aabdbf0b17ad96182b3dc0eb0f04ae96821bc",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/draggables.lua",
+      "path": "runtime/libraries/open_source/draggables.lua",
+      "sha256": "25c6678139d6befb9f67b4d284b788d87b682ce9eb4595c4f725fbbe3c6d4b56",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/dragging.lua",
+      "path": "runtime/libraries/open_source/dragging.lua",
+      "sha256": "3b4539dd60d57755a9da62282566db21d33cf6684492a9903814ffb5346bb217",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/dragging_library.lua",
+      "path": "runtime/libraries/open_source/dragging_library.lua",
+      "sha256": "663b49ce8e4a49e212997930edbab33a123693d2bf9de0f8e72202c27e746070",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/easing.lua",
+      "path": "runtime/libraries/open_source/easing.lua",
+      "sha256": "2808ec2ac94f5473640f29c497924f09f6704e7fecc37c643f9f843e71b13ba4",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/easy_hook.lua",
+      "path": "runtime/libraries/open_source/easy_hook.lua",
+      "sha256": "43fa8c3028d6c3a82abc5590756812175ca9c0a001a441d8c6307c07bff09805",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/edge_yaw.lua",
+      "path": "runtime/libraries/open_source/edge_yaw.lua",
+      "sha256": "2944fd903236b1bbc2132f92d987f80dc43fbfb10b3664b8dd3455cb2e52fcd0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/effects.lua",
+      "path": "runtime/libraries/open_source/effects.lua",
+      "sha256": "4f8e6eab8c4dba2bd3e0a8d2fd2279b452b7bfdb33137b133b0ce0e190d6ec5c",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/encoder.lua",
+      "path": "runtime/libraries/open_source/encoder.lua",
+      "sha256": "8d1afcd0d4e18f325e87e9ae4612529c3a8d0faf33fd6bb00afdc2516c274b94",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/ent_c.lua",
+      "path": "runtime/libraries/open_source/ent_c.lua",
+      "sha256": "4f6400d1b3e475a4bc43b5576d57d0473531f6bc15f617f2836f730535fc4ac1",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/enum.lua",
+      "path": "runtime/libraries/open_source/enum.lua",
+      "sha256": "6ff8a268dcee00b2093eb3c1ab23b89f8db4ca7c2734599591590e21e34b1223",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/events.lua",
+      "path": "runtime/libraries/open_source/events.lua",
+      "sha256": "4b8ae566ed9af8a0a71b0611e12ebdb3193ff1112c063f49a2b401a6f9672ccb",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/events_extended.lua",
+      "path": "runtime/libraries/open_source/events_extended.lua",
+      "sha256": "caf7ba8ac7c75b4f5afc54dba8ac1e68e0d0444bfe648cc9e46dc2b137e59d7d",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/exploits.lua",
+      "path": "runtime/libraries/open_source/exploits.lua",
+      "sha256": "50100fada5425ccf9af9a5170e42d4a0646436ba54051a4ea8cf11c3f54947ab",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/file.lua",
+      "path": "runtime/libraries/open_source/file.lua",
+      "sha256": "bb58c78119ed141ef0edfd9b99d4980d6c2f79263104c8b57e154a745362a94d",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/file_lib.lua",
+      "path": "runtime/libraries/open_source/file_lib.lua",
+      "sha256": "b3ee1bdd5ef605c5830074033fc24af79a5713ac935d351f814f01e057d22f16",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/file_system.lua",
+      "path": "runtime/libraries/open_source/file_system.lua",
+      "sha256": "54ed9f72244a87ee09a881f5a9ef44452311ded10dfed239480cb1c46d60fdff",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/files.lua",
+      "path": "runtime/libraries/open_source/files.lua",
+      "sha256": "b5ed3f3d28771e336745a32ad10a83d17ba87885b27cf54291bf539399e94c18",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/folder.lua",
+      "path": "runtime/libraries/open_source/folder.lua",
+      "sha256": "820fb24a48cfe3502e890b5e59465cec3876ecd25c5a9de6c5b2ef42c85de9d6",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/functional.lua",
+      "path": "runtime/libraries/open_source/functional.lua",
+      "sha256": "0606509a4ede73f7d47e622e6486a1b5c8a9ebee427500ca6275a0eddb2ce4f0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/get_dt_state.lua",
+      "path": "runtime/libraries/open_source/get_dt_state.lua",
+      "sha256": "3efbe9ac5f548ef9549786ed50a2f2c330c6ae9c342cfb76bd644e441c38fd91",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/get_lc.lua",
+      "path": "runtime/libraries/open_source/get_lc.lua",
+      "sha256": "788af1e356416d56743e39e4e9588ea3ca70dfa0f890d1a5add604f4b5f4df87",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/gif_decode.lua",
+      "path": "runtime/libraries/open_source/gif_decode.lua",
+      "sha256": "e3be7e39eb99c22c1a02ae1d6ab76b72ebdd2149666ec0d6b2ab5c84cf59b3c5",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/gradient.lua",
+      "path": "runtime/libraries/open_source/gradient.lua",
+      "sha256": "60071c98eed138405192e7d7feb9e7ad2fa37b602173c33b420ed2fd0985b1b0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/gradient_text.lua",
+      "path": "runtime/libraries/open_source/gradient_text.lua",
+      "sha256": "2a8029ea681cf7990bbe2831d5e252bfcb213fae202aad10b1239cbb3a8dd3c0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/hashing.lua",
+      "path": "runtime/libraries/open_source/hashing.lua",
+      "sha256": "d0624a8fcd8b4ebb4d6a2de6f0f8556356b404309a129957c9be9956a80d76cd",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/hmac-sha256.lua",
+      "path": "runtime/libraries/open_source/hmac-sha256.lua",
+      "sha256": "a9f2ecb80b69802a39a587244b32d23b4bb61e06a057a7bf1feab5e6e0217a2b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/http.lua",
+      "path": "runtime/libraries/open_source/http.lua",
+      "sha256": "1ce69b167e16b9fae6a576e466b154417f95ed3d19a33f52bace975a16782ff0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/http_lib.lua",
+      "path": "runtime/libraries/open_source/http_lib.lua",
+      "sha256": "f61dc18e5e1307aaf28bb551c3384bf7638e3e738a55e7878821e77611265da3",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/images.lua",
+      "path": "runtime/libraries/open_source/images.lua",
+      "sha256": "321481119bb7553c528c0d5043c5c95f54cd284ba519ef454df5638e9e787e78",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/improved_dragging.lua",
+      "path": "runtime/libraries/open_source/improved_dragging.lua",
+      "sha256": "79116d612b8b92be497c956c0463319e291e51bd8d6d7b700ae6cf7bfa386aaf",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/indicator.lua",
+      "path": "runtime/libraries/open_source/indicator.lua",
+      "sha256": "3ac2d5dd54d22bae02a160ba265af755d2e21f5804e112e103d46f56a9b194d0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/indicators.lua",
+      "path": "runtime/libraries/open_source/indicators.lua",
+      "sha256": "f697a92d7f22a8d15aa091eb3d7473126530795337af50dcb907f31d4a7a16ec",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/inspect.lua",
+      "path": "runtime/libraries/open_source/inspect.lua",
+      "sha256": "ea849d92e9a70e9ef18f4358eb2ed7ac89393aaba64adf68bb945613d6a8abc5",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/integrity.lua",
+      "path": "runtime/libraries/open_source/integrity.lua",
+      "sha256": "5b4c7ba8142a2d0a64b7d079afd0b410c13bf09e01769eb6e6079226443438b0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/interface_helper.lua",
+      "path": "runtime/libraries/open_source/interface_helper.lua",
+      "sha256": "7ed3e7db6a23a7fcd31f8cea405d1ad95c6ac84b093616fe5b35f9484e29f892",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/interpolate.lua",
+      "path": "runtime/libraries/open_source/interpolate.lua",
+      "sha256": "2e3bbf9ab958d681b652fe17cfebc1aa5f8c9810c51670f99c023cea06acc456",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/invisible_encoder.lua",
+      "path": "runtime/libraries/open_source/invisible_encoder.lua",
+      "sha256": "3212492f45279a1c01788b8e8ef7f5cc67c89f9485bd85d6f3496cb96f1e0ab7",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/lagrecord.lua",
+      "path": "runtime/libraries/open_source/lagrecord.lua",
+      "sha256": "7977592be867b7211493d8ce8569ad0cc94026464de33e53be644b9d5b37ecd7",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/lambotruck.lua",
+      "path": "runtime/libraries/open_source/lambotruck.lua",
+      "sha256": "b0d8d43644be8ffe3e71f91a1fa08da9fd07618dae548488a83813b0b5f158d7",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/lerp.lua",
+      "path": "runtime/libraries/open_source/lerp.lua",
+      "sha256": "239a07b9433c7accee9f6d1bceb601ece96ad514c0d4c081265445a7fa5a97a3",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/localize.lua",
+      "path": "runtime/libraries/open_source/localize.lua",
+      "sha256": "52633f052ca07aa099ddea93d34fd429946533ff173fa2346e2a5c4fd819fb7a",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/md5.lua",
+      "path": "runtime/libraries/open_source/md5.lua",
+      "sha256": "41137dbb3348407ca90d23b2227dd7be141c38aff37e0a0d5a4752a98c2eafc0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/md5_library.lua",
+      "path": "runtime/libraries/open_source/md5_library.lua",
+      "sha256": "4e90419897eb6d71226b714a9ef386717af0de917cf9abcc51b685fc702db6d4",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/mem_access.lua",
+      "path": "runtime/libraries/open_source/mem_access.lua",
+      "sha256": "8b392b2ffc733920d644149cd378cd8daced53db6b7bc78293fa1e33d4d7e7f4",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/memory.lua",
+      "path": "runtime/libraries/open_source/memory.lua",
+      "sha256": "b3ebe52f406cf6822a7f1a9f72b224d2afc7bc9bea27ce7c78b3eb75abbbef26",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/menulib.lua",
+      "path": "runtime/libraries/open_source/menulib.lua",
+      "sha256": "124d21f487b6e752dbc1a5e30e8ac5531259273205464d5360f9cf147706f54d",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/mtools.lua",
+      "path": "runtime/libraries/open_source/mtools.lua",
+      "sha256": "569892742a0d9c96495ce3a077f8ee9a3b5793209d7ca500ac14870ced002916",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/multilingual.lua",
+      "path": "runtime/libraries/open_source/multilingual.lua",
+      "sha256": "6b3e3dceec758d9b159f0c9d431331128f2aafe4a4d7470b0ec63cf683e04766",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/navfile.lua",
+      "path": "runtime/libraries/open_source/navfile.lua",
+      "sha256": "8e533dc1d8664bebdb89a9b22db46d306635b5f0d45adc83f85c7920cb1e2c7b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/nl_json.lua",
+      "path": "runtime/libraries/open_source/nl_json.lua",
+      "sha256": "a3c0a1693143a6a2aa4a55329733f55f7c1cff28bc3795b66623822c52a4d7a3",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/panel.lua",
+      "path": "runtime/libraries/open_source/panel.lua",
+      "sha256": "d164440ada9df6b851cfb0ecc672d6ac60f107d706caac10d048e0cac25fe7e1",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/panorama_events.lua",
+      "path": "runtime/libraries/open_source/panorama_events.lua",
+      "sha256": "a9d500b7ece40cf449c19f953fc60fb26c5a162268a81d6bdfe09357077aa1c2",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/pretty_json.lua",
+      "path": "runtime/libraries/open_source/pretty_json.lua",
+      "sha256": "fe59448362e20ce5ee88fa9da67d811924e6adc5a071a3c3905404e7cca51e43",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/print.lua",
+      "path": "runtime/libraries/open_source/print.lua",
+      "sha256": "e086be7773bc8fec428adbd10013705f8d72249c4a8636738bec52bf15fa8442",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/priority_queue.lua",
+      "path": "runtime/libraries/open_source/priority_queue.lua",
+      "sha256": "f0dc7cccaf2a2f2acdae8f623af8a0065b8f32c7952f5c13c76282aea0ce984a",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/pui.lua",
+      "path": "runtime/libraries/open_source/pui.lua",
+      "sha256": "f921fc5cc2835c17fa3ae98021922df3d13bffb0e04ddb9c1a2a288f15188ec9",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/puiwka.lua",
+      "path": "runtime/libraries/open_source/puiwka.lua",
+      "sha256": "b3a04a7531a165fa1f567892614990f4de9bace1c2f4a355b9a7e2e9c25323fc",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/render.lua",
+      "path": "runtime/libraries/open_source/render.lua",
+      "sha256": "8f9bc213621ef0341c10de84996429b7c0ce5f16adc03fa7fc7e43d23422df80",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/renderer.lua",
+      "path": "runtime/libraries/open_source/renderer.lua",
+      "sha256": "0cdb77913799ba0c6f19fc14766d642d981c752da2eb63726637fc8e2e959fc6",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/rich_presence.lua",
+      "path": "runtime/libraries/open_source/rich_presence.lua",
+      "sha256": "8f441ba7b10e9b5bfa206960346027ed5e143190d51647becd784ca2300b0018",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/sauron_color.lua",
+      "path": "runtime/libraries/open_source/sauron_color.lua",
+      "sha256": "3f94110fa4f5084748f3d521f4fd785df3f7e9320bcc27d5c86d7f04743296ee",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/scaling.lua",
+      "path": "runtime/libraries/open_source/scaling.lua",
+      "sha256": "804083dacd69df0ddf069a769680c1587cd22eaad9b866d17ddf3615da61eafb",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/sec-base64.lua",
+      "path": "runtime/libraries/open_source/sec-base64.lua",
+      "sha256": "3f4d903e4ae79794efdd32e7f0acafeab4ad0ceb86f2ebee74ae20a6995a4d4d",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/self_locating_tables.lua",
+      "path": "runtime/libraries/open_source/self_locating_tables.lua",
+      "sha256": "4ff8cc78f8935a7251e2322b8b39dec02696729792b052cc1a8b0d18c6b18a8a",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/sha.lua",
+      "path": "runtime/libraries/open_source/sha.lua",
+      "sha256": "1936ba6fc7c3c8cdf3e13c0aad43a404be23f4431c42ba2b2dbe918da902d2f1",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/sha1.lua",
+      "path": "runtime/libraries/open_source/sha1.lua",
+      "sha256": "964bd29476762d3943b1dce3bce310d40b517c3477d4031e7f81e1e0ee8bc132",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/sha1prng.lua",
+      "path": "runtime/libraries/open_source/sha1prng.lua",
+      "sha256": "04decd1dd085473c8faa2d76f831f6edb7deb7b2ca7e293c0c674ec28963f475",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/shared_library.lua",
+      "path": "runtime/libraries/open_source/shared_library.lua",
+      "sha256": "b3d88ef0571735e4099853ec380db875592d5ef189e877bc84dd13da76cea0f2",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/side_indicator.lua",
+      "path": "runtime/libraries/open_source/side_indicator.lua",
+      "sha256": "81994b6a89f5f18e105519e7ff1c20731bf94cacba9810387d249b8a0c5d7776",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/smoothy.lua",
+      "path": "runtime/libraries/open_source/smoothy.lua",
+      "sha256": "39697d800e89207de12d3cb66561c7fa1c9373bb552c0fe3656013f9357da583",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/sourcenav.lua",
+      "path": "runtime/libraries/open_source/sourcenav.lua",
+      "sha256": "3cf63215ea72b790a8a28314d5fef82c7994cb9cdd24641c772afb4c34c8cffc",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/steam_network.lua",
+      "path": "runtime/libraries/open_source/steam_network.lua",
+      "sha256": "90bc4722db1e9ae8247f9a25c9fa4f950941294719fbafc916b9a3c97cf7580b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/stockings_surface.lua",
+      "path": "runtime/libraries/open_source/stockings_surface.lua",
+      "sha256": "d7e1a480ed587bc524ca9dc9b0795ff45e2467be105e26149313d9fe3d3c3d3c",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/strings.lua",
+      "path": "runtime/libraries/open_source/strings.lua",
+      "sha256": "47c281674f6b87f036389aaec03dfb0198e672be894f9b0915955116619f5497",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/surface.lua",
+      "path": "runtime/libraries/open_source/surface.lua",
+      "sha256": "a1006003e4b26f0d33018c68f6f1658c579c17f6c66827d2896235719ab9e38a",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/surface_lib.lua",
+      "path": "runtime/libraries/open_source/surface_lib.lua",
+      "sha256": "de7c9ef1d44cd356e95c49aa44633d025db0cee5273bb6b7885e1905bbdb6fcd",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/table_gen.lua",
+      "path": "runtime/libraries/open_source/table_gen.lua",
+      "sha256": "851c409f2973fb49fafaf136932f3d45b331a6778192c1c78a50f1cf63b0fbbf",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/timer.lua",
+      "path": "runtime/libraries/open_source/timer.lua",
+      "sha256": "696646fccff9d4b9da8b9e16404e1afa79ccce71ac22ed0694a6a456a42674ca",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/tween.lua",
+      "path": "runtime/libraries/open_source/tween.lua",
+      "sha256": "d53824850f1a771667bb8a190af506e935aeedbcfc3ecc379138c653b7886e15",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/ui_handler.lua",
+      "path": "runtime/libraries/open_source/ui_handler.lua",
+      "sha256": "eaf722a31fcfa3022e870465268785da5ffb4c589f49141dc9da9a1f6c5ae8e1",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/uix.lua",
+      "path": "runtime/libraries/open_source/uix.lua",
+      "sha256": "48e9807a368c1dbee3d16e76c52510608df53826bfa206e4326f0f689e8af8bc",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/unzip.lua",
+      "path": "runtime/libraries/open_source/unzip.lua",
+      "sha256": "2520a695a85c132d4046f20876e9eddcf086f113dc24107220597300914fea28",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/utils.lua",
+      "path": "runtime/libraries/open_source/utils.lua",
+      "sha256": "4f44f767da632e215136f50e71f40f3fdf3ba42d940ca40d171a8527aeafeda0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/visualhelper.lua",
+      "path": "runtime/libraries/open_source/visualhelper.lua",
+      "sha256": "e3cdad1a6beb445eec439b1b7b7ac8bd42d0bfdb78c0b5b7c600074204988bd5",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/vmt_hook.lua",
+      "path": "runtime/libraries/open_source/vmt_hook.lua",
+      "sha256": "7fee0e4bccf0fe45847ba414b46fa28c1315e433764d68239699ff35962dd8c0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/voice_listener.lua",
+      "path": "runtime/libraries/open_source/voice_listener.lua",
+      "sha256": "7ea805bf70c5f7e15bbeee73d37b69bad39ea72b2b67ade4b74094bcf4ae27a5",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/websockets.lua",
+      "path": "runtime/libraries/open_source/websockets.lua",
+      "sha256": "2d1aa6416581b594260a20b3780deea02a656a3e508c91f5309a208bf5892c16",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/window_system.lua",
+      "path": "runtime/libraries/open_source/window_system.lua",
+      "sha256": "fea14c1214f5743e76f439d6693b973277343c383dea760f4f5ed4fc0ee32bdb",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/windows-error-code-mapping.lua",
+      "path": "runtime/libraries/open_source/windows-error-code-mapping.lua",
+      "sha256": "bf0cae7136620a87f2a40e4dbc976f1e0eb9f636b346aade17f1789f52e0c415",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/windows.lua",
+      "path": "runtime/libraries/open_source/windows.lua",
+      "sha256": "ee9039db56092dbab5593e5d2cdf9f2548be13d379e975599f2287d29f31e4a3",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/libraries/open_source/wndproc.lua",
+      "path": "runtime/libraries/open_source/wndproc.lua",
+      "sha256": "79b68d6714bed40713a4e02410238dc65901be5b72b488e84242cfc12236bb90",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose.sln",
+      "path": "runtime/neverlose.sln",
+      "sha256": "b48d1c62f6eaf0bbce86191254fef6bb3a89d24a2614e1566dd7df0114d31e95",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/ArenaAllocator.h",
+      "path": "runtime/neverlose/ArenaAllocator.h",
+      "sha256": "ce08dac52debea3455f0ee1e06fe632769ea3fe83a078e0595cf3e2c7d1baf67",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/FindPattern.cpp",
+      "path": "runtime/neverlose/FindPattern.cpp",
+      "sha256": "4a638ff36f45439e7b6f2f8078035103e38907572e3dfc6ed41d46b6b4f240c7",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/FindPattern.h",
+      "path": "runtime/neverlose/FindPattern.h",
+      "sha256": "252fb28d7de41e05f8f6274ae3a30a7d5ad1c9aad1c2759d96377c57189abafd",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/HookFn.cpp",
+      "path": "runtime/neverlose/HookFn.cpp",
+      "sha256": "f581d6325c591926377ed9a0d8dfc14017abe53bcf6bd4b3f5543c92f87edb86",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/HookFn.h",
+      "path": "runtime/neverlose/HookFn.h",
+      "sha256": "72991ac8a965531f84fa79ead84b85ccf9aa6f74147c11fe4592b91deeb0ab98",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/KUSER_SHARED_DATA_SPOOF.h",
+      "path": "runtime/neverlose/KUSER_SHARED_DATA_SPOOF.h",
+      "sha256": "9ebd9f509d410f411979deff3b442ff72f3cd03487804c1f6158cfa84965e9ef",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/PEB_SPOOF.h",
+      "path": "runtime/neverlose/PEB_SPOOF.h",
+      "sha256": "927bc2d9adc65a2a3062f820326707f659a5f57158c96059de41a871e2601717",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/REGS.h",
+      "path": "runtime/neverlose/REGS.h",
+      "sha256": "45ca95e973e33abb475011a90a9295130b626cb3bba7f21d5bc934451b8d9c76",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/Requestor.cpp",
+      "path": "runtime/neverlose/Requestor.cpp",
+      "sha256": "bc44a477a94f44e65c64882a3a985f216be0852a1495a784847cb21e5b668a68",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/VEH.cpp",
+      "path": "runtime/neverlose/VEH.cpp",
+      "sha256": "f486edadd768c1ca12f0a365df91addb9941397051056f1f200398ccb765d8c1",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/bins/cpuid_emu.bin",
+      "sha256": "60079fdd476dd27d6ec4e75c2f5ca41d62149259a8f100ebb1b293f8a180d6db",
+      "disposition": "excluded",
+      "reason": "Binary dependency or seed asset; not source code"
+    },
+    {
+      "source": "FemboyLose/neverlose/bins/diskpas.bin",
+      "sha256": "783bb2191b8385d70906d78ab57a98fa9ce9349c1cf6981b94f03e1aa7ffa634",
+      "disposition": "excluded",
+      "reason": "Binary dependency or seed asset; not source code"
+    },
+    {
+      "source": "FemboyLose/neverlose/bins/kuser_shared_data.bin",
+      "sha256": "1b5cf1a00775cd3479e5f8440a3c4b01ceb290cc9f1dff05519387f5f8f43857",
+      "disposition": "excluded",
+      "reason": "Binary dependency or seed asset; not source code"
+    },
+    {
+      "source": "FemboyLose/neverlose/bins/nl.bin",
+      "sha256": "682ce73b371349f87da6fd9365f8550e240dcdb97951e80445e70286275ad96e",
+      "disposition": "excluded",
+      "reason": "Binary dependency or seed asset; not source code"
+    },
+    {
+      "source": "FemboyLose/neverlose/client_patches.cpp",
+      "path": "runtime/neverlose/client_patches.cpp",
+      "sha256": "6170bd346a35efb5906af3bb1d60dc75b711496d51dedddeb749b9665acb25c5",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/cpuid_emulator.h",
+      "path": "runtime/neverlose/cpuid_emulator.h",
+      "sha256": "ddf7fd736e2f84558ee60f6803a3bd29e6a35b21c175aa11ee6afff9d646a8f3",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/crypto_capture.cpp",
+      "path": "runtime/neverlose/crypto_capture.cpp",
+      "sha256": "8b7d533420e36d65a4052be6654a319e624d588c802553ea4996f8f726f4a846",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/csgo_mini.h",
+      "path": "runtime/neverlose/csgo_mini.h",
+      "sha256": "130c410d2115cab04e095043a6ddac3bb283fd73833818853dd9f5203a7c0a81",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/diskpas.h",
+      "path": "runtime/neverlose/diskpas.h",
+      "sha256": "e39f5e9f40d742355cfef0354795c7c23e550583470e91298207ec503c398865",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/entry.cpp",
+      "path": "runtime/neverlose/entry.cpp",
+      "sha256": "bc599253970adaa8777ac434d7650bee13ef46b735f4bf5d00c4a0ec3123bc2c",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/fix_cvars.cpp",
+      "path": "runtime/neverlose/fix_cvars.cpp",
+      "sha256": "a6770f5b893d865b17feb3429b132873fb41eeddad9df1b1e479ecdc6643a415",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/fix_dump.cpp",
+      "path": "runtime/neverlose/fix_dump.cpp",
+      "sha256": "294d5176993adaa8f8255305412abbed578b617b222dd2ded5974e9f62cd8176",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/fix_imports.cpp",
+      "path": "runtime/neverlose/fix_imports.cpp",
+      "sha256": "96f50da7423828daf75e3542f62dc248a4a2fd016735fd82837d87b0dd296085",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/fix_interfaces.cpp",
+      "path": "runtime/neverlose/fix_interfaces.cpp",
+      "sha256": "1ee686bbd4f77efa8d067b825df7ddd0c42a39e5e074c4186c74c10f3b0249c9",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/fix_signatures.cpp",
+      "path": "runtime/neverlose/fix_signatures.cpp",
+      "sha256": "5afe8a33c5f8c6e9ac7977a82f9425bf8f521f0a6682fe2f2ddc59255999ffcf",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/internal_fixes.h",
+      "path": "runtime/neverlose/internal_fixes.h",
+      "sha256": "e1497e860bb04e8ef7c264dfb3e8070770d50c5f50223d9c1240b1dc96818e4e",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/json.hpp",
+      "path": "runtime/neverlose/json.hpp",
+      "sha256": "aa5f61cb8915f1219f1c1725fbe5b8172ac3fb297924a0ceda83361cac072d5a",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/logger.h",
+      "path": "runtime/neverlose/logger.h",
+      "sha256": "406f539505a6b037e030c87babc24892d56dc74990ac786966d57676b48735de",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/main.cpp",
+      "path": "runtime/neverlose/main.cpp",
+      "sha256": "7be4666c183b9f483f3469460957fe95c5cebfc5c47911899d3a139238f25d3a",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/mem_dispatcher.cpp",
+      "path": "runtime/neverlose/mem_dispatcher.cpp",
+      "sha256": "3375b2b39f16baac7d592b407e8e6293780f2326b776528d482651a79b516cae",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/missingent.cpp",
+      "path": "runtime/neverlose/missingent.cpp",
+      "sha256": "978262e64768f634dfa7ea342f29ab699d3119b44297c9b49f9214e03c4c3339",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/neverlose.cpp",
+      "path": "runtime/neverlose/neverlose.cpp",
+      "sha256": "195c6a301701bf1059ff51dace9064484616c8c89d77ea2d3d3a8da7fd481b5f",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/neverlose.h",
+      "path": "runtime/neverlose/neverlose.h",
+      "sha256": "669800fc4be92ec0f2595d216beaef06fd6f2be5241ec46962a649af830b4a9f",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/neverlose.rc",
+      "path": "runtime/neverlose/neverlose.rc",
+      "sha256": "b5f219602020b269d6a9231ac6c2a8d8527666060ef05288c69b5c8d4f9149b5",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/neverlose.vcxproj",
+      "path": "runtime/neverlose/neverlose.vcxproj",
+      "sha256": "a687423c347ecf3879b6ab20bf40ec26dbdd6ed914b411ab3fec770f80ed6a86",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/neverlose.vcxproj.filters",
+      "path": "runtime/neverlose/neverlose.vcxproj.filters",
+      "sha256": "169c945214e0af1498982cef3c724a4993cc0ef1b2760389c30e54c89cebf997",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/neverlosesdk.hpp",
+      "path": "runtime/neverlose/neverlosesdk.hpp",
+      "sha256": "c639b21c6097d61ee0fcae654f0eb2aab7f9d15b0aae36195da1b33bb400fb20",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/nops.h",
+      "path": "runtime/neverlose/nops.h",
+      "sha256": "19934d749632bc141eb026b4ddfed56ad9729170607478238ef7f258911f72d5",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/resource.h",
+      "path": "runtime/neverlose/resource.h",
+      "sha256": "2cfa917e9eaba6c8faab190b1b1547e658274a93e3eeb34dab6864dce623077b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/setup_hooks.cpp",
+      "path": "runtime/neverlose/setup_hooks.cpp",
+      "sha256": "e22974a3c6c018038b0788949d752275ee39899e15022dd3fc6bd54f5806f3da",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/sha256.cpp",
+      "path": "runtime/neverlose/sha256.cpp",
+      "sha256": "eaf65c926f597b45bb021345ad314fc54a425a6308d4231c0a7a0cb7980a8f07",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/spoof.cpp",
+      "path": "runtime/neverlose/spoof.cpp",
+      "sha256": "88e22938738016d04318cc48de1f94091efc40150fe2ad3b64429104728b3e30",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/spoof_cpuid.cpp",
+      "path": "runtime/neverlose/spoof_cpuid.cpp",
+      "sha256": "0aecb8a8c0ed362338787f3bad0f4c13595cf4f340df9bdeea0a0b915429cd13",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/spoof_kusd.cpp",
+      "path": "runtime/neverlose/spoof_kusd.cpp",
+      "sha256": "316ae8052f9616864cf3869069cc15f1bb0390017a9bd8faa4cc8705b49e9c64",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/spoof_peb.cpp",
+      "path": "runtime/neverlose/spoof_peb.cpp",
+      "sha256": "2662f46b492e7a105beb604b5ffffda3a8e126aa8146e486b6aa09a92101423e",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/neverlose/token.h",
+      "path": "runtime/neverlose/token.h",
+      "sha256": "e18d23bd89b36a700ec7d3b69e88a7ac415e683c8278e803868235535ab73765",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/CMakeLists.txt",
+      "path": "runtime/phnt/CMakeLists.txt",
+      "sha256": "a3d7a2bc79bc44b2cb2a999bb60adbc3833d71e8f1fe62efded7f81c11b1437b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/README.md",
+      "path": "runtime/phnt/README.md",
+      "sha256": "a6e8aca3d85609893599992727532568f564981650d4a126e1b2117bfd0f2c4c",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntafd.h",
+      "path": "runtime/phnt/include/ntafd.h",
+      "sha256": "9c94e51e86f32d71a14178e7594a8998f5848f366fcf50983ee6085096a4e551",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntbcd.h",
+      "path": "runtime/phnt/include/ntbcd.h",
+      "sha256": "e0762b0bb860e1507df1ab0a366e9ba0546db873970126134964b81ff8bda9e1",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntdbg.h",
+      "path": "runtime/phnt/include/ntdbg.h",
+      "sha256": "b10689c249f42467d35c30f70693e6965943677713fd4370f0d120897b3cc69d",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntexapi.h",
+      "path": "runtime/phnt/include/ntexapi.h",
+      "sha256": "69f2b40af509b394df2c0b5eccf26148c895bb871f1f9d4659c1d138c11b2584",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntgdi.h",
+      "path": "runtime/phnt/include/ntgdi.h",
+      "sha256": "4cd3f78deb8aee503256dd77fd1ad4ca7d8f1a0339367100bd41b9a5f66ef4ac",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntimage.h",
+      "path": "runtime/phnt/include/ntimage.h",
+      "sha256": "2cc9f8aaf0b1558a0f2c42fcf3730c5aad0b4d918bb2f26996b9f40c32145f89",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntintsafe.h",
+      "path": "runtime/phnt/include/ntintsafe.h",
+      "sha256": "cb223ddd7ef22ed5e77d8f070a871066ba72991bd511592d7f2a117f7d8985cf",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntioapi.h",
+      "path": "runtime/phnt/include/ntioapi.h",
+      "sha256": "6339b1de2654a285dca50ba386a4681953cc58448f888ca1c5f4bf3510bd108b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntkeapi.h",
+      "path": "runtime/phnt/include/ntkeapi.h",
+      "sha256": "a9ac8447dd1021ec3ae80893466d4014e8377d4caa63c1a5749adf6e287d6556",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntldr.h",
+      "path": "runtime/phnt/include/ntldr.h",
+      "sha256": "a5d10bb962208aa857d1885d33935bc13c48087cc2d085fd4ed42c8d08a36384",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntlpcapi.h",
+      "path": "runtime/phnt/include/ntlpcapi.h",
+      "sha256": "9f3616b9006f2867b7dc41a6718b4d524a8395a1a7902ab40824cbae0c383f08",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntmisc.h",
+      "path": "runtime/phnt/include/ntmisc.h",
+      "sha256": "61dca25d4c3d404de14162444a831a9d1904fe5ef5f2ddc909d6380436fbe8d5",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntmmapi.h",
+      "path": "runtime/phnt/include/ntmmapi.h",
+      "sha256": "0b34216f51a4732c881544229e9f638e513a5acf6995be02f596b5d5d7f59402",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntnls.h",
+      "path": "runtime/phnt/include/ntnls.h",
+      "sha256": "6d5fd2a22ed8b54cba1c19f190d76538e07766b99d3283c5e3063c05fe1d31ec",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntobapi.h",
+      "path": "runtime/phnt/include/ntobapi.h",
+      "sha256": "ddb0c28b493a3da130065c60a0a7249a9ce7cc1ed05e2c187e2aec0ae16f1aef",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntpebteb.h",
+      "path": "runtime/phnt/include/ntpebteb.h",
+      "sha256": "126232a0f038184029694c5c282e1698f7d476ec089ae51f47d587ae71741251",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntpfapi.h",
+      "path": "runtime/phnt/include/ntpfapi.h",
+      "sha256": "738024adad2079962dd7df00efd33bd07247933e71eb47c689e4d4818823db42",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntpnpapi.h",
+      "path": "runtime/phnt/include/ntpnpapi.h",
+      "sha256": "887c55fbf4239417c792232075be855b4084856f6620242ea812b9c7ce2e2b98",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntpoapi.h",
+      "path": "runtime/phnt/include/ntpoapi.h",
+      "sha256": "bed71d05af5dd4b8ce1e16b6a1ddc2e9c44c20cfec2052cb4d50bd8c894c1a3b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntpsapi.h",
+      "path": "runtime/phnt/include/ntpsapi.h",
+      "sha256": "dd1175116f6e4cc1f91bab8c884e5aeec86952b28b5c6b0fefb86e6d63be42de",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntregapi.h",
+      "path": "runtime/phnt/include/ntregapi.h",
+      "sha256": "1ee828f4eb5d97f00a6442c51896365689b4763790c26c417bf9008d37e58191",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntrtl.h",
+      "path": "runtime/phnt/include/ntrtl.h",
+      "sha256": "939ca277bbe661c53ba227632db2420511b2e11602eaa7fc56e0e94d5bd34c9f",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntsam.h",
+      "path": "runtime/phnt/include/ntsam.h",
+      "sha256": "cfec0b334f221f11c24a7ff4b75f06495985351edefa6d85affb9d78c57793c7",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntseapi.h",
+      "path": "runtime/phnt/include/ntseapi.h",
+      "sha256": "7fa0a21902ed64036c495216fba85d0e29a1d3028fd60d09103993817d1473df",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntsmss.h",
+      "path": "runtime/phnt/include/ntsmss.h",
+      "sha256": "d22b04d51772fe3c6a0a57b6becb50de5e10f7eaa32ee9853dc14f1a05aba576",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntstrsafe.h",
+      "path": "runtime/phnt/include/ntstrsafe.h",
+      "sha256": "3ca83d500eb58b6c6357db0ab1fa36a526490466a43e049f25b891a7b5ad0411",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntsxs.h",
+      "path": "runtime/phnt/include/ntsxs.h",
+      "sha256": "217233f36f3c455797509bfaf3025d883691b1df92a4d6c21b707f82d2f17dcb",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/nttmapi.h",
+      "path": "runtime/phnt/include/nttmapi.h",
+      "sha256": "bc57105d205c21244730268cbdde91391c46c0963def3b92b79dbc38aed08a28",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/nttp.h",
+      "path": "runtime/phnt/include/nttp.h",
+      "sha256": "9cd0c24496e949fbab1d214b02a07cfd763cf9458bf1ae6b6c6ead7a0a40a0f8",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntuser.h",
+      "path": "runtime/phnt/include/ntuser.h",
+      "sha256": "3ebf63874892883f8aafb5831d4f42f9b7308ea5e7a9798ba9a328645aa6c057",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntwmi.h",
+      "path": "runtime/phnt/include/ntwmi.h",
+      "sha256": "bc0866d6858058b11df378dc6d79637cb97dfffcfa6233a4229d5eb38f611afa",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntwow64.h",
+      "path": "runtime/phnt/include/ntwow64.h",
+      "sha256": "d672ef8852799d26a5f45969033cdb3c711cef373bf523944d3af1c8be288a89",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntxcapi.h",
+      "path": "runtime/phnt/include/ntxcapi.h",
+      "sha256": "515ea365ad333fd3739f11228133dd4c6f26a958caffc36dcaacae512df19bd3",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/ntzwapi.h",
+      "path": "runtime/phnt/include/ntzwapi.h",
+      "sha256": "16b029375075e0515105e6383e4a0f82e871cf7f6a88ddfd4527ad37bf9ba719",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/phnt.h",
+      "path": "runtime/phnt/include/phnt.h",
+      "sha256": "dd2e5383407c83110eacda939befd5ea33c1ab8b1a59fd713b465c6900ce88b0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/phnt_ntdef.h",
+      "path": "runtime/phnt/include/phnt_ntdef.h",
+      "sha256": "b5fd151a00da0c33e35b370acdb5b516202c6ae45b9335a86208f03b5f48046c",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/phnt_windows.h",
+      "path": "runtime/phnt/include/phnt_windows.h",
+      "sha256": "997a9fa1d4b6413818ca33c40fe89a42d2a7c97e2875ea786e9c61c33ff49446",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/smbios.h",
+      "path": "runtime/phnt/include/smbios.h",
+      "sha256": "51af47b20a3d1e4a01b9bbbbcf33df82b58fce0f780199427665cafc35b2f0c8",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/subprocesstag.h",
+      "path": "runtime/phnt/include/subprocesstag.h",
+      "sha256": "459e133490b6d975253f29a5d015754b6770d4c7596663a6443a00d2808858d0",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/usermgr.h",
+      "path": "runtime/phnt/include/usermgr.h",
+      "sha256": "c70b9fc5bcb47148f62a29fea0b0a940e0100b50fd62cd9fce53667b87ee33ed",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/include/winsta.h",
+      "path": "runtime/phnt/include/winsta.h",
+      "sha256": "d1f95f287cc7a75cb3b63859d1f08861d5378ad6e92ed6b3ddd0aa1959659072",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/phnt/zw_options.txt",
+      "path": "runtime/phnt/zw_options.txt",
+      "sha256": "2497fb71e178e88a47f0c619613da9dbf778d1c8d36d19606ff1189a4f4d5cf7",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/data/avatar.png",
+      "sha256": "1361229a2db9536c9e916cf5e22dc3716c15df3a0834872af4373c2359399991",
+      "disposition": "excluded",
+      "reason": "Binary dependency or seed asset; not source code"
+    },
+    {
+      "source": "FemboyLose/server/data/key.bin",
+      "sha256": "cd574003432b454ae0d8f04a5ac8c12bc71868d6c3435d8fe9595f33d4f1eeeb",
+      "disposition": "excluded",
+      "reason": "Binary dependency or seed asset; not source code"
+    },
+    {
+      "source": "FemboyLose/server/data/module.bin",
+      "sha256": "9c603b80f813250f32d798706a5ea3b081667de9e01cd0dedd54a5c8bc703cd6",
+      "disposition": "excluded",
+      "reason": "Binary dependency or seed asset; not source code"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/Cargo.lock",
+      "path": "runtime/server/rust-server/Cargo.lock",
+      "sha256": "7feafe8ce79ce6c34805efcf31ae3f772389684471a968397ca7726f5b6a0790",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/Cargo.toml",
+      "path": "runtime/server/rust-server/Cargo.toml",
+      "sha256": "e370b78a3ff2284728f69216a8c8c7a9788aa387facbb5fcd1a7ca9191563bc8",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/branding/Pink.style",
+      "path": "runtime/server/rust-server/branding/Pink.style",
+      "sha256": "5952a13f5205451bd038bc12affefb893125ca5b0c0491c22a8c87fed02b676b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/build.rs",
+      "path": "runtime/server/rust-server/build.rs",
+      "sha256": "1918642987f63cac12e48b4715157935aebf76f7362af870e6e7ed1c6b4eccda",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/nl_parser/Cargo.toml",
+      "path": "runtime/server/rust-server/nl_parser/Cargo.toml",
+      "sha256": "8477861d09e9561c6cb47818fe1ffb22e3ad6c6148e54ff74d5785edddee229f",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/nl_parser/src/flatbuf.rs",
+      "path": "runtime/server/rust-server/nl_parser/src/flatbuf.rs",
+      "sha256": "c1c666384a7cb0cbf55d45b5017b58be73f596492420990de02d956162fcc37d",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/nl_parser/src/flatcc_builder/mod.rs",
+      "path": "runtime/server/rust-server/nl_parser/src/flatcc_builder/mod.rs",
+      "sha256": "615876b0cace31d6cba25fb7f1c2487402cd5e6d2a123d4c26729d6cf88937d8",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/nl_parser/src/lib.rs",
+      "path": "runtime/server/rust-server/nl_parser/src/lib.rs",
+      "sha256": "00366ad0b1c4ffa0305b428bc999cff67280e2af5049b630b4d517ab1c0de300",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/nl_parser/src/module.rs",
+      "path": "runtime/server/rust-server/nl_parser/src/module.rs",
+      "sha256": "8c7b588cef897549325f48457867089ad612be2b485cf092820c4af8c72c69fb",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/nl_parser/src/module_generated.rs",
+      "path": "runtime/server/rust-server/nl_parser/src/module_generated.rs",
+      "sha256": "a651b8ffb6401ec3308dcfd1d337ee8686e2f29ccd148a40e71948b979a8cd6b",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/nl_parser/src/pipeline.rs",
+      "path": "runtime/server/rust-server/nl_parser/src/pipeline.rs",
+      "sha256": "812d2ec550348ef45cc2913b4d3a6151e819ed5f2ea082f8bf2a2245d7db7092",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/nl_parser/src/skin_data.rs",
+      "path": "runtime/server/rust-server/nl_parser/src/skin_data.rs",
+      "sha256": "40f40f286f8736f831c0a60a4870a9f4078fc80ef75c5559b5399d715c021c8f",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/client_msg.rs",
+      "path": "runtime/server/rust-server/src/client_msg.rs",
+      "sha256": "93a5e77d3d4af0cffe2b33e34a05c308772b8313a842c7c208183bcfaacf0870",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/config.rs",
+      "path": "runtime/server/rust-server/src/config.rs",
+      "sha256": "87ab0d68b26e3298338120e81fbcd030443e06feb37bbb346e9e9b407fff6fc3",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/data.rs",
+      "path": "runtime/server/rust-server/src/data.rs",
+      "sha256": "14b5c0f87026b2d120ca4b6d810efd044b0713b6739a608bc3d5cd62508846c4",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/embedded_lua.rs",
+      "path": "runtime/server/rust-server/src/embedded_lua.rs",
+      "sha256": "a91255c2566628ead2b8e1057fc115210a7c6b6c19ec331d5840a10f23842db9",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/error.rs",
+      "path": "runtime/server/rust-server/src/error.rs",
+      "sha256": "334d39cec3ab2ee4b765999386d9c116329a1e009fb7c8da0b68562ba508e97e",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/http.rs",
+      "path": "runtime/server/rust-server/src/http.rs",
+      "sha256": "53f7baa470dde122a02937a768cb4c4c6c6bcc9c9cd17416b5723b49dc367a44",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/launcher_shutdown.rs",
+      "path": "runtime/server/rust-server/src/launcher_shutdown.rs",
+      "sha256": "e2349b2e095ebad7c782831051e0b1bc820c840f214881eb192238c37c0d2bfc",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/main.rs",
+      "path": "runtime/server/rust-server/src/main.rs",
+      "sha256": "eaae3640519905e4da638060b6967ebdbb60efe076c30ae2e2009f81b11b3514",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/models.rs",
+      "path": "runtime/server/rust-server/src/models.rs",
+      "sha256": "3e513d2b3813b47a90c2e45b98149a50d7f8a0d56eeae20a5d067b908441720f",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/module_builder.rs",
+      "path": "runtime/server/rust-server/src/module_builder.rs",
+      "sha256": "01f95dae07badd98742766ca500c41a9c6317db32812d7b3fa4ca7a3334cc2e9",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/response.rs",
+      "path": "runtime/server/rust-server/src/response.rs",
+      "sha256": "7218950bfb4db28cf0d654ab7a1c11c3616fb807e4988490bb18c931ca804417",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/storage/default_style.rs",
+      "path": "runtime/server/rust-server/src/storage/default_style.rs",
+      "sha256": "cf78301eb410a38bb8fd369b3a1039552d8e9cf941244f5576fd702536b18623",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/storage/files.rs",
+      "path": "runtime/server/rust-server/src/storage/files.rs",
+      "sha256": "2a8b542a675a6212c752198696b3dfa3f60730c58747f55c4e3286f152ba3779",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/storage/mod.rs",
+      "path": "runtime/server/rust-server/src/storage/mod.rs",
+      "sha256": "aa00d514b113f6215d29b721afecdc240ff36be3a690a42121cf563745970c06",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/storage/scan.rs",
+      "path": "runtime/server/rust-server/src/storage/scan.rs",
+      "sha256": "a883f19d8bd9b0b342b79a6410e827c14037e9c3c99410611724891f7c0395c5",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/storage/trash.rs",
+      "path": "runtime/server/rust-server/src/storage/trash.rs",
+      "sha256": "62069dbfdc2bc2d49545fac4528180c5895d574d58166ca2d5200c221a3c0ffb",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/storage/types.rs",
+      "path": "runtime/server/rust-server/src/storage/types.rs",
+      "sha256": "ca7f33af98fdb3911bb67b48b0519deb835824d83487152b626f89bbdac9167c",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/storage/util.rs",
+      "path": "runtime/server/rust-server/src/storage/util.rs",
+      "sha256": "48258983521a79aa62156a4bc37135ed4604f3647b49914ee55193a83dc563e9",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/tls.rs",
+      "path": "runtime/server/rust-server/src/tls.rs",
+      "sha256": "db58550959a4d358849e40393042c35ad33b5d4dbe480d33fba961852f1f9c69",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/utils.rs",
+      "path": "runtime/server/rust-server/src/utils.rs",
+      "sha256": "140dbc1a762493b15bc408396687241a36a55d1ed83c6fe3130ebf166e4e51a8",
+      "disposition": "imported"
+    },
+    {
+      "source": "FemboyLose/server/rust-server/src/ws.rs",
+      "path": "runtime/server/rust-server/src/ws.rs",
+      "sha256": "fd2862b32c36c0c53d150415bd252debc643ce298fe3d7235d6802c245f167a4",
+      "disposition": "imported"
+    }
+  ]
+}

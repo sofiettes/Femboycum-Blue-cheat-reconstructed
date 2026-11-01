@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="FEM">
+  <rect width="256" height="256" rx="52" fill="#141018"/>
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="none" stroke="#f49ac2" stroke-width="6"/>
+  <g fill="#f49ac2">
+    <path d="M28 79h50v17H46v20h28v17H46v44H28z"/>
+    <path d="M92 79h50v17h-32v20h28v17h-28v27h32v17H92z"/>
+    <path d="M156 177V79h18l18 40 18-40h18v98h-17v-58l-12 28h-14l-12-28v58z"/>
+  </g>
+</svg>

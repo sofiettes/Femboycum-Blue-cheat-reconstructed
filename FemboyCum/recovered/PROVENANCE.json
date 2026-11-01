@@ -9,7 +9,7 @@
     "reference_is_build_dependency": false
   },
   "copy_policy": "Recovered subtree only: .hpp and authored *_tests.cpp copied with original source bytes preserved. No original image, asset, object, executable, saved pass output, third-party source, or unrelated application source copied into recovered/. Separately selected authored analysis tools are documented under tools/ and research-tools/.",
-  "license_status": "No license file or explicit license grant found in this recovery subtree. Authorship statements are evidence of provenance, not a license grant. No grant inferred. Public redistribution licensing remains unresolved.",
+  "license_status": "GPL-3.0-only for the independently authored models, under the repository owner publication instruction recorded on 2026-11-01. Does not cover original native code, extracted tables or proprietary binary inputs.",
   "evidence_limitations": [
     "Static selected instruction contracts and authored semantic fixtures do not establish original-runtime equivalence.",
     "Recovered schemas, calls, event eligibility, ownership, resets, Lua ABI and feature lifetimes remain partial; consult the original STATUS.md and findings.",
@@ -270,5 +270,11 @@
       "license_grant_inferred": false
     }
   ],
-  "publication_preparation": "Local candidate only; model source hashes retained. Private filesystem pointers removed. Rights review and a project license remain unresolved."
+  "publication_preparation": "Local candidate only; model source hashes retained. Private filesystem pointers removed. Rights review and a project license remain unresolved.",
+  "initial_preparation_license_status": "No license file or explicit license grant found in this recovery subtree. Authorship statements are evidence of provenance, not a license grant. No grant inferred. Public redistribution licensing remains unresolved.",
+  "publication_update": {
+    "date": "2026-11-01",
+    "project_license": "GPL-3.0-only",
+    "scope": "Authored semantic projections and fixtures only; source-file hashes unchanged."
+  }
 }

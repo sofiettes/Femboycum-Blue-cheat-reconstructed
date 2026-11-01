@@ -10,6 +10,6 @@ Source subset at `third_party/detours-candidate`, pinned to official v4.0.1 comm
 
 ## Project and unresolved components
 
-These third-party grants cover their respective sources. No root project licence or grant for the 33-file recovered-model subtree is inferred. The extracted proprietary exponent table, historical binaries/payloads and historical wrapper/launcher/service/assets are excluded. See [PROVENANCE.md](PROVENANCE.md) for the resulting build and release limitations.
+These third-party grants cover their respective sources. The repository owner has directed publication of project source and the 33 authored models under the root GPL-3.0 license; this grant is separate from the upstream third-party licenses. Historical wrapper/launcher/service source is included separately under ../runtime and ../launcher. The extracted proprietary exponent table, original core/helper binaries, private seed inputs, and undocumented snapshot assets remain excluded. See [PROVENANCE.md](PROVENANCE.md) for the resulting build and release limitations.
 
 MSVC, the Microsoft C++ runtime, Windows SDK, CMake and Python are external build/runtime prerequisites; their installations and binaries are not redistributed in this source candidate.
