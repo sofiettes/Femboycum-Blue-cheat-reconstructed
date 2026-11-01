@@ -33,9 +33,9 @@ These targets do not use the withheld table. They are the project's existing lib
 
 ```powershell
 cmake -S . -B build/independent -G "Visual Studio 18 2026" -A Win32 -DBUILD_TESTING=ON
-cmake --build build/independent --config Release --parallel 3 --target fc_bit_writer_tests fc_hook_transactions_tests fc_hook_publication_tests fc_voice_message_tests
+cmake --build build/independent --config Release --parallel 3 --target fc_bit_writer_tests fc_hook_transactions_tests fc_hook_publication_tests fc_voice_message_tests fc_voice_call_tests
 cmake --build build/independent --config Release --parallel 3 --target recovered_api_overloads_tests recovered_bruteforce_state_tests recovered_desync_math_tests recovered_hidden_overrides_tests recovered_inverter_decision_tests recovered_inverter_request_tests recovered_localization_key_tests recovered_rotation_math_tests recovered_turn16_quantization_tests recovered_button_pulse_tests recovered_choice_state_tests recovered_property_lookup_tests recovered_sequence_cache_builder_tests recovered_sequence_selector_tests recovered_text_setting_tests recovered_vector_values_tests
-ctest --test-dir build/independent -C Release --output-on-failure -R '^(research\.(bit_writer|hook_transactions|hook_publication|voice_message)|recovered_.*)$'
+ctest --test-dir build/independent -C Release --output-on-failure -R '^(research\.(bit_writer|hook_transactions|hook_publication|voice_message|voice_call)|recovered_.*)$'
 python tools/check_source_boundary.py --build build/independent
 ```
 
