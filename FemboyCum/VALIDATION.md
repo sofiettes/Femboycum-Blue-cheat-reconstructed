@@ -136,3 +136,17 @@ authored/candidate execution tests, not execution of the original protected core
 or game engine. They do not establish native malformed-callback outcomes,
 historical runtime-version identity, live game transport, or complete ragebot/
 anti-aim behavior. The public full Core/DLL dependency gap remains unchanged.
+
+## Shot feedback collection, 2026-11-01
+
+`fc_shot_feedback` built independently of Core with MSVC x86 `/W4 /WX
+/fp:strict`. CTest `research.shot_feedback` passed **340 authored checks** for
+the selected collector's event gates, four 24-byte record layouts, eight explicit
+unsupported environment paths, exact read/write order, partial-record retention,
+signed-byte/NUL string hashing and callback/append failures.
+
+The collector and selected pending-shot consumer were separately corroborated
+with installed IDA Pro 9.4 against 1,606 instruction rows from the pinned core.
+These fixtures use authored event/engine/storage effects; they do not execute
+original modules or establish resolver, shot-result classifier, native allocator,
+full x87 or gameplay compatibility. See [the collector scope](research-tools/SHOT_FEEDBACK_RECONSTRUCTION.md).

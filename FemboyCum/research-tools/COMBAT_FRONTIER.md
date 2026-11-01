@@ -8,8 +8,8 @@ separate from reconstructing those full gameplay features.
 This map records selected native relationships in the exact core with SHA-256
 `682ce73b371349f87da6fd9365f8550e240dcdb97951e80445e70286275ad96e`,
 mapped at `0x412A0000`. These are core virtual addresses, not portable exports.
-Installed IDA Pro 9.4 corroborated 302 selected core rows and 186 client-profile
-rows for the command/hook map. A separate shot collector/consumer checkpoint
+Installed IDA Pro 9.4 corroborated 516 selected core rows at 509 unique addresses
+and 186 client-profile rows for the command/hook map. A separate shot collector/consumer checkpoint
 corroborated 1,606 rows. No original core or game code was executed.
 A separate aim/fire and pending-shot producer pass corroborated 1,230 rows
 across 25 bounded slices.
@@ -53,7 +53,7 @@ under investigation.
 
 The aim/fire owner invokes a candidate builder at `0x41493C80`, then a selector
 at `0x41477AF0` over observed `0x170`-byte records. Selected paths share pending
-shot producer `0x414BA1E0`. Candidate evaluation at `0x4149B660` and worker
+shot producer `0x414BA1E0`. Candidate construction at `0x4149B660` and worker
 dispatch at `0x41494D80` are the next targeting frontiers; their fields are not
 yet labelled as damage, hitchance, or completed target-ranking logic.
 
@@ -75,7 +75,8 @@ opponent-resolver update. Local anti-bruteforce hurt tails are a separate path.
 The producer independently writes the matching target index at `+0x18` and
 weapon hashes at `+0x9C`/`+0xA0`, establishing this producer/consumer join.
 
-The next implementation work follows these concrete entrypoints: collector
-gates/field order, pending-shot production and consumption, result classification,
+The independently buildable [collector](SHOT_FEEDBACK_RECONSTRUCTION.md) now
+preserves those gates and field writes through explicit adapters. The next
+implementation work follows pending-shot production and consumption, result classification,
 target generation/selection, and the full anti-aim owner. Existing callback and
 transport tests do not establish completion of any combat feature.
