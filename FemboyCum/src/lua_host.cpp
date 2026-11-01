@@ -84,6 +84,11 @@ void LuaJitCandidateHost::bind(Core& core) {
     core_ = &core;
 }
 
+void LuaJitCandidateHost::bind_voice_calls(LuaVoiceCallBackend& backend) {
+    if (lua_) throw std::logic_error("cannot rebind voice calls on an active Lua host");
+    voice_backend_ = &backend;
+}
+
 void LuaJitCandidateHost::initialize() {
     if (!core_) throw std::logic_error("Lua host has no core binding");
     if (lua_) throw std::logic_error("Lua host already initialized");
@@ -117,7 +122,7 @@ int LuaJitCandidateHost::initialize_trampoline(lua_State* state) noexcept {
     lua_setfield(state, -2, "set_text");
     lua_setglobal(state, "fc_research");
     install_bit_writer_candidate(state);
-    install_event_candidate(state);
+    install_event_candidate(state, host->voice_backend_);
     return 0;
 }
 

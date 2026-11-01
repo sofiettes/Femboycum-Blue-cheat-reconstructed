@@ -43,7 +43,26 @@ Model fixtures can be inspected and built locally, but their public redistributi
 
 ## Optional source-built candidates
 
-`-DFC_ENABLE_LUAJIT_CANDIDATE=ON` enables the pinned LuaJIT source runtime and owned scripting adapter. Its Core dependency means the complete lane is also blocked by the withheld table. Its source is included for transparent development; it is not an identified exact historical runtime.
+`-DFC_ENABLE_LUAJIT_CANDIDATE=ON` enables the pinned source-built LuaJIT runtime.
+The complete host/DLL still depends on Core and remains blocked by the withheld
+table. The separate `fc_lua_components` target and its voice-call integration
+fixture do not depend on Core. This runtime is a candidate, not an identified
+exact historical runtime.
+
+From an initialized MSVC x86 developer environment (`cl`, `link`, `lib`, `mt`,
+`INCLUDE` and `LIB` configured), Ninja can build that fixture independently:
+
+```powershell
+cmake -S . -B build/lua-components -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DFC_ENABLE_LUAJIT_CANDIDATE=ON
+cmake --build build/lua-components --target fc_lua_voice_call_tests --parallel 3
+ctest --test-dir build/lua-components --output-on-failure -R '^experimental\.lua_voice_call$'
+```
+
+The Visual Studio generator route continues to initialize its x86 environment
+through `vcvarsall.bat`. Both routes verify pinned upstream hashes and compile a
+fresh build-directory copy; they do not accept an original/prebuilt Lua DLL as
+the runtime input. See [voice call scope](research-tools/VOICE_CALL_RECONSTRUCTION.md)
+for the explicit transport-backend requirement and candidate lifetime policy.
 
 `-DFC_ENABLE_DETOURS_CANDIDATE=ON` enables the pinned Detours source and authored local-function tests. These three tests can be built independently of Core:
 

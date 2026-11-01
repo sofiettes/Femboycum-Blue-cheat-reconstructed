@@ -37,10 +37,31 @@ is a separate baseline run, not a claim that both ran in one invocation.
 The component's normal-return sequence is supported by static inspection of the
 pinned October 22 raw core, installed IDA Pro 9.4 instruction checks, and the
 native unwind metadata. Its engine/Lua/transport adapters remain unimplemented.
-No native core was executed, and the optional Lua Event special route remains
-unsupported until those bindings are established. See
+No native core was executed. The subsequent candidate Lua connection is recorded
+below; the concrete native engine transport is still absent. See
 [voice call evidence and scope](research-tools/VOICE_CALL_RECONSTRUCTION.md).
 
 The source/input check continues to validate all 33 recovered-source hashes and
 225 pinned upstream hashes. The full Core/DLL build is still blocked by the
 withheld exponent table.
+
+## Independent Lua voice binding, 2026-11-01
+
+The optional Lua runtime was freshly compiled from its 209 checksum-pinned source
+files using MSVC x86 and Ninja. `fc_lua_components` and
+`fc_lua_voice_call_tests` built without compiling or linking Core. The standalone
+test passed **622 authored checks**, including an 80-budget Lua allocation-failure
+sweep, nested transport sessions, protected callback errors, MULTRET/GC retention,
+manual finalization, and cleanup on backend exceptions.
+
+The current `research.voice_call` target also passed after the transport interface
+split. The generic Event/owned-writer scratch smoke passed, and the complete-host
+source object compiled separately; no claim is made that the Core-dependent host
+linked or its full test suites ran.
+
+The binding now connects `events.voice_message:call(callback)` to the recovered
+call sequence when a `LuaVoiceCallBackend` is explicitly supplied. It still has no
+concrete game transport. Slot selection, the candidate metatable/lease, exception
+translation, and absent optional native error-handler configuration are documented
+as candidate conventions rather than exact historical ABI behavior. No original
+core or game code was executed by these checks.

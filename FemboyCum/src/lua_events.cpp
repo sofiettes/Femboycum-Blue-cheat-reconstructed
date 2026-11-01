@@ -1,4 +1,5 @@
 #include "fc/lua_events.hpp"
+#include "fc/lua_bit_writer_candidate.hpp"
 extern "C" {
 #include "lauxlib.h"
 }
@@ -6,16 +7,30 @@ extern "C" {
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <new>
+#include <type_traits>
 
 namespace fc {
 namespace {
 constexpr char metatable_name[] = "fc.candidate.Event";
 constexpr std::uint64_t max_entry = (std::uint64_t{1} << 53) - 1;
 char map_registry_key;
+char voice_backend_registry_key;
+constexpr char voice_context_metatable[] = "fc.candidate.VoiceCallContext";
+constexpr std::uint32_t voice_context_magic = 0x56433230u;
 struct Name { std::uint32_t hash; std::uint32_t length; };
 
-// Every Lua C frame in this file has only trivial locals. Allocation/error
-// nonlocal exits therefore do not skip C++ objects requiring destruction.
+struct VoiceLuaContext {
+    std::uint32_t magic{voice_context_magic};
+    ResearchBitWriter20* writer{};
+    std::uint32_t status{};
+    bool active{};
+    bool callback_completed{};
+};
+static_assert(std::is_trivially_destructible_v<VoiceLuaContext>);
+
+// Allocating Lua calls run before C++ owners exist or inside a protected Lua
+// boundary. A Lua nonlocal exit must never skip a live C++ owner.
 Name* event_name(lua_State* state) {
     auto* name = static_cast<Name*>(luaL_checkudata(state, 1, metatable_name));
     const auto bytes = lua_objlen(state, 1);
@@ -134,12 +149,119 @@ bool manual_skip(std::uint32_t hash) noexcept {
     return false;
 }
 
+int voice_callback_trampoline(lua_State* state) noexcept {
+    auto* context = static_cast<VoiceLuaContext*>(
+        luaL_checkudata(state, lua_upvalueindex(1), voice_context_metatable));
+    if (lua_objlen(state, lua_upvalueindex(1)) != sizeof(VoiceLuaContext) ||
+        context->magic != voice_context_magic || !context->active || !context->writer)
+        return luaL_error(state, "inactive candidate voice callback");
+    if (!lua_checkstack(state, 8))
+        return luaL_error(state, "candidate voice callback stack exhausted");
+    lua_pushvalue(state, lua_upvalueindex(2));
+    const int writer = lua_gettop(state); // A strong root through callback and GC.
+    if (!activate_borrowed_bit_writer_candidate(state, writer, *context->writer))
+        return luaL_error(state, "candidate voice writer is unavailable");
+    lua_pushvalue(state, lua_upvalueindex(3));
+    lua_pushvalue(state, writer);
+    context->status = static_cast<std::uint32_t>(lua_pcall(state, 1, LUA_MULTRET, 0));
+    context->callback_completed = true;
+    // Keep all callback returns (or its error object) until the send/result cleanup.
+    return lua_gettop(state) - writer;
+}
+
+class LuaVoiceEffects final : public VoiceCallEffects {
+public:
+    LuaVoiceEffects(lua_State* state, VoiceCallTransport& transport,
+                    VoiceLuaContext& context, int writer, int closure, int top) noexcept
+        : state_(state), transport_(transport), context_(context),
+          writer_(writer), closure_(closure), top_(top) {}
+    bool engine_present() override { return transport_.engine_present(); }
+    bool engine_ready() override { return transport_.engine_ready(); }
+    bool acquire_channel() override { return transport_.acquire_channel(); }
+    std::uint32_t invoke_callback(ResearchBitWriter20& writer) override {
+        context_.writer = &writer;
+        context_.active = true;
+        context_.callback_completed = false;
+        // The caller reserved stack capacity before constructing any C++ owners.
+        lua_pushvalue(state_, closure_);
+        const int status = lua_pcall(state_, 0, LUA_MULTRET, 0);
+        context_.active = false;
+        context_.writer = nullptr;
+        return status != 0 ? static_cast<std::uint32_t>(status) : context_.status;
+    }
+    void log_callback_error(std::uint32_t status) override {
+        transport_.log_callback_error(status);
+    }
+    void cleanup_callback_result() noexcept override {
+        // The native writer is stack-backed through message handling. End the
+        // candidate lease here, immediately before the controller's writer dies.
+        retire_borrowed_bit_writer_candidate(state_, writer_);
+        lua_settop(state_, top_);
+    }
+    void construct_message(const ResearchVoiceMessage20& value) noexcept override {
+        transport_.construct_message(value);
+    }
+    void send_message(bool reliable, bool voice) noexcept override {
+        transport_.send_message(reliable, voice);
+    }
+    void destroy_message() noexcept override { transport_.destroy_message(); }
+private:
+    lua_State* state_;
+    VoiceCallTransport& transport_;
+    VoiceLuaContext& context_;
+    int writer_;
+    int closure_;
+    int top_;
+};
+
+int voice_call(lua_State* state) {
+    const int original_top = lua_gettop(state);
+    lua_pushlightuserdata(state, &voice_backend_registry_key);
+    lua_rawget(state, LUA_REGISTRYINDEX);
+    auto* backend = static_cast<LuaVoiceCallBackend*>(lua_touserdata(state, -1));
+    lua_pop(state, 1);
+    if (!backend)
+        return luaL_error(state, "special native Event call path is not reconstructed without a voice backend");
+    if (!lua_checkstack(state, 16))
+        return luaL_error(state, "candidate voice call stack exhausted");
+
+    // Allocate all bridge userdata/closures before creating C++ session owners.
+    prepare_borrowed_bit_writer_candidate(state);
+    const int writer = lua_gettop(state);
+    void* context_storage = lua_newuserdata(state, sizeof(VoiceLuaContext));
+    auto* context = new (context_storage) VoiceLuaContext{};
+    luaL_getmetatable(state, voice_context_metatable);
+    lua_setmetatable(state, -2);
+    lua_pushvalue(state, writer);
+    if (original_top >= 2) lua_pushvalue(state, 2);
+    else lua_pushnil(state);
+    lua_pushcclosure(state, &voice_callback_trampoline, 3);
+    const int closure = lua_gettop(state);
+    const char* failure = nullptr;
+    {
+        try {
+            auto session = backend->create_session();
+            if (!session) failure = "candidate voice backend returned no session";
+            else {
+                LuaVoiceEffects effects{state, *session, *context, writer, closure, closure};
+                (void)invoke_voice_call(effects);
+            }
+        } catch (...) { failure = "candidate voice adapter failed"; }
+    }
+    context->active = false;
+    context->writer = nullptr;
+    retire_borrowed_bit_writer_candidate(state, writer);
+    lua_settop(state, original_top);
+    if (failure) return luaL_error(state, "%s", failure);
+    return 0;
+}
+
 int call(lua_State* state) {
     const auto* name = event_name(state);
     const int arguments = lua_gettop(state);
     if (manual_skip(name->hash)) return 0;
     if (name->hash == 0xdb78e17fu)
-        return luaL_error(state, "special native Event call path is not reconstructed");
+        return voice_call(state);
     const int vector = vector_for(state, name->hash, false);
     if (lua_isnil(state, vector)) return 0;
     const int count = callback_count(state, vector);
@@ -200,8 +322,14 @@ void method(lua_State* state, int map, const char* name, lua_CFunction function)
 }
 }
 
-void install_event_candidate(lua_State* state) noexcept {
+void install_event_candidate(lua_State* state, LuaVoiceCallBackend* voice_backend) noexcept {
     const int top = lua_gettop(state);
+    luaL_newmetatable(state, voice_context_metatable);
+    lua_pop(state, 1);
+    lua_pushlightuserdata(state, &voice_backend_registry_key);
+    if (voice_backend) lua_pushlightuserdata(state, voice_backend);
+    else lua_pushnil(state);
+    lua_rawset(state, LUA_REGISTRYINDEX);
     lua_newtable(state);
     const int map = lua_gettop(state);
     lua_pushnumber(state, 1);

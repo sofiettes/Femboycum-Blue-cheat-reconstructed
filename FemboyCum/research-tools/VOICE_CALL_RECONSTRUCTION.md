@@ -6,8 +6,9 @@ and VoiceData field projection. Engine queries, Lua invocation, logging,
 message construction and transport remain explicit adapter effects.
 
 This is an independently authored component, not a complete game adapter or
-replacement for the native core. The optional Lua Event binding still rejects
-the special route; this component is not yet connected to that binding.
+replacement for the native core. The optional Lua Event binding connects this
+sequence when an explicit `LuaVoiceCallBackend` is installed. Without that
+backend it retains the unsupported-route error; no game transport is invented.
 
 ## Evidence identity
 
@@ -72,15 +73,50 @@ a leak: callee behavior remains unresolved. EHFlags 1 is not a `noexcept` flag.
 The source component supports normal-return engine construction/send/destruction
 through `noexcept` effects. It does not invent a stronger engine unwind policy.
 Each active invocation needs its own adapter session state. Callback adapters
-must contain Lua nonlocal exits inside a protected boundary. They release
-setup references before returning, and each normal return transfers exactly
-one callback-result cleanup obligation. A setup exception before that transfer
-is the adapter's responsibility. A logging exception releases the result.
+must contain Lua nonlocal exits inside a protected boundary. They own their
+setup references and any call-frame roots retained through message handling.
+Each normal return transfers exactly one callback-result cleanup obligation.
+A setup exception before that transfer is the adapter's responsibility. A
+logging exception releases the result.
 
-The writer is borrowed only during the callback. Retained Lua userdata lifetime,
-the native userdata ABI, actual engine objects and transport bindings remain
-unimplemented. A future candidate lease policy must be identified as authored
-policy until original retained-userdata behavior has been established.
+The candidate writer lease remains active through logging and message handling,
+then retires during result cleanup immediately before the controller's stack
+writer dies. Original retained-userdata validity and the native userdata ABI
+remain unresolved; this expiry rule is authored policy, not recovered native
+retention behavior. Actual engine objects and transport bindings are still absent.
+
+## Candidate Lua connection
+
+`install_event_candidate(state, backend)` installs a non-owning backend factory;
+it must outlive the Lua state. Each voice call obtains a separate transport
+session, including nested calls. `LuaJitCandidateHost::bind_voice_calls()` exposes
+the same optional configuration before host initialization.
+
+The candidate convention is `events.voice_message:call(callback)`. It takes the
+first value after the Event receiver as the callable and ignores additional
+values. Native analysis establishes an incoming descriptor index and one writer
+argument; its exact correspondence to Lua slot 2 and excess-argument handling
+remain unproved. These are candidate conventions rather than native ABI claims.
+Lua-callable tables and non-callable values are passed to protected Lua invocation
+without a new function-type check. A protected error is logged and can still lead
+to the zero or partially filled message defined above. Registered Event callbacks
+are not traversed by this special route.
+
+Preparation allocates the writer wrapper, context userdata and closure before
+C++ session owners exist. While those owners are alive, allocating Lua work is
+inside protected calls. A strong outer stack root retains the wrapper across GC.
+All callback return values, including nil holes, remain rooted through message
+handling; an error object is retained on the same basis. Cleanup retires the
+borrow and removes those results. A retained internal trampoline checks its
+context's active state and cannot access an expired stack writer.
+
+The owned writer factory remains available. Borrowed wrappers use a separate
+candidate metatable and fresh/active/retired state. Manual `__gc` retires a lease
+without destroying its caller-owned writer. A retired lease cannot reactivate.
+The protected-call API/error-handler structure was checked with installed IDA;
+the pinned source-built LuaJIT remains a candidate, not an identified historical
+runtime. Native optional error-handler configuration and logging formatting are
+not reproduced by this bridge.
 
 ## Validation
 
@@ -90,3 +126,9 @@ statuses, logging continuation, zero/partial/asymmetric payloads, overflow from
 capacity clamp, false/false send flags, result ownership, and normal cleanup
 ordering. They execute authored effects only. They are not a native-runtime
 parity or in-game acceptance test.
+
+`fc_lua_voice_call_tests` additionally exercises the real source-built x86 LuaJIT
+candidate without linking Core: callable/non-callable values, normal/error/
+overflow paths, nested sessions, GC, manual finalization, MULTRET retention,
+backend exceptions, and an 80-budget allocation-failure sweep. These fixtures use
+authored transports and do not send game traffic.

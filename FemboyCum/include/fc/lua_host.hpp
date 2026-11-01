@@ -10,6 +10,7 @@ extern "C" {
 #include <vector>
 
 namespace fc {
+class LuaVoiceCallBackend;
 
 // Optional research adapter. Its fc_research Lua bridge is newly authored and
 // is not a recovered historical scripting API.
@@ -24,6 +25,9 @@ public:
 
     // Bind once before Core::initialize(). Core must outlive active host calls.
     void bind(Core& core);
+    // Optional non-owning voice transport factory. Bind before initialization;
+    // it must outlive this host and every state created by initialize().
+    void bind_voice_calls(LuaVoiceCallBackend& backend);
     void initialize() override;
     void event(const Event& event) override;
     void shutdown() noexcept override;
@@ -56,6 +60,7 @@ private:
     bool cancel(Token token) noexcept;
 
     Core* core_{};
+    LuaVoiceCallBackend* voice_backend_{};
     lua_State* lua_{};
     lua_Alloc original_allocator_{};
     void* original_allocator_userdata_{};
