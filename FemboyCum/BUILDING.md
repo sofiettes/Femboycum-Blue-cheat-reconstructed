@@ -43,6 +43,19 @@ Model fixtures can be inspected and built locally, but their public redistributi
 
 ## Optional source-built candidates
 
+On MSVC Win32, `fc_voice_transport_x86` is a separately buildable native ABI
+adapter that does not depend on Core or the excluded table:
+
+```powershell
+cmake --build build/independent --config Release --target fc_voice_transport_x86_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.voice_transport_x86$'
+```
+
+The fixture executes authored ABI thunks only. Applications must explicitly
+supply valid matching engine/message/logger bindings and a per-call session;
+the target does not discover or attach to a game. See
+[the selected transport evidence](research-tools/NATIVE_VOICE_TRANSPORT.md).
+
 `-DFC_ENABLE_LUAJIT_CANDIDATE=ON` enables the pinned source-built LuaJIT runtime.
 The complete host/DLL still depends on Core and remains blocked by the withheld
 table. The separate `fc_lua_components` target and its voice-call integration

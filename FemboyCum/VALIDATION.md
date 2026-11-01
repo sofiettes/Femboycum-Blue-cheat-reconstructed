@@ -65,3 +65,42 @@ concrete game transport. Slot selection, the candidate metatable/lease, exceptio
 translation, and absent optional native error-handler configuration are documented
 as candidate conventions rather than exact historical ABI behavior. No original
 core or game code was executed by these checks.
+
+## Private-input host validation, 2026-11-01
+
+A separate x86 Release build now links Core, the candidate Lua host and the
+experimental DLL using a private exponent-table include kept outside this
+repository. Its numeric words were read statically from the installed
+`vstdlib.dll` whose SHA-256 is
+`25af287294687ca41eb276732bb01dade88d15daccb2e8658b00775ce989538f`,
+the exact module fingerprint already pinned by the RNG research. The PE section
+mapping and documented 1,472-byte interval were checked before generating the
+private include. The archived include's original textual hash is not claimed.
+
+All **9 selected CTests passed**: six foundation suites and the Lua host, Event,
+and owned-writer suites. After adding host-level voice configuration/lifetime
+coverage, `experimental.lua_host` passed **174 authored checks**, including its
+existing allocation/cleanup sweep. The new checks exercise backend installation,
+active-state rebinding rejection, protected callback errors with continued send,
+early-gate session cleanup, writer expiry, and host restart.
+
+These tests execute authored components and the freshly source-built LuaJIT
+candidate. They do not load the original core or game modules. This is explicitly
+private-input integration validation: the public full Core/DLL build still lacks
+the excluded table, and no standalone public build or game acceptance is implied.
+
+## Native x86 transport, 2026-11-01
+
+`fc_voice_transport_x86` and its fixture built independently of Core with MSVC
+x86 `/W4 /WX`. CTest `research.voice_transport_x86` passed **107 authored ABI
+checks**. The fixture verifies ECX receivers, AL-only readiness, callee RET 12
+stack balance, boolean low-byte argument order, aligned/zeroed 128-byte caller
+capacity, field projection with preserved constructor bytes, nested sessions,
+ignored send returns, and result cleanup if the authored logger throws.
+
+Static analysis with installed IDA Pro 9.4 separately matched 144 selected core
+instructions and 214 engine instructions against Capstone. The exact engine
+fingerprint, RVAs and calling-convention evidence are recorded in
+[the transport scope](research-tools/NATIVE_VOICE_TRANSPORT.md). No game engine
+code was executed by the fixture. Matching live bindings, a game integration
+test, and the full native reconstruction remain outstanding.

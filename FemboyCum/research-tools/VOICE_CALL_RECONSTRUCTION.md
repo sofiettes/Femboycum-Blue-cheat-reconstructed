@@ -83,7 +83,9 @@ The candidate writer lease remains active through logging and message handling,
 then retires during result cleanup immediately before the controller's stack
 writer dies. Original retained-userdata validity and the native userdata ABI
 remain unresolved; this expiry rule is authored policy, not recovered native
-retention behavior. Actual engine objects and transport bindings are still absent.
+retention behavior. The separately built [x86 transport](NATIVE_VOICE_TRANSPORT.md)
+now expresses concrete engine effects for explicitly supplied bindings; live
+engine discovery and original userdata retention remain unresolved.
 
 ## Candidate Lua connection
 
@@ -132,3 +134,8 @@ candidate without linking Core: callable/non-callable values, normal/error/
 overflow paths, nested sessions, GC, manual finalization, MULTRET retention,
 backend exceptions, and an 80-budget allocation-failure sweep. These fixtures use
 authored transports and do not send game traffic.
+
+The `fc_voice_transport_x86` target supplies the selected Microsoft x86 engine ABI
+without changing this controller or its default Lua backend. Its static engine
+evidence, message storage distinction, authored ABI tests, and binding requirements
+are documented [separately](NATIVE_VOICE_TRANSPORT.md).

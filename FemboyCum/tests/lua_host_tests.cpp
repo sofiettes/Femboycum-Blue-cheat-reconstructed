@@ -1,8 +1,10 @@
 #include "fc/lua_host.hpp"
+#include "fc/lua_events.hpp"
 #include "fc/mock.hpp"
 
 #include <cstdint>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <string>
 
@@ -19,6 +21,33 @@ template<class Function> void rejects(Function function, const char* message) {
     try { function(); } catch (const std::exception&) { rejected = true; }
     require(rejected, message);
 }
+
+// This fixture verifies host configuration/lifetime, not a game engine ABI.
+struct VoiceBackend final : fc::LuaVoiceCallBackend {
+    bool present{true};
+    unsigned sessions{}, released{}, logs{}, sent{}, destroyed{};
+    std::uint32_t last_status{};
+    fc::ResearchVoiceMessage20 last_message{};
+    struct Session final : fc::VoiceCallTransport {
+        VoiceBackend& owner;
+        explicit Session(VoiceBackend& value) : owner(value) { ++owner.sessions; }
+        ~Session() override { ++owner.released; }
+        bool engine_present() override { return owner.present; }
+        bool engine_ready() override { return true; }
+        bool acquire_channel() override { return true; }
+        void log_callback_error(std::uint32_t status) override {
+            ++owner.logs; owner.last_status = status;
+        }
+        void construct_message(const fc::ResearchVoiceMessage20& value) noexcept override {
+            owner.last_message = value;
+        }
+        void send_message(bool, bool) noexcept override { ++owner.sent; }
+        void destroy_message() noexcept override { ++owner.destroyed; }
+    };
+    std::unique_ptr<fc::VoiceCallTransport> create_session() override {
+        return std::make_unique<Session>(*this);
+    }
+};
 } // namespace
 
 int main() {
@@ -169,6 +198,54 @@ int main() {
         core.shutdown();
         require(scripts.callback_count() == 0 && engine.resets == 2,
                 "second shutdown releases callbacks");
+
+        VoiceBackend voice_backend;
+        fc::MockEngine voice_engine;
+        fc::LuaJitCandidateHost voice_scripts;
+        fc::RecordingRenderer voice_renderer;
+        fc::Core voice_core(voice_engine, voice_scripts, voice_renderer);
+        voice_scripts.bind(voice_core);
+        voice_scripts.bind_voice_calls(voice_backend);
+        voice_core.initialize();
+        rejects([&] { voice_scripts.bind_voice_calls(voice_backend); },
+                "active host rejects voice backend rebinding");
+        voice_scripts.load_research_script(R"lua(
+            events.voice_message:call(function(writer)
+                retained_voice_writer = writer
+                writer:write_bits(0x12345678, 32)
+            end)
+            assert(not pcall(function() retained_voice_writer:write_bits(1, 1) end))
+        )lua");
+        require(voice_backend.sent == 1 && voice_backend.destroyed == 1 &&
+                voice_backend.last_message.section_number == 0x12345678u,
+                "host installs the configured voice backend and retires its writer");
+        voice_scripts.load_research_script(R"lua(
+            events.voice_message:call(function(writer)
+                writer:write_bits(9, 32)
+                error("host voice callback error")
+            end)
+        )lua");
+        require(voice_backend.logs == 1 && voice_backend.last_status >= 2 &&
+                voice_backend.sent == 2 && voice_backend.last_message.section_number == 9,
+                "host protects and logs a callback error while preserving the send");
+        voice_backend.present = false;
+        voice_scripts.load_research_script(
+            "events.voice_message:call(function() error('gate must skip callback') end)");
+        require(voice_backend.logs == 1 && voice_backend.sent == 2 &&
+                voice_backend.sessions == 3 && voice_backend.released == 3,
+                "host early gate releases its session without running the callback");
+        voice_core.shutdown();
+        voice_backend.present = true;
+        voice_core.initialize();
+        voice_scripts.load_research_script(R"lua(
+            assert(retained_voice_writer == nil)
+            events.voice_message:call(function(writer) writer:write_bits(7, 32) end)
+        )lua");
+        require(voice_backend.sent == 3 && voice_backend.destroyed == 3 &&
+                voice_backend.last_message.section_number == 7 &&
+                voice_backend.sessions == 4 && voice_backend.released == 4,
+                "host restart retains the backend configuration with a fresh Lua state");
+        voice_core.shutdown();
 
         fc::MockEngine fault_engine;
         fc::LuaJitCandidateHost fault_scripts;
