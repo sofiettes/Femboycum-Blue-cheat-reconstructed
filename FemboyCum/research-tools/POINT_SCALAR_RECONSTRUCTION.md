@@ -3,7 +3,8 @@
 Four independently buildable components now implement the supported ordinary
 calculations feeding point-result float `+3C`. They share an opaque `0xD8`-byte
 calculation context and use explicit effects for engine, surface and math calls.
-The complete point calculator and live gameplay integration remain unfinished.
+The [ordinary point calculator](POINT_CALCULATION.md) now calls these components
+in a connected fixture; live gameplay integration remains unfinished.
 
 | Library | Native body | Authored CTest checks |
 | --- | --- | ---: |
@@ -78,7 +79,7 @@ remain outside the supported projections.
 
 The [trace/ray controllers, transforms and supplied x86 trace binding](RAY_TRACE_TRANSFORMS.md)
 now have source. Live surfaces, convars, properties, entity/filter bindings and
-interface acquisition still need integration. The larger point calculator also
-needs its sampling setup and remaining dependencies. These fixtures execute
+interface acquisition still need integration. The ordinary point calculator and
+sample setup have source with explicit native dependencies. These fixtures execute
 authored code only and do not replace the playable release's original core or
 establish a complete ragebot, resolver or anti-aim system.

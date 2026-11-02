@@ -1,5 +1,42 @@
 # Prepared-copy validation
 
+## Ordinary point calculator and helper integration, 2026-11-02
+
+Three more independent MSVC 19.51.36260 x86 targets build with Ninja Release,
+Windows SDK 10.0.26100.0 and `/W4 /WX /fp:strict /arch:SSE2`:
+
+| Suite | Authored checks |
+| --- | ---: |
+| `research.point_calculator` | 2,437 |
+| `research.point_calculation_gates` | 1,789 |
+| `research.point_scale` | 75 |
+| Total | 4,301 |
+
+The complete selected point/ray/trace regression run also passes **15/15
+CTests**, with 24,868 authored assertions in that invocation. This includes
+the existing scalar/loss/gate/exit pipeline and sample-bank suites.
+
+The calculator covers both ordinary option paths, signed metadata bounds, exact
+incoming scratch overlays, real geometry, scalar/transform snapshots, 128-sample
+masks, remaining-range optimization, extra poses and the final policy/counter
+tail. Tests include zero/NaN and signed-overflow paths, exceptions at each
+acquisition stage, retained output prefixes, pre-existing mask bits and
+nonvertical SIMD basis fixtures. The connected run delegates to the real gates,
+scale getter, pose counter, scalar, transform, geometry and final policy.
+
+Independent review corrected one second-normalization SSE operand order before
+the final run. The gate fixture also preserves the overlapping selector-byte
+cell in the profile bank. Remaining reviews found no actionable mismatch.
+Installed IDA evidence covers the selected 880-row calculator, complete 66/25
+gate bodies and 64-row initialized scale body with narrowed caller returns.
+
+These are authored executions with explicit native input/math/trace providers.
+Original core/game instructions were not executed. Native acquisition, the
+enclosing worker/target selector/firing commands, complete resolver/anti-aim,
+native faults/unwind and full FP status remain open. The public full Core/DLL
+still lacks the excluded exponent table. See
+[the point calculation contracts](research-tools/POINT_CALCULATION.md).
+
 ## Point samples, pose counting and final adjustment, 2026-11-02
 
 Three additional independent targets build with MSVC 19.51.36260 x86, Ninja

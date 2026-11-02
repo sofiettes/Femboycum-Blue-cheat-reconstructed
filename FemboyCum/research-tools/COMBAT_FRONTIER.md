@@ -31,7 +31,7 @@ flowchart TD
     F --> V[41365CF0 pending-drop veto]
     E --> Q[41493C80 candidate builder]
     Q --> R[414A5530 per-candidate worker]
-    R --> S[4149C740 point calculation frontier]
+    R --> S[4149C740 ordinary point calculator]
     S --> T[4149E790 result reducer]
     H[4157105E event listener call] --> I[414B6A00 feedback collector]
     I --> J[24-byte tagged event queue]
@@ -82,20 +82,20 @@ shot producer `0x414BA1E0`. The [geometry prefix](CANDIDATE_GEOMETRY.md) and
 [point-result reducer](CANDIDATE_RESULT.md) now have tested source projections.
 The reducer writes the incumbent consumed by the later selector; it does not
 calculate the point result itself. Remaining candidate history/flags, worker
-dispatch and point calculation `0x4149C740` are targeting frontiers. Unproved
+dispatch, target selection and firing commands are targeting frontiers. Unproved
 fields are not labelled as damage or hitchance.
 
-The next [point-calculation checkpoint](POINT_CALCULATION.md) pins 1,036 rows,
-including an 880-instruction ordinary calculator flow. It traces reducer inputs
-to scalar/trace stages and a 128-index sample mask. That calculator remains
-unimplemented as a whole; its external calculations and native approximate
-reciprocal operations cannot be replaced by constant or guessed results.
+The [point-calculation implementation](POINT_CALCULATION.md) covers the complete
+supported 880-instruction ordinary calculator flow, both option paths, literal
+SIMD basis and 128-index sample mask. Its connected fixture calls actual
+reconstructed gate, scale, pose, scalar, transform, geometry and policy bodies.
+Live property/cache/math/filter inputs remain explicit dependencies.
 
 The connected [scalar, loss, gate and exit controllers](POINT_SCALAR_RECONSTRUCTION.md)
 now have source implementations and a shared-context integration fixture. The
 ordinary calculations include retained-range attenuation, material/thickness
 loss and the inline alternate actor-center path. Actual trace/property/math
-backends and the remaining point-calculator/sampling pipeline are still open.
+backends and native targeting/firing integration are still open.
 
 The [new ray, trace and damage-transform checkpoint](RAY_TRACE_TRANSFORMS.md)
 adds full ordinary box/capsule geometry, entity clipping, team/armor math and a
@@ -105,8 +105,9 @@ engine; live acquisition and gameplay acceptance remain unverified.
 The [sample-bank, pose-count and final-adjustment components](POINT_SAMPLES_AND_POSES.md)
 now have tested ordinary implementations. These add the 256-row initializer,
 two 128-pair writer loops, real multi-pose intersection counting and direct or
-32-sample final qualification. Main-calculator integration, resolver pose
-construction and the enclosing targeting/firing owner remain unfinished.
+32-sample final qualification. The ordinary main calculator is now connected in
+authored fixtures; live integration, resolver pose construction and the enclosing
+targeting/firing owner remain unfinished.
 
 ## Shot feedback path
 

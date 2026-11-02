@@ -38,6 +38,7 @@ cmake --build build/independent --config Release --parallel 3 --target recovered
 cmake --build build/independent --config Release --parallel 3 --target fc_point_scalar_tests fc_point_scalar_loss_tests fc_point_scalar_target_gate_tests fc_point_scalar_exit_tests fc_point_scalar_pipeline_tests
 cmake --build build/independent --config Release --parallel 3 --target fc_scalar_trace_tests fc_point_ray_test_tests fc_point_scalar_transform_tests fc_scalar_trace_x86_tests
 cmake --build build/independent --config Release --parallel 3 --target fc_point_pose_count_tests fc_point_sample_bank_tests fc_point_policy_adjust_tests
+cmake --build build/independent --config Release --parallel 3 --target fc_point_calculator_tests fc_point_calculation_gates_tests fc_point_scale_tests
 ctest --test-dir build/independent -C Release --output-on-failure -R '^(research\.(bit_writer|hook_transactions|hook_publication|voice_message|voice_call|shot_feedback|antiaim_veto|antiaim_prepare|antiaim_nested_prepare|candidate_geometry|candidate_result|shot_result_geometry|shot_pair_selection)|recovered_.*)$'
 python tools/check_source_boundary.py --build build/independent
 ```
@@ -53,6 +54,10 @@ The native adapter target requires MSVC Win32. See
 The pose-count, sample-bank and policy-adjustment suites run with
 `ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(point_pose_count|point_sample_bank|point_policy_adjust)$'`.
 See [their native dependency contracts](research-tools/POINT_SAMPLES_AND_POSES.md).
+The ordinary point-calculator, angular/secondary gates and scale suites run with
+`ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(point_calculator|point_calculation_gates|point_scale)$'`.
+The calculator fixture links the real recovered helper controllers. See
+[its supported scope and incoming-scratch contract](research-tools/POINT_CALCULATION.md).
 
 Model fixtures can be inspected and built locally, but their public redistribution grant is unresolved. Passing these selected tests does not constitute a successful full DLL build or historical compatibility test.
 

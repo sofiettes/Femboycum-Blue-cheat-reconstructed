@@ -1,98 +1,118 @@
 # Point calculation before candidate reduction
 
-The worker calls `0x4149C740` for each `0x50`-byte point result before checking
-byte `+20` and invoking the implemented [result reducer](CANDIDATE_RESULT.md).
-The calculator is mapped but has no complete reconstructed implementation yet.
-Its connected scalar, ray/trace and transform components have tested ordinary
-implementations. The [sample-bank and pose-count components](POINT_SAMPLES_AND_POSES.md)
-also have source; live acquisition and calculator integration remain work.
+The supported ordinary body of `0x4149C740` now has a source implementation in
+`point_calculator.cpp`. It includes both option paths, source metadata selection,
+real ray geometry, scalar-context setup, the inline SIMD basis, all eleven sample
+groups, the 128-bit acceptance mask and the final policy/counter tail. The worker
+checks point byte `+20` before invoking the [result reducer](CANDIDATE_RESULT.md).
 
-Installed IDA Pro 9.4 corroborated **1,036 rows across 12 slices** from the pinned
-October 22 core. The selected ordinary calculator flow has 880 unique,
-nonoverlapping instructions, includes both jump tables and reaches RET 12 at
-`0x4149DA04`. This coverage assumes initialized TLS/caches, valid pointer paths,
-candidate index below 65 and profile index below 16. Opaque alternatives,
-initialization, terminal bounds handling and native unwind remain outside it.
-No original core or game instructions were executed.
+Installed IDA Pro 9.4 corroborated 1,036 rows across 12 slices, including the
+complete selected 880-instruction ordinary calculator flow. Its supported scope
+requires initialized TLS/caches, valid defined input objects, candidate index
+below 65 and profile index below 16. Native initializer, opaque, fault, terminal
+and unwind paths remain explicit unsupported boundaries. No original core or
+game instructions were executed.
 
-## Proven producer-to-reducer fields
+The x86 suite passes 2,437 authored checks. Its connected fixture calls the real
+reconstructed angular/secondary gates, scale getter, pose counter, ray geometry,
+scalar, transform and final policy. It supplies authored property, trace, math,
+filter and cache inputs. This establishes controller integration under those
+inputs; native input acquisition and live gameplay remain unfinished.
 
-| Point field | Producer in the calculator |
+## Point fields produced
+
+| Point field | Producer |
 | --- | --- |
-| DWORD `+2C` | Result of recovered pose-count helper `0x414B27A0` |
-| Byte `+25` | Signed comparison of that result against candidate mode `+D8` |
-| Float `+38` | Selected source entry's float `+30`, after trace/geometry selection |
-| Float `+3C` | Primary scalar `0x4136DF20`, with conditional `0x41371CA0` adjustment |
-| DWORD `+30` | Integer calculation from float `+3C` and candidate DWORD `+50` |
+| DWORD `+2C` | Pose-count helper `0x414B27A0` |
+| Byte `+25` | Signed comparison of that count against candidate `+D8` |
+| Float `+38` | Selected source row's float `+30`, after geometry selection |
+| Float `+3C` | Scalar `0x4136DF20`, with conditional `0x41371CA0` adjustment |
+| DWORD `+30` | Wrapped integer numerator and signed division using `+3C` and candidate `+50` |
 | Byte `+23` | Integer `+30 < 2`, or equality to 2 with secondary gate accepted |
-| Float `+34` | Accepted sample count multiplied by exactly `0.78125f` |
-| Bytes `+40..+4F` | 128-index accepted-sample bit mask |
-| Byte `+20` | Final eligibility publication consumed by the worker |
+| Float `+34` | Accepted sample count multiplied by `0.78125f`, or the bypass value 100 |
+| Bytes `+40..+4F` | 128-index accepted-sample mask |
+| Byte `+20` | Eligibility publication consumed by the worker |
 
-These are dataflow definitions. Damage, safe-point and hitchance meanings need
-their external calculations and inputs proved before becoming source field names.
+These names describe dataflow. Broader gameplay field names still need the
+enclosing target/command logic. The initial angular gate returns without
+clearing existing eligibility. The calculator also preserves existing mask and
+counter bytes until an actual write; fresh-point initialization belongs to its
+caller.
 
-The initial angular gate can return without clearing existing eligibility.
-Fresh-result initialization therefore belongs to the constructor/caller; a
-reconstruction must preserve that ownership rather than insert an early reset.
-The ray direction also uses its own native order:
-`1 / (sqrt((dz*dz + dx*dx) + dy*dy) + 2^-23)`. Reusing the candidate-center
-normalization would change this calculation.
+## Metadata, ray and scalar stages
 
-Trace/geometry helper `0x414F62C0` can replace point fields `+18/+1C` and supplies
-the endpoint. The scalar stage rejects unordered or below-threshold results,
-accepts equality, and narrows ST0 to binary32. Its later CVTTSS2SI, wrapped
-numerator and signed division feed integer `+30`; nonpositive converted values
-select INT_MAX. Those details are mapped, and the connected ordinary scalar
-calculation has a tested implementation.
+Metadata traversal retains the native signed bounds and relative offsets.
+Selected failed bounds substitute null tokens; consuming an undefined token
+raises unsupported at that read, preserving earlier writes. Geometry can replace
+point `+18/+1C`, which triggers the corresponding source-row lookup.
 
-## Sampling and remaining dependencies
+The initial direction uses `1 / (sqrt((dz*dz + dx*dx) + dy*dy) + 2^-23)`.
+The second normalization keeps its separate operand order, including the
+reciprocal-times-Z multiplication. Ray construction and swept flags retain
+ordered comparison semantics. The actual
+[box/capsule implementation](RAY_TRACE_TRANSFORMS.md) supplies the selected
+fraction and endpoint.
 
-Both observed worker callers request the sampling path. It can publish 100
-and an all-ones mask when a selected global float compares zero, including the
-native unordered equality branch. Otherwise, descriptors select ranges of
-precomputed float pairs. Primary and additional-pose trace calls accept sample
-indices, and a remaining-range optimization can mark later indices without
-individual calls. The resulting percentage is compared against the candidate's
-integer threshold before eligibility is published.
+The scalar context has explicit incoming scratch. Native gaps `+1D..+1F`,
+`+68..+6F` and `+80..+87` retain their input bytes; only the observed writes are
+overlaid. The target option stores one byte equal to 1, retaining its upper
+three bytes. The public API requires those seeds and has no inferred zero
+default.
 
-The general basis path uses RSQRTPS/RCPPS with refinements. Replacing these with
-ordinary sqrt/division has not been validated. Sample-bank initialization and
-pair generation now have source with explicit RNG/math inputs. Native trace
-inputs, pose data, early-exit arithmetic and terminal bounds behavior still
-need calculator integration.
+The accepted scalar must compare ordered and at least the saved minimum. Its
+CVTTSS2SI result selects a wrapped numerator and signed division when positive;
+other results store INT_MAX. The two transform calls use their distinct saved
+kind/parameter inputs. See the
+[connected scalar/loss/gate/exit implementation](POINT_SCALAR_RECONSTRUCTION.md).
 
-The [ray/trace and transform components](RAY_TRACE_TRANSFORMS.md) now implement
-the supported ordinary bodies of `0x414F62C0`, `0x41370710` and `0x41370D00`.
-Pose-count helper `0x414B27A0` and optional final adjustment `0x41490890` are
-also implemented using real geometry. Actual live inputs/backends,
-complete sampling integration and the calculator itself remain unfinished.
+## Sampling and final publication
 
-## Scalar attenuation and loss checkpoint
+A nonzero option publishes eligibility after scalar acceptance and leaves
+sampling fields and the final counter tail untouched. The sampled path marks
+candidate `+1B`. A zero or unordered adjustment float publishes 100 and an
+all-ones mask, bypassing the candidate percentage comparison.
 
-A further IDA pass corroborated **1,296 rows**: 701 ordinary rows of scalar
-`0x4136DF20`, 431 of connected loss helper `0x41371D00`, and 164 caller/context
-join rows. Supplementary IDA-only dispatcher/name evidence identifies `pow`.
-The supported ordinary scalar/loss bodies and their connected gate/exit bodies
-now have [tested source implementations](POINT_SCALAR_RECONSTRUCTION.md).
-Native backends and the complete point calculator remain unfinished.
+The remaining path uses literal RSQRTPS/RCPPS refinement operations, their
+packed lanes and constants. It consumes eleven supplied group descriptors and
+live sample pairs. Primary and required additional poses use real geometry;
+the same scratch fraction is retained/reset at the native stages. Successful
+indices set bits, failed attempts affect the raw signed budget, and an accepted
+single-kind group can mark the remaining range without individual ray calls.
+The optimization retains its separate live end reads and terminal boundaries.
+The percentage is stored before its signed threshold comparison.
 
-The scalar loop retains its previous remaining range R and accumulated distance
-T. Its selected recurrence subtracts T from R again, traces, then accumulates
-`fraction*R` into T. Attenuation uses that accumulated T each pass. The exponent
-`T*0.0020000000949949026f` is rounded to binary32 before conversion to double for
-`pow`. The returned factor narrows to binary32 before multiplying the scalar D.
-A reconstruction must preserve this recurrence and its operation boundaries.
+The optional [final policy](POINT_SAMPLES_AND_POSES.md) receives the actual live
+point, candidate-pointer slot, result/ray scratch and scalar/vector references.
+Eligibility is then stored before context lookup. Selected kinds 1, 3, 6 and 7
+write the current counter to context `+54/+58/+60/+5C`, respectively. Other kinds
+preserve those counter fields. Failures and exceptions retain preceding writes.
 
-The connected helper handles selected material/exit conditions and thickness
-loss. Its squared-distance grouping is `(dy*dy + dz*dz) + dx*dx`; coefficients
-include the native binary32 `1/24`, `3.75` and `3`. Selected MAXSS operations
-choose their second operand zero on equality or unordered inputs. The updated
-scalar is stored before a branch rejects values ordered below 1 or unordered.
-Conventional mathematical max or reordered failure handling would change it.
+## Angular, secondary and scale helpers
 
-The point caller sets context bytes `+1A=0` and `+1B=1`, selecting the ordinary
-route around a larger alternate actor-center branch. External trace/exit and
-surface/convar operations, scalar-transform helpers, native `pow` compatibility,
-opaque paths and full unwind remain dependencies. No original core or game
-instructions were executed, and this static checkpoint adds no gameplay test.
+`point_calculation_gates.cpp` implements the 66-instruction initial gate and
+25-instruction secondary gate. Signed settings above 179 bypass vector/view
+reads. The angular gate keeps its own normalization and rejects only an ordered
+metric above the converted setting. Finite supported helper inputs use the
+recovered direction-angle and metric functions. Exceptional helper/CRT inputs
+require explicit outputs from the named native helper providers or raise
+unsupported; the finite-domain dispatch is an implementation boundary, not a
+newly attributed native branch. Zero direction with zero view retains metric 89.
+
+The secondary gate preserves raw selector-byte CMP/SBB selection, both signed
+count reads and the later lazy flag/shared-value comparison. Its suite passes
+1,789 checks, including the selector-bank memory overlap.
+
+`point_scale.cpp` implements the 64-row initialized ordinary `0x413F77E0` path.
+Zero actor state selects the scale property directly. Otherwise nullable
+metadata pointers and metadata kind `+9C==1` select that property; other defined
+paths return 1. Its observed FLD DWORD/FSTP DWORD return quiets signaling NaNs.
+The 75-check fixture includes authored x87 return probes.
+
+## Remaining work
+
+Native property/cache providers, matching RNG/math behavior, filter lifetimes,
+live interface acquisition and complete FP-status/fault/unwind parity remain
+open. Main candidate construction/history flags, worker dispatch, target
+selection and firing commands also remain unfinished, as do the complete
+resolver and anti-aim owner. The playable release continues to use the original
+compiled core.

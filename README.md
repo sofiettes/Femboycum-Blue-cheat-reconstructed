@@ -20,7 +20,13 @@ profiles and data links. The release ZIP contains no personal profiles.
 | Desktop launcher | [launcher](launcher) | Svelte / Tauri; FEM branding, GitHub link and Support me dialog |
 | Local server and parser | [runtime/server/rust-server](runtime/server/rust-server) | Rust; local HTTP and WebSocket service |
 | Wrapper and injector | [runtime](runtime) | C++ source; requires the separately supplied original core |
-| Native reconstruction | [FemboyCum](FemboyCum) | Experimental independent component models and tests |
+| Native reconstruction | [FemboyCum](FemboyCum) | Recovered ordinary components and connected tests; full core unfinished |
+
+The [point-calculation pipeline](FemboyCum/research-tools/POINT_CALCULATION.md)
+now has tested ordinary source, including its 128-sample logic, geometry, scalar
+and final point policy. The complete ragebot, resolver, anti-aim and native input
+integration remain unfinished. The portable release continues to use the
+original compiled core.
 
 ## Build
 

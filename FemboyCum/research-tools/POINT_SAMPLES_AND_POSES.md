@@ -88,6 +88,7 @@ observed ST0 narrowing without claiming a replacement backend is identical.
 The live cache/table providers, enclosing aim/fire owner, opaque/TLS setup,
 native exception handling and full FP-status parity remain unfinished.
 
-The full point calculator, resolver pose construction, target selection and
-firing integration are separate unfinished work. The playable release still
-uses the original compiled core.
+The [ordinary point calculator](POINT_CALCULATION.md) now has a connected source
+fixture. Native input acquisition, resolver pose construction, target selection
+and firing integration remain unfinished. The playable release still uses the
+original compiled core.

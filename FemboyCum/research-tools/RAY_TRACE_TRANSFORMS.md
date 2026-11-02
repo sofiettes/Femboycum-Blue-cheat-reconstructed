@@ -1,9 +1,9 @@
 # Ray tests, native trace calls and damage transforms
 
 The source now includes the connected ray geometry, trace controllers and scalar
-transforms used by the mapped point calculator. Their ordinary calculations are
-implemented and tested. Live entity/filter/property/convar bindings and the
-complete point calculator remain unfinished.
+transforms used by the [ordinary point calculator](POINT_CALCULATION.md). Their
+calculations are implemented and connected in authored fixtures. Live
+entity/filter/property/convar bindings remain unfinished.
 
 | CTest | Scope | Authored checks |
 | --- | --- | ---: |
@@ -78,7 +78,7 @@ The exact October 22 core and pinned installed-engine hashes remain the inputs.
 These counts describe static proof coverage, not exhaustive gameplay testing.
 
 CPU estimate identity across machines, opaque/TLS paths, native faults/unwind,
-live data acquisition and backend lifetimes remain open. The larger point
-calculator still needs its source, sample-bank initialization, remaining helpers
-and integration into targeting/firing commands. No complete reconstructed
+live data acquisition and backend lifetimes remain open. The ordinary point
+calculator, sample-bank controllers and remaining point helpers now have source;
+integration into targeting/firing commands remains unfinished. No complete reconstructed
 ragebot, opponent resolver or anti-aim system is claimed.
