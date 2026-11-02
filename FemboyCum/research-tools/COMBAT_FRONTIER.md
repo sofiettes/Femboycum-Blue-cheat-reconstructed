@@ -91,6 +91,12 @@ to scalar/trace stages and a 128-index sample mask. That calculator remains
 unimplemented as a whole; its external calculations and native approximate
 reciprocal operations cannot be replaced by constant or guessed results.
 
+The connected [scalar, loss, gate and exit controllers](POINT_SCALAR_RECONSTRUCTION.md)
+now have source implementations and a shared-context integration fixture. The
+ordinary calculations include retained-range attenuation, material/thickness
+loss and the inline alternate actor-center path. Actual trace/property/math
+backends and the remaining point-calculator/sampling pipeline are still open.
+
 ## Shot feedback path
 
 The collector returns immediately when the pending-shot range is empty. It

@@ -59,7 +59,7 @@ ordinary sqrt/division has not been validated. Sample-bank initialization,
 native trace inputs, pose data, early-exit arithmetic and terminal bounds
 behavior must also be preserved.
 
-The main unresolved routines are `0x4136DF20`, `0x414F62C0`, `0x41370710`,
+The main unresolved trace/scaling routines are `0x414F62C0`, `0x41370710`,
 `0x41370D00`, `0x414B27A0` and optional final adjustment `0x41490890`. The mapped
 scalar wrapper alone does not close those dependencies. This connects the
 reducer to real native point calculations without claiming a working ragebot.
@@ -69,7 +69,9 @@ reducer to real native point calculations without claiming a working ragebot.
 A further IDA pass corroborated **1,296 rows**: 701 ordinary rows of scalar
 `0x4136DF20`, 431 of connected loss helper `0x41371D00`, and 164 caller/context
 join rows. Supplementary IDA-only dispatcher/name evidence identifies `pow`.
-These calculations are mapped; their full source implementations remain work.
+The supported ordinary scalar/loss bodies and their connected gate/exit bodies
+now have [tested source implementations](POINT_SCALAR_RECONSTRUCTION.md).
+Native backends and the complete point calculator remain unfinished.
 
 The scalar loop retains its previous remaining range R and accumulated distance
 T. Its selected recurrence subtracts T from R again, traces, then accumulates

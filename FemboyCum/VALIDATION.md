@@ -258,3 +258,31 @@ binary32 `pow` boundary, thickness grouping, MAXSS operand behavior and writes
 before rejection. This is static analysis; complete scalar/loss source, native
 trace/exit/math contracts and live gameplay remain unverified. See
 [the scalar checkpoint](research-tools/POINT_CALCULATION.md#scalar-attenuation-and-loss-checkpoint).
+
+## Connected scalar, loss, target gate and exit source, 2026-11-02
+
+Four new ordinary controllers and their shared-context pipeline built
+independently of Core with MSVC x86 `/W4 /WX /fp:strict /arch:SSE2`:
+
+| CTest | Authored checks |
+| --- | ---: |
+| `research.point_scalar` | 261 |
+| `research.point_scalar_loss` | 2,274 |
+| `research.point_scalar_target_gate` | 5,909 |
+| `research.point_scalar_exit` | 580 |
+| `research.point_scalar_pipeline` | 51 |
+
+All five passed, totaling **9,075 checks**. Independent source-to-instruction
+review found no actionable mismatches in the supported bodies. Tests exercise
+retained-range and rounding boundaries, all material classes, signed ring
+arithmetic, cached/live input mutation, four-lane SSE refinement, failed-exit
+scratch retention and partial exceptions. The pipeline calls the real four
+controllers and verifies exact scalar/origin/pass/ring results.
+
+Additional installed IDA Pro 9.4 passes corroborated 129 gate/caller rows and
+565 exit/caller rows, including the complete 112- and 436-instruction ordinary
+bodies. The earlier scalar/loss checkpoint covers their 701/431 ordinary rows.
+These are static proofs and authored-code tests. Original core/game execution,
+native trace/surface/property/convar/math bindings, opaque initialization,
+complete unwind and live gameplay acceptance remain unverified. See
+[the component and integration scope](research-tools/POINT_SCALAR_RECONSTRUCTION.md).
