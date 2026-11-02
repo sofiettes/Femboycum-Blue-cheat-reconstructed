@@ -1,5 +1,32 @@
 # Prepared-copy validation
 
+## Point samples, pose counting and final adjustment, 2026-11-02
+
+Three additional independent targets build with MSVC 19.51.36260 x86, Ninja
+Release, `/W4 /WX /fp:strict /arch:SSE2`, and Windows SDK 10.0.26100.0. All
+three selected CTests pass in one invocation:
+
+| Suite | Authored fixture assertions |
+| --- | ---: |
+| `research.point_pose_count` | 138 |
+| `research.point_sample_bank` | 6,446 |
+| `research.point_policy_adjust` | 1,766 |
+| Total | 8,350 |
+
+The sample count includes repeated call-bound assertions across complete
+256-row initializations. Its connected fixture runs the real initializer,
+pair controller and 128-pair writer with authored RNG/math inputs. Pose count
+and final adjustment call the actual reconstructed box/capsule geometry.
+Independent reviews checked native reads, branches, arithmetic and partial
+writes. Installed IDA Pro 9.4 corroborated these ordinary paths against the
+pinned October 22 core; original core and game instructions were not executed.
+
+Native RNG/math/property/cache providers remain explicit dependencies. These
+checks do not close the main point calculator, resolver, targeting/firing owner,
+full anti-aim, native fault/unwind behavior or live integration. The playable
+release continues to use the original compiled core. See
+[scope and contracts](research-tools/POINT_SAMPLES_AND_POSES.md).
+
 The prepared copy was validated on 2026-10-23 with MSVC 19.51.36260, a Win32 Visual Studio 2026 generator and Windows SDK 10.0.26100.0. Clean build directories and raw logs were kept outside this repository.
 
 | Check | Result |

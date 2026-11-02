@@ -102,6 +102,12 @@ adds full ordinary box/capsule geometry, entity clipping, team/armor math and a
 supplied-binding x86 trace adapter. The interface ABI is pinned to the installed
 engine; live acquisition and gameplay acceptance remain unverified.
 
+The [sample-bank, pose-count and final-adjustment components](POINT_SAMPLES_AND_POSES.md)
+now have tested ordinary implementations. These add the 256-row initializer,
+two 128-pair writer loops, real multi-pose intersection counting and direct or
+32-sample final qualification. Main-calculator integration, resolver pose
+construction and the enclosing targeting/firing owner remain unfinished.
+
 ## Shot feedback path
 
 The collector returns immediately when the pending-shot range is empty. It

@@ -4,7 +4,8 @@ The worker calls `0x4149C740` for each `0x50`-byte point result before checking
 byte `+20` and invoking the implemented [result reducer](CANDIDATE_RESULT.md).
 The calculator is mapped but has no complete reconstructed implementation yet.
 Its connected scalar, ray/trace and transform components have tested ordinary
-implementations; pose/sample acquisition and calculator integration remain work.
+implementations. The [sample-bank and pose-count components](POINT_SAMPLES_AND_POSES.md)
+also have source; live acquisition and calculator integration remain work.
 
 Installed IDA Pro 9.4 corroborated **1,036 rows across 12 slices** from the pinned
 October 22 core. The selected ordinary calculator flow has 880 unique,
@@ -18,7 +19,7 @@ No original core or game instructions were executed.
 
 | Point field | Producer in the calculator |
 | --- | --- |
-| DWORD `+2C` | Result of external helper `0x414B27A0` |
+| DWORD `+2C` | Result of recovered pose-count helper `0x414B27A0` |
 | Byte `+25` | Signed comparison of that result against candidate mode `+D8` |
 | Float `+38` | Selected source entry's float `+30`, after trace/geometry selection |
 | Float `+3C` | Primary scalar `0x4136DF20`, with conditional `0x41371CA0` adjustment |
@@ -42,8 +43,8 @@ Trace/geometry helper `0x414F62C0` can replace point fields `+18/+1C` and suppli
 the endpoint. The scalar stage rejects unordered or below-threshold results,
 accepts equality, and narrows ST0 to binary32. Its later CVTTSS2SI, wrapped
 numerator and signed division feed integer `+30`; nonpositive converted values
-select INT_MAX. Those details are mapped, with actual scalar calculation still
-unreconstructed.
+select INT_MAX. Those details are mapped, and the connected ordinary scalar
+calculation has a tested implementation.
 
 ## Sampling and remaining dependencies
 
@@ -56,15 +57,16 @@ individual calls. The resulting percentage is compared against the candidate's
 integer threshold before eligibility is published.
 
 The general basis path uses RSQRTPS/RCPPS with refinements. Replacing these with
-ordinary sqrt/division has not been validated. Sample-bank initialization,
-native trace inputs, pose data, early-exit arithmetic and terminal bounds
-behavior must also be preserved.
+ordinary sqrt/division has not been validated. Sample-bank initialization and
+pair generation now have source with explicit RNG/math inputs. Native trace
+inputs, pose data, early-exit arithmetic and terminal bounds behavior still
+need calculator integration.
 
 The [ray/trace and transform components](RAY_TRACE_TRANSFORMS.md) now implement
 the supported ordinary bodies of `0x414F62C0`, `0x41370710` and `0x41370D00`.
-Remaining helpers include `0x414B27A0` and optional final adjustment `0x41490890`.
-Actual live inputs/backends, complete sampling setup and the calculator itself
-still need reconstruction and integration.
+Pose-count helper `0x414B27A0` and optional final adjustment `0x41490890` are
+also implemented using real geometry. Actual live inputs/backends,
+complete sampling integration and the calculator itself remain unfinished.
 
 ## Scalar attenuation and loss checkpoint
 
