@@ -131,8 +131,9 @@ bool candidate_population_fast_gate_ordinary(CandidatePopulationEffects& effects
     return effects.global_word(0x42241C4Cu) == 0;
 }
 
-bool candidate_population_window_live_ordinary(PointScalarToken context,
-    CandidatePopulationWindowBindings& bindings, CandidatePopulationEffects& effects) {
+namespace {
+bool window_live(PointScalarToken context, CandidatePopulationWindowBindings& bindings,
+    CandidatePopulationEffects& effects, WrapperInstructionOperands* operands) {
     const bool byte_output = bindings.has_byte_output();
     const auto convar = effects.global_word(0x42501CA4u);
     bool fast;
@@ -151,7 +152,8 @@ bool candidate_population_window_live_ordinary(PointScalarToken context,
     bindings.write_scratch(0xC,0x20);
     if (bindings.read_scratch(0xC) != sum) throw UnsupportedCandidatePopulationPath("window helper enters its opaque PEB-sum successor");
     bindings.write_scratch(0,low(integer(a)));
-    bindings.write_scratch(0xC,0x2E18D9F8u);
+    const auto receiver = operands ? operands->instruction_operand_word(0x41400CDEu) : 0x2E18D9F8u;
+    bindings.write_scratch(0xC,receiver);
     bindings.write_scratch(8,effects.float_virtual30_return_bits(bindings.read_scratch(0xC)));
     const auto convar_float = scalar(bindings.read_scratch(8));
     auto combined = scalar(effects.read_word(context, 0x435944));
@@ -185,8 +187,9 @@ bool candidate_population_window_live_ordinary(PointScalarToken context,
     return below_equal(difference, scalar(bindings.window_bits()));
 }
 
-bool candidate_population_window_ordinary(PointScalarToken context, U input_time_bits, U window_bits,
-    std::uint8_t* byte_output, const U* local_b, const U* local_a, CandidatePopulationEffects& effects) {
+bool window_host(PointScalarToken context, U input_time_bits, U window_bits,
+    std::uint8_t* byte_output, const U* local_b, const U* local_a, CandidatePopulationEffects& effects,
+    WrapperInstructionOperands* operands) {
     class HostBindings final : public CandidatePopulationWindowBindings {
         U input_time, window;
         std::uint8_t* output;
@@ -205,12 +208,13 @@ bool candidate_population_window_ordinary(PointScalarToken context, U input_time
         void write_scratch(U offset,U value) override{scratch[offset/4u]=value;}
         U read_scratch(U offset) override{return scratch[offset/4u];}
     } bindings(input_time_bits,window_bits,byte_output,local_b,local_a);
-    return candidate_population_window_live_ordinary(context,bindings,effects);
+    return window_live(context,bindings,effects,operands);
 }
 
-void populate_candidate_ordinary(CandidateResultRecord& record, U entry,
+void populate(CandidateResultRecord& record, U entry,
     std::span<const std::uint8_t> reference, U local_a, U local_b,
-    CandidateGeometryMath& math, CandidatePopulationEffects& effects) {
+    CandidateGeometryMath& math, CandidatePopulationEffects& effects,
+    WrapperInstructionOperands* operands) {
     geometry(record, entry, reference, math, effects);
     (void)effects.global_word(0x424B004Cu); //Native incoming ECX, unused inside real fast helper.
     if (candidate_population_fast_gate_ordinary(effects)) {
@@ -258,8 +262,8 @@ void populate_candidate_ordinary(CandidateResultRecord& record, U entry,
         }
         const auto window = _mm_sub_ss(scalar(0x3E4CCCCDu), selected_interval);
         const auto input_time = effects.read_word(entry, 0x94);
-        record[0x14] = static_cast<std::uint8_t>(candidate_population_window_ordinary(context,
-            input_time, low(window), &record[0x15], &local_b, &local_a, effects));
+        record[0x14] = static_cast<std::uint8_t>(window_host(context,
+            input_time, low(window), &record[0x15], &local_b, &local_a, effects, operands));
         record[0x16] = static_cast<std::uint8_t>((effects.read_byte(entry, 0xB0) >> 4) & 1u);
     }
     const auto context = effects.context_41343b20(word(record, 0x4C));
@@ -267,6 +271,37 @@ void populate_candidate_ordinary(CandidateResultRecord& record, U entry,
         const auto first = effects.read_word(context, 0x2C);
         if (first == effects.read_word(context, 0x4C)) record[0x17] = 1;
     }
+}
+
+} // namespace
+
+bool candidate_population_window_live_ordinary(PointScalarToken context,
+    CandidatePopulationWindowBindings& bindings, CandidatePopulationEffects& effects) {
+    return window_live(context,bindings,effects,nullptr);
+}
+
+bool candidate_population_window_live_baseline_ordinary(PointScalarToken context,
+    CandidatePopulationWindowBindings& bindings, CandidatePopulationEffects& effects,
+    WrapperInstructionOperands& operands) {
+    return window_live(context,bindings,effects,&operands);
+}
+
+bool candidate_population_window_ordinary(PointScalarToken context, U input_time_bits, U window_bits,
+    std::uint8_t* byte_output, const U* local_b, const U* local_a, CandidatePopulationEffects& effects) {
+    return window_host(context,input_time_bits,window_bits,byte_output,local_b,local_a,effects,nullptr);
+}
+
+void populate_candidate_ordinary(CandidateResultRecord& record, U entry,
+    std::span<const std::uint8_t> reference, U local_a, U local_b,
+    CandidateGeometryMath& math, CandidatePopulationEffects& effects) {
+    populate(record,entry,reference,local_a,local_b,math,effects,nullptr);
+}
+
+void populate_candidate_baseline_ordinary(CandidateResultRecord& record, U entry,
+    std::span<const std::uint8_t> reference, U local_a, U local_b,
+    CandidateGeometryMath& math, CandidatePopulationEffects& effects,
+    WrapperInstructionOperands& operands) {
+    populate(record,entry,reference,local_a,local_b,math,effects,&operands);
 }
 
 } // namespace fc

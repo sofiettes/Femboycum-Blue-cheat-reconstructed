@@ -3,6 +3,7 @@
 #include "fc/candidate_geometry.hpp"
 #include "fc/candidate_result.hpp"
 #include "fc/point_scalar_context.hpp"
+#include "fc/wrapper_instruction_operands.hpp"
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -79,6 +80,15 @@ public:
 bool candidate_population_window_live_ordinary(PointScalarToken context,
     CandidatePopulationWindowBindings& bindings, CandidatePopulationEffects& effects);
 
+// Successful October 22 wrapper setup binds the immediate at41400CDE to
+// sv_maxunlag and removes its following fold. This entry consumes that actual
+// operand at the surviving MOV and publishes it to native scratchC. The PEB
+// provider supplies the result of the source-bound successful fake-page hook.
+// Other window policy, lazy inputs and shared scratch use the same algorithm.
+bool candidate_population_window_live_baseline_ordinary(PointScalarToken context,
+    CandidatePopulationWindowBindings& bindings, CandidatePopulationEffects& effects,
+    WrapperInstructionOperands& operands);
+
 // Complete120-row ordinary41400BF0, with its failed PEB-sum successor surfaced
 // as unsupported. Logical host pointers project the observed nullable inputs,
 // not a native ABI. LocalA (fifth native argument) is read before virtual30;
@@ -108,5 +118,14 @@ void populate_candidate_ordinary(CandidateResultRecord& record,
     PointScalarToken entry, std::span<const std::uint8_t> reference_xyz,
     std::uint32_t local_a, std::uint32_t local_b,
     CandidateGeometryMath& math, CandidatePopulationEffects& effects);
+
+// The population and fast-gate bodies have no selected inline wrapper changes.
+// This entry connects their real window call to the source-bound baseline
+// implementation above. The raw-image entry remains a separate reference.
+void populate_candidate_baseline_ordinary(CandidateResultRecord& record,
+    PointScalarToken entry, std::span<const std::uint8_t> reference_xyz,
+    std::uint32_t local_a, std::uint32_t local_b,
+    CandidateGeometryMath& math, CandidatePopulationEffects& effects,
+    WrapperInstructionOperands& operands);
 
 } // namespace fc

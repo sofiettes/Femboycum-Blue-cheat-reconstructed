@@ -87,6 +87,8 @@ See [population and its connected flag helpers](research-tools/CANDIDATE_POPULAT
 and [the worker's default probe](research-tools/POINT_WORKER_PROBE.md).
 The population suite also exercises the shared live-window overload with raw
 argument, pointee, output and scratch aliases.
+It includes explicit wrapper-baseline window/population paths with required
+runtime operands; the raw-image reference entry points retain their own scope.
 The selector-helper and dispatcher suites run with
 `ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(target_selection_helpers|target_selection|candidate_dispatch)$'`.
 See [the selector's real default helpers](research-tools/TARGET_SELECTION.md)

@@ -36,6 +36,7 @@ struct Fixture final:fc::CandidatePopulationEffects{
     std::vector<U> quads;
     std::function<void(const std::string&)> hook;
     U integer_value{},float_bits{bits(.05f)},fallback{64},context{},lookup_index{};
+    U expected_float_receiver{0x2E18D9F8u};
     std::uint8_t condition{};
     std::array<U,2> view{};
     Math math;
@@ -68,7 +69,7 @@ struct Fixture final:fc::CandidatePopulationEffects{
     std::array<U,2> view_angles_xy()override{event("view");return view;}
     U peb_object()override{event("peb");return peb;}
     U integer_virtual34(U receiver)override{check(receiver==convar,"integer receiver differs");event("integer");return integer_value;}
-    U float_virtual30_return_bits(U receiver)override{check(receiver==0x2E18D9F8u,"raw folded float receiver differs");event("float");return float_bits;}
+    U float_virtual30_return_bits(U receiver)override{check(receiver==expected_float_receiver,"float receiver differs");event("float");return float_bits;}
     std::uint8_t condition_414f21d0_al()override{event("condition");return condition;}
     U fallback_414f2d80_eax()override{event("fallback");return fallback;}
     U context_41343b20(U index)override{lookup_index=index;event("lookup");return context;}
@@ -316,11 +317,76 @@ void live_window_failure_prefixes(){
     try{pointer.run();}catch(const fc::UnsupportedCandidatePopulationPath&){absent=true;}
     check(absent&&word(pointer.memory,4)==0xA5A5A5A5u&&missing.count("peb")==0,"undefined A pointee fabricated failure Boolean or published later scratch");
 }
+
+void source_bound_baseline_window(){
+    struct Operands final:fc::WrapperInstructionOperands{
+        Fixture& effects;U value=0x180000u;unsigned calls{};bool present=true;
+        explicit Operands(Fixture& fixture):effects(fixture){}
+        U instruction_operand_word(U cell)override{
+            check(cell==0x41400CDEu,"baseline queried the wrong native immediate cell");
+            ++calls;effects.event("operand");
+            if(!present)throw fc::UnsupportedCandidatePopulationPath("missing source-bound sv_maxunlag operand");
+            return value;
+        }
+    };
+    Fixture f;f.main_path();RawWindow frame(f);Operands operands(f);f.expected_float_receiver=operands.value;
+    bool observed_operand=false,observed_call=false;
+    f.hook=[&](const std::string& event){
+        if(event=="operand"){
+            observed_operand=true;
+            check(word(frame.memory,0)==bits(64)&&word(frame.memory,4)==bits(.015625f)&&word(frame.memory,12)==0x20,
+                "baseline operand was acquired before native converted-A/interval/guard stores");
+            check(word(frame.memory,8)==0xA5A5A5A5u,"baseline operand lookup published a float return early");
+        }
+        if(event=="float"){
+            observed_call=true;check(word(frame.memory,12)==operands.value,"surviving MOV/store did not publish actual runtime operand");
+            operands.value=0x190000u;store(frame.memory,12,0x1A0000u);
+        }
+    };
+    check(fc::candidate_population_window_live_baseline_ordinary(Fixture::owner,frame,f,operands),
+        "source-bound baseline window ordinary result differs");
+    check(observed_operand&&observed_call&&operands.calls==1,"baseline did not consume exactly one actual immediate binding");
+    check(word(frame.memory,12)==0x1A0000u&&frame.memory[0x48]==0,
+        "baseline reread the changed code operand or lost actual-call scratch writes");
+
+    Fixture missing;missing.main_path();RawWindow unavailable(missing);Operands absent(missing);absent.present=false;
+    bool unsupported=false;
+    try{fc::candidate_population_window_live_baseline_ordinary(Fixture::owner,unavailable,missing,absent);}
+    catch(const fc::UnsupportedCandidatePopulationPath&){unsupported=true;}
+    check(unsupported&&absent.calls==1&&missing.count("float")==0,"missing baseline operand fell back to a captured literal");
+    check(word(unavailable.memory,0)==bits(64)&&word(unavailable.memory,4)==bits(.015625f)&&
+        word(unavailable.memory,12)==0x20&&word(unavailable.memory,8)==0xA5A5A5A5u&&unavailable.memory[0x48]==0xA5,
+        "missing baseline operand lost the exact native publication prefix");
+
+    Fixture fast;RawWindow short_path(fast);Operands lazy(fast);lazy.present=false;const auto seed=short_path.memory;
+    check(fc::candidate_population_window_live_baseline_ordinary(Fixture::owner,short_path,fast,lazy)&&lazy.calls==0,
+        "baseline fast path acquired an unused runtime operand");
+    check(std::equal(seed.begin(),seed.begin()+0x10,short_path.memory.begin())&&short_path.memory[0x48]==1,
+        "baseline fast path initialized native scratch or missed output1");
+    Fixture guard;guard.main_path();guard.memory[Fixture::peb+0xA8]=0x21;RawWindow failed(guard);Operands later(guard);
+    unsupported=false;
+    try{fc::candidate_population_window_live_baseline_ordinary(Fixture::owner,failed,guard,later);}
+    catch(const fc::UnsupportedCandidatePopulationPath&){unsupported=true;}
+    check(unsupported&&later.calls==0&&word(failed.memory,12)==0x20&&word(failed.memory,0)==0xA5A5A5A5u,
+        "baseline discarded the retained PEB guard or reached a later operand after failure");
+
+    Fixture raw;raw.main_path();raw.run();Fixture population;population.main_path();Operands bound(population);
+    population.expected_float_receiver=bound.value;
+    fc::populate_candidate_baseline_ordinary(population.record,Fixture::entry,population.reference,64,200,
+        population.math,population,bound);
+    check(bound.calls==1&&population.count("float")==1&&population.record==raw.record,
+        "baseline population failed to connect the same recovered window/flag policy to its runtime operand");
+    Fixture direct;Operands unused(direct);unused.present=false;
+    fc::populate_candidate_baseline_ordinary(direct.record,Fixture::entry,direct.reference,64,200,direct.math,direct,unused);
+    check(unused.calls==0&&direct.record[0x14]==1&&direct.record[0x15]==1&&direct.record[0x16]==0,
+        "baseline population fast path consumed unneeded wrapper inputs");
+}
 }
 int main(){try{
     check(std::fegetround()==FE_TONEAREST,"nearest/even required");check((_mm_getcsr()&0xFFC0u)==0x1F80u,"masked SSE/gradual underflow required");
     geometry_and_retained_fields();direct_fast_and_window_math();real_history_reduction_and_outer_join();failures_and_exceptional_geometry();
     complete_window_dispatch_and_aliases();
     live_window_storage_and_laziness();live_window_output_aliases();live_window_failure_prefixes();
+    source_bound_baseline_window();
     std::cout<<"candidate population: "<<checks<<" checks passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<"candidate population failed after "<<checks<<" checks: "<<e.what()<<'\n';return 1;}}

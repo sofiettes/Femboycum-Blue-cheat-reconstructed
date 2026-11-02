@@ -43,6 +43,12 @@ part of component validation.
 
 ## Current integration work
 
+The [population/window component](CANDIDATE_POPULATION.md) now provides
+explicit baseline entry points using a required, lazy runtime operand binding.
+Its raw reference entry points share the calculation policy. The selected
+eight-row patch overlap changes the effective PEB input and convar operand;
+fixtures retain the surviving scratch stores and verify missing-input behavior.
+
 The enclosing builder is being reconciled with these effective instructions
 before publication. The same review covers affected history/preparation and
 other published components. Raw proofs and their source/test receipts remain

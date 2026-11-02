@@ -52,6 +52,16 @@ aliases affect those values and the final window. Time retains its earlier
 register value. The host-pointer wrapper delegates this same algorithm with
 its stable by-value inputs and private scratch.
 
+The explicit baseline entry points use the same window/population algorithm
+with a required wrapper operand binding. Successful October 22 setup replaces
+immediate cell `0x41400CDE` with the actual `sv_maxunlag` object and removes
+the following fold. The baseline window acquires that operand after converted
+A is saved, then publishes its runtime value to scratch `C` before the virtual
+call. Its PEB provider supplies the effective result of the wrapper's fake-page
+hook. The remaining sum guard is retained. Missing bindings fail at consumption
+with the preceding stores intact; fast paths acquire no unused operand.
+The earlier raw-image entry points remain available as explicit references.
+
 Afterward, byte `+16` rereads bit 4 from the captured original entry. The final
 context lookup uses a fresh candidate index, and its nonnull result gates a
 fresh candidate entry-pointer read. Only the observed true path sets `+17=1`;
@@ -63,7 +73,7 @@ Installed IDA Pro 9.4 corroborated all 384 body/helper rows plus 12 caller rows,
 396 unique rows total. The selected CFGs have no unknown exits or overlapping
 decodes. Independent review checked all bodies, contracts and final fixtures.
 
-The strict MSVC x86 suite passes 5,572 checks, including all 256 retained `+17`
+The strict MSVC x86 suite passes 5,591 checks, including all 256 retained `+17`
 values, geometry/read-order aliases, fast/window matrices, saved-A/fresh-B
 mutation, null/lazy inputs, history quad/tail extrema, signed/wrapped timing,
 NaNs, clamp/CVTT behavior and partial failures. Tests execute authored source.
@@ -71,6 +81,10 @@ The live-storage expansion adds raw argument/scratch aliases, captured output
 identity, shared A/B pointees, lazy input timing and exact failure prefixes.
 It reuses the unchanged installed-IDA proof rather than claiming new native
 instruction coverage.
+Baseline fixtures also check runtime operand identity, surviving scratch
+publication, actual-call mutations, missing-input prefixes and lazy fast/guard
+paths. The source-bound patch audit accounts for all eight affected raw rows;
+no selected inline wrapper change affects the population or fast-gate bodies.
 
 Native convar/property/condition/lookup acquisition, exceptional math bindings,
 initialization/opaque alternatives, native ABI/fault/unwind, complete FP status

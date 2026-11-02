@@ -1,5 +1,31 @@
 # Prepared-copy validation
 
+## Source-bound baseline window and population, 2026-11-02
+
+The clean staged-source archive passes **34/34 selected strict MSVC x86
+CTests**, totaling **85,668 authored checks**. Population expands to **5,591**;
+other selected counts are unchanged. Its raw reference and baseline entry
+points share one calculation policy.
+
+The source-bound startup audit identifies all eight affected raw instructions:
+the effective PEB load, actual `sv_maxunlag` immediate and following folded
+arithmetic removed by NOPs. Baseline code requires the actual immediate-cell
+binding at `0x41400CDE`, publishes that value to scratch `C`, and retains the
+PEB guard with its effective wrapper input. Independent source and fixture
+review is clear.
+
+Fixtures distinguish runtime operand identity from the captured raw literal,
+verify publication before the actual call, retain call-induced scratch writes
+and consume the operand once. Missing bindings preserve the native preceding
+stores. Fast and failed-guard paths acquire no later operand. The baseline
+population fixture invokes the real shared window/flag algorithm.
+
+These are source-derived successful-wrapper contracts. No original core/game
+execution or observed runtime setup is claimed. Other affected components and
+the enclosing builder are still being reconciled; complete gameplay acceptance
+remains unfinished. See [population scope](research-tools/CANDIDATE_POPULATION.md)
+and [the wrapper audit](research-tools/WRAPPER_BASELINE.md).
+
 ## Wrapper baseline scope, 2026-11-02
 
 The checkpoints below validate selected ordinary raw-core paths. The working
