@@ -76,7 +76,9 @@ public:
     virtual std::uint32_t global_word(std::uint32_t address) = 0;
     virtual std::uint8_t global_byte(std::uint32_t address) = 0;
     virtual std::uint32_t thread_epoch() = 0;
-    virtual PointScalarToken process_environment() = 0; //Actual FS30 token.
+    // Raw FS30 result, or the successful wrapper hook's actual fake-page result
+    // for a baseline invocation. Remaining PEB guards are retained.
+    virtual PointScalarToken process_environment() = 0;
     // Pure required x86 address bindings for native address-valued local stores.
     // The frame binding is consistent for this invocation. These are supplied
     // replay inputs, not host-pointer truncation or native calculation calls.
@@ -126,6 +128,12 @@ public:
     virtual void probe_414b3fc0(PointWorkerProbeContext context,
         PointWorkerVectorView start, PointWorkerVectorView end,
         std::uint32_t option);
+    // Baseline nested calls use the real recovered probe with the same required
+    // operand provider. An override represents this actual named callee and
+    // must preserve its operative contract, including prior writes on failure.
+    virtual void probe_baseline_414b3fc0(PointWorkerProbeContext context,
+        PointWorkerVectorView start, PointWorkerVectorView end,
+        std::uint32_t option, WrapperInstructionOperands& operands);
     // Mandatory mutable working storage for the default recovered probe.
     // This is a separate helper frame; it cannot be inferred from the worker
     // scratch or from zero padding. Reuse must reflect actual acquired seeds.
@@ -185,5 +193,16 @@ void calculate_candidate_worker_ordinary(CandidateResultRecord& candidate,
     std::span<const std::uint8_t> reference_xyz, std::uint32_t raw_timing,
     const PointWorkerIncomingScratch& incoming, PointWorkerComponents components,
     PointWorkerEffects& effects);
+
+// Source-bound successful October22 wrapper counterpart. Trace operands
+//414A6B12/414A7D78 are acquired lazily at their surviving MOVs and published to
+// native locals158/80. The retained PEB guards use effective hook inputs. The
+// nested probe receives this same operand provider through its real default
+// implementation. Other component/effect dependencies remain explicit; this
+// does not assert complete gameplay or native engine acceptance.
+void calculate_candidate_worker_baseline_ordinary(CandidateResultRecord& candidate,
+    std::span<const std::uint8_t> reference_xyz, std::uint32_t raw_timing,
+    const PointWorkerIncomingScratch& incoming, PointWorkerComponents components,
+    PointWorkerEffects& effects, WrapperInstructionOperands& operands);
 
 } // namespace fc

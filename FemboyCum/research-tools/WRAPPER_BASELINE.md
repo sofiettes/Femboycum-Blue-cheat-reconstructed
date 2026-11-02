@@ -43,6 +43,13 @@ part of component validation.
 
 ## Current integration work
 
+The [worker](POINT_WORKER.md), its [nested probe](POINT_WORKER_PROBE.md) and
+[dispatcher](CANDIDATE_DISPATCH.md) provide explicit baseline paths. Required
+trace operands remain lazy at the surviving native MOVs. Both main and
+scheduled claims call the real baseline worker with the same provider. Tests
+include actual queued execution and concurrent helper participation. Other
+named worker dependencies still require their operative contracts.
+
 The [entry-test controller](CANDIDATE_ENTRY_TEST.md) now has an explicit operative
 API with required runtime interface and effective PEB inputs. Its recovered
 bank/copy/process policy is tested independently; connection through the

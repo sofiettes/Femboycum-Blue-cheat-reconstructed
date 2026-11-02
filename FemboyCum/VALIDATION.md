@@ -1,5 +1,32 @@
 # Prepared-copy validation
 
+## Baseline worker and scheduled dispatch, 2026-11-02
+
+The clean staged-source archive passes **35/35 selected strict MSVC x86
+CTests**, totaling **92,405 authored checks**. Updated suites are worker
+**3,841**, probe **2,282**, dispatcher **4,484** and history **8,584**.
+
+A dedicated IDA Pro 9.4 proof matches the exact **2,751 unique instructions**
+from the existing worker/probe proofs. The 2,610 worker rows and 162 probe/caller
+rows share 21 instructions. Original startup tables affect 15 worker and eight
+probe rows. Actual trace operands and effective PEB hook inputs are required;
+no original image is patched or executed. Independent source/fixture review is
+clear.
+
+The baseline worker calls the real baseline nested probe, consumes the three
+trace operands lazily and preserves the surviving local stores and guards.
+Fixtures cover all three calls in one worker invocation, missing inputs,
+padding, live stores and actual trace failures. Explicit baseline dispatcher,
+claim and thunk routes carry the provider through both main and scheduled work.
+Queued execution and actual helper-thread participation are verified. Native
+task/descriptor layouts and scheduling policy retain their separate scope.
+
+History selection/preparation also publish the four actual diagnostic formatter
+arguments before restoring their saved entry/actor. Reached success and throw
+fixtures verify the exact stores and failure prefix. Their broader raw-reference
+scope remains unchanged. Full builder, resolver, firing, anti-aim and native
+gameplay integration remain unfinished.
+
 ## Operative candidate entry test, 2026-11-02
 
 The clean staged-source archive passes **35/35 selected strict MSVC x86

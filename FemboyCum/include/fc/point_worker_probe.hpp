@@ -1,6 +1,7 @@
 #pragma once
 
 #include "fc/point_scalar_context.hpp"
+#include "fc/wrapper_instruction_operands.hpp"
 #include <array>
 #include <span>
 #include <stdexcept>
@@ -33,8 +34,9 @@ public:
 class PointWorkerProbeTraceEffects {
 public:
     virtual ~PointWorkerProbeTraceEffects() = default;
-    // The actual EngineTraceClient004 virtual+14 call. Receiver53267404 is the
-    // captured token, not a live address or an interface-discovery operation.
+    // The actual EngineTraceClient004 virtual+14 call. The raw reference passes
+    // captured token53267404; baseline calls pass the actual wrapper operand.
+    // No interface discovery or native pointer adapter is performed here.
     virtual void trace_virtual14(PointScalarToken receiver, PointWorkerProbeRayView ray,
         std::uint32_t mask, PointScalarToken filter, PointWorkerProbeTraceView output) = 0;
 };
@@ -60,5 +62,15 @@ std::uint32_t probe_point_worker_ordinary(PointWorkerProbeContextView context,
     std::span<const std::uint8_t, 12> start, std::span<const std::uint8_t, 12> end,
     std::uint32_t option, ProbeRayBytes& ray, PointWorkerProbeBindings& bindings,
     PointWorkerProbeTraceEffects& effects);
+
+// Successful October22 wrapper setup replaces the operand at414B418D with
+// EngineTraceClient004 and NOPs its following fold. The operand is acquired at
+// the surviving MOV after the retained PEB guard, before context8/C reads.
+// Bindings supply the actual effective fake-page load. All Ray construction,
+// lazy storage, alias behavior and return policy share the raw implementation.
+std::uint32_t probe_point_worker_baseline_ordinary(PointWorkerProbeContextView context,
+    std::span<const std::uint8_t, 12> start, std::span<const std::uint8_t, 12> end,
+    std::uint32_t option, ProbeRayBytes& ray, PointWorkerProbeBindings& bindings,
+    PointWorkerProbeTraceEffects& effects, WrapperInstructionOperands& operands);
 
 } // namespace fc

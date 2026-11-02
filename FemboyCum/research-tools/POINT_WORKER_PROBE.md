@@ -40,18 +40,25 @@ scratch and nested point-calculator scratch.
 
 ## Validation and remaining work
 
+The explicit baseline entry point consumes the actual `EngineTraceClient004`
+instruction operand at `0x414B418D` after the retained PEB guard and before
+context filter/output reads. The wrapper removes the following arithmetic
+fold. Raw-reference and baseline entry points share all Ray construction and
+return policy; missing runtime operands fail at consumption with prior writes
+intact. Successful wrapper hooks and resolution are source-bound requirements.
+
 Installed IDA Pro 9.4 corroborated 138 ordinary rows, three valid-cookie helper
 rows and 21 exact worker caller/context rows. The full selected CFG closes
 under explicit environment/cookie requirements. The wrapper/interface join
 also corroborates the existing pinned engine slot-14 proof.
 
-The standalone strict MSVC x86 suite passes 1,932 checks. Tests cover both
+The standalone strict MSVC x86 suite passes 2,282 checks. Tests cover both
 options, ignored high option bytes, every padding byte, finite coordinate
 oracles, operand grouping, nonfinite/raw flag behavior, lazy bindings, supplied
 byte aliases, fresh returned context, wrapped guards and failure prefixes.
 Independent source and fixture reviews are clear.
 
-The expanded worker suite passes 3,537 checks. Its connected default path
+The expanded worker suite passes 3,841 checks. Its connected default path
 executes the real helper, separate outer trace, prepass, calculator/reducer and
 summaries. Regressions distinguish separate Ray seeds, explicit reuse, live
 context changes and partial writes on unavailable seeds/bindings or trace

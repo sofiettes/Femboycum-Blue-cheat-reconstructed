@@ -1,8 +1,11 @@
 #include "fc/candidate_dispatch.hpp"
 #include <memory>
 #include <mutex>
+#include <condition_variable>
+#include <chrono>
 #include <thread>
 #include <set>
+#include <optional>
 #include "fc/point_calculation_gates.hpp"
 #include <algorithm>
 #include <bit>
@@ -90,6 +93,7 @@ struct WorkerFixture final : fc::PointWorkerEffects, fc::PointScalarTransformEff
     unsigned epoch_calls{};
     U trace_tail_after_backend{};
     U expected_worker_filter{frame_base+0x1F8};
+    U expected_trace_object{0x53267404u};
     bool angular_pass{true};
     bool saw_alternate_candidate{};
     Math math;
@@ -194,7 +198,7 @@ struct WorkerFixture final : fc::PointWorkerEffects, fc::PointScalarTransformEff
     }
     void probe_414b3fc0(fc::PointWorkerProbeContext ctx,fc::PointWorkerVectorView start,fc::PointWorkerVectorView end,U option) override {
         retained_probe_fields=ctx.pointer_fields;retained_probe_end=end;
-        check(word(start,0)==word(reference,0),"probe baseline differs");
+        check(word(start,0)==word(std::span<const std::uint8_t>{expected_reference,12},0),"probe baseline differs");
         if(recovered_probe) {
             for(U i=0;i<3;++i)probe_endpoint[i]=word(end,i*4);
             ++probe_calls;event("probe");inside_recovered_probe=true;
@@ -209,6 +213,16 @@ struct WorkerFixture final : fc::PointWorkerEffects, fc::PointScalarTransformEff
         store(retained_trace,0xC,word(end,0));store(retained_trace,0x10,word(end,4));store(retained_trace,0x14,word(end,8));
         ++probe_calls; event("probe");
     }
+    void probe_baseline_414b3fc0(fc::PointWorkerProbeContext ctx,
+        fc::PointWorkerVectorView start,fc::PointWorkerVectorView end,U option,
+        fc::WrapperInstructionOperands& operands) override {
+        retained_probe_fields=ctx.pointer_fields;retained_probe_end=end;
+        for(U i=0;i<3;++i)probe_endpoint[i]=word(end,i*4);
+        ++probe_calls;event("baseline-probe");inside_recovered_probe=true;
+        try {fc::PointWorkerEffects::probe_baseline_414b3fc0(ctx,start,end,option,operands);}
+        catch(...) {inside_recovered_probe=false;throw;}
+        inside_recovered_probe=false;
+    }
     fc::ProbeRayBytes& probe_ray_scratch(U ordinal) override {
         check(ordinal==probe_scratch_calls++,"helper Ray scratch ordinal differs");
         event("probe-ray-scratch");
@@ -216,7 +230,7 @@ struct WorkerFixture final : fc::PointWorkerEffects, fc::PointScalarTransformEff
         return helper_ray;
     }
     void trace_virtual14(U object,fc::PointWorkerRayView ray,U mask,U filter,fc::PointWorkerTraceView output) override {
-        check(object==0x53267404u&&filter==expected_worker_filter,"trace object/filter differs");
+        check(object==expected_trace_object&&filter==expected_worker_filter,"trace object/filter differs");
         check(mask==0x0201400Bu||mask==0x0200400Bu,"trace mask differs");
         check(word(ray,0x40)==0,"trace transform was not cleared");
         std::copy(ray.begin(),ray.end(),observed_ray.begin());
@@ -363,7 +377,8 @@ struct WorkerFixture final : fc::PointWorkerEffects, fc::PointScalarTransformEff
 // The worker backend above is the existing authored worker fixture, reused here
 // with native token/reference bindings. Every dispatch callback executes the
 // real worker setup/factor/feedback path and its proved early ordinary return.
-struct DispatchFixture final : fc::CandidateDispatchBindings, fc::CandidateDispatchEffects {
+struct DispatchFixture final : fc::CandidateDispatchBindings, fc::CandidateDispatchEffects,
+    fc::WrapperInstructionOperands {
     static constexpr U begin=0x10000000,context_token=0x20000000,second_context_token=0x20000100,
         descriptor_address=0x30000000,pool=0x40000000,stack=0x50000000;
     fc::CandidateDispatchDescriptor descriptor{0x414A2500,context_token,0xDEADBEEF,0xDEADBEEF};
@@ -373,15 +388,21 @@ struct DispatchFixture final : fc::CandidateDispatchBindings, fc::CandidateDispa
     std::map<U,std::array<std::uint8_t,4>> handle_cells;
     std::map<U,U> handle_vtables;
     std::map<U,std::thread> threads;
+    std::map<U,std::function<void()>> pending;
     std::mutex mutex;
+    std::condition_variable claim_ready;
+    const std::thread::id main_thread{std::this_thread::get_id()};
+    U helper_claims{};
     std::exception_ptr thread_error;
     std::vector<std::string> events;
     std::vector<U> submitted_positions,submissions,joins,releases,callback_contexts,claimed;
     std::set<U> visited;
+    std::vector<U> operand_calls;
     std::function<void(const std::string&)> hook;
     U query{},pool_vtable{0x41000000},next_task{0x60000000},next_handle{0x70000000},requested_bytes{},handle_count{};
     enum class Scheduling { Queued, DuringSubmit, Concurrent } scheduling{Scheduling::Queued};
-    bool fail_candidate{},fail_inputs{},leave_handle_unwritten{};
+    bool fail_candidate{},fail_inputs{},leave_handle_unwritten{},operative{},missing_baseline_submit{},wait_for_first_helper{};
+    U missing_operand_cell{},actual_trace_object{0x6C000000u},raw_submits{},baseline_submits{};
     explicit DispatchFixture(U count=3){
         store(context,0,bits(1));store(context,4,bits(2));store(context,8,bits(3));store(context,12,64);
         second_context=context;store(second_context,12,128);
@@ -394,6 +415,14 @@ struct DispatchFixture final : fc::CandidateDispatchBindings, fc::CandidateDispa
     ~DispatchFixture(){for(auto& [handle,thread]:threads){(void)handle;if(thread.joinable())thread.join();}}
     void event(std::string value){events.push_back(value);if(hook)hook(value);}
     void run(U count){fc::dispatch_candidates_ordinary(descriptor,begin,count,*this,*this);}
+    void run_baseline(U count){operative=true;fc::dispatch_candidates_baseline_ordinary(descriptor,begin,count,*this,*this,*this);}
+    U instruction_operand_word(U cell)override {
+        std::lock_guard lock(mutex);operand_calls.push_back(cell);
+        check(cell==0x414B418D||cell==0x414A6B12||cell==0x414A7D78,"operative dispatch requested unproved operand");
+        if(cell==missing_operand_cell)throw fc::UnsupportedCandidateDispatchPath("missing fixture operative operand");
+        return actual_trace_object;
+    }
+    void enable_actual_probe(){for(auto& [token,worker]:workers){(void)token;worker->put(0x424B1C9Cu,0);worker->expected_trace_object=actual_trace_object;}}
     std::span<const std::uint8_t,16> context_bytes(U token)override{
         std::lock_guard lock(mutex);callback_contexts.push_back(token);
         if(token==context_token)return context;
@@ -404,6 +433,7 @@ struct DispatchFixture final : fc::CandidateDispatchBindings, fc::CandidateDispa
         std::lock_guard lock(mutex);
         if(fail_candidate)throw Failure{};
         check(visited.insert(token).second,"atomic candidate claim was duplicated");claimed.push_back(token);
+        if(std::this_thread::get_id()!=main_thread){++helper_claims;claim_ready.notify_all();}
         auto it=workers.find(token);if(it==workers.end())throw fc::UnsupportedCandidateDispatchPath("missing fixture dispatch candidate");
         return it->second->candidate;
     }
@@ -440,7 +470,8 @@ struct DispatchFixture final : fc::CandidateDispatchBindings, fc::CandidateDispa
         check(bytes==24,"task allocation size differs");const auto result=next_task;next_task+=0x100;
         std::array<std::uint8_t,24> incoming;incoming.fill(0x6D);tasks.emplace(result,incoming);event("allocate");return result;
     }
-    void pool_submit_virtual50(U receiver,U vtable,U task,std::span<std::uint8_t,4> output,U zero,U eight)override{
+    void submit(U receiver,U vtable,U task,std::span<std::uint8_t,4> output,U zero,U eight,
+        std::optional<fc::CandidateDispatchBaselineClaim> route){
         check(receiver==pool&&vtable==pool_vtable&&zero==0&&eight==8,"submission receiver/arguments differ");
         const auto& value=tasks.at(task);
         check(word(value,0)==0x42078214&&word(value,4)==0x6D6D6D6D&&word(value,8)==0x42078118&&
@@ -448,17 +479,35 @@ struct DispatchFixture final : fc::CandidateDispatchBindings, fc::CandidateDispa
         U position=0;for(const auto& [token,cell]:handle_cells)if(cell.data()==output.data())position=token;
         check(position!=0&&word(output,0)==0xA5A5A5A5u,"submission output did not retain explicit incoming handle seed");
         submitted_positions.push_back(position);submissions.push_back(task);const auto handle=next_handle;next_handle+=0x100;
-        handle_vtables[handle]=0x71000000u+handle; if(!leave_handle_unwritten)store(output,0,handle);event("submit");
-        if(scheduling==Scheduling::DuringSubmit)fc::claim_candidate_dispatch_ordinary(descriptor,*this);
-        if(scheduling==Scheduling::Concurrent)threads.emplace(handle,std::thread([this]{try{
-            fc::claim_candidate_dispatch_ordinary(descriptor,*this);
-        }catch(...){std::lock_guard lock(mutex);if(!thread_error)thread_error=std::current_exception();}}));
+        handle_vtables[handle]=0x71000000u+handle; if(!leave_handle_unwritten)store(output,0,handle);
+        std::function<void()> job;
+        if(route){auto* actual=&tasks.at(task);job=[route=*route,actual]{route.claim(word(*actual,0x10),word(*actual,0x14));};}
+        else job=[this]{fc::claim_candidate_dispatch_ordinary(descriptor,*this);};
+        pending.emplace(handle,job);event("submit");
+        if(scheduling==Scheduling::DuringSubmit)job();
+        if(scheduling==Scheduling::Concurrent)threads.emplace(handle,std::thread([this,job]{try{
+            job();
+        }catch(...){std::lock_guard lock(mutex);if(!thread_error)thread_error=std::current_exception();claim_ready.notify_all();}}));
+        if(scheduling==Scheduling::Concurrent&&wait_for_first_helper&&submissions.size()==1){
+            std::unique_lock lock(mutex);
+            check(claim_ready.wait_for(lock,std::chrono::seconds(10),[&]{return helper_claims!=0||thread_error!=nullptr;}),"concurrent fixture helper did not reach an actual claim");
+            if(thread_error)std::rethrow_exception(thread_error);
+        }
+    }
+    void pool_submit_virtual50(U receiver,U vtable,U task,std::span<std::uint8_t,4> output,U zero,U eight)override{
+        ++raw_submits;check(!operative,"operative dispatch silently submitted raw helper");submit(receiver,vtable,task,output,zero,eight,std::nullopt);
+    }
+    void pool_submit_baseline_virtual50(U receiver,U vtable,U task,std::span<std::uint8_t,4> output,U zero,U eight,
+        fc::CandidateDispatchBaselineClaim route)override{
+        ++baseline_submits;
+        if(missing_baseline_submit){fc::CandidateDispatchEffects::pool_submit_baseline_virtual50(receiver,vtable,task,output,zero,eight,route);return;}
+        check(operative,"baseline submission unexpectedly used by raw route");submit(receiver,vtable,task,output,zero,eight,route);
     }
     void join_414ac330(U handle)override{
         joins.push_back(handle);event("join");auto it=threads.find(handle);if(it!=threads.end()&&it->second.joinable())it->second.join();
         std::exception_ptr error;{std::lock_guard lock(mutex);error=thread_error;}
         if(error)std::rethrow_exception(error);
-        if(scheduling==Scheduling::Queued)fc::claim_candidate_dispatch_ordinary(descriptor,*this);
+        if(scheduling==Scheduling::Queued){auto job=pending.find(handle);if(job!=pending.end())job->second();}
     }
     void release_virtual4(U handle,U vtable)override{
         check(handle_vtables.at(handle)==vtable,"release ignored live post-join handle/vtable");releases.push_back(handle);event("release");
@@ -552,9 +601,102 @@ void cached_end_and_raw_arithmetic(){
     fc::evaluate_candidate_dispatch_thunk_ordinary(DispatchFixture::begin,DispatchFixture::context_token,thunk);
     check(thunk.claimed.size()==1&&thunk.workers.at(DispatchFixture::begin)->candidate[0x1E]==1,"actual thunk did not pass context+C timing to real worker");
 }
+
+void operative_thunk_main_and_helpers(){
+    {DispatchFixture f(1);auto& worker=*f.workers.at(DispatchFixture::begin);worker.put(0x424B1C9Cu,0);worker.recovered_probe=true;f.run(1);
+        check(f.operand_calls.empty()&&worker.trace_calls==2,"raw entry point implicitly selected operative provider");
+    }
+    {DispatchFixture f(1);f.enable_actual_probe();
+        fc::evaluate_candidate_dispatch_thunk_baseline_ordinary(DispatchFixture::begin,DispatchFixture::context_token,f,f);
+        check(f.operand_calls==std::vector<U>({0x414B418D,0x414A6B12}),"direct operative thunk did not reach real nested/outer worker MOVs");
+        const auto& worker=*f.workers.at(DispatchFixture::begin);
+        check(worker.trace_calls==2&&worker.probe_scratch_calls==1&&word(worker.candidate,0x24)==bits(8),"direct thunk substituted worker/probe policy");
+    }
+    {DispatchFixture f(1);f.enable_actual_probe();f.run_baseline(1);
+        check(f.operand_calls==std::vector<U>({0x414B418D,0x414A6B12})&&f.baseline_submits==0&&f.raw_submits==0,"main-only operative dispatcher lost required provider");
+    }
+    {DispatchFixture f(2);f.enable_actual_probe();f.descriptor.cursor=DispatchFixture::begin;f.descriptor.end=DispatchFixture::begin+0x2E0;
+        fc::claim_candidate_dispatch_baseline_ordinary(f.descriptor,f,f);
+        check(f.claimed.size()==2&&f.operand_calls==std::vector<U>({0x414B418D,0x414A6B12,0x414B418D,0x414A6B12}),"direct operative helper did not call actual baseline worker");
+    }
+    {DispatchFixture f(3);f.enable_actual_probe();bool reached=false;f.hook=[&](const std::string& site){if(site=="query"){
+        reached=true;check(f.operand_calls.empty(),"dispatcher acquired provider before worker MOV");
+        fc::claim_candidate_dispatch_baseline_ordinary(f.descriptor,f,f);
+    }};f.run_baseline(3);
+        check(reached&&f.claimed.size()==3&&f.operand_calls.size()==6&&f.submissions.empty(),"query helper did not consume published operative range");
+    }
+    for(auto scheduling:{DispatchFixture::Scheduling::Queued,DispatchFixture::Scheduling::DuringSubmit,DispatchFixture::Scheduling::Concurrent}){
+        const U count=scheduling==DispatchFixture::Scheduling::Concurrent?24u:5u;
+        DispatchFixture f(count);f.query=scheduling==DispatchFixture::Scheduling::Concurrent?7u:4u;f.scheduling=scheduling;f.wait_for_first_helper=scheduling==DispatchFixture::Scheduling::Concurrent;f.enable_actual_probe();
+        f.run_baseline(count);
+        check(f.claimed.size()==count&&f.visited.size()==count&&f.operand_calls.size()==count*2u,"operative scheduled claims lost/duplicated real worker invocations");
+        check(f.raw_submits==0&&f.baseline_submits==f.query&&f.joins.size()==f.query&&f.releases.size()==f.query,"operative tasks selected raw submission or skipped normal cleanup");
+        check(static_cast<U>(std::count(f.operand_calls.begin(),f.operand_calls.end(),0x414B418Du))==count&&static_cast<U>(std::count(f.operand_calls.begin(),f.operand_calls.end(),0x414A6B12u))==count,"scheduled operands used a worker/trace literal fallback");
+        for(const auto& [token,worker]:f.workers){(void)token;check(worker->trace_calls==2&&worker->probe_scratch_calls==1,"scheduled claim skipped actual baseline nested probe");}
+        for(U i=0;i<f.query;++i)check(f.submitted_positions[i]==DispatchFixture::stack+(f.query-i-1u)*4u,"operative submission order changed native handle layout");
+        if(scheduling==DispatchFixture::Scheduling::Concurrent)check(f.helper_claims>0,"concurrent operative fixture only ran empty helpers");
+    }
+    {DispatchFixture f(3);f.operative=true;f.enable_actual_probe();f.descriptor.cursor=DispatchFixture::begin;f.descriptor.end=DispatchFixture::begin+3*0x170;
+        f.stack_probe_41da7e70(16);const auto handles=f.stack_handle_base(16,1);const auto task=f.allocate_41da7b7c(24);
+        for(auto field:std::array<std::array<U,2>,5>{{{0,0x42078214},{8,0x42078118},{12,1},{16,0x41496170},{20,DispatchFixture::descriptor_address}}})f.write_word(task,field[0],field[1]);
+        f.pool_submit_baseline_virtual50(DispatchFixture::pool,f.pool_vtable,task,f.handle_slot(handles),0,8,
+            fc::CandidateDispatchBaselineClaim{f.descriptor,f,f,DispatchFixture::descriptor_address});
+        check(f.claimed.empty()&&f.operand_calls.empty(),"queued actual pool fixture eagerly executed before join");
+        const auto handle=word(f.handle_cells.at(handles),0);f.join_414ac330(handle);
+        check(f.claimed.size()==3&&f.operand_calls.size()==6&&f.baseline_submits==1&&f.raw_submits==0,"queued retained claim bundle did not execute actual operative workers at join");
+        for(const auto& [token,worker]:f.workers){(void)token;check(worker->trace_calls==2,"queued helper skipped actual baseline worker/probe");}
+        f.release_virtual4(handle,f.read_word(handle,0));check(f.releases.size()==1,"queued actual helper normal release missing");
+    }
+    {DispatchFixture f(5);f.query=4;f.missing_operand_cell=0x414B418D;f.run_baseline(5);
+        check(f.operand_calls.empty()&&f.claimed.size()==5,"early operative workers eagerly consumed an unused provider");
+        check(f.baseline_submits==4&&f.raw_submits==0&&f.joins.size()==4,"early-return queued route silently fell back to raw helper");
+    }
+    {DispatchFixture f(0);f.missing_baseline_submit=true;f.missing_operand_cell=0x414B418D;f.run_baseline(0);
+        check(f.claimed.empty()&&f.operand_calls.empty()&&f.baseline_submits==0,"empty operative range eagerly requested unused backend/operands");
+    }
+}
+
+void operative_missing_bindings_and_failure_prefixes(){
+    for(U missing:{0x414B418Du,0x414A6B12u}){
+        DispatchFixture f(1);f.enable_actual_probe();f.missing_operand_cell=missing;bool caught=false;
+        try{f.run_baseline(1);}catch(const fc::UnsupportedCandidateDispatchPath&){caught=true;}
+        auto& worker=*f.workers.at(DispatchFixture::begin);
+        check(caught&&f.operand_calls.back()==missing&&f.claimed.size()==1&&std::atomic_ref<U>{f.descriptor.cursor}.load()==DispatchFixture::begin+0x170,"missing operative operand was rejected before its actual claim or silently replaced");
+        check(word(worker.candidate,0x24)==bits(8)&&worker.get(WorkerFixture::entry+0xB4)==0xFFFFFFFFu&&worker.probe_scratch_calls==1,"missing operand rolled back actual worker prefix");
+        check(worker.trace_calls==(missing==0x414B418D?0u:1u)&&f.joins.empty()&&f.releases.empty(),"missing operand guessed trace/cleanup after failure");
+    }
+    {DispatchFixture f(3);f.query=2;f.scheduling=DispatchFixture::Scheduling::DuringSubmit;f.enable_actual_probe();f.missing_operand_cell=0x414B418D;bool caught=false;
+        try{f.run_baseline(3);}catch(const fc::UnsupportedCandidateDispatchPath&){caught=true;}
+        check(caught&&f.baseline_submits==1&&f.submissions.size()==1&&f.raw_submits==0&&f.claimed.size()==1,"scheduled missing operand used raw helper or skipped native task prefix");
+        check(f.descriptor.end==DispatchFixture::begin+3*0x170&&std::atomic_ref<U>{f.descriptor.cursor}.load()==DispatchFixture::begin+0x170&&f.joins.empty()&&f.releases.empty(),"scheduled missing operand changed publication/claim/cleanup order");
+    }
+    {DispatchFixture f(2);f.query=1;f.missing_baseline_submit=true;bool caught=false;
+        try{f.run_baseline(2);}catch(const fc::UnsupportedCandidateDispatchPath&){caught=true;}
+        const auto& task=f.tasks.begin()->second;
+        check(caught&&f.baseline_submits==1&&f.raw_submits==0&&f.submissions.empty()&&f.claimed.empty()&&f.operand_calls.empty(),"missing operative submission backend fell back or eagerly ran worker");
+        check(word(task,4)==0x6D6D6D6D&&word(task,16)==0x41496170&&word(task,20)==DispatchFixture::descriptor_address&&word(f.handle_cells.begin()->second,0)==0xA5A5A5A5,"missing backend lost task stores or invented handle bytes");
+        check(std::atomic_ref<U>{f.descriptor.cursor}.load()==DispatchFixture::begin&&f.descriptor.end==DispatchFixture::begin+0x2E0&&f.joins.empty(),"missing backend lost published descriptor or invented cleanup");
+    }
+    for(U field:{0x10u,0x14u}){
+        DispatchFixture f(2);f.query=1;f.scheduling=DispatchFixture::Scheduling::DuringSubmit;bool reached=false;
+        f.hook=[&](const std::string& site){if(site=="submit"){reached=true;store(f.tasks.begin()->second,field,0xBADF00D);}};bool caught=false;
+        try{f.run_baseline(2);}catch(const fc::UnsupportedCandidateDispatchPath&){caught=true;}
+        check(reached&&caught&&f.claimed.empty()&&std::atomic_ref<U>{f.descriptor.cursor}.load()==DispatchFixture::begin,"operative helper ignored live native task target/context redirection");
+        check(word(f.tasks.begin()->second,field)==0xBADF00D&&f.joins.empty()&&f.releases.empty(),"task binding failure rewrote input or invented cleanup");
+    }
+    for(const std::string fail:{"submit","join","release"}){
+        DispatchFixture f(3);f.query=2;f.enable_actual_probe();bool reached=false;
+        f.hook=[&](const std::string& site){if(site==fail){reached=true;throw Failure{};}};bool caught=false;
+        try{f.run_baseline(3);}catch(const Failure&){caught=true;}
+        check(reached&&caught&&f.events.back()==fail&&f.raw_submits==0,"operative pool failure was swallowed or used raw submission");
+        check(f.claimed.size()==(fail=="submit"?0u:3u)&&f.operand_calls.size()==(fail=="submit"?0u:6u),"operative pool failure prefix changed actual worker count");
+        check(f.releases.size()==(fail=="release"?1u:0u),"operative pool failure invented later releases");
+    }
+}
 } // namespace
 int main(){try{
     check(std::fegetround()==FE_TONEAREST,"nearest/even required");check((_mm_getcsr()&0xFFC0u)==0x1F80u,"masked SSE/gradual underflow required");
     ordinary_jobs_and_real_worker();mutations_and_failure_prefixes();cached_end_and_raw_arithmetic();
+    operative_thunk_main_and_helpers();operative_missing_bindings_and_failure_prefixes();
     std::cout<<"candidate dispatch: "<<checks.load()<<" checks passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<"candidate dispatch failed after "<<checks.load()<<" checks: "<<e.what()<<'\n';return 1;}}

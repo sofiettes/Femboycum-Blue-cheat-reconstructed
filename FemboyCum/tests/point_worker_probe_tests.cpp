@@ -34,7 +34,8 @@ float add(float a, float b) { volatile float value = a+b; return value; }
 float sub(float a, float b) { volatile float value = a-b; return value; }
 float mul(float a, float b) { volatile float value = a*b; return value; }
 
-struct Fixture final : fc::PointWorkerProbeBindings, fc::PointWorkerProbeTraceEffects {
+struct Fixture final : fc::PointWorkerProbeBindings, fc::PointWorkerProbeTraceEffects,
+    fc::WrapperInstructionOperands {
     static constexpr U lower_token=0x100000,upper_token=0x200000,output_token=0x300000,peb_token=0x400000;
     std::array<std::uint8_t,16> context{};
     std::array<std::uint8_t,12> start{},end{},lower{},upper{};
@@ -46,6 +47,9 @@ struct Fixture final : fc::PointWorkerProbeBindings, fc::PointWorkerProbeTraceEf
     std::function<fc::PointWorkerProbeVectorView(U)> bind_vector;
     U expected_filter=0xFEDCBA98u,fail_vector{},fail_environment_offset{};
     unsigned trace_calls{};
+    U expected_receiver{0x53267404u},runtime_receiver{0x1234ABCDu};
+    unsigned operand_calls{};
+    bool missing_operand{};
     Fixture() {
         for(std::size_t i=0;i<ray.size();++i)ray[i]=static_cast<std::uint8_t>(0x80u+i);
         put(context,0,lower_token);put(context,4,upper_token);
@@ -54,6 +58,18 @@ struct Fixture final : fc::PointWorkerProbeBindings, fc::PointWorkerProbeTraceEf
         output.fill(0x5A);
     }
     U run(U option) { return fc::probe_point_worker_ordinary(context,start,end,option,ray,*this,*this); }
+    U run_baseline(U option) {
+        expected_receiver=runtime_receiver;
+        return fc::probe_point_worker_baseline_ordinary(context,start,end,option,ray,*this,*this,*this);
+    }
+    U instruction_operand_word(U cell) override {
+        ++operand_calls;events.push_back("operand");
+        check(cell==0x414B418Du,"probe acquired a different runtime operand cell");
+        check(word(ray,0x40)==0&&ray[0x44]<=1&&ray[0x45]<=1,
+            "probe acquired runtime operand before completed Ray stores");
+        if(missing_operand)throw Failure{};
+        return runtime_receiver;
+    }
     fc::PointWorkerProbeVectorView vector_binding(U token) override {
         events.push_back("vector:"+std::to_string(token));
         if(token==fail_vector)throw Failure{};
@@ -77,13 +93,48 @@ struct Fixture final : fc::PointWorkerProbeBindings, fc::PointWorkerProbeTraceEf
     }
     void trace_virtual14(U receiver,fc::PointWorkerProbeRayView value,U mask,U filter,
                          fc::PointWorkerProbeTraceView target) override {
-        check(receiver==0x53267404u&&mask==0x0201400Bu&&filter==expected_filter,"actual trace arguments differ");
+        check(receiver==expected_receiver&&mask==0x0201400Bu&&filter==expected_filter,"actual trace arguments differ");
         check(target.data()==output.data(),"actual trace output binding differs");
         std::copy(value.begin(),value.end(),captured.begin());
         put(target,0,0x12345678);target[0x1C]=0x73;
         ++trace_calls;events.push_back("trace");if(trace_hook)trace_hook();
     }
 };
+
+void baseline_runtime_operand() {
+    for(U option:{0u,0x100u,0xFFFFFF00u,1u,0x10001u,0xFFFFFFFFu}) {
+        Fixture raw_reference,baseline;const auto seed=baseline.ray;
+        raw_reference.run(option);
+        check(baseline.run_baseline(option)==Fixture::output_token,
+            "baseline probe output token differs");
+        check(baseline.operand_calls==1&&baseline.trace_calls==1&&
+            baseline.ray==raw_reference.ray&&baseline.output==raw_reference.output,
+            "baseline probe changed Ray policy or acquired operand more than once");
+        const auto operand=std::find(baseline.events.begin(),baseline.events.end(),"operand");
+        check(operand!=baseline.events.end()&&operand!=baseline.events.begin()&&
+            *(operand-1)=="read:100"&&*(operand+1)=="output:"+std::to_string(Fixture::output_token),
+            "baseline operand acquisition moved across PEB reads or output binding");
+        for(std::size_t i=0;i<seed.size();++i)if(padding(i))
+            check(baseline.ray[i]==seed[i],"baseline probe changed retained Ray padding");
+    }
+    Fixture missing;missing.missing_operand=true;const auto output=missing.output;bool caught=false;
+    try{missing.run_baseline(1);}catch(const Failure&){caught=true;}
+    check(caught&&missing.operand_calls==1&&missing.trace_calls==0&&missing.output==output&&
+        missing.events.back()=="operand"&&word(missing.ray,0)==bits(3)&&word(missing.ray,0x38)==bits(4),
+        "missing runtime operand fabricated a trace receiver or lost constructed Ray");
+    Fixture guard;guard.environment[0]=0x21;caught=false;
+    try{guard.run_baseline(1);}catch(const fc::UnsupportedPointWorkerProbePath&){caught=true;}
+    check(caught&&guard.operand_calls==0&&guard.trace_calls==0&&word(guard.ray,0x38)==bits(4),
+        "failed baseline PEB guard acquired a later trace operand");
+    Fixture fresh;fresh.trace_hook=[&]{put(fresh.context,12,0xDEADBEEF);fresh.runtime_receiver=0;};
+    check(fresh.run_baseline(0)==0xDEADBEEF&&fresh.operand_calls==1,
+        "baseline trace did not retain fresh context return or reloaded receiver");
+    Fixture failed;failed.trace_hook=[&]{put(failed.context,12,0xBADF00D);throw Failure{};};caught=false;
+    try{failed.run_baseline(1);}catch(const Failure&){caught=true;}
+    check(caught&&failed.operand_calls==1&&failed.trace_calls==1&&
+        word(failed.output,0)==0x12345678&&word(failed.context,12)==0xBADF00D&&failed.captured==failed.ray,
+        "baseline trace failure rolled back output/Ray/context effects");
+}
 
 void point_and_hull_fields() {
     for(U option:{0u,0x100u,0xFFFFFF00u,1u,0x10001u,0xFFFFFFFFu}) {
@@ -209,7 +260,7 @@ int main() {
         check(std::fegetround()==FE_TONEAREST,"nearest/even required");
         check((_mm_getcsr()&0xFFC0u)==0x1F80u,"masked SSE/gradual underflow required");
         point_and_hull_fields();exceptional_flags_and_zero();lazy_failures_and_fresh_return();
-        supplied_byte_aliases();finite_coordinate_oracle();
+        supplied_byte_aliases();finite_coordinate_oracle();baseline_runtime_operand();
         std::cout<<"point worker probe: "<<checks<<" checks passed\n";return 0;
     } catch(const std::exception& error) {
         std::cerr<<"point worker probe failed after "<<checks<<" checks: "<<error.what()<<'\n';return 1;

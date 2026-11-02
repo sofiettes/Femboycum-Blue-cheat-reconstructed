@@ -54,6 +54,25 @@ public:
     virtual std::span<std::uint8_t, 4> handle_slot(std::uint32_t token) = 0;
 };
 
+// Authored binding of the actual helper ABI, not native task storage or a
+// worker-policy callback. A pool retains a copy of this reference bundle until
+// its job joins, then supplies the live task+10/+14 words when invoking claim.
+// The native target and bound descriptor identity are checked at consumption;
+// redirected/unproved targets or descriptors are explicit unsupported inputs.
+// Construction/copy does not acquire any instruction operand values.
+class CandidateDispatchBaselineClaim {
+public:
+    CandidateDispatchBaselineClaim(CandidateDispatchDescriptor& descriptor,
+        CandidateDispatchBindings& bindings, WrapperInstructionOperands& operands,
+        std::uint32_t descriptor_token) noexcept;
+    void claim(std::uint32_t task_target, std::uint32_t task_context) const;
+private:
+    CandidateDispatchDescriptor& descriptor_;
+    CandidateDispatchBindings& bindings_;
+    WrapperInstructionOperands& operands_;
+    std::uint32_t descriptor_token_;
+};
+
 class CandidateDispatchEffects {
 public:
     virtual ~CandidateDispatchEffects() = default;
@@ -69,6 +88,16 @@ public:
     virtual void pool_submit_virtual50(std::uint32_t pool, std::uint32_t vtable,
         std::uint32_t task, std::span<std::uint8_t, 4> handle_output,
         std::uint32_t zero, std::uint32_t eight) = 0;
+    // Same actual pool call with an explicit operative helper-ABI binding.
+    // No native arguments, task bytes or scheduling policy are added. The pool
+    // must retain a copy and consume actual task+10/+14 through claim(). A
+    // submission may return before completion; its binding remains live through
+    // the dispatcher's later normal joins. Missing support fails at submission;
+    // it never delegates to the raw-reference submission method.
+    virtual void pool_submit_baseline_virtual50(std::uint32_t pool,
+        std::uint32_t vtable, std::uint32_t task,
+        std::span<std::uint8_t, 4> handle_output, std::uint32_t zero,
+        std::uint32_t eight, CandidateDispatchBaselineClaim claim);
     virtual void join_414ac330(std::uint32_t handle) = 0;
     virtual void release_virtual4(std::uint32_t handle, std::uint32_t vtable) = 0;
 };
@@ -102,5 +131,23 @@ void claim_candidate_dispatch_ordinary(CandidateDispatchDescriptor& descriptor,
 void dispatch_candidates_ordinary(CandidateDispatchDescriptor& descriptor,
     std::uint32_t begin, std::uint32_t count, CandidateDispatchBindings& bindings,
     CandidateDispatchEffects& effects);
+
+// Explicit wrapper-effective routes for the same unchanged dispatcher, claim
+// and thunk bodies. Both main and scheduled claims invoke the actual operative
+// worker with this required provider. Its methods are consumed only at the
+// worker's surviving MOV sites; an early worker return needs no operand value.
+// The baseline submission backend above is mandatory only when reached. Raw
+// entry points remain separate reference projections and never select this
+// route implicitly. Provider, descriptor, bindings and effects remain alive and
+// thread-safe for every submitted job through actual join completion. Other
+// worker dependencies retain their own explicit operative binding contracts.
+void evaluate_candidate_dispatch_thunk_baseline_ordinary(std::uint32_t candidate,
+    std::uint32_t context, CandidateDispatchBindings& bindings,
+    WrapperInstructionOperands& operands);
+void claim_candidate_dispatch_baseline_ordinary(CandidateDispatchDescriptor& descriptor,
+    CandidateDispatchBindings& bindings, WrapperInstructionOperands& operands);
+void dispatch_candidates_baseline_ordinary(CandidateDispatchDescriptor& descriptor,
+    std::uint32_t begin, std::uint32_t count, CandidateDispatchBindings& bindings,
+    CandidateDispatchEffects& effects, WrapperInstructionOperands& operands);
 
 } // namespace fc

@@ -131,6 +131,7 @@ struct Worker : CandidateResultLiveInputs, PointWorkerProbeBindings {
     Frame frame;
     PointWorkerComponents components;
     PointWorkerEffects& effects;
+    WrapperInstructionOperands* operands;
     std::uint32_t calculator_ordinal{};
     std::uint32_t probe_ordinal{};
     std::uint32_t metadata_header{};
@@ -145,8 +146,9 @@ struct Worker : CandidateResultLiveInputs, PointWorkerProbeBindings {
 
     Worker(CandidateResultRecord& c, ConstBytes r, std::uint32_t t,
         const PointWorkerIncomingScratch& incoming, PointWorkerComponents algorithms,
-        PointWorkerEffects& e) : original_candidate(c), reference(r), timing(t), frame(incoming),
-        components(algorithms), effects(e), prepass_points(frame.storage.prepass_points),
+        PointWorkerEffects& e, WrapperInstructionOperands* bindings)
+        : original_candidate(c), reference(r), timing(t), frame(incoming),
+        components(algorithms), effects(e), operands(bindings), prepass_points(frame.storage.prepass_points),
         points(frame.storage.points), accumulator(frame.storage.accumulator), reduction_count(frame.storage.counter) {}
 
     std::uint32_t global(std::uint32_t address) { return effects.global_word(address); }
@@ -447,7 +449,9 @@ void Worker::reference_probe() {
         displacement = _mm_and_ps(lanes(integer_mask, integer_mask, 0, 0), displacement);
         frame.pair_store(0x100, _mm_add_ps(displacement, frame.p(0x70)));
         frame.put(0x108, frame.get(0x78));
-        effects.probe_414b3fc0(probe_context(),
+        if (operands) effects.probe_baseline_414b3fc0(probe_context(),
+            frame.vector_view(0x70), frame.vector_view(0x100), 1, *operands);
+        else effects.probe_414b3fc0(probe_context(),
             frame.vector_view(0x70), frame.vector_view(0x100), 1);
         const auto previous_xy = frame.p(0xAC);
         const auto previous_z = frame.s(0xB4);
@@ -464,12 +468,13 @@ void Worker::reference_probe() {
         frame.scalar_store(0x190, previous_z); frame.scalar_store(0x108, previous_z);
         frame.pair_store(0x120, _mm_setzero_ps()); frame.put(0x128, 0);
         environment(0x158);
-        frame.put(0x158, 0x53267404u);
+        const auto trace = operands ? operands->instruction_operand_word(0x414A6B12u) : 0x53267404u;
+        frame.put(0x158, trace);
         const auto trace_filter = frame.get(0x88);
         frame.put(0x2C, trace_filter);
         const auto output_token = frame.get(0x8C);
         frame.put(0x6C, output_token);
-        effects.trace_virtual14(0x53267404u, frame.ray(), 0x0201400Bu, trace_filter, trace_binding(output_token));
+        effects.trace_virtual14(trace, frame.ray(), 0x0201400Bu, trace_filter, trace_binding(output_token));
         if (equal_or_unordered(scalar(0x3F800000u), frame.s(0xCC)) || frame.get(0xEC) == field(0)) {
             frame.pair_store(0x168, frame.v(0x1E0)); frame.put(0x170, frame.get(0x190));
             break;
@@ -743,8 +748,9 @@ void Worker::movement_reference() {
     frame.scalar_store(0x128, _mm_mul_ss(height, scalar(0xBF000000u)));
     // The second trace's inline opaque constants are also stored in local80.
     environment(0x80);
-    frame.put(0x80, 0x53267404u);
-    effects.trace_virtual14(0x53267404u, frame.ray(), 0x0200400Bu, filter, frame.trace());
+    const auto trace = operands ? operands->instruction_operand_word(0x414A7D78u) : 0x53267404u;
+    frame.put(0x80, trace);
+    effects.trace_virtual14(trace, frame.ray(), 0x0200400Bu, filter, frame.trace());
     const bool collided = above(scalar(0x3F800000u), frame.s(0xCC)) ||
         frame.bytes[0xD6] != 0 || frame.bytes[0xD7] != 0;
     if (collided) {
@@ -1213,10 +1219,25 @@ void PointWorkerEffects::probe_414b3fc0(PointWorkerProbeContext context,
         ray, context.bindings, *this);
 }
 
+void PointWorkerEffects::probe_baseline_414b3fc0(PointWorkerProbeContext context,
+    PointWorkerVectorView start, PointWorkerVectorView end, std::uint32_t option,
+    WrapperInstructionOperands& operands) {
+    auto& ray = probe_ray_scratch(context.invocation_ordinal);
+    (void)probe_point_worker_baseline_ordinary(context.pointer_fields, start, end, option,
+        ray, context.bindings, *this, operands);
+}
+
 void calculate_candidate_worker_ordinary(CandidateResultRecord& candidate,
     ConstBytes reference, std::uint32_t timing, const PointWorkerIncomingScratch& incoming,
     PointWorkerComponents components, PointWorkerEffects& effects) {
-    Worker worker(candidate, reference, timing, incoming, components, effects);
+    Worker worker(candidate, reference, timing, incoming, components, effects, nullptr);
+    worker.run();
+}
+
+void calculate_candidate_worker_baseline_ordinary(CandidateResultRecord& candidate,
+    ConstBytes reference, std::uint32_t timing, const PointWorkerIncomingScratch& incoming,
+    PointWorkerComponents components, PointWorkerEffects& effects, WrapperInstructionOperands& operands) {
+    Worker worker(candidate, reference, timing, incoming, components, effects, &operands);
     worker.run();
 }
 

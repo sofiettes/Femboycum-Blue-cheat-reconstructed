@@ -27,6 +27,14 @@ recovered worker. The context is a live view, not a copied reference vector.
 
 ## Tasks, handles and failure prefixes
 
+Explicit baseline dispatcher, claim and thunk entry points carry a required
+runtime operand provider into the real baseline worker. Scheduled jobs retain
+a typed claim binding through their joins and consume the actual task target
+and descriptor words. Unknown redirection fails explicitly. Native task and
+descriptor bytes keep their original layout; the pool's scheduling remains an
+actual dependency. Missing baseline submission support fails at that call.
+The raw-reference APIs retain their own route.
+
 Each `0x18`-byte task receives the five observed DWORD stores; `+4` retains its
 incoming value. Submissions fill the supplied stack-handle backing backward.
 The source requires actual initialized/replay bytes for that backing and its
@@ -51,7 +59,7 @@ Installed IDA Pro 9.4 corroborated 141 ordinary dispatcher rows, 33 claim-helper
 rows, six thunk rows and 21 exact builder caller rows. Independent review
 checked all controller/header contracts and final fixtures.
 
-The strict MSVC x86 suite passes 2,346 checks. It calls the real worker with
+The strict MSVC x86 suite passes 4,484 checks. It calls the real worker with
 explicit native inputs, including jobs during submission and a seven-thread,
 24-record uniqueness test. Other fixtures cover live context/timing, task and
 handle order, retained task bytes/handle seeds, post-join replacement, signed

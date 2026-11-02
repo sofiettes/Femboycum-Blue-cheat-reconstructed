@@ -1256,7 +1256,12 @@ void prepare(U entry,U input_value,U input_option,Frame frame,Memory& m,Effects&
     }
     F x0=m.f(cached_entry+4),x1=m.s(cached_entry+0x38);x1=_mm_shuffle_ps(x1,x0,0xD4);x0=_mm_castpd_ps(_mm_unpacklo_pd(_mm_castps_pd(x0),_mm_castps_pd(m.f(cached_entry))));x0=_mm_shuffle_ps(x0,x1,0x22);m.putf(s+0xD4,x0);
     cache(m,e,0x424B03A8);U offset=m.word(0x424F4AE8);
-    if(!offset) {prepare_diagnostic(frame,m,e);cached_actor=m.word(s+0x3C);e.format_41bc0660(s+0x60,s+0x40,s+0x70,s+0x90);offset=m.word(0x424F4AE8);}
+    if(!offset) {
+        prepare_diagnostic(frame,m,e);
+        m.put(s-4,s+0x90);m.put(s-8,s+0x70);m.put(s-0xC,s+0x40);m.put(s-0x10,s+0x60);
+        cached_actor=m.word(s+0x3C);
+        e.format_41bc0660(s+0x60,s+0x40,s+0x70,s+0x90);offset=m.word(0x424F4AE8);
+    }
     U header=m.word(offset+cached_actor),byte_count=0x1800;
     if(header) {header=m.word(header);if(header) {U count=m.word(header+0x9C);if(si(count)>128)count=128;byte_count=(count<<4)*3;}}
     m.put(s+0x38,byte_count);
@@ -1300,7 +1305,12 @@ U selection(U slot,U input_a,U actor,Frame frame,Memory& m,Effects& e) {
     if(convar)gated=(integer(convar,m,e)|m.word(0x42241C4C))!=0;else gated=m.word(0x42241C4C)!=0;
     if(gated) {if(m.word(context+0xB0)<2)return 0;U ring=m.word(m.word(context+0xA0));U mask=m.word(ring+8)-1;U sequence=m.word(context+0xAC);U data=m.word(ring+4);U record=m.word(data+(mask&sequence)*4);if(m.byte(record+2))return 0;}
     cache(m,e,0x424B03A8);U offset=m.word(0x424F4AE8);entry=m.word(s+0x2C);
-    if(!offset) {selection_diagnostic(frame,m,e);entry=m.word(s+0x2C);e.format_41bc0660(s+0x50,s+0x30,s+0x60,s+0xB0);offset=m.word(0x424F4AE8);}
+    if(!offset) {
+        selection_diagnostic(frame,m,e);
+        m.put(s-4,s+0xB0);m.put(s-8,s+0x60);m.put(s-0xC,s+0x30);m.put(s-0x10,s+0x50);
+        entry=m.word(s+0x2C);
+        e.format_41bc0660(s+0x50,s+0x30,s+0x60,s+0xB0);offset=m.word(0x424F4AE8);
+    }
     U actor_value=m.word(bp+0xC);U metadata=m.word(offset+actor_value);if(!metadata)return 0;U header=m.word(metadata);m.put(s+0xAC,header);if(!header)return 0;m.put(s+0x8C,metadata);
     U a=m.word(bp+8);m.put(s+0x30,0);m.put(s-4,s+0x30);U actor_arg=m.word(bp+0xC);m.put(s-8,actor_arg);m.put(s-0xC,a);
     U result=updater(slot,a,actor_arg,s+0x30,e.frame_for_call(0x413F9580,0x413FA2D8,s),m,e);U output=m.word(s+0x30);if(output)return output;if(!result)return 0;

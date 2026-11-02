@@ -38,7 +38,7 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
     fc::PointConstructionEffects, fc::PointCalculatorEffects,
     fc::PointPoseCountEffects, fc::CandidateFeedbackEffects,
     fc::CandidateResultProfile, fc::PointWorkerCalculatorScratch,
-    fc::PointCalculationGateEffects {
+    fc::PointCalculationGateEffects, fc::WrapperInstructionOperands {
     static constexpr U actor=0x100000, entry=0x200000, metadata=0x300000,
         metadata_cell_token=0x400000, profile=0x500000, nested=0x600000,
         parameters=0x700000, adjustment=0x800000, clock=0x900000,
@@ -88,6 +88,11 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
     U expected_worker_filter{frame_base+0x1F8};
     bool angular_pass{true};
     bool saw_alternate_candidate{};
+    U expected_trace_receiver{0x53267404u},missing_operand{};
+    std::array<U,3> trace_operands{0x12345678u,0x23456789u,0x3456789Au};
+    std::vector<U> operand_cells;
+    fc::PointWorkerProbeBindings* retained_bindings{};
+    std::function<void(U)> operand_observer;
     Math math;
 
     Fixture() {
@@ -140,6 +145,20 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
         last_timing=timing;
         fc::calculate_candidate_worker_ordinary(candidate,reference,timing,scratch,
             {*this,*this,*this,*this,*this,*this},*this);
+    }
+    void run_baseline(U timing=64) {
+        last_timing=timing;
+        fc::calculate_candidate_worker_baseline_ordinary(candidate,reference,timing,scratch,
+            {*this,*this,*this,*this,*this,*this},*this,*this);
+    }
+    U instruction_operand_word(U cell) override {
+        operand_cells.push_back(cell);
+        if(operand_observer)operand_observer(cell);
+        if(cell==missing_operand)throw Failure{};
+        const auto index=cell==0x414B418Du?0u:cell==0x414A6B12u?1u:cell==0x414A7D78u?2u:3u;
+        check(index<3,"worker acquired a different runtime operand cell");
+        expected_trace_receiver=trace_operands[index];
+        return expected_trace_receiver;
     }
     U global_word(U address) override { event("global:"+std::to_string(address)); return get(address); }
     std::uint8_t global_byte(U address) override { event("byte-global:"+std::to_string(address)); return cell(address); }
@@ -203,6 +222,16 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
         store(retained_trace,0xC,word(end,0));store(retained_trace,0x10,word(end,4));store(retained_trace,0x14,word(end,8));
         ++probe_calls; event("probe");
     }
+    void probe_baseline_414b3fc0(fc::PointWorkerProbeContext ctx,fc::PointWorkerVectorView start,
+        fc::PointWorkerVectorView end,U option,fc::WrapperInstructionOperands& operands) override {
+        retained_probe_fields=ctx.pointer_fields;retained_probe_end=end;retained_bindings=&ctx.bindings;
+        check(word(start,0)==word(reference,0)&&option==1,"baseline nested probe arguments differ");
+        for(U i=0;i<3;++i)probe_endpoint[i]=word(end,i*4);
+        ++probe_calls;event("probe");inside_recovered_probe=true;
+        try { fc::PointWorkerEffects::probe_baseline_414b3fc0(ctx,start,end,option,operands); }
+        catch(...) { inside_recovered_probe=false;throw; }
+        inside_recovered_probe=false;
+    }
     fc::ProbeRayBytes& probe_ray_scratch(U ordinal) override {
         check(ordinal==probe_scratch_calls++,"helper Ray scratch ordinal differs");
         event("probe-ray-scratch");
@@ -210,7 +239,7 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
         return helper_ray;
     }
     void trace_virtual14(U object,fc::PointWorkerRayView ray,U mask,U filter,fc::PointWorkerTraceView output) override {
-        check(object==0x53267404u&&filter==expected_worker_filter,"trace object/filter differs");
+        check(object==expected_trace_receiver&&filter==expected_worker_filter,"trace object/filter differs");
         check(mask==0x0201400Bu||mask==0x0200400Bu,"trace mask differs");
         check(word(ray,0x40)==0,"trace transform was not cleared");
         std::copy(ray.begin(),ray.end(),observed_ray.begin());
@@ -743,6 +772,92 @@ void final_native_spill_regressions() {
         else check(f.alternate_candidate[0xC0]==1,"nonoverlapping redirected candidate did not receive real reduced point");
     }
 }
+void baseline_worker_trace_operands() {
+    Fixture lazy;store(lazy.candidate,0x58,0);lazy.run_baseline();
+    check(lazy.operand_cells.empty()&&lazy.trace_calls==0,
+        "baseline worker acquired unreachable trace operands");
+
+    Fixture first;configure_prepass(first);bool saw_guard=false,saw_spill=false;
+    first.operand_observer=[&](U cell){if(cell==0x414A6B12u){
+        check(first.retained_bindings!=nullptr,"worker did not retain actual nested probe bindings");
+        const auto local=first.retained_bindings->vector_binding(Fixture::frame_base+0x158);
+        saw_guard=word(local,0)==0x20;
+    }};
+    first.hook=[&](const std::string& event){if(event=="trace"&&!first.inside_recovered_probe){
+        const auto local=first.retained_bindings->vector_binding(Fixture::frame_base+0x158);
+        saw_spill=word(local,0)==first.trace_operands[1];
+    }};
+    first.run_baseline();
+    check(first.operand_cells==std::vector<U>({0x414B418Du,0x414A6B12u})&&
+        first.trace_calls==2&&first.probe_scratch_calls==1&&first.candidate[0xC0]==1,
+        "baseline worker/default probe did not use both actual lazy trace operands");
+    check(saw_guard&&saw_spill,"baseline worker lost the retained guard or native local158 operand store");
+    constexpr std::array<U,18> padding{12,13,14,15,28,29,30,31,44,45,46,47,60,61,62,63,70,71};
+    for(U offset:padding)check(first.helper_ray[offset]==0x9B,
+        "baseline nested probe changed actual incoming Ray padding");
+
+    Fixture missing;configure_prepass(missing);missing.missing_operand=0x414A6B12u;bool caught=false,missing_guard=false;
+    missing.operand_observer=[&](U cell){if(cell==0x414A6B12u)
+        missing_guard=word(missing.retained_bindings->vector_binding(Fixture::frame_base+0x158),0)==0x20;};
+    try{missing.run_baseline();}catch(const Failure&){caught=true;}
+    check(caught&&missing.operand_cells==std::vector<U>({0x414B418Du,0x414A6B12u})&&
+        missing_guard&&missing.trace_calls==1&&missing.scalar_calls==0&&missing.disposals.empty()&&
+        missing.get(Fixture::entry+0xB4)==0xFFFFFFFFu,
+        "missing worker operand fabricated raw fallback or discarded prior nested trace effects");
+
+    Fixture bad;configure_prepass(bad);bad.hook=[&](const std::string& event){
+        if(event=="trace"&&bad.inside_recovered_probe)bad.put(Fixture::peb+0xA8,0x21);
+    };caught=false;
+    try{bad.run_baseline();}catch(const fc::UnsupportedPointWorkerPath&){caught=true;}
+    check(caught&&bad.operand_cells==std::vector<U>{0x414B418Du}&&bad.trace_calls==1,
+        "failed worker PEB guard consumed its later operand or lost nested trace prefix");
+
+    Fixture failed_trace;configure_prepass(failed_trace);bool reached_trace=false;
+    failed_trace.hook=[&](const std::string& event){if(event=="trace"&&!failed_trace.inside_recovered_probe){
+        reached_trace=true;
+        auto local=failed_trace.retained_bindings->vector_binding(Fixture::frame_base+0x158);
+        check(word(local,0)==failed_trace.trace_operands[1],"failing trace did not observe published runtime receiver");
+        store(local,0,0xCAFEBABEu);failed_trace.candidate[0xC0]=0x5A;throw Failure{};
+    }};caught=false;
+    try{failed_trace.run_baseline();}catch(const Failure&){caught=true;}
+    check(reached_trace&&caught&&failed_trace.trace_calls==2&&failed_trace.scalar_calls==0&&
+        failed_trace.candidate[0xC0]==0x5A&&failed_trace.disposals.empty(),
+        "baseline outer trace failure discarded actual writes or invented continuation/cleanup");
+
+    Fixture movement;configure_movement(movement,true);movement.run_baseline();
+    check(movement.operand_cells==std::vector<U>{0x414A7D78u}&&movement.trace_calls==1&&
+        movement.adjust_option!=0xFFFFFFFFu,
+        "baseline movement trace consumed wrong operand or skipped actual adjustment");
+    Fixture failed_movement;configure_movement(failed_movement,true);
+    failed_movement.missing_operand=0x414A7D78u;caught=false;
+    try{failed_movement.run_baseline();}catch(const Failure&){caught=true;}
+    check(caught&&failed_movement.operand_cells==std::vector<U>{0x414A7D78u}&&
+        failed_movement.trace_calls==0&&failed_movement.adjust_option==0xFFFFFFFFu,
+        "missing movement trace operand called engine or invented adjustment");
+
+    Fixture movement_guard;configure_movement(movement_guard,true);movement_guard.put(Fixture::peb+0xA8,0x21);caught=false;
+    try{movement_guard.run_baseline();}catch(const fc::UnsupportedPointWorkerPath&){caught=true;}
+    check(caught&&movement_guard.operand_cells.empty()&&movement_guard.trace_calls==0&&
+        movement_guard.adjust_option==0xFFFFFFFFu,"failed movement PEB guard demanded later runtime operand");
+
+    Fixture combined;configure_prepass(combined);configure_movement(combined,true);
+    bool movement_guard_seen=false,movement_store_seen=false;
+    combined.operand_observer=[&](U cell){if(cell==0x414A7D78u)
+        movement_guard_seen=word(combined.retained_bindings->vector_binding(Fixture::frame_base+0x80),0)==0x20;};
+    combined.hook=[&](const std::string& event){if(event=="trace"&&combined.expected_trace_receiver==combined.trace_operands[2])
+        movement_store_seen=word(combined.retained_bindings->vector_binding(Fixture::frame_base+0x80),0)==combined.trace_operands[2];};
+    combined.run_baseline();
+    check(combined.operand_cells==std::vector<U>({0x414B418Du,0x414A6B12u,0x414A7D78u})&&
+        combined.trace_calls==3&&movement_guard_seen&&movement_store_seen,
+        "combined baseline worker/default probe lost native local80 publication or actual receiver order");
+
+    Fixture missing_scratch;configure_prepass(missing_scratch);missing_scratch.missing_probe_scratch=true;
+    const auto seed=missing_scratch.helper_ray;caught=false;
+    try{missing_scratch.run_baseline();}catch(const fc::UnsupportedPointWorkerPath&){caught=true;}
+    check(caught&&missing_scratch.operand_cells.empty()&&missing_scratch.trace_calls==0&&
+        missing_scratch.helper_ray==seed,"missing baseline probe seed demanded a later operand or fabricated storage");
+}
+
 void recovered_probe_connected_paths() {
     Fixture f;configure_prepass(f);f.recovered_probe=true;f.run();
     check(f.probe_calls==1&&f.probe_scratch_calls==1&&f.trace_calls==2&&f.candidate[0xC0]==1,
@@ -795,6 +910,6 @@ int main(){try{
     general_centroid_and_quantity_extremes();
     qualified_group_stop_and_fresh_kind();
     redirected_inputs_and_live_native_cells();readiness_epoch_snapshot();
-    final_native_spill_regressions();recovered_probe_connected_paths();
+    final_native_spill_regressions();recovered_probe_connected_paths();baseline_worker_trace_operands();
     std::cout<<"point worker: "<<checks<<" checks passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<"point worker failed after "<<checks<<" checks: "<<e.what()<<'\n';return 1;}}

@@ -47,10 +47,11 @@ F half_pair(bool negative = false) noexcept {
 UnsupportedPointWorkerProbePath::UnsupportedPointWorkerProbePath(const char* reason)
     : std::runtime_error(reason) {}
 
-std::uint32_t probe_point_worker_ordinary(PointWorkerProbeContextView context,
+namespace {
+std::uint32_t probe(PointWorkerProbeContextView context,
     std::span<const std::uint8_t, 12> start, std::span<const std::uint8_t, 12> end,
     std::uint32_t option, ProbeRayBytes& ray, PointWorkerProbeBindings& bindings,
-    PointWorkerProbeTraceEffects& effects) {
+    PointWorkerProbeTraceEffects& effects, WrapperInstructionOperands* operands) {
     const auto zero = _mm_setzero_ps();
     put_pair(ray, 0, zero); put(ray, 8, 0);
     put(ray, 0x10, 0);
@@ -110,10 +111,27 @@ std::uint32_t probe_point_worker_ordinary(PointWorkerProbeContextView context,
     sum += bindings.read_word(environment, 0x64);
     if (sum != 0x20u)
         throw UnsupportedPointWorkerProbePath("worker probe enters an unsupported environment branch");
+    const auto receiver = operands ? operands->instruction_operand_word(0x414B418Du) : 0x53267404u;
     const auto filter = word(context, 8);
     const auto output = word(context, 0xC);
-    effects.trace_virtual14(0x53267404u, ray, 0x0201400Bu, filter, bindings.trace_binding(output));
+    effects.trace_virtual14(receiver, ray, 0x0201400Bu, filter, bindings.trace_binding(output));
     return word(context, 0xC);
+}
+
+} // namespace
+
+std::uint32_t probe_point_worker_ordinary(PointWorkerProbeContextView context,
+    std::span<const std::uint8_t, 12> start, std::span<const std::uint8_t, 12> end,
+    std::uint32_t option, ProbeRayBytes& ray, PointWorkerProbeBindings& bindings,
+    PointWorkerProbeTraceEffects& effects) {
+    return probe(context,start,end,option,ray,bindings,effects,nullptr);
+}
+
+std::uint32_t probe_point_worker_baseline_ordinary(PointWorkerProbeContextView context,
+    std::span<const std::uint8_t, 12> start, std::span<const std::uint8_t, 12> end,
+    std::uint32_t option, ProbeRayBytes& ray, PointWorkerProbeBindings& bindings,
+    PointWorkerProbeTraceEffects& effects, WrapperInstructionOperands& operands) {
+    return probe(context,start,end,option,ray,bindings,effects,&operands);
 }
 
 } // namespace fc

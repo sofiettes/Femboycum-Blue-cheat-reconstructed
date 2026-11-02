@@ -12,6 +12,14 @@ calculation. Overall target selection and firing remain separate work.
 
 ## Calculation and publication
 
+The explicit `calculate_candidate_worker_baseline_ordinary` entry point uses
+the working package's successful wrapper setup. Its two trace operands are
+acquired at `0x414A6B12` and `0x414A7D78` and stored to native locals `158` and
+`80`. The PEB guards retain their actual reads and stores with effective hook
+inputs. The nested probe receives the same required operand provider through
+its real recovered implementation. The raw-reference entry point shares the
+calculation policy. See [wrapper scope](WRAPPER_BASELINE.md).
+
 The worker calculates all eleven factors stored at candidate `+20..+48`,
 prepares the entry and candidate, and calls the real recovered feedback stage.
 The reference token passed to that stage is the original XYZ pointer binding.
@@ -71,7 +79,7 @@ Independent instruction reviews cover both halves and the shared-frame reads.
 The component tests execute source-built code with supplied native inputs;
 the original core and game instructions are not executed.
 
-CTest `research.point_worker` passes 3,537 strict MSVC x86 checks. Fixtures
+CTest `research.point_worker` passes 3,841 strict MSVC x86 checks. Fixtures
 connect the actual factor, construction, geometry, calculator, gate, pose,
 transform, candidate-feedback and reducer code on the exercised paths. Scalar
 returns and unclosed native dependencies remain explicit supplied effects in

@@ -68,7 +68,7 @@ total. Separate defined-byte and frame proofs record the incoming seed ranges
 and packed-lane definitions. Independent reviews cover all bodies, call
 contracts and final fixtures.
 
-The strict x86 history suite passes 8,352 checks. Tests exercise the actual
+The strict x86 history suite passes 8,584 checks. Tests exercise the actual
 collection/window and matrix dependencies, including
 reverse/ring selection, both correction paths, all five matrix banks, seed
 layers, live argument and actor mutations, exceptional math and failure

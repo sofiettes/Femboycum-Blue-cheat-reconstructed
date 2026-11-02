@@ -114,6 +114,30 @@ void updater_paths(){
     {Fixture f;f.heavy();f.add(0x14000000,0x100,0);f.add(0x14100000,0x100,0);f.position_result=0x14100000;f.set(Fixture::context+0xF3C,0x14000000);f.set(Fixture::context+0xF40,0x14000070);f.pose(0x14100000,0,0,0,100);f.pose(0x14000000,1,2,3,100);f.pose(0x14000038,0,0,0,101);f.byte(0x14000001,1);f.byte(0x14000039,1);check(f.update(100)==2,"reverse history chooses bounded sample");check(f.get(Fixture::slot+0x1870)==bits(1),"reverse sample published");}
     for(bool valid:{false,true}){Fixture f;f.heavy();f.set(Fixture::timing+0x20,bits(0.01f));f.set(Fixture::entry+0x94,bits(1));f.add(0x14000000,0x100,0);f.add(0x14100000,0x100,0);f.position_result=0x14100000;f.set(Fixture::context+0xF3C,0x14000000);f.set(Fixture::context+0xF40,0x14000070);f.pose(0x14100000,0,0,0,1);f.pose(0x14000000,1000,0,0,1);f.pose(0x14000038,0,0,0,1.01f);f.byte(0x14000001,1);f.byte(0x14000039,1);check(f.update(valid?101u:0u)==2,"reverse distance invokes real window");check(f.get(Fixture::slot+0x1904)==bits(valid?1.01f:1.0f),"real window selects candidate vs fallback");check(std::count(f.calls.begin(),f.calls.end(),0x30u)==2,"real window float call executed");check(std::any_of(f.frame_calls.begin(),f.frame_calls.end(),[](auto c){return c[0]==0x41400BF0&&c[1]==0x413F9AC3;}),"real window actual child frame");}
 }
+void diagnostic_argument_store_prefix(){
+    for(bool prepare:{false,true})for(bool fail:{false,true}){
+        Fixture f;f.set(0x424F4AE8,0);bool observed=false,caught=false;
+        if(prepare){f.set(Fixture::entry+0xB4,0xFFFFFFFFu);f.test_result=0;}
+        const U s=f.outer.stack_base;
+        const std::array<U,4> expected=prepare?std::array<U,4>{s+0x90,s+0x70,s+0x40,s+0x60}:
+            std::array<U,4>{s+0xB0,s+0x60,s+0x30,s+0x50};
+        f.hook=[&](U site){if(site==0x41BC0660){
+            observed=true;
+            for(U i=0;i<4;++i)check(f.get(s-4*(i+1))==expected[i],"formatter native PUSH store prefix");
+            if(prepare)check(f.states.size()==1&&f.copy_dest.empty(),"prepare formatter retains prior state before copy");
+            if(fail)throw std::runtime_error("diagnostic formatter failure");
+        }};
+        try{if(prepare)f.prepare(bits(2),1);else check(f.select()==Fixture::entry,"selection diagnostic success");}
+        catch(const std::exception&){caught=true;}
+        check(observed&&caught==fail&&f.formats==1,"diagnostic formatter reached exact success/throw stage");
+        if(fail){
+            for(U i=0;i<4;++i)check(f.get(s-4*(i+1))==expected[i],"formatter throw retains native PUSH stores");
+            check(f.get(0x424F4AE8)==0&&f.copy_dest.empty(),"formatter throw skips cache reload and copies");
+            if(prepare)check(f.get(Fixture::entry+0xB4)==0xFFFFFFFFu,"formatter throw retains entry completion marker");
+        }else if(prepare)check(f.processes==1&&f.get(Fixture::entry+0xB4)==0,"prepare diagnostic normal continuation");
+    }
+}
+
 void prepare_paths(){
     {Fixture f;f.set(Fixture::entry+0xB4,0xFFFFFFFF);f.set(f.outer.stack_base+0xF0,0xDEADBEEF);f.set(f.outer.stack_base+0xF4,0xC0FFEE77);f.prepare(bits(2),1);check(f.tests.size()==1&&f.tests[0][1]==0xDEADBEEF&&f.tests[0][2]==0xC0FFEE00,"prepare independent raw nested seed");check(f.states.empty(),"test true skips prepare rest");}
     {Fixture f;f.set(Fixture::entry+0xB4,0xFFFFFFFF);f.test_result=0;f.entity_result=0;f.prepare();check(f.states.empty()&&f.get(Fixture::entry+0xB4)==0xFFFFFFFF,"null entity retains entry");}
@@ -154,4 +178,4 @@ void selection_correction(){
     for(bool rotate:{false,true}){Fixture f;f.heavy();f.set(Fixture::slot+0x10,1);f.set(Fixture::context+0xB0,2);f.set(Fixture::context+0xA0,0x11100000);f.set(Fixture::context+0xAC,1);f.add(0x17000000,4,0);f.set(0x11000004,0x17000000);f.set(Fixture::entry,bits(1000));f.pose(Fixture::context+0xF04,10,20,30,100);f.set(Fixture::context+0xF04+0x28,bits(rotate?90.0f:0.0f));f.set(Fixture::entry+0xB0,0xE0);f.set(Fixture::header+0x9C,1);for(U off:{0xC0u,0x18C0u,0x30C0u,0x48C0u,0x60C0u})f.identity(Fixture::entry+off,1000,0,0);f.set(f.outer.stack_base+0xD8,0xDEADBEEF);f.set(f.outer.stack_base+0xDC,0x12345678);check(f.select()==Fixture::slot+0x1870,"corrected selector returns live summary token");check(f.copy_dest.size()==5,"all corrected source matrix copies");check(f.get(Fixture::slot+0x1920)==0xE0&&f.get(Fixture::slot+0x1924)==0x7FFFFFFF,"correction final flags and counter");for(U off:{0x1930u,0x3130u,0x4930u,0x6130u,0x7930u}){check(std::fabs(number(f.get(Fixture::slot+off+0xC))-10)<0.001f&&std::fabs(number(f.get(Fixture::slot+off+0x1C))-20)<0.001f&&std::fabs(number(f.get(Fixture::slot+off+0x2C))-30)<0.001f,"actual rotation preserves translated center");check(std::fabs(number(f.get(Fixture::slot+off))-(rotate?0.0f:1.0f))<0.001f,"actual rotation basis");}check(f.sins==(rotate?30u:0u)&&f.cosines==f.sins,"actual six trig calls per matrix");check(f.atan64s==(rotate?10u:0u)&&f.atan32s==(rotate?5u:0u),"actual atan2 narrowing sites");check(std::count_if(f.frame_calls.begin(),f.frame_calls.end(),[](auto c){return c[0]==0x413F4620;})==1,"real special transform frame");auto prepare_frame=std::find_if(f.frame_calls.begin(),f.frame_calls.end(),[](auto c){return c[0]==0x413F3AC0;});check(prepare_frame!=f.frame_calls.end(),"real prepare dependency");check(f.get(f.outer.stack_base-8)==0xDEADBEEF&&f.get(f.outer.stack_base-4)==0x12345600,"selection own independent seed");}
 }
 }
-int main(){try{check((_mm_getcsr()&0xFFC0u)==0x1F80u,"required SSE2 nearest/even masked gradual FP controls");angular_cases();short_and_metadata();updater_paths();prepare_paths();live_aliases_and_exceptional_values();final_call_and_math_edges();selection_correction();std::cout<<checks<<" candidate history checks passed\n";return 0;}catch(const std::exception& error){std::cerr<<"after "<<checks<<" checks: "<<error.what()<<'\n';return 1;}}
+int main(){try{check((_mm_getcsr()&0xFFC0u)==0x1F80u,"required SSE2 nearest/even masked gradual FP controls");angular_cases();short_and_metadata();updater_paths();prepare_paths();live_aliases_and_exceptional_values();final_call_and_math_edges();selection_correction();diagnostic_argument_store_prefix();std::cout<<checks<<" candidate history checks passed\n";return 0;}catch(const std::exception& error){std::cerr<<"after "<<checks<<" checks: "<<error.what()<<'\n';return 1;}}
