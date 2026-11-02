@@ -177,10 +177,15 @@ struct WorkerFixture final : fc::PointWorkerEffects, fc::PointScalarTransformEff
     fc::PointScalarBits2 read_pair(U object,U offset) override { event("pair:"+std::to_string(object+offset)); return {get(object+offset),get(object+offset+4)}; }
     std::uint8_t read_byte(U object,U offset) override { event("byte:"+std::to_string(object+offset)); return cell(object+offset); }
     void write_word(U object,U offset,U value) override { event("write:"+std::to_string(object+offset)); put(object+offset,value); }
-    void prepare_entry_413f3ac0(U object,U elapsed,U option) override {
+    void observe_prepare_entry(U object,U elapsed,U option) {
         const auto expected=static_cast<float>(std::bit_cast<std::int32_t>(last_timing))*.015625f;
         check(object==entry,"entry call object differs"); check(elapsed==bits(expected),"signed tick*time calculation differs");
         check(option==0xA5A5A501u,"entry option high incoming bytes were replaced"); event("prepare-entry");
+    }
+    void prepare_entry_413f3ac0(U object,U elapsed,U option) override { observe_prepare_entry(object,elapsed,option); }
+    void prepare_entry_baseline_413f3ac0(U object,U elapsed,U option,
+        fc::PointWorkerEntryPreparationContext,fc::WrapperInstructionOperands&) override {
+        observe_prepare_entry(object,elapsed,option); // Explicit actual-callee fixture scope.
     }
     void prepare_candidate_4148bcf0(fc::CandidateResultRecord&) override { event("prepare-first"); }
     void prepare_candidate_4149dfe0(fc::CandidateResultRecord&) override { event("prepare-second"); }

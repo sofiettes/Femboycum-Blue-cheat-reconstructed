@@ -34,7 +34,7 @@ fails; no exception cleanup policy is added.
 
 ## Validation and remaining work
 
-The strict MSVC x86 suite passes **22,157 authored checks**. Independent review
+The strict MSVC x86 suite passes **23,680 authored checks**. Independent review
 covers the source, header, fixtures and exact compiled inputs. Cases include
 raw mode/pointer/frame aliases, formatting, compaction tables, storage failures,
 and missing runtime bindings.
@@ -44,6 +44,9 @@ collector and baseline constructor, then reaches the actual population window,
 dispatcher, default worker probe and separate outer trace. A job running during
 submission performs real worker work; queued cases also verify retained claim
 bindings and handle cleanup. Actual named calls drive the tested mutations.
+The fixture supplies an explicit history-preparation callee contract and checks
+its live candidate, parent frame and outgoing argument bytes. The worker suite
+separately exercises that call's real default history implementation.
 
 Other named worker/engine dependencies retain their explicit contracts. These
 tests cover selected ordinary paths with supplied inputs. Native acquisition,

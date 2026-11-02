@@ -50,6 +50,18 @@ scheduled claims call the real baseline worker with the same provider. Tests
 include actual queued execution and concurrent helper participation. Other
 named worker dependencies still require their operative contracts.
 
+The worker's baseline history-preparation default now calls the real recovered
+preparation with the same operand provider and required child-frame, storage,
+history and state inputs. The full outgoing time/option pair, retained option
+upper bytes and held-candidate behavior remain visible through shared views.
+The checked caller-stack accessor serves those arguments during preparation;
+later reads require actual current ABI bytes. Return addresses, register saves
+and later arguments are supplied memory inputs, with missing bindings failing
+at consumption. Worker and dispatcher validation passes 4,159 and 4,484 checks,
+including the real history/state chain and a closed-reader stack alias. These
+fixtures establish the exercised source paths; native ABI acquisition and live
+integration still need their actual runtime providers.
+
 The [entry-test controller](CANDIDATE_ENTRY_TEST.md) and
 [state/matrix processor](CANDIDATE_ENTRY_STATE.md) now connect directly through
 explicit operative APIs. [History selection/preparation](CANDIDATE_HISTORY.md)

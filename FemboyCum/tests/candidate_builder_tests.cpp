@@ -165,10 +165,21 @@ struct WorkerFixture final : fc::PointWorkerEffects, fc::PointScalarTransformEff
     fc::PointScalarBits2 read_pair(U object,U offset) override { event("pair:"+std::to_string(object+offset)); return {get(object+offset),get(object+offset+4)}; }
     std::uint8_t read_byte(U object,U offset) override { event("byte:"+std::to_string(object+offset)); return cell(object+offset); }
     void write_word(U object,U offset,U value) override { event("write:"+std::to_string(object+offset)); put(object+offset,value); }
-    void prepare_entry_413f3ac0(U object,U elapsed,U option) override {
+    void observe_entry_preparation(U object,U elapsed,U option) {
         const auto expected=static_cast<float>(std::bit_cast<std::int32_t>(last_timing))*.015625f;
         check(object==entry,"entry call object differs"); check(elapsed==bits(expected),"signed tick*time calculation differs");
         check(option==0xA5A5A501u,"entry option high incoming bytes were replaced"); event("prepare-entry");
+    }
+    void prepare_entry_413f3ac0(U object,U elapsed,U option) override {observe_entry_preparation(object,elapsed,option);}
+    // Explicit actual-callee fixture contract; the real default History route
+    // is tested by the worker suite. This does not delegate to the raw effect.
+    void prepare_entry_baseline_413f3ac0(U object,U elapsed,U option,
+        fc::PointWorkerEntryPreparationContext context_value,fc::WrapperInstructionOperands&) override {
+        const auto outgoing=context_value.caller_stack.bind_bytes(context_value.outgoing_token,8);
+        check(context_value.parent_stack==frame_base&&context_value.outgoing_token==frame_base-8,"baseline preparation caller/outgoing token differs");
+        check(outgoing.size()==8&&word(outgoing,0)==elapsed&&word(outgoing,4)==option&&word(context_value.parent_data,0x1C8)==elapsed&&word(context_value.parent_data,0x1CC)==option,"baseline preparation lost actual parent/outgoing raw argument bytes");
+        check(context_value.candidate_token==bound_candidate_token&&&context_value.candidate==active_candidate&&context_value.original_candidate_token==bound_candidate_token&&&context_value.original_candidate==active_candidate,"baseline preparation live candidate identity differs");
+        observe_entry_preparation(object,elapsed,option);
     }
     void prepare_candidate_4148bcf0(fc::CandidateResultRecord&) override { event("prepare-first"); }
     void prepare_candidate_4149dfe0(fc::CandidateResultRecord&) override { event("prepare-second"); }

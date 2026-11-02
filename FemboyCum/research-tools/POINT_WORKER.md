@@ -26,6 +26,13 @@ The reference token passed to that stage is the original XYZ pointer binding.
 Metadata/profile gates, collision probing, movement adjustment and history
 tests determine the rows and point paths that follow.
 
+The baseline entry-preparation default now calls the recovered
+[history preparation](CANDIDATE_HISTORY.md), including its entry test, state
+constructor and matrix processing. `entry_preparation_inputs_413f3ac0` supplies
+the actual child frame, shared storage, history effects and state extras.
+Runtime operands use the same provider as the worker. Missing inputs fail where
+consumed. The raw worker keeps its existing named preparation-effect contract.
+
 The reference prepass calls the point calculator with option 1. Generated
 points and the alternate centroid use option 0. Capsule, box, endpoint and
 reference-driven generation call the actual reconstructed bodies. Eligible
@@ -70,6 +77,32 @@ identified by call site and invocation ordinal. That storage is separate from
 the worker frame. Stack reuse and its retained gaps cannot be inferred from a
 zero-filled or unchanged per-call seed.
 
+## History call frames and current stack bytes
+
+At `0x414A5CFD`, the history call receives the entry in ECX and two full DWORDs
+copied from frame `+1C8/+1CC`: elapsed-time bits and the raw option. Only byte
+`+1CC` is set to 1, so the option retains its incoming high 24 bits. For an
+aligned worker stack `S`, the child uses stack base `S-0x130` and frame pointer
+`S-0x10`; its argument cells are the actual outgoing `S-8/S-4` bytes. Its own
+`F0` DWORD and retained upper bytes at `F4/BC` remain separate required inputs.
+
+The worker holds the candidate before the entry's `+B4` store, which can alias
+frame `+C`, then reads that held candidate's entry at `0x414A5CDB`. The following
+four preparation/feedback calls, the `E0/DC` reads, `134` store and `1D` test
+keep the held candidate. Later reference-path reads use fresh frame `+C` at
+their native sites. The context exposes the same live parent and candidate
+bytes to the nested source.
+
+`caller_stack.bind_bytes` supplies the copied outgoing pair while preparation
+is active. After return or throw, it requires
+`current_caller_stack_bytes(token, count)` for any later negative-window read.
+Calls and callee prologues can replace those bytes with return addresses,
+registers or new arguments. Their current values are actual ABI inputs;
+saved preparation arguments are never reused as a fallback. Views are
+reacquired across the phase change. Crossing or outside requests fail, and an
+in-window zero extent reads no ABI input. Parent/candidate views remain live
+for the containing worker invocation.
+
 ## Evidence and supported boundary
 
 Installed IDA Pro 9.4 corroborated 2,604 ordinary worker rows and the six-row
@@ -79,7 +112,8 @@ Independent instruction reviews cover both halves and the shared-frame reads.
 The component tests execute source-built code with supplied native inputs;
 the original core and game instructions are not executed.
 
-CTest `research.point_worker` passes 3,841 strict MSVC x86 checks. Fixtures
+Strict MSVC x86 validation passes 4,159 worker checks and 4,484 dispatcher
+checks. Fixtures
 connect the actual factor, construction, geometry, calculator, gate, pose,
 transform, candidate-feedback and reducer code on the exercised paths. Scalar
 returns and unclosed native dependencies remain explicit supplied effects in
@@ -87,6 +121,17 @@ this worker fixture. Separate component suites cover their recovered bodies.
 Regressions exercise mutable pointer cells, probe-loop termination, raw EDX,
 row/history/minimum rereads, shared trace/centroid bytes, ranking spill order,
 partial failures and point/candidate separation at actual consumption.
+
+The default-history fixture runs the real preparation, entry test, state
+constructor, matrix processor and angle helper with coherent reused frames.
+It checks the full option word, separate child seeds, live argument/frame
+aliases, an analytic matrix correction and failures at actual consumed inputs
+or calls. A real processor effect changes frame `+C` to distinguish the held
+candidate from later fresh reads. A separate real feedback/large-reader case
+uses entry `S-8`: at native `0x414A5D15`, its required ABI input supplies return
+EIP `0x414A5D1A` and the reference token. The reader's heading inputs and result
+distinguish those bytes from the earlier time/option pair. Missing or short ABI
+bindings stop at the first read with prior writes retained.
 
 The default [collision probe](POINT_WORKER_PROBE.md) now executes its recovered
 138-row body. Its context exposes raw cells and lazy bindings, and each call
@@ -105,5 +150,5 @@ reciprocal estimates run directly; cross-CPU estimate equivalence is unproved.
 This component does not replace the portable release's original compiled core.
 The [target selector](TARGET_SELECTION.md) has its own supported ordinary
 source. The [task dispatcher](CANDIDATE_DISPATCH.md) invokes this actual worker.
-Complete candidate building, pool/native input acquisition, firing,
-opponent pose production and live gameplay integration remain open.
+Native candidate and pool input acquisition, firing, opponent pose production
+and live gameplay integration remain open.

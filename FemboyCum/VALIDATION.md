@@ -1,5 +1,34 @@
 # Prepared-copy validation
 
+## Worker history preparation, 2026-11-02
+
+The clean staged-source archive passes **37/37 selected strict MSVC x86
+CTests**, totaling **122,068 authored checks**. The worker contributes
+**4,159**, dispatcher **4,484** and adapted builder fixture **23,680**.
+
+The baseline worker now defaults to the recovered history preparation, state
+construction and matrix processor using the same required operand provider.
+Its actual two outgoing DWORDs share the child frame's argument cells. The
+candidate remains captured across the entry write and subsequent preparation
+calls, including cases where those writes change the worker's current token.
+
+The checked caller-stack binding exposes the written arguments during the
+preparation call. Later reads require current ABI bytes because subsequent
+calls can overwrite that stack window. A connected feedback-reader fixture
+consumes the actual later return-address/reference pair. Missing or short
+bindings fail when consumed and preserve earlier writes and call prefixes.
+
+Independent source, fixture and artifact review is clear. The fresh strict
+worker/dispatcher receipt checks every project header, direct source dependency
+and linked library before and after compilation. The builder fixture uses an
+explicit preparation-callee contract; the worker suite exercises the real
+default history route.
+
+These checks execute authored source. Other candidate preparation helpers,
+native ABI acquisition, engine/query/CRT bindings and complete gameplay
+acceptance remain unfinished. The playable release still uses the original
+compiled core. See [worker scope](research-tools/POINT_WORKER.md).
+
 ## Composed candidate builder, 2026-11-02
 
 The clean staged-source archive passes **37/37 selected strict MSVC x86

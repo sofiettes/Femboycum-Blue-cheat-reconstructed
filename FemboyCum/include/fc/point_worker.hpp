@@ -5,6 +5,7 @@
 #include "fc/point_scalar_transform.hpp"
 #include "fc/candidate_feedback.hpp"
 #include "fc/point_worker_probe.hpp"
+#include "fc/candidate_entry_collection.hpp"
 #include <array>
 #include <cstdint>
 #include <span>
@@ -66,6 +67,53 @@ struct PointWorkerProbeContext {
     std::uint32_t invocation_ordinal;
 };
 
+class CandidateEntryStateEffects;
+
+// Checked access to the caller's negative8-byte stack window. During the
+// preparation call these are the fully written MOVSD arguments. After it
+// returns, CALL/unknown callee control bytes may replace them: the binding
+// requires actual current ABI bytes instead of returning saved arguments.
+// Views must be reacquired after the call phase changes. This accessor itself
+// remains valid only during the containing Worker invocation.
+// Crossing/outside requests fail; an in-window zero extent reads no ABI input.
+class PointWorkerCallerStackBindings {
+public:
+    virtual ~PointWorkerCallerStackBindings() = default;
+    virtual std::span<std::uint8_t> bind_bytes(PointScalarToken token,
+        std::uint32_t count) = 0;
+};
+
+// Required live address projection for the actual414A5CFD call. The outgoing
+//8 bytes are fully written by its native MOVSD; token=parent_stack-8. Candidate
+// references/tokens denote the captured current object and the original object
+// (which may be the same). No fresh binding or host-address truncation is used.
+struct PointWorkerEntryPreparationContext {
+    PointScalarToken parent_stack;
+    std::span<std::uint8_t, 0x208> parent_data;
+    PointScalarToken outgoing_token;
+    PointWorkerCallerStackBindings& caller_stack;
+    PointScalarToken candidate_token;
+    CandidateResultRecord& candidate;
+    PointScalarToken original_candidate_token;
+    CandidateResultRecord& original_candidate;
+};
+
+// Pure required input binding. Storage and actual runtime copy/backends must
+// resolve the context's tokens to those exact live bytes for this invocation,
+// plus actual seeded child frames. For aligned parent S, preparation has
+// stack_base=S-0x130 and frame_pointer=S-0x10; BP+8/+C are the same outgoing
+// S-8/S-4 bytes, not an independent argument shadow. Storage/backends reacquire
+// this window through caller_stack instead of retaining its active-call span.
+// Child F0/F4/BC bytes are independent
+// of the caller's two DWORDs. Missing consumed inputs raise at use; no zero
+// seeds, independent shadow frame or whole preparation result is supplied.
+struct PointWorkerEntryPreparationInputs {
+    CandidateCollectionCallFrame frame;
+    CandidateStorageEffects& storage;
+    CandidateHistoryEffects& history;
+    CandidateEntryStateEffects& state;
+};
+
 class PointWorkerEffects : public PointWorkerProbeTraceEffects {
 public:
     virtual ~PointWorkerEffects() = default;
@@ -112,6 +160,19 @@ public:
 
     virtual void prepare_entry_413f3ac0(PointScalarToken entry,
         std::uint32_t timing_bits, std::uint32_t option_word) = 0;
+    // Explicit baseline actual-callee route. The default acquires required
+    // inputs and invokes real history preparation/state/processing using the
+    // same operand provider. It never falls back to the raw effect above.
+    virtual PointWorkerEntryPreparationInputs entry_preparation_inputs_413f3ac0(
+        PointWorkerEntryPreparationContext context);
+    // Pure lazy binding for actual current negative-window ABI bytes after
+    // preparation returns. Return/control/prologue values are required data,
+    // not guessed or simulated. A missing consumed binding fails explicitly.
+    virtual std::span<std::uint8_t> current_caller_stack_bytes(PointScalarToken token,
+        std::uint32_t count);
+    virtual void prepare_entry_baseline_413f3ac0(PointScalarToken entry,
+        std::uint32_t timing_bits, std::uint32_t option_word,
+        PointWorkerEntryPreparationContext context, WrapperInstructionOperands& operands);
     virtual void prepare_candidate_4148bcf0(CandidateResultRecord& candidate) = 0;
     virtual void prepare_candidate_4149dfe0(CandidateResultRecord& candidate) = 0;
     virtual void prepare_candidate_41478530(CandidateResultRecord& candidate,

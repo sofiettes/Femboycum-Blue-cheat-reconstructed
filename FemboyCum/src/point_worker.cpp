@@ -1,4 +1,5 @@
 #include "fc/point_worker.hpp"
+#include "fc/candidate_history.hpp"
 
 #include <bit>
 #include <cstddef>
@@ -124,7 +125,7 @@ std::uint32_t selector_mask(std::uint32_t selector) noexcept {
     }
 }
 
-struct Worker : CandidateResultLiveInputs, PointWorkerProbeBindings {
+struct Worker : CandidateResultLiveInputs, PointWorkerProbeBindings, PointWorkerCallerStackBindings {
     CandidateResultRecord& original_candidate;
     ConstBytes reference;
     std::uint32_t timing;
@@ -137,6 +138,9 @@ struct Worker : CandidateResultLiveInputs, PointWorkerProbeBindings {
     std::uint32_t metadata_header{};
     std::uint32_t selector_count{};
     std::optional<std::uint32_t> frame_base;
+    std::array<std::uint8_t, 8> entry_prepare_arguments;
+    bool entry_prepare_arguments_ready = false;
+    bool entry_prepare_active = false;
     std::uint32_t original_candidate_address{};
     std::optional<CandidatePointConstView> reducing_point;
     PointConstructionVector& prepass_points;
@@ -172,6 +176,13 @@ struct Worker : CandidateResultLiveInputs, PointWorkerProbeBindings {
     template<std::size_t Size>
     std::optional<std::span<std::uint8_t, Size>> known_bytes(std::uint32_t token) {
         if (frame_base) {
+            if constexpr (Size <= 8) {
+                const auto delta = token - (*frame_base - 8u);
+                if (entry_prepare_arguments_ready && delta <= 8u - Size) {
+                    auto bytes = bind_bytes(token, static_cast<std::uint32_t>(Size));
+                    return std::span<std::uint8_t, Size>{bytes.data(), Size};
+                }
+            }
             const auto delta = token - *frame_base;
             if (delta <= frame.bytes.size() - Size)
                 return std::span<std::uint8_t, Size>{frame.bytes.data() + delta, Size};
@@ -180,6 +191,20 @@ struct Worker : CandidateResultLiveInputs, PointWorkerProbeBindings {
         if (delta <= original_candidate.size() - Size)
             return std::span<std::uint8_t, Size>{original_candidate.data() + delta, Size};
         return std::nullopt;
+    }
+    std::span<std::uint8_t> bind_bytes(PointScalarToken token, std::uint32_t count) override {
+        if (!frame_base || !entry_prepare_arguments_ready)
+            throw UnsupportedPointWorkerPath("caller argument window is not initialized");
+        const auto delta = token - (*frame_base - 8u);
+        if (delta > 8u || count > 8u - delta)
+            throw UnsupportedPointWorkerPath("caller stack request exceeds its negative8-byte window");
+        if (count == 0) return {};
+        if (entry_prepare_active)
+            return std::span<std::uint8_t>{entry_prepare_arguments}.subspan(delta, count);
+        auto bytes = effects.current_caller_stack_bytes(token, count);
+        if (bytes.size() != count)
+            throw UnsupportedPointWorkerPath("actual caller stack binding has the wrong extent");
+        return bytes;
     }
     PointWorkerVectorView vector_binding(std::uint32_t token) override {
         if (const auto known = known_bytes<12>(token)) return *known;
@@ -941,20 +966,62 @@ void Worker::run() {
     }
     metadata_header = signed_bits(count) >= signed_bits(selector) ? proposed_header : 0u;
     frame.put(0x19C, metadata_header);
-    write_word(field(4), 0xB4, 0xFFFFFFFFu);
+    CandidateResultRecord* preparation_candidate = nullptr;
+    std::uint32_t preparation_candidate_token = 0;
+    std::uint32_t preparation_parent_stack = 0;
+    if (operands) {
+        // EDI remains held even if the entry's B4 store aliases localC.
+        preparation_candidate_token = frame.get(0xC);
+        preparation_candidate = &bound_candidate(preparation_candidate_token);
+        preparation_parent_stack = address(0);
+    }
+    write_word(preparation_candidate ? word(*preparation_candidate, 4) : field(4), 0xB4, 0xFFFFFFFFu);
     auto elapsed = integer(timing);
     const auto timing_object = global(0x4223CA04u);
     elapsed = _mm_mul_ss(elapsed, read_float(timing_object, 0x20));
-    frame.scalar_store(0x1C8, elapsed);
-    frame.bytes[0x1CC] = 1;
-    effects.prepare_entry_413f3ac0(field(4), frame.get(0x1C8), frame.get(0x1CC));
-    effects.prepare_candidate_4148bcf0(current_candidate());
-    effects.prepare_candidate_4149dfe0(current_candidate());
+    if (operands) {
+        // Native ECX is captured before the local stores and outgoing pair
+        // copy. Keep it held across pure binding and actual callee effects.
+        const auto captured_token = preparation_candidate_token;
+        auto& captured_candidate = *preparation_candidate;
+        const auto captured_entry = word(captured_candidate, 4);
+        frame.scalar_store(0x1C8, elapsed);
+        frame.bytes[0x1CC] = 1;
+        std::memcpy(entry_prepare_arguments.data(), frame.bytes.data() + 0x1C8, 8);
+        entry_prepare_arguments_ready = true;
+        const auto parent_stack = preparation_parent_stack;
+        PointWorkerEntryPreparationContext context{parent_stack, frame.bytes,
+            parent_stack - 8u, *this, captured_token, captured_candidate,
+            original_candidate_address, original_candidate};
+        struct PreparationPhase {
+            bool& active;
+            explicit PreparationPhase(bool& value) : active(value) { active = true; }
+            ~PreparationPhase() { active = false; }
+        } phase(entry_prepare_active);
+        effects.prepare_entry_baseline_413f3ac0(captured_entry,
+            word(entry_prepare_arguments, 0), word(entry_prepare_arguments, 4), context, *operands);
+    } else {
+        frame.scalar_store(0x1C8, elapsed);
+        frame.bytes[0x1CC] = 1;
+        effects.prepare_entry_413f3ac0(field(4), frame.get(0x1C8), frame.get(0x1CC));
+    }
+    const auto post_preparation_candidate = [&]() -> CandidateResultRecord& {
+        return preparation_candidate ? *preparation_candidate : current_candidate();
+    };
+    effects.prepare_candidate_4148bcf0(post_preparation_candidate());
+    effects.prepare_candidate_4149dfe0(post_preparation_candidate());
     const auto reference_token = effects.reference_token(reference);
-    prepare_candidate_feedback_ordinary(current_candidate(), reference_token, components.feedback);
-    effects.prepare_candidate_41478530(current_candidate(), timing);
-    store(current_candidate(), 0x134, field(0xE0) == 1u ? 4u : field(0xDC));
-    if (current_candidate()[0x1D] != 0) {
+    prepare_candidate_feedback_ordinary(post_preparation_candidate(), reference_token, components.feedback);
+    effects.prepare_candidate_41478530(post_preparation_candidate(), timing);
+    bool reference_path;
+    if (preparation_candidate) {
+        store(*preparation_candidate, 0x134, word(*preparation_candidate, 0xE0) == 1u ? 4u : word(*preparation_candidate, 0xDC));
+        reference_path = (*preparation_candidate)[0x1D] != 0;
+    } else {
+        store(current_candidate(), 0x134, field(0xE0) == 1u ? 4u : field(0xDC));
+        reference_path = current_candidate()[0x1D] != 0;
+    }
+    if (reference_path) {
         reference_probe();
         if (current_candidate()[0x1E] != 0) return;
     }
@@ -1211,6 +1278,25 @@ void Worker::spatial_point() {
 } // namespace
 
 UnsupportedPointWorkerPath::UnsupportedPointWorkerPath(const char* reason) : std::runtime_error(reason) {}
+
+PointWorkerEntryPreparationInputs PointWorkerEffects::entry_preparation_inputs_413f3ac0(
+    PointWorkerEntryPreparationContext) {
+    throw UnsupportedPointWorkerPath("missing baseline worker history-preparation inputs");
+}
+
+std::span<std::uint8_t> PointWorkerEffects::current_caller_stack_bytes(PointScalarToken,
+    std::uint32_t) {
+    throw UnsupportedPointWorkerPath("missing actual current caller-stack ABI bytes");
+}
+
+void PointWorkerEffects::prepare_entry_baseline_413f3ac0(PointScalarToken entry,
+    std::uint32_t timing, std::uint32_t option, PointWorkerEntryPreparationContext context,
+    WrapperInstructionOperands& operands) {
+    const auto inputs = entry_preparation_inputs_413f3ac0(context);
+    CandidateHistoryBaselineComponents baseline{operands, inputs.state};
+    prepare_candidate_history_entry_baseline_ordinary(entry, timing, option,
+        inputs.frame, inputs.storage, inputs.history, baseline);
+}
 
 void PointWorkerEffects::probe_414b3fc0(PointWorkerProbeContext context,
     PointWorkerVectorView start, PointWorkerVectorView end, std::uint32_t option) {

@@ -1,12 +1,16 @@
 #include "fc/point_worker.hpp"
 #include "fc/point_calculation_gates.hpp"
+#include "fc/candidate_entry_state.hpp"
+#include "fc/candidate_history.hpp"
 #include <algorithm>
 #include <bit>
 #include <cfenv>
 #include <cmath>
+#include <cstring>
 #include <functional>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 #include <xmmintrin.h>
@@ -82,6 +86,8 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
     unsigned scalar_calls{}, trace_calls{}, probe_calls{}, factor_calls{}, scratch_calls{};
     unsigned probe_scratch_calls{};
     bool recovered_probe{}, inside_recovered_probe{}, missing_probe_scratch{};
+    bool recovered_preparation{};
+    std::function<fc::PointWorkerEntryPreparationInputs(fc::PointWorkerEntryPreparationContext)> preparation_inputs;
     fc::PointScalarBits3 probe_endpoint{};
     unsigned epoch_calls{};
     U trace_tail_after_backend{};
@@ -91,6 +97,14 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
     U expected_trace_receiver{0x53267404u},missing_operand{};
     std::array<U,3> trace_operands{0x12345678u,0x23456789u,0x3456789Au};
     std::vector<U> operand_cells;
+    std::map<U,U> preparation_operands;
+    std::vector<const fc::CandidateResultRecord*> post_preparation_receivers;
+    std::function<std::optional<std::span<std::uint8_t>>(U,U)> addressed_alias;
+    std::array<std::uint8_t,8> caller_abi_bytes{};
+    bool caller_abi_present{},caller_abi_short{},closed_reader{};
+    unsigned caller_abi_reads{},reader_collections{};
+    std::function<void(U,U)> abi_observer;
+    std::array<double,2> reader_atan_arguments{};
     fc::PointWorkerProbeBindings* retained_bindings{};
     std::function<void(U)> operand_observer;
     Math math;
@@ -132,6 +146,7 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
     }
     void add(U address,U size) { memory.emplace(address,std::vector<std::uint8_t>(size)); }
     std::uint8_t& cell(U address) {
+        if(addressed_alias)if(auto bytes=addressed_alias(address,1))return (*bytes)[0];
         auto it=memory.upper_bound(address);
         if(it==memory.begin()) throw std::runtime_error("undefined fixture byte");
         --it; const auto offset=address-it->first;
@@ -155,6 +170,7 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
         operand_cells.push_back(cell);
         if(operand_observer)operand_observer(cell);
         if(cell==missing_operand)throw Failure{};
+        if(const auto supplied=preparation_operands.find(cell);supplied!=preparation_operands.end())return supplied->second;
         const auto index=cell==0x414B418Du?0u:cell==0x414A6B12u?1u:cell==0x414A7D78u?2u:3u;
         check(index<3,"worker acquired a different runtime operand cell");
         expected_trace_receiver=trace_operands[index];
@@ -186,14 +202,32 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
     fc::PointScalarBits2 read_pair(U object,U offset) override { event("pair:"+std::to_string(object+offset)); return {get(object+offset),get(object+offset+4)}; }
     std::uint8_t read_byte(U object,U offset) override { event("byte:"+std::to_string(object+offset)); return cell(object+offset); }
     void write_word(U object,U offset,U value) override { event("write:"+std::to_string(object+offset)); put(object+offset,value); }
-    void prepare_entry_413f3ac0(U object,U elapsed,U option) override {
+    void observe_prepare_entry(U object,U elapsed,U option) {
         const auto expected=static_cast<float>(std::bit_cast<std::int32_t>(last_timing))*.015625f;
         check(object==entry,"entry call object differs"); check(elapsed==bits(expected),"signed tick*time calculation differs");
         check(option==0xA5A5A501u,"entry option high incoming bytes were replaced"); event("prepare-entry");
     }
-    void prepare_candidate_4148bcf0(fc::CandidateResultRecord&) override { event("prepare-first"); }
-    void prepare_candidate_4149dfe0(fc::CandidateResultRecord&) override { event("prepare-second"); }
-    void prepare_candidate_41478530(fc::CandidateResultRecord&,U) override { event("prepare-final"); }
+    void prepare_entry_413f3ac0(U object,U elapsed,U option) override { observe_prepare_entry(object,elapsed,option); }
+    fc::PointWorkerEntryPreparationInputs entry_preparation_inputs_413f3ac0(
+        fc::PointWorkerEntryPreparationContext preparation_context) override {
+        if(preparation_inputs)return preparation_inputs(preparation_context);
+        return fc::PointWorkerEffects::entry_preparation_inputs_413f3ac0(preparation_context);
+    }
+    std::span<std::uint8_t> current_caller_stack_bytes(U token,U count) override {
+        ++caller_abi_reads;if(abi_observer)abi_observer(token,count);
+        if(!caller_abi_present)return fc::PointWorkerEffects::current_caller_stack_bytes(token,count);
+        const U delta=token-(frame_base-8u);
+        check(delta<=8&&count<=8-delta,"actual ABI input requested outside supplied negative window");
+        return std::span(caller_abi_bytes).subspan(delta,caller_abi_short&&count?count-1:count);
+    }
+    void prepare_entry_baseline_413f3ac0(U object,U elapsed,U option,
+        fc::PointWorkerEntryPreparationContext preparation_context,fc::WrapperInstructionOperands& operands) override {
+        if(recovered_preparation)fc::PointWorkerEffects::prepare_entry_baseline_413f3ac0(object,elapsed,option,preparation_context,operands);
+        else observe_prepare_entry(object,elapsed,option); // Explicit named-callee fixture scope.
+    }
+    void prepare_candidate_4148bcf0(fc::CandidateResultRecord& value) override { post_preparation_receivers.push_back(&value);event("prepare-first"); }
+    void prepare_candidate_4149dfe0(fc::CandidateResultRecord& value) override { post_preparation_receivers.push_back(&value);event("prepare-second"); }
+    void prepare_candidate_41478530(fc::CandidateResultRecord& value,U) override { post_preparation_receivers.push_back(&value);event("prepare-final"); }
     void format_41bc0660(std::span<std::uint8_t> a,std::span<std::uint8_t> b,std::span<std::uint8_t> c,std::span<std::uint8_t> d) override {
         check(std::string(reinterpret_cast<const char*>(a.data()))=="%s %s %s is 0\n","format literal differs");
         check(std::string(reinterpret_cast<const char*>(b.data()))=="m_Collision","member literal differs");
@@ -360,27 +394,169 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
     U angle_metric_41573e80_return_bits(const fc::PointScalarBits2&,const fc::PointScalarBits3&) override { throw Failure{}; }
 
     // Candidate feedback takes the proved nonzero query branch in this fixture.
-    std::uint8_t query_41b72a10_byte_13c(U) override {event("feedback-query");return 1;}
-    U owner_base() override { throw Failure{}; }
-    void collect_414c3840(U,fc::TargetFeedbackPointerVector&,U,U) override { throw Failure{}; }
+    std::uint8_t query_41b72a10_byte_13c(U) override {event("feedback-query");return closed_reader?0u:1u;}
+    U owner_base() override { if(closed_reader)return 0x1A00000u;throw Failure{}; }
+    void collect_414c3840(U slot,fc::TargetFeedbackPointerVector& output,U object,U optional) override {
+        if(!closed_reader)throw Failure{};
+        check(slot==0x1A00000u+word(candidate,0x4C)*68u&&object==frame_base-8u&&optional==0,
+            "closed reader actual collection inputs differ");
+        ++reader_collections;output={}; // Explicit authored empty actual-callee input, not a reader decision.
+    }
     U read_word(U address) override {return get(address);}
     std::uint8_t read_byte(U address) override {return cell(address);}
     void write_word(U address,U value) override {put(address,value);}
     void release_41da7be5(U,U) override {throw Failure{};}
     U peb_object() override {return peb;}
     std::int32_t tls_epoch() override {return 0;}
-    fc::TargetFeedbackQueryResult query_virtual20(U,U) override {throw Failure{};}
+    fc::TargetFeedbackQueryResult query_virtual20(U receiver,U target) override {
+        if(!closed_reader)throw Failure{};check(receiver==0x5325D3E8u&&target==3,"closed reader actual virtual query differs");return{0,std::nullopt};
+    }
     std::uint8_t gate_41b71c70() override {throw Failure{};}
     U selection_41348a60(U,U,U) override {throw Failure{};}
     std::uint8_t predicate_413353e0(U,U) override {throw Failure{};}
-    U entity_413130e0(U) override {throw Failure{};}
-    void update_413fd8f0(U,U,U,U) override {throw Failure{};}
-    std::uint16_t classify_float_bits(U) override {throw Failure{};}
-    U fmod_return_bits(double,double) override {throw Failure{};}
-    U atan2_return_bits(double,double) override {throw Failure{};}
+    U entity_413130e0(U property) override {if(!closed_reader)throw Failure{};check(property==actor+0x100,"closed reader actual entity property differs");return actor;}
+    void update_413fd8f0(U object,U receiver,U entity,U worker) override {
+        if(!closed_reader)throw Failure{};check(object==frame_base-8u&&receiver==actor&&entity==actor&&worker==reference_address,
+            "closed reader actual update inputs differ");put(object+0x48,0);
+    }
+    std::uint16_t classify_float_bits(U value) override {if(!closed_reader)throw Failure{};check(std::isfinite(std::bit_cast<float>(value)),"closed reader finite fixture domain differs");return 0;}
+    U fmod_return_bits(double value,double modulus) override {if(!closed_reader)throw Failure{};return bits(static_cast<float>(std::fmod(value,modulus)));}
+    U atan2_return_bits(double y,double x) override {if(!closed_reader)throw Failure{};reader_atan_arguments={y,x};return bits(static_cast<float>(std::atan2(y,x)));}
     void grow_insert_412f0f50(fc::TargetFeedbackPointerVector&,U,U) override {throw Failure{};}
     void append_41335240(fc::TargetFeedbackPointerVector&,fc::TargetFeedbackWordSource) override {throw Failure{};}
     void destroy_412a25c0(fc::TargetFeedbackPointerVector&) override {throw Failure{};}
+};
+
+struct PreparationBackend final : fc::CandidateStorageEffects,fc::CandidateHistoryEffects,fc::CandidateEntryStateEffects {
+    Fixture& f;
+    std::optional<fc::PointWorkerEntryPreparationContext> context;
+    std::vector<std::array<U,3>> frames,copies;
+    std::vector<U> extra_operands;
+    unsigned providers{},lookups{},indexes{},process_indexes{},engines{},trig{};
+    U integer_result{};
+    bool missing_inputs{},missing_child{},fail_trig{};
+    std::function<void()> on_engine,on_process,on_integer;
+    std::array<std::uint8_t,8> copied_arguments{};
+    std::array<U,4> prefix{};
+    static constexpr U entity_list=0x1500000,entity_table=0x1510000,
+        masks=0x1600000,engine=0x1700000,engine_table=0x1710000,network_table=0x1300000;
+    static constexpr U prepare_stack=Fixture::frame_base-0x130u;
+    explicit PreparationBackend(Fixture& fixture):f(fixture) {
+        f.recovered_preparation=true;
+        f.memory.at(Fixture::entry).resize(0xF100,0);
+        f.add(Fixture::frame_base-0x1000u,0x1000);std::fill(f.memory.at(Fixture::frame_base-0x1000u).begin(),f.memory.at(Fixture::frame_base-0x1000u).end(),std::uint8_t{0xA5});
+        f.add(0x7FFE0000u,0x400);f.add(network_table,0x40);f.put(network_table+0x28,0xABCDEF12u);
+        f.add(0x1800000u,0x300);f.put(Fixture::actor,0x1800000u);f.put(0x1800278u,0x55556666u);
+        f.add(entity_list,4);f.add(entity_table,0x20);f.put(entity_list,entity_table);f.put(entity_table+0xC,0x11112222u);
+        f.add(engine,4);f.add(engine_table,0x200);f.put(engine,engine_table);f.put(engine_table+0x174,0x33334444u);
+        f.add(masks,0x400);f.put(masks,0x7FF00);
+        f.preparation_operands.emplace(0x41400188u,entity_list);f.preparation_operands.emplace(0x413F3DDEu,entity_list);
+        f.put(0x424B004Cu,0x1400000u);f.put(0x42518540u,0);f.put(0x42508430u,0);
+        f.put(Fixture::actor_cell,Fixture::actor);
+        f.put(Fixture::clock+0x18,64);f.put(Fixture::actor+8,network_table);f.put(Fixture::entry+0x3C,1);
+        f.put(0x424F6398u,0x280);f.put(0x424B03D0u,0x284);f.put(0x42500658u,0x290);
+        f.put(0x425008D0u,0x294);f.put(0x424F4B24u,0x2A0);f.put(0x425006E8u,0x2B0);
+        f.put(0x42500650u,0x2D0);f.put(0x424FDD7Cu,0x2E0);f.put(0x42506C8Cu,0x2F0);
+        f.put(Fixture::metadata+0x9C,1);
+        f.memory.at(Fixture::metadata_cell_token).resize(0x40,0);f.put(Fixture::metadata_cell_token+0x30,masks);
+        f.cell(0x424B34C8u+72u)=1;
+        for(U i=0;i<12;++i)f.put(Fixture::entry+0xC0+i*4,0);
+        f.put(Fixture::entry+0xC0,bits(1));f.put(Fixture::entry+0xD4,bits(1));
+        f.put(Fixture::entry+0xE8,bits(1));f.put(Fixture::entry+0xEC,bits(10));
+        f.put(prepare_stack+0xF0,0x7FC01234u);f.put(prepare_stack+0xF4,0xA1B2C355u);
+        f.preparation_inputs=[&](fc::PointWorkerEntryPreparationContext value){return inputs(value);};
+    }
+    ~PreparationBackend(){f.addressed_alias={};}
+    fc::PointWorkerEntryPreparationInputs inputs(fc::PointWorkerEntryPreparationContext value) {
+        ++providers;context.emplace(value);
+        f.addressed_alias=[&](U token,U count){return context_bytes(token,count);};
+        check(value.parent_stack==Fixture::frame_base&&value.outgoing_token==value.parent_stack-8,
+            "real preparation context lost actual parent/outgoing token");
+        check(value.candidate_token==Fixture::candidate_address&&&value.candidate==&f.candidate&&
+            value.original_candidate_token==Fixture::candidate_address&&&value.original_candidate==&f.candidate,
+            "real preparation context lost captured/original candidate identity");
+        const auto outgoing=value.caller_stack.bind_bytes(value.outgoing_token,8);
+        std::copy(outgoing.begin(),outgoing.end(),copied_arguments.begin());
+        prefix={word(value.parent_data,0xC),word(value.parent_data,0x1C8),word(value.parent_data,0x1CC),f.get(Fixture::entry+0xB4)};
+        check(word(copied_arguments,0)==bits(1)&&word(copied_arguments,4)==0xA5A5A501u,
+            "real preparation failed full two-DWORD MOVSD/raw-option copy");
+        if(missing_inputs)return f.fc::PointWorkerEffects::entry_preparation_inputs_413f3ac0(value);
+        return{{prepare_stack,Fixture::frame_base-0x10u},*this,*this,*this};
+    }
+    std::optional<std::span<std::uint8_t>> context_bytes(U token,U count) {
+        if(context) {
+            const auto project=[&](U base,std::span<std::uint8_t> bytes)->std::optional<std::span<std::uint8_t>> {
+                const U delta=token-base;if(delta<=bytes.size()&&count<=bytes.size()-delta)return bytes.subspan(delta,count);return std::nullopt;
+            };
+            const U delta=token-context->outgoing_token;
+            if(delta<8||(count==0&&delta==8)||(context->outgoing_token-token)<count)
+                return context->caller_stack.bind_bytes(token,count);
+            if(auto result=project(context->parent_stack,context->parent_data))return *result;
+            if(auto result=project(context->candidate_token,context->candidate))return *result;
+            if(auto result=project(context->original_candidate_token,context->original_candidate))return *result;
+        }
+        return std::nullopt;
+    }
+    std::span<std::uint8_t> bind_bytes(U token,U count) override {
+        if(missing_child&&token==prepare_stack+0xF0)throw Failure{};
+        if(auto result=context_bytes(token,count))return *result;
+        auto it=f.memory.upper_bound(token);if(it==f.memory.begin())throw Failure{};--it;
+        const U delta=token-it->first;if(delta>it->second.size()||count>it->second.size()-delta)throw Failure{};
+        return{it->second.data()+delta,count};
+    }
+    U get(U token){return word(bind_bytes(token,4),0);}
+    void put(U token,U value){auto bytes=bind_bytes(token,4);store(bytes,0,value);}
+    U allocate_41da7b7c(U)override{throw Failure{};}
+    void copy_4200c9a0(U to,U from,U count)override{copies.push_back({to,from,count});auto src=bind_bytes(from,count),dst=bind_bytes(to,count);std::memmove(dst.data(),src.data(),count);}
+    void dispose_41da7be5(U,U)override{throw Failure{};}
+    void dispose_aligned_41da7bf3(U,U,U)override{throw Failure{};}
+    fc::CandidateCollectionCallFrame frame_for_call(U callee,U site,U parent)override {
+        frames.push_back({callee,site,parent});
+        const auto aligned=[](U bp,U amount){return((bp-12u)&~15u)-amount;};
+        if(callee==0x413FFE80u){const U bp=parent-0x10u;return{aligned(bp,0x100),bp};}
+        if(callee==0x41B65AC0u){const U bp=parent-0x14u;return{aligned(bp,0xB0),bp};}
+        if(callee==0x41B6D170u){const U bp=parent-0x14u;return{aligned(bp,0x140),bp};}
+        if(callee==0x41574070u)return{parent-0x9Cu,0};
+        throw Failure{};
+    }
+    U thread_epoch(U tls)override{check(tls==0,"real preparation shared TLS input differs");return 0;}
+    U peb_object()override{return Fixture::peb;}
+    U actor_index_virtual28(U receiver)override{check(receiver==Fixture::actor+8,"real preparation actor receiver differs");++indexes;return 1;}
+    U actor_index_virtual28_from_vtable(U receiver,U table)override{check(table==get(receiver),"real preparation captured table differs");return actor_index_virtual28(receiver);}
+    U integer_virtual34(U receiver)override{check(receiver==0x1900000u,"real suppression convar receiver differs");if(on_integer)on_integer();return integer_result;}
+    U float_virtual30_return_bits(U)override{throw Failure{};}
+    U context_41343b20(U index)override{check(index==1,"real preparation context index differs");return 0;}
+    U history_index_413341e0(U,U)override{throw Failure{};}
+    U history_4135f0e0(U,U)override{throw Failure{};}
+    U fallback_414f2d80_eax()override{throw Failure{};}
+    void format_41bc0660(U,U,U,U)override{throw Failure{};}
+    void fill_4200cf20(U,std::uint8_t,U)override{throw Failure{};}
+    std::uint8_t test_413ffe80_al(U,U,U,fc::CandidateStorageEffects&)override{throw Failure{};}
+    void state_41b65ac0(U,U,U,U,fc::CandidateStorageEffects&)override{throw Failure{};}
+    void process_41b6d170(U,U,U,U,fc::CandidateStorageEffects&)override{throw Failure{};}
+    U query_413130e0(U)override{throw Failure{};}
+    U conversion_414f2a50(U)override{throw Failure{};}
+    U entity_virtual0c(U,U)override{throw Failure{};}
+    U entity_virtual0c_from_target(U receiver,U target,U index)override {
+        check(receiver==entity_list&&target==0x11112222u&&index==1,"real preparation actual entity target differs");
+        ++lookups;return Fixture::actor;
+    }
+    std::uint8_t actor_virtual278_al(U actor)override{check(actor==Fixture::actor,"real preparation actor gate differs");return 1;}
+    U fmod_42031040_binary32(double,double)override{throw Failure{};}
+    U sin_420338d0_binary32(double value)override{++trig;if(fail_trig)throw Failure{};return bits(static_cast<float>(std::sin(value)));}
+    U cos_42030390_binary32(double value)override{++trig;if(fail_trig)throw Failure{};return bits(static_cast<float>(std::cos(value)));}
+    std::uint64_t atan2_4202f7d0_binary64(double,double)override{throw Failure{};}
+    U atan2_4202f7d0_binary32(double,double)override{throw Failure{};}
+    U instruction_operand_word(U cell)override{extra_operands.push_back(cell);check(cell==0x41B664BCu,"real state consumed unexpected operand");return engine;}
+    U actor_index_virtual28_from_target(U receiver,U table,U target)override {
+        check(receiver==Fixture::actor+8&&table==network_table&&target==0xABCDEF12u,"real processor captured target differs");
+        ++process_indexes;if(on_process)on_process();return 1;
+    }
+    U convar_integer_virtual34_from_target(U,U,U)override{throw Failure{};}
+    std::uint8_t engine_virtual174_al_from_target(U receiver,U table,U target)override {
+        check(receiver==engine&&table==engine_table&&target==0x33334444u,"real state engine target differs");
+        ++engines;if(on_engine)on_engine();return 1;
+    }
 };
 
 void full_center_pipeline() {
@@ -772,6 +948,181 @@ void final_native_spill_regressions() {
         else check(f.alternate_candidate[0xC0]==1,"nonoverlapping redirected candidate did not receive real reduced point");
     }
 }
+void baseline_history_preparation_defaults() {
+    const auto finish_early=[](Fixture& f){f.candidate[0x1D]=1;f.candidate[0x1E]=1;f.cell(0x424B1C9Cu)=1;};
+    {
+        Fixture f;PreparationBackend backend(f);finish_early(f);bool saw_state=false,saw_alias=false;
+        backend.on_engine=[&] {
+            auto& context=*backend.context;
+            bool outside=false,crossing=false;
+            try{(void)context.caller_stack.bind_bytes(context.outgoing_token-1,1);}catch(const fc::UnsupportedPointWorkerPath&){outside=true;}
+            try{(void)context.caller_stack.bind_bytes(context.outgoing_token+4,8);}catch(const fc::UnsupportedPointWorkerPath&){crossing=true;}
+            check(outside&&crossing&&context.caller_stack.bind_bytes(context.outgoing_token+8,0).empty()&&f.caller_abi_reads==0,
+                "active caller-window extent checks consumed ABI inputs or exposed crossing bytes");
+            check(backend.get(Fixture::frame_base-8u)==bits(1)&&backend.get(Fixture::frame_base-4u)==0xA5A5A501u,
+                "child EBP arguments were copied shadows instead of actual outgoing cells");
+            backend.put(context.outgoing_token,0x12345678u);
+            store(context.parent_data,0x1C8,0x87654321u);
+            saw_alias=word(context.caller_stack.bind_bytes(context.outgoing_token,8),0)==0x12345678u&&word(context.parent_data,0x1C8)==0x87654321u;
+        };
+        backend.on_process=[&] {
+            saw_state=backend.get(PreparationBackend::prepare_stack+0xC4)==bits(1);
+            check(backend.get(PreparationBackend::prepare_stack+0xF0)==0x7FC01234u&&
+                backend.get(PreparationBackend::prepare_stack+0xF4)==0xA1B2C300u,
+                "child own F0/F4 seeds were replaced with worker arguments or zero padding");
+        };
+        f.run_baseline();
+        check(backend.providers==1&&backend.lookups==2&&backend.process_indexes==1&&backend.engines==1&&backend.trig==6,
+            ("worker default skipped real history/test/state/processor calculations: "+std::to_string(backend.providers)+","+
+                std::to_string(backend.lookups)+","+std::to_string(backend.process_indexes)+","+std::to_string(backend.engines)+","+std::to_string(backend.trig)).c_str());
+        check(saw_state&&saw_alias&&backend.copies==std::vector<std::array<U,3>>{{Fixture::entry+0x78C0,Fixture::entry+0xC0,48}},
+            "real default lost held time, live aliases or actual matrix copy");
+        check(f.get(Fixture::entry+0xB4)==0&&f.get(Fixture::entry+0x78C0+0x2C)==bits(-4),
+            "real prepare/processor failed native completion or analytic vertical correction");
+        check(f.operand_cells==std::vector<U>({0x41400188u,0x413F3DDEu})&&
+            backend.extra_operands==std::vector<U>{0x41B664BCu},
+            "worker default lost same operand provider or actual state interface binding");
+        check(std::find(f.events.begin(),f.events.end(),"prepare-entry")==f.events.end()&&f.post_preparation_receivers.size()==3,
+            "baseline default called raw preparation effect or skipped following native calls");
+    }
+    {
+        Fixture f;PreparationBackend backend(f);backend.missing_inputs=true;bool caught=false;
+        try{f.run_baseline();}catch(const fc::UnsupportedPointWorkerPath&){caught=true;}
+        check(caught&&backend.providers==1&&backend.lookups==0&&backend.copies.empty()&&f.operand_cells.empty(),
+            "missing default preparation binding fell back or invoked actual child calls");
+        check(backend.prefix==std::array<U,4>{Fixture::candidate_address,bits(1),0xA5A5A501u,0xFFFFFFFFu}&&
+            f.post_preparation_receivers.empty()&&f.disposals.empty(),
+            "missing preparation binding lost caller stores/MOVSD prefix or guessed continuation");
+    }
+    {
+        Fixture f;PreparationBackend backend(f);backend.missing_child=true;bool caught=false;
+        try{f.run_baseline();}catch(const Failure&){caught=true;}
+        check(caught&&backend.lookups==0&&f.operand_cells.empty()&&
+            f.get(PreparationBackend::prepare_stack+0xF4)==0xA1B2C300u&&f.get(Fixture::entry+0xB4)==0xFFFFFFFFu,
+            "missing child seed failed before native low-byte clear or fabricated zero seed");
+    }
+    {
+        Fixture f;PreparationBackend backend(f);f.missing_operand=0x41400188u;bool caught=false;
+        try{f.run_baseline();}catch(const Failure&){caught=true;}
+        check(caught&&f.operand_cells==std::vector<U>{0x41400188u}&&backend.lookups==0&&backend.copies.empty()&&
+            f.get(Fixture::entry+0xB4)==0xFFFFFFFFu&&f.post_preparation_receivers.empty(),
+            "default child missing interface operand silently selected raw entry test or later preparation");
+    }
+    {
+        Fixture f;PreparationBackend backend(f);backend.fail_trig=true;bool caught=false;
+        try{f.run_baseline();}catch(const Failure&){caught=true;}
+        check(caught&&backend.process_indexes==1&&backend.trig==1&&backend.copies.size()==1&&
+            f.get(Fixture::entry+0x78C0+0x2C)==bits(10)&&f.get(Fixture::entry+0xB4)==0xFFFFFFFFu&&
+            f.post_preparation_receivers.empty(),"real nested CRT failure lost matrix/caller prefix or invented completed processing");
+    }
+    {
+        Fixture f;PreparationBackend backend(f);std::array<U,3> partial{};bool caught=false;
+        backend.on_engine=[&] {
+            backend.put(backend.context->outgoing_token+4,0xDEADBEEFu);
+            store(backend.context->parent_data,0x1CC,0xCAFEBABEu);
+            partial={word(backend.context->caller_stack.bind_bytes(backend.context->outgoing_token,8),4),word(backend.context->parent_data,0x1CC),
+                backend.get(PreparationBackend::prepare_stack+0xC4)};
+            throw Failure{};
+        };
+        try{f.run_baseline();}catch(const Failure&){caught=true;}
+        check(caught&&partial==std::array<U,3>{0xDEADBEEFu,0xCAFEBABEu,bits(1)}&&
+            backend.process_indexes==0&&backend.copies.empty()&&f.post_preparation_receivers.empty(),
+            "actual state call throw lost live argument/frame mutations or continued worker setup");
+    }
+    {
+        Fixture f;PreparationBackend backend(f);f.cell(0x424B1C9Cu)=1;
+        backend.on_process=[&] {
+            store(backend.context->parent_data,0xC,0x1200000u);
+            f.candidate[0x1D]=1;f.candidate[0x1E]=0;
+            f.alternate_candidate[0x1D]=0;f.alternate_candidate[0x1E]=1;
+            store(f.alternate_candidate,0x134,0xABCDEF01u);
+        };
+        f.hook=[&](const std::string& event){if(event=="prepare-final"){
+            store(f.candidate,0xE0,0);store(f.candidate,0xDC,7);
+            store(f.alternate_candidate,0xE0,0);store(f.alternate_candidate,0xDC,9);
+        }};
+        f.run_baseline();
+        check(f.post_preparation_receivers==std::vector<const fc::CandidateResultRecord*>({&f.candidate,&f.candidate,&f.candidate})&&
+            word(f.candidate,0x134)==7&&word(f.alternate_candidate,0x134)==0xABCDEF01u,
+            "real child frameC mutation redirected cached native EDI postcalls/134 too early");
+        check(std::find(f.events.begin(),f.events.end(),"byte-global:"+std::to_string(0x424B1C9Cu))!=f.events.end()&&
+            std::find(f.events.begin(),f.events.end(),"redirected-candidate")!=f.events.end()&&f.scalar_calls==0&&f.trace_calls==0,
+            "cached1D versus fresh post-reference1E decisions lost actual candidate timing");
+    }
+    {
+        Fixture f;f.recovered_preparation=true;const U aliased_entry=Fixture::frame_base+0xCu-0xB4u;
+        store(f.candidate,4,aliased_entry);std::array<U,4> prefix{};bool caught=false;
+        f.preparation_inputs=[&](fc::PointWorkerEntryPreparationContext value)->fc::PointWorkerEntryPreparationInputs {
+            prefix={word(value.parent_data,0xC),value.candidate_token,word(value.candidate,4),word(value.caller_stack.bind_bytes(value.outgoing_token,8),4)};
+            throw Failure{};
+        };
+        try{f.run_baseline();}catch(const Failure&){caught=true;}
+        check(caught&&prefix==std::array<U,4>{0xFFFFFFFFu,Fixture::candidate_address,aliased_entry,0xA5A5A501u}&&
+            std::find(f.events.begin(),f.events.end(),"redirected-candidate")==f.events.end(),
+            "entry B4 alias replaced captured native EDI before entry/context acquisition");
+    }
+    {
+        Fixture f;f.recovered_preparation=true;f.put(0x424F4AE8u,0);bool caught=false;
+        try{f.run_baseline();}catch(const fc::UnsupportedPointWorkerPath&){caught=true;}
+        check(caught&&f.operand_cells.empty()&&f.post_preparation_receivers.empty()&&
+            std::find(f.events.begin(),f.events.end(),"frame-binding")==f.events.end(),
+            "unreachable baseline preparation acquired unused frame or runtime bindings");
+    }
+}
+
+void baseline_current_stack_reader_alias() {
+    for(U mode:{0u,1u,2u}) {
+        Fixture f;PreparationBackend backend(f);f.closed_reader=true;
+        const U entry=Fixture::frame_base-8u;store(f.candidate,4,entry);
+        f.candidate[0x1D]=1;f.candidate[0x1E]=1;f.cell(0x424B1C9Cu)=1;
+        f.cell(Fixture::profile+0x5EC)=1;f.put(0x424F4B18u,99);
+        f.add(0x1900000u,4);f.put(0x1900000u,0x1910000u);f.put(0x42508430u,0x1900000u);
+        backend.integer_result=1;
+        backend.on_integer=[&] {
+            auto& context=*backend.context;
+            check(word(context.caller_stack.bind_bytes(entry,8),0)==bits(1)&&
+                word(context.caller_stack.bind_bytes(entry,8),4)==0xA5A5A501u&&f.caller_abi_reads==0,
+                "active actual preparation asked later ABI binding or lost full MOVSD pair");
+            store(context.parent_data,0xA8,0x20); // entryB0 enables real large-reader cache.
+            store(context.parent_data,0x44,1);store(context.parent_data,0x40,0);
+            store(context.parent_data,0x68,0);store(context.parent_data,0x6C,0);store(context.parent_data,0x70,0);
+            context.parent_data[0x9D]=1;
+        };
+        store(f.caller_abi_bytes,0,0x414A5D1Au);store(f.caller_abi_bytes,4,Fixture::reference_address);
+        f.caller_abi_present=mode!=1;f.caller_abi_short=mode==2;
+        std::array<U,3> prefix{};
+        f.abi_observer=[&](U token,U count) {
+            check(token>=entry&&token<entry+8&&count==1&&f.post_preparation_receivers.size()==2,
+                "current ABI data was acquired outside actual5D15 reader consumption");
+            prefix={word(backend.context->parent_data,0x50),word(f.candidate,0xDC),word(backend.context->parent_data,0xAC)};
+        };
+        f.hook=[&](const std::string& event){if(event=="prepare-first") {
+            const auto before=f.caller_abi_reads;
+            check(backend.context->caller_stack.bind_bytes(entry+8,0).empty()&&f.caller_abi_reads==before,
+                "post-return zero-extent request consumed actual ABI bytes");
+        }};
+        bool caught=false;
+        try{f.run_baseline();}catch(const fc::UnsupportedPointWorkerPath&){caught=true;}
+        check(backend.providers==1&&backend.lookups==0&&backend.copies.empty()&&backend.process_indexes==0,
+            "closed alias fixture skipped real suppressed preparation or consumed unused deeper state");
+        check(f.reader_collections==1&&prefix==std::array<U,3>{4,0,0xFFFFFFFFu},
+            "closed reader ABI failure lost actual reason/cache/caller prefix");
+        if(mode==0) {
+            check(!caught&&f.caller_abi_reads==8&&word(f.candidate,0xDC)==2&&word(f.candidate,0x134)==2,
+                "actual ABI entry words did not feed real cached-reader/geometric result");
+            check(f.reader_atan_arguments==std::array<double,2>{static_cast<double>(std::bit_cast<float>(Fixture::reference_address)),
+                static_cast<double>(std::bit_cast<float>(0x414A5D1Au))},
+                "real closed reader used stale time/option instead of actual return-EIP/reference bytes");
+            check(f.post_preparation_receivers.size()==3&&backend.extra_operands.empty()&&f.operand_cells.empty(),
+                "closed alias success skipped native continuation or fabricated unused runtime bindings");
+        } else {
+            check(caught&&f.caller_abi_reads==1&&f.post_preparation_receivers.size()==2&&f.disposals.empty()&&
+                f.reader_atan_arguments==std::array<double,2>{0,0},
+                "missing/wrong-extent current ABI binding fell back to saved arguments or continued computation");
+        }
+    }
+}
+
 void baseline_worker_trace_operands() {
     Fixture lazy;store(lazy.candidate,0x58,0);lazy.run_baseline();
     check(lazy.operand_cells.empty()&&lazy.trace_calls==0,
@@ -910,6 +1261,6 @@ int main(){try{
     general_centroid_and_quantity_extremes();
     qualified_group_stop_and_fresh_kind();
     redirected_inputs_and_live_native_cells();readiness_epoch_snapshot();
-    final_native_spill_regressions();recovered_probe_connected_paths();baseline_worker_trace_operands();
+    final_native_spill_regressions();recovered_probe_connected_paths();baseline_worker_trace_operands();baseline_history_preparation_defaults();baseline_current_stack_reader_alias();
     std::cout<<"point worker: "<<checks<<" checks passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<"point worker failed after "<<checks<<" checks: "<<e.what()<<'\n';return 1;}}
