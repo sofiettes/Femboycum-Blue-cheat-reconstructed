@@ -33,15 +33,19 @@ making the call. Earlier stores survive a missing dependency or thrown call.
 
 ## Validation and remaining integration
 
-The strict MSVC x86 suite passes **3,713 authored checks**. Fixtures cover
+The strict MSVC x86 suite passes **4,546 authored checks**. Fixtures cover
 mode/option/flag/count paths, initialized state bytes, runtime operand identity,
 captured dispatch targets, live argument/context/count redirection, exceptional
 floating-point inputs and partial effects at failing named calls. Independent
 source and fixture review is clear.
 
-This component has its own explicit operative API. Existing history/preparation
-entry points still retain their documented raw-reference scope; connecting
-their actual entry-test/state dependencies is ongoing. Engine bindings, native
+Its explicit processing overload calls the real recovered matrix processor at
+all five native sites while retaining the test's own inline 48-byte state.
+The suite follows both real client correction paths and verifies endpoints and
+segment lengths, shared native frames, late actor/flag changes and per-bank
+failure prefixes. Baseline history preparation uses this composed overload.
+Existing raw-reference entry points retain their own documented scope.
+Engine bindings, native
 ABI/SEH, cold initialization, complete floating-point status/payload parity and
 end-to-end gameplay acceptance remain unfinished. The tests execute authored
 source and do not run the original core or game.

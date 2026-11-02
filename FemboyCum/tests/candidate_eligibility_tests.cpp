@@ -15,20 +15,25 @@ void check(bool value,const char* why){++checks;if(!value)throw std::runtime_err
 struct Missing final:std::runtime_error{Missing():std::runtime_error("missing fixture input"){} };
 std::string at(const char* kind,U address){return std::string(kind)+std::to_string(address);}
 
-struct Fixture final:fc::CandidateEligibilityEffects{
+struct Fixture final:fc::CandidateEligibilityEffects,fc::WrapperInstructionOperands{
     static constexpr U entity=0x100000,other=0x200000,record=0x300000,cell=0x400000,
         resource_cell=0x500000,resource=0x600000,position=0x700000,angles=0x710000,bones=0x720000,
-        convar=0x800000,peb=0x900000,timing=0xA00000,mode_object=0x28F36348;
+        convar=0x800000,peb=0x900000,timing=0xA00000,mode_object=0x28F36348,
+        operative_mode=0xB00000,next_mode=0xB20000;
     std::map<U,std::uint8_t> memory;
     std::vector<std::string> events;
     std::function<void(const std::string&)> hook;
     std::array<std::span<std::uint8_t>,4> retained{};
     std::vector<std::array<U,3>> copies;
+    std::vector<std::array<U,2>> mode_calls;
+    std::vector<U> operands;
     U epoch{},tls_index=7,index=3,other_index=4,mode{},convar_value{},position_pointer=position,angle_pointer=angles;
     U relation_format_offset=0x200,update_format_offset=0x200,fail_read{};
     std::uint8_t allowed=1,dormant{};
     std::vector<std::uint8_t> dormant_sequence;
     unsigned dormant_calls{},epoch_calls{},formats{},relation_formats{},index_calls{};
+    U operand_value=operative_mode;
+    bool missing_operand{};
     Fixture(){
         constexpr U caches[]={0x424B1C7C,0x42500B7C,0x424B0408,0x42515D58,0x42515D90,
             0x42515CE0,0x42515DA8,0x424FDD98,0x42515D68,0x424FDDA0,0x424FD7AC,0x425006BC,0x424F6640};
@@ -38,7 +43,7 @@ struct Fixture final:fc::CandidateEligibilityEffects{
         put(0x42515C80,resource_cell);put(resource_cell,resource);put(0x42515DA0,0x200);put(0x42515D80,0);
         put(0x424AFD68,cell);put(cell,other);put(0x4223CA04,timing);put(timing+0x18,64);
         put(entity,0x810000);put(entity+8,0x820000);put(other+8,0x830000);
-        put(mode_object,0x840000);put(convar,0x850000);
+        put(mode_object,0x840000);put(convar,0x850000);put(operative_mode,0xB10000);put(next_mode,0xB30000);
         put(entity+0x100,100);put(entity+0x104,0);put(entity+0x108,0);memory[(entity|1u)+0x120]=3;
         put(entity+0x130,5);put(other+0x130,5);put(entity+0x134,3);put(other+0x134,2);
         put(resource+0x200+index*4,9);put(resource+0x200+other_index*4,9);
@@ -61,6 +66,10 @@ struct Fixture final:fc::CandidateEligibilityEffects{
     std::uint8_t read_byte(U object,U offset)override{const U address=object+offset;events.push_back(at("b:",address));if(address==fail_read)throw Missing{};auto p=memory.find(address);if(p==memory.end())throw Missing{};return p->second;}
     void write_word(U object,U offset,U value)override{put(object+offset,value);event(at("w:",object+offset));}
     U process_environment()override{events.push_back("peb");return peb;}
+    U instruction_operand_word(U cell_address)override{
+        check(cell_address==0x41B70B14,"actual game_type operand cell differs");operands.push_back(cell_address);events.push_back("operand");
+        if(missing_operand)throw Missing{};return operand_value;
+    }
     std::uint8_t virtual278_al(U receiver,U table)override{check(receiver==entity&&table==get(receiver),"virtual278 inputs differ");event("v278");return allowed;}
     std::uint8_t virtual24_al(U receiver,U table)override{
         check(receiver==entity+8&&table==get(receiver),"virtual24 inputs differ");
@@ -76,7 +85,7 @@ struct Fixture final:fc::CandidateEligibilityEffects{
     U virtual2c_raw(U receiver,U table)override{check(receiver==entity&&table==get(receiver),"virtual2C inputs differ");event("v2c");return angle_pointer;}
     U virtual34_raw(U receiver,U table)override{
         check(table==get(receiver),"virtual34 captured vtable differs");
-        if(receiver==mode_object){event("mode");return mode;}
+        if(receiver==mode_object||receiver==operative_mode||receiver==next_mode){mode_calls.push_back({receiver,table});event("mode");return mode;}
         check(receiver==convar,"unknown virtual34 receiver");event("convar");return convar_value;
     }
     void format_41bc0660(std::span<std::uint8_t> first,std::span<std::uint8_t> second,
@@ -100,6 +109,8 @@ struct Fixture final:fc::CandidateEligibilityEffects{
     }
     U eligibility(){return fc::candidate_eligibility_return_bits_ordinary(entity,*this);}
     std::uint8_t relation(){return fc::candidate_relation_al_ordinary(entity,other,*this);}
+    U eligibility_baseline(){return fc::candidate_eligibility_return_bits_baseline_ordinary(entity,*this,*this);}
+    std::uint8_t relation_baseline(){return fc::candidate_relation_al_baseline_ordinary(entity,other,*this,*this);}
     void update(U destination=record){fc::update_candidate_history_ordinary(destination,entity,*this);}
     unsigned reads(const char* prefix,U address)const{return static_cast<unsigned>(std::count(events.begin(),events.end(),at(prefix,address)));}
 };
@@ -216,9 +227,56 @@ void update_failures_counts_and_shared_epoch(){
     Fixture copy;copy.hook=[&](const auto& e){if(e=="copy"){copy.memory[Fixture::record+0x50]=0xDD;throw Missing{};}};
     check(throws<Missing>([&]{copy.update();})&&copy.memory.at(Fixture::record+0x50)==0xDD&&copy.get(Fixture::record+0x18)==0xC1000000u,"actual copy exception invented rollback/cleanup");
 }
+
+void source_bound_baseline_relation_and_eligibility(){
+    {Fixture f;check((f.eligibility_baseline()&255)==1,"operative eligibility real relation/type chain differs");
+        check(f.operands==std::vector<U>{0x41B70B14}&&f.mode_calls==std::vector<std::array<U,2>>{{Fixture::operative_mode,0xB10000}},"operative relation used captured raw receiver or missed actual binding");
+        auto peb=std::find(f.events.begin(),f.events.end(),"peb"),last=std::find(f.events.begin(),f.events.end(),at("r:",Fixture::peb+0x64)),operand=std::find(f.events.begin(),f.events.end(),"operand");
+        check(peb<last&&last<operand&&operand<std::find(f.events.begin(),f.events.end(),"mode"),"runtime receiver acquisition moved before retained PEB reads or after actual call");
+    }
+    {Fixture f;check((f.eligibility()&255)==1&&f.operands.empty()&&f.mode_calls==std::vector<std::array<U,2>>{{Fixture::mode_object,0x840000}},"raw eligibility implicitly selected available operative bindings");}
+    for(U mode:{0u,6u,0x10006u,0xFFFFFFFFu})for(bool dormant:{false,true})for(bool matching:{false,true}){
+        Fixture raw,baseline;raw.mode=baseline.mode=mode;raw.dormant=baseline.dormant=static_cast<std::uint8_t>(dormant);
+        for(Fixture* f:{&raw,&baseline}){f->put(Fixture::entity+0x130,matching?5u:7u);f->put(Fixture::entity+0x134,matching?2u:3u);f->put(Fixture::resource+0x200+f->index*4,matching?9u:10u);}
+        check(raw.relation()==baseline.relation_baseline(),"shared operative mode/property/resource policy differs from same-input raw reference");
+        check(raw.dormant_calls==baseline.dormant_calls&&raw.index_calls==baseline.index_calls&&raw.formats==baseline.formats,"operative route changed actual child query policy");
+        check(baseline.operands.size()==1&&baseline.mode_calls[0][0]==Fixture::operative_mode,"operative branch lost mandatory actual receiver");
+    }
+    for(U path:{0u,1u,2u,3u,4u,5u}){
+        Fixture f;f.missing_operand=true;
+        if(path==0)check(fc::candidate_relation_al_baseline_ordinary(0,0,f,f)==0,"operative null relation differs");
+        if(path==1)check(fc::candidate_relation_al_baseline_ordinary(Fixture::entity,Fixture::entity,f,f)==1,"operative identity relation differs");
+        if(path==2)check(fc::candidate_eligibility_return_bits_baseline_ordinary(0,f,f)==0,"operative null eligibility differs");
+        if(path==3){f.allowed=0;check(f.eligibility_baseline()==0,"operative denied actor differs");}
+        if(path==4){f.put(Fixture::cell,0);check((f.eligibility_baseline()&255)==1,"operative null local relation differs");}
+        if(path==5){f.put(Fixture::cell,Fixture::entity);check(f.eligibility_baseline()==0,"operative identical local relation differs");}
+        check(f.operands.empty()&&f.mode_calls.empty(),"early operative path eagerly demanded otherwise-unused receiver");
+    }
+    {Fixture f;f.missing_operand=true;check(throws<Missing>([&]{f.eligibility_baseline();}),"missing actual receiver silently fell back to raw literal");
+        check(f.operands.size()==1&&f.events.back()=="operand"&&f.mode_calls.empty()&&f.reads("g:",0x42500B7C)==0,"missing receiver has wrong lazy failure prefix");
+    }
+    {Fixture f;f.put(Fixture::peb+0xA8,0x21);check(throws<fc::UnsupportedCandidateEligibilityPath>([&]{f.relation_baseline();}),"operative failed effective PEB guard became ordinary result");
+        check(f.operands.empty()&&f.mode_calls.empty()&&f.events.back()==at("r:",Fixture::peb+0x64),"failed effective PEB guard consumed later receiver");
+    }
+    {Fixture f;f.fail_read=Fixture::peb+0xB8;check(throws<Missing>([&]{f.relation_baseline();})&&f.operands.empty()&&f.mode_calls.empty(),"missing effective PEB field was bypassed for operative receiver");}
+    {Fixture f;f.fail_read=Fixture::operative_mode;check(throws<Missing>([&]{f.relation_baseline();})&&f.operands.size()==1&&f.events.back()==at("r:",Fixture::operative_mode)&&f.mode_calls.empty(),"missing actual receiver vtable had raw/default fallback");}
+    {Fixture f;f.hook=[&](const auto& site){if(site=="mode"){f.operand_value=Fixture::next_mode;f.put(Fixture::entity+0x134,2);}};
+        check(f.relation_baseline()==1&&f.operands.size()==1&&f.mode_calls[0][0]==Fixture::operative_mode,"actual mode query mutation was cached early or retconned its captured receiver");
+        check(f.relation_baseline()==1&&f.operands.size()==2&&f.mode_calls[1]==std::array<U,2>{Fixture::next_mode,0xB30000},"next operative invocation reused earlier actual runtime operand");
+    }
+    {Fixture f;bool reached=false;f.hook=[&](const auto& site){if(site=="mode"){reached=true;f.put(Fixture::entity+0x134,0xDEADBEEF);throw Missing{};}};
+        check(throws<Missing>([&]{f.eligibility_baseline();})&&reached&&f.get(Fixture::entity+0x134)==0xDEADBEEF&&f.events.back()=="mode","actual operative convar throw rolled back partial effect or continued");
+        check(f.reads("g:",0x42500B7C)==0&&f.mode_calls.size()==1,"operative convar failure entered later eligibility policy");
+    }
+    {Fixture f;f.dormant=1;f.put(0x42515DA0,0);f.relation_format_offset=0;
+        f.put(Fixture::resource+f.index*4,9);f.put(Fixture::resource+f.other_index*4,9);
+        check(f.relation_baseline()==1&&f.formats==2&&f.operands.size()==1,"operative route substituted full relation/format policy");
+    }
+}
 } // namespace
 
 int main(){try{eligibility_gates();relation_modes_and_laziness();type_cache_and_cold_domains();
     update_fields_and_effect_order();update_failures_counts_and_shared_epoch();
+    source_bound_baseline_relation_and_eligibility();
     std::cout<<"candidate eligibility: "<<checks<<" checks passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<"candidate eligibility failed after "<<checks<<" checks: "<<e.what()<<'\n';return 1;}}

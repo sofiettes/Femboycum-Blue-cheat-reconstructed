@@ -1,5 +1,6 @@
 #include "fc/candidate_entry_collection.hpp"
 #include "fc/candidate_history.hpp"
+#include "fc/candidate_entry_state.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -33,6 +34,7 @@ struct Fixture final : fc::CandidateStorageEffects, fc::CandidateHistoryEffects 
     std::deque<U> indices;
     U next_allocation = 0x800003u, next_frame = 0xA00000u;
     U context = 0, history_record = 0, epoch = 0, float_result = 0, fallback = 0;
+    U expected_float_receiver = 0x2E18D9F8u;
     unsigned virtual_calls = 0, float_calls = 0;
     std::function<void()> on_allocate, on_copy, on_dispose, on_fill, on_index, on_float, on_format;
     Fixture() {
@@ -76,7 +78,7 @@ struct Fixture final : fc::CandidateStorageEffects, fc::CandidateHistoryEffects 
     Frame frame_for_call(U callee, U site, U parent) override {
         const std::array<U, 3> key{callee, site, parent}; const auto found = frames.find(key);
         if (found != frames.end()) return found->second;
-        const auto address = next_frame; next_frame += 0x1000u; map(address, 0x400u, 0xD3);
+        const auto address = next_frame; next_frame += 0x1000u; map(address - 0x100u, 0x600u, 0xD3);
         U ebp = address + 0x120u;
         if (callee == 0x414B4220u || callee == 0x41494A40u) ebp = address + 0x3Cu;
         if (callee == 0x414A5310u) ebp = address + 0x40u;
@@ -97,7 +99,7 @@ struct Fixture final : fc::CandidateStorageEffects, fc::CandidateHistoryEffects 
     }
     U integer_virtual34(U) override { throw std::runtime_error("unexpected convar integer call"); }
     U float_virtual30_return_bits(U receiver) override {
-        check(receiver == 0x2E18D9F8u, "actual folded float receiver"); ++float_calls;
+        check(receiver == expected_float_receiver, "actual float receiver"); ++float_calls;
         const auto captured = float_result; if (on_float) on_float(); return captured;
     }
     U context_41343b20(U) override { return context; }
@@ -131,7 +133,7 @@ struct Fixture final : fc::CandidateStorageEffects, fc::CandidateHistoryEffects 
     std::uint64_t atan2_4202f7d0_binary64(double, double) override { throw std::runtime_error("unbound CRT atan2"); }
     U atan2_4202f7d0_binary32(double, double) override { throw std::runtime_error("unbound CRT atan2"); }
     void histories() {
-        map(0x230000u, 0x100); map(0x300000u, 0x22000); map(0x330000u, 0x100);
+        map(0x230000u, 0x200); map(0x300000u, 0x22000); map(0x330000u, 0x100);
         map(0x340000u, 0x2000); map(0x350000u, 0x2000);
         put(0x424B004Cu, 0x300000u); put(0x300000u, 0x330000u); put(0x330000u, 0x300000u);
         descriptor(0x300004u, 0x330020u, 4, 0); put(0x300010u, 1); put(0x330020u, 0x340000u);
@@ -285,6 +287,268 @@ void live_window_adapter() {
         0x110000u, 0x110000u, frame, f, f), "raw adapter reads lazy time/window and retained A");
     check(f.getb(0x110010u) == 1 && f.getb(0x110011u) == 0x88, "raw adapter preserves captured output despite pointer mutation");
     check(f.get(frame.stack_base + 4) == fb(0.015625f) && f.get(frame.stack_base) == fb(0), "raw native interval/A scratch visible");
+}
+
+struct WindowOperands final : fc::WrapperInstructionOperands {
+    U receiver = 0x260000u;
+    bool missing = false;
+    std::vector<U> cells;
+    std::function<void()> inspect;
+    U instruction_operand_word(U cell) override {
+        check(cell == 0x41400CDEu, "baseline window actual operand cell");
+        cells.push_back(cell);
+        if (inspect) inspect();
+        if (missing) throw std::runtime_error("missing actual window operand");
+        return receiver;
+    }
+};
+
+void baseline_live_window_adapter() {
+    const auto prepare = [](Fixture& f) {
+        f.map(0x110000u, 0x100); f.map(0x635940u, 0x20);
+        f.put(0x42241C4Cu, 1); f.putb(0x110010u, 0x77); f.putb(0x110011u, 0x88);
+    };
+    {
+        Fixture f; const auto frame = f.frame(); prepare(f); WindowOperands operands;
+        f.expected_float_receiver = operands.receiver;
+        operands.inspect = [&] {
+            check(f.get(frame.stack_base + 0xC) == 0x20 && f.get(frame.stack_base) == fb(0),
+                "baseline operand follows real PEB guard and converted A scratch");
+            check(f.float_calls == 0 && f.getb(0x110010u) == 0x77,
+                "baseline operand precedes actual float call and output store");
+        };
+        f.on_float = [&] {
+            check(operands.cells.size() == 1 && f.get(frame.stack_base + 0xC) == operands.receiver,
+                "baseline actual receiver is published to shared scratch");
+            f.put(0x110000u, 100); f.put(frame.stack_base + 0x24, fb(0.1f));
+            f.put(frame.stack_base + 0x28, fb(0.2f)); f.put(frame.stack_base + 0x30, 0x110004u);
+            f.put(frame.stack_base + 0x2C, 0x110011u);
+        };
+        check(fc::candidate_collection_population_window_baseline_ordinary(0x200000u, fb(99), 0,
+            0x110010u, 0x110000u, 0x110000u, frame, f, f, operands),
+            "baseline adapter invokes real window with lazy post-call time/window/B");
+        check(f.float_calls == 1 && operands.cells == std::vector<U>{0x41400CDEu},
+            "baseline real window consumes required runtime binding exactly once");
+        check(f.getb(0x110010u) == 1 && f.getb(0x110011u) == 0x88,
+            "baseline adapter retains original output pointer across actual call");
+        check(f.get(frame.stack_base + 4) == fb(0.015625f) && f.get(frame.stack_base) == fb(0),
+            "baseline adapter preserves pre-call A and interval scratch");
+        check(f.get(frame.stack_base + 0x24) == fb(0.1f) && f.get(frame.stack_base + 0x30) == 0x110004u,
+            "baseline adapter keeps actual callback argument-cell mutations");
+    }
+    {
+        Fixture f; const auto frame = f.frame(); prepare(f); WindowOperands operands; operands.missing = true;
+        f.put(0x110000u, 2);
+        throws([&] { (void)fc::candidate_collection_population_window_baseline_ordinary(0x200000u, fb(3), fb(4),
+            0x110010u, 0x110004u, 0x110000u, frame, f, f, operands); }, "baseline missing runtime operand fails explicitly");
+        check(operands.cells.size() == 1 && f.float_calls == 0 && f.getb(0x110010u) == 0x77,
+            "missing baseline operand neither falls back nor calls later actual effects");
+        check(f.get(frame.stack_base + 4) == fb(0.015625f) && f.get(frame.stack_base) == fb(2) &&
+            f.get(frame.stack_base + 0xC) == 0x20 && f.get(frame.stack_base + 8) == 0xCDCDCDCDu,
+            "missing baseline operand retains only real scratch prefix");
+        check(f.get(frame.stack_base + 0x24) == fb(3) && f.get(frame.stack_base + 0x28) == fb(4) &&
+            f.get(frame.stack_base + 0x2C) == 0x110010u && f.get(frame.stack_base + 0x30) == 0x110004u &&
+            f.get(frame.stack_base + 0x34) == 0x110000u, "missing baseline operand retains exact native argument overlay");
+    }
+    {
+        Fixture f; const auto frame = f.frame(); prepare(f); WindowOperands operands; operands.missing = true;
+        f.put(0x42241C4Cu, 0);
+        check(fc::candidate_collection_population_window_baseline_ordinary(0xBAD000u, 0, 0, 0x110010u,
+            0xBAD001u, 0xBAD002u, frame, f, f, operands), "baseline fast real window returns without unused input reads");
+        check(operands.cells.empty() && f.float_calls == 0 && f.getb(0x110010u) == 1 &&
+            f.get(frame.stack_base) == 0xCDCDCDCDu && f.get(frame.stack_base + 0xC) == 0xCDCDCDCDu,
+            "baseline fast route leaves runtime operand and scratch unused");
+    }
+    {
+        Fixture f; const auto frame = f.frame(); prepare(f); WindowOperands operands;
+        f.put(0x2200A8u, 0x21);
+        throws([&] { (void)fc::candidate_collection_population_window_baseline_ordinary(0x200000u, 0, 0,
+            0x110010u, 0x110004u, 0x110000u, frame, f, f, operands); }, "baseline window retains effective PEB guard");
+        check(operands.cells.empty() && f.float_calls == 0 && f.get(frame.stack_base + 4) == fb(0.015625f) &&
+            f.get(frame.stack_base + 0xC) == 0x20 && f.get(frame.stack_base) == 0xCDCDCDCDu &&
+            f.getb(0x110010u) == 0x77, "failed baseline PEB guard retains exact prefix before operand and A conversion");
+    }
+    {
+        Fixture f; const auto frame = f.frame(); prepare(f); WindowOperands operands;
+        f.expected_float_receiver = operands.receiver; f.put(0x110000u, 64);
+        check(!fc::candidate_collection_population_window_baseline_ordinary(0x200000u, fb(1), 0,
+            frame.stack_base + 4, 0x110004u, 0x110000u, frame, f, f, operands),
+            "baseline output alias changes final interval reread and exact-window decision");
+        check(f.get(frame.stack_base + 4) == 0x3C800001u && f.get(frame.stack_base) == fb(64) &&
+            f.get(frame.stack_base + 0xC) == operands.receiver && operands.cells.size() == 1,
+            "baseline output writes actual shared interval byte without copied scratch");
+    }
+    {
+        Fixture f; const auto frame = f.frame(); prepare(f); WindowOperands operands;
+        f.expected_float_receiver = operands.receiver; f.fallback = 64;
+        check(fc::candidate_collection_population_window_baseline_ordinary(0x200000u, fb(1), 0,
+            0, 0xBAD001u, 0, frame, f, f, operands), "baseline null A uses real fallback and null output leaves B lazy");
+        check(f.get(frame.stack_base) == fb(64) && f.float_calls == 1 && operands.cells.size() == 1,
+            "baseline fallback conversion publishes real scratch");
+    }
+    {
+        Fixture f; const auto frame = f.frame(); prepare(f); WindowOperands operands;
+        f.expected_float_receiver = operands.receiver;
+        f.on_float = [&] { f.put(frame.stack_base + 0x24, 0xDEADBEEFu); throw std::runtime_error("actual float failure"); };
+        throws([&] { (void)fc::candidate_collection_population_window_baseline_ordinary(0x200000u, 0, 0,
+            0x110010u, 0x110004u, 0x110000u, frame, f, f, operands); }, "baseline actual float throw propagates");
+        check(f.float_calls == 1 && operands.cells.size() == 1 && f.get(frame.stack_base + 0xC) == operands.receiver &&
+            f.get(frame.stack_base + 8) == 0xCDCDCDCDu && f.get(frame.stack_base + 0x24) == 0xDEADBEEFu &&
+            f.getb(0x110010u) == 0x77, "baseline actual float failure retains receiver and callback prefix without returned-value store");
+    }
+}
+
+struct UnusedStateEffects final : fc::CandidateEntryStateEffects {
+    unsigned consumed = 0;
+    [[noreturn]] U missing() { ++consumed; throw std::runtime_error("unused state dependency consumed"); }
+    U instruction_operand_word(U) override { return missing(); }
+    U actor_index_virtual28_from_target(U, U, U) override { return missing(); }
+    U convar_integer_virtual34_from_target(U, U, U) override { return missing(); }
+    std::uint8_t engine_virtual174_al_from_target(U, U, U) override { return static_cast<std::uint8_t>(missing()); }
+    U sin_420338d0_binary32(double) override { return missing(); }
+    U cos_42030390_binary32(double) override { return missing(); }
+};
+struct RoutingOperands final : fc::WrapperInstructionOperands {
+    U receiver = 0x260000u;
+    U missing_cell = 0;
+    std::vector<U> cells;
+    U instruction_operand_word(U cell) override {
+        check(cell == 0x41400CDEu || cell == 0x413F96CFu, "collection routed actual operand cell");
+        cells.push_back(cell);
+        if (cell == missing_cell) throw std::runtime_error("missing routed runtime operand");
+        return receiver;
+    }
+};
+
+void baseline_collection_routes() {
+    const auto window_setup = [](Fixture& f) {
+        f.histories(); f.map(0x100000u, 0x100); f.map(0x735940u, 0x20);
+        f.put(0x42241C4Cu, 1); f.put(0x340094u, fb(0.1f));
+    };
+    {
+        Fixture f; window_setup(f); const auto frame = f.frame();
+        const Frame outer{frame.stack_base, frame.stack_base + 0x3Cu};
+        RoutingOperands operands; UnusedStateEffects state;
+        fc::CandidateHistoryBaselineComponents components{operands, state};
+        f.expected_float_receiver = operands.receiver;
+        check(fc::collect_candidate_entries_baseline_ordinary(0x100000u, 0x230000u, 0, 0, 0,
+            outer, f, f, f, components) == 0x100000u, "baseline outer returns real collected descriptor");
+        const U begin = f.get(0x100000u);
+        check(f.get(begin) == 0x340000u && f.get(0x100004u) == begin + 4 && f.getb(0x3400A4u) == 1,
+            "baseline outer real window/clone chain shares entry bytes and pointer storage");
+        check(operands.cells == std::vector<U>{0x41400CDEu} && f.float_calls == 1 && state.consumed == 0,
+            "baseline outer reaches runtime window and leaves unused state lazy");
+        check(f.allocations.size() == 2 && f.frees.size() == 1, "baseline outer retains real temporary ownership policy");
+    }
+    {
+        Fixture f; window_setup(f); const auto frame = f.frame();
+        const Frame outer{frame.stack_base, frame.stack_base + 0x3Cu};
+        RoutingOperands operands; UnusedStateEffects state;
+        fc::CandidateHistoryBaselineComponents components{operands, state};
+        f.expected_float_receiver = operands.receiver;
+        f.put(0x425009DCu, 0); f.putb(0x4223F42Cu, 1); f.putb(0x200B8Cu, 1);
+        f.put(0x210020u, fb(0.1f)); f.put(0x340094u, fb(0.05f));
+        (void)fc::collect_candidate_entries_baseline_ordinary(0x100000u, 0x230000u, 0, 0, 0,
+            outer, f, f, f, components);
+        check(operands.cells == std::vector<U>({0x41400CDEu, 0x41400CDEu}) && f.float_calls == 2,
+            "baseline outer retry forwards same provider through both real window collections");
+        const auto filter = f.frames.at({0x414AB700u, 0x414B44A3u, outer.stack_base});
+        check(f.get(filter.frame_pointer + 0x14) == fb(0) && f.get(f.get(0x100000u)) == 0x340000u,
+            "baseline retry preserves original retained filter window and real selected entry");
+    }
+    {
+        Fixture f; window_setup(f); const auto frame = f.frame();
+        const Frame outer{frame.stack_base, frame.stack_base + 0x3Cu};
+        RoutingOperands operands; operands.missing_cell = 0x41400CDEu; UnusedStateEffects state;
+        fc::CandidateHistoryBaselineComponents components{operands, state};
+        throws([&] { (void)fc::collect_candidate_entries_baseline_ordinary(0x100000u, 0x230000u, 0, 0, 0,
+            outer, f, f, f, components); }, "outer baseline missing reached window binding propagates");
+        check(operands.cells == std::vector<U>{0x41400CDEu} && f.float_calls == 0 && f.allocations.empty() &&
+            f.get(0x100000u) == 0 && f.get(0x100004u) == 0 && f.get(0x100008u) == 0,
+            "baseline outer clears output before real missing-window prefix without raw fallback");
+    }
+    {
+        Fixture f; window_setup(f); const auto frame = f.frame();
+        const Frame outer{frame.stack_base, frame.stack_base + 0x3Cu};
+        RoutingOperands operands; operands.missing_cell = 0x413F96CFu; UnusedStateEffects state;
+        fc::CandidateHistoryBaselineComponents components{operands, state};
+        f.putb(0x3400B1u, 8); f.put(0x340084u, 9); f.put(0x21116Cu, 10); f.put(0x42241C4Cu, 0);
+        (void)fc::collect_candidate_entries_baseline_ordinary(0x100000u, 0x230000u, 0, 0, 0, outer, f, f, f, components);
+        check(f.get(f.get(0x100000u)) == 0x340000u && operands.cells.empty() && state.consumed == 0 && f.float_calls == 0,
+            "baseline fast real selector shortcut consumes no unused baseline inputs");
+    }
+    {
+        Fixture f; window_setup(f); const auto frame = f.frame();
+        const Frame child{frame.stack_base, frame.stack_base + 0x40u}; RoutingOperands operands;
+        f.expected_float_receiver = operands.receiver;
+        check(fc::collect_candidate_entries_window_baseline_ordinary(0x100000u, 0x230000u, fb(0.2f), 0, 0,
+            child, f, f, operands) == 0x100000u && operands.cells == std::vector<U>{0x41400CDEu},
+            "standalone baseline ring collection reaches actual414A5452 window");
+        check(f.get(f.get(0x100000u)) == 0x340000u && f.getb(0x3400A4u) == 1,
+            "standalone baseline ring collection appends actual qualifying entry");
+    }
+    {
+        Fixture f; window_setup(f); const auto frame = f.frame();
+        const Frame filter{frame.stack_base, frame.stack_base + 0x110u}; RoutingOperands operands;
+        f.expected_float_receiver = operands.receiver;
+        f.map(0x110000u, 12); f.map(0x360000u, 0x2000);
+        f.descriptor(0x100000u, 0x110000u, 0x11000Cu, 0x11000Cu);
+        f.put(0x110000u, 0x340000u); f.put(0x110004u, 0x350000u); f.put(0x110008u, 0x360000u);
+        f.put(0x350094u, fb(0.1f)); f.put(0x360094u, fb(0.1f));
+        f.put(0x424F4AE8u, 0x100); f.putb(0x42505215u, 0); f.put(0x4250527Cu, 2);
+        (void)fc::filter_candidate_entries_baseline_ordinary(0x100040u, 0x100000u, 0x230000u,
+            fb(0.2f), 0, 0, 0, filter, f, f, operands);
+        check(operands.cells == std::vector<U>({0x41400CDEu, 0x41400CDEu}) && f.float_calls == 2,
+            "ordinary baseline filter sends every reached414ABDF1 window to real baseline body");
+        check(f.getb(0x3500A4u) == 1 && f.getb(0x3600A4u) == 1 &&
+            f.get(f.get(0x100040u)) == 0x340000u && f.get(f.get(0x100040u) + 4) == 0x360000u,
+            "baseline filter retains native first/final selected pointers and shared output flags");
+    }
+    const auto selector_setup = [&](Fixture& f) {
+        window_setup(f); f.map(0x240000u, 0x100); f.map(0x250000u, 0x100);
+        f.map(0x360000u, 0x2000); f.map(0x370000u, 0x100);
+        f.context = 0x360000u; f.history_record = 0x370000u;
+        f.put(0x230008u, 0x270000u); f.put(0x424F4AE8u, 0x100); f.put(0x230100u, 0x240000u);
+        f.put(0x240000u, 0x250000u); f.put(0x3600B0u, 2);
+        f.put(0x3600A0u, 0x361000u); f.put(0x361000u, 0x361020u);
+        f.put(0x361024u, 0x361080u); f.put(0x361028u, 2); f.put(0x361080u, 0x361100u);
+        f.put(0x370004u, fb(64)); f.put(0x340084u, 109); f.put(0x21116Cu, 109);
+    };
+    for (U callsite : {0x4149F9E1u, 0x4149FABAu, 0x414964F9u, 0x41496546u}) {
+        Fixture f; selector_setup(f); const auto frame = f.frame();
+        RoutingOperands operands; operands.missing_cell = 0x413F96CFu; UnusedStateEffects state;
+        fc::CandidateHistoryBaselineComponents components{operands, state};
+        f.expected_float_receiver = operands.receiver;
+        if (callsite == 0x4149F9E1u) {
+            f.put(0x42241C4Cu, 0);
+            f.on_index = [&] { if (f.virtual_calls == 3) f.put(0x42241C4Cu, 1); };
+        }
+        if (callsite == 0x41496546u) {
+            f.putb(0x425009E9u, 1); f.put(0x340094u, fb(0.5f));
+            f.frames.emplace(std::array<U, 3>{0x414961E0u, 0x4149651Fu, frame.stack_base},
+                Frame{0x425009B8u, 0x425009E0u});
+        }
+        throws([&] {
+            if (callsite == 0x4149F9E1u) {
+                const Frame outer{frame.stack_base, frame.stack_base + 0x3Cu};
+                (void)fc::collect_candidate_entries_baseline_ordinary(0x100000u, 0x230000u, 0, 0, 0,
+                    outer, f, f, f, components);
+            } else if (callsite == 0x4149FABAu) {
+                (void)fc::collect_candidate_entries_fast_return_bits_baseline_ordinary(0x100000u,
+                    0x230000u, 0, 0, frame, f, f, f, components);
+            } else fc::collect_candidate_entries_fallback_baseline_ordinary(0x100000u, 0x230000u, 0,
+                0xFFFFFFFFu, 0, frame, f, f, f, components);
+        }, "reached baseline selector forwards missing actual updater binding");
+        check(f.frames.contains({0x413F9E00u, callsite, callsite == 0x4149F9E1u ?
+            f.frames.at({0x4149F8D0u, 0x414B4274u, frame.stack_base}).stack_base : frame.stack_base}),
+            "baseline route reached exact real selector callsite");
+        const std::vector<U> expected = callsite == 0x41496546u ?
+            std::vector<U>{0x41400CDEu, 0x413F96CFu} : std::vector<U>{0x413F96CFu};
+        check(operands.cells == expected && state.consumed == 0 &&
+            f.float_calls == (callsite == 0x41496546u ? 1u : 0u),
+            "selector route failed at real required updater MOV without raw receiver or state fallback");
+        check(f.get(0x100000u) == 0 && f.allocations.empty(), "missing reached selector binding leaves collection unpublished");
+    }
 }
 
 void real_fast_history_and_flags() {
@@ -471,7 +735,8 @@ int main() {
     try {
         const auto controls = _mm_getcsr(); check((controls & 0xE040u) == 0, "nearest/even gradual-underflow environment");
         check((controls & 0x1F80u) == 0x1F80u, "masked SSE exceptions");
-        leaf_policies(); vector_policies(); special_filters(); ordinary_filters(); live_window_adapter();
+        leaf_policies(); vector_policies(); special_filters(); ordinary_filters(); live_window_adapter(); baseline_live_window_adapter();
+        baseline_collection_routes();
         real_fast_history_and_flags(); real_window_collector_pipeline();
         live_filter_spills_and_cleanup(); fallback_selected_then_latest();
         numeric_and_allocator_boundaries();

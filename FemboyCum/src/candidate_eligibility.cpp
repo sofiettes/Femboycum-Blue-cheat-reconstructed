@@ -70,11 +70,13 @@ std::uint32_t candidate_type_object_ordinary(U entity, CandidateEligibilityEffec
     return (entity | 1u) + property;
 }
 
-std::uint8_t candidate_relation_al_ordinary(U entity, U other, CandidateEligibilityEffects& effects) {
+namespace {
+std::uint8_t relation(U entity, U other, CandidateEligibilityEffects& effects,
+    WrapperInstructionOperands* operands) {
     if (other == 0) return 0;
     if (entity == other) return 1;
     environment(effects);
-    constexpr U mode_object = 0x28F36348u;
+    const U mode_object = operands ? operands->instruction_operand_word(0x41B70B14u) : 0x28F36348u;
     const auto mode_vtable = effects.read_word(mode_object, 0);
     const auto mode = effects.virtual34_raw(mode_object, mode_vtable);
     if (mode == 6u) {
@@ -120,7 +122,8 @@ std::uint8_t candidate_relation_al_ordinary(U entity, U other, CandidateEligibil
     return static_cast<std::uint8_t>(effects.virtual34_raw(convar, vtable) == 0);
 }
 
-std::uint32_t candidate_eligibility_return_bits_ordinary(U entity, CandidateEligibilityEffects& effects) {
+std::uint32_t eligibility(U entity, CandidateEligibilityEffects& effects,
+    WrapperInstructionOperands* operands) {
     if (entity == 0) return 0;
     const auto vtable = effects.read_word(entity, 0);
     if (vtable == 0)
@@ -142,7 +145,7 @@ std::uint32_t candidate_eligibility_return_bits_ordinary(U entity, CandidateElig
     const auto local = effects.read_word(local_cell, 0);
     if (local != 0 && local <= 0xFFFu)
         throw UnsupportedCandidateEligibilityPath("candidate eligibility enters a low-local-pointer opaque branch");
-    if (candidate_relation_al_ordinary(entity, local, effects) != 0) return 0;
+    if (relation(entity, local, effects, operands) != 0) return 0;
     const auto blocked = offset(0x42500B7Cu, 0x42500B88u, effects);
     if (effects.read_byte(entity, blocked) != 0) return 0;
     const auto flags = offset(0x424B0408u, 0x424F6398u, effects);
@@ -150,6 +153,22 @@ std::uint32_t candidate_eligibility_return_bits_ordinary(U entity, CandidateElig
     const auto type = candidate_type_object_ordinary(entity, effects);
     const auto accepted = static_cast<U>(effects.read_byte(type, 0) != 8u);
     return (type & 0xFFFFFF00u) | accepted;
+}
+} // namespace
+
+std::uint8_t candidate_relation_al_ordinary(U entity, U other, CandidateEligibilityEffects& effects) {
+    return relation(entity, other, effects, nullptr);
+}
+std::uint8_t candidate_relation_al_baseline_ordinary(U entity, U other,
+    CandidateEligibilityEffects& effects, WrapperInstructionOperands& operands) {
+    return relation(entity, other, effects, &operands);
+}
+std::uint32_t candidate_eligibility_return_bits_ordinary(U entity, CandidateEligibilityEffects& effects) {
+    return eligibility(entity, effects, nullptr);
+}
+std::uint32_t candidate_eligibility_return_bits_baseline_ordinary(U entity,
+    CandidateEligibilityEffects& effects, WrapperInstructionOperands& operands) {
+    return eligibility(entity, effects, &operands);
 }
 
 void update_candidate_history_ordinary(U record, U entity, CandidateEligibilityEffects& effects) {

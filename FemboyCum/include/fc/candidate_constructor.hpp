@@ -64,6 +64,13 @@ public:
     virtual void collect_414b4220(std::uint32_t output_descriptor,
         std::uint32_t actor, std::uint8_t mode, std::uint32_t local_b,
         std::uint32_t local_a, CandidateStorageEffects& storage);
+    // Explicit operative actual-callee route. The default obtains the same
+    // required live collector inputs and calls the real baseline collection
+    // graph with this bundle. No raw collector fallback is inferred.
+    virtual void collect_baseline_414b4220(std::uint32_t output_descriptor,
+        std::uint32_t actor, std::uint8_t mode, std::uint32_t local_b,
+        std::uint32_t local_a, CandidateStorageEffects& storage,
+        CandidateHistoryBaselineComponents& baseline);
 };
 
 struct CandidateConstructorComponents {
@@ -101,5 +108,14 @@ std::uint32_t append_candidate_record_ordinary(std::uint32_t descriptor,
 // dependencies are outside this source projection.
 void construct_candidates_ordinary(std::uint32_t arguments,
     CandidateConstructorComponents components, CandidateConstructorEffects& effects);
+
+// The three owned ordinary constructor/initializer/append bodies have no
+// direct wrapper startup byte changes. This entry shares their exact policy,
+// connecting the actual default collector and population call to the operative
+// implementations with required runtime inputs. All lazy bindings, raw options,
+// shared arguments/frames and prior effects retain the raw-reference ordering.
+void construct_candidates_baseline_ordinary(std::uint32_t arguments,
+    CandidateConstructorComponents components, CandidateConstructorEffects& effects,
+    CandidateHistoryBaselineComponents& baseline);
 
 } // namespace fc

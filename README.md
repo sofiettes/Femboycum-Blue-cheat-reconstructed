@@ -45,6 +45,9 @@ population bodies. Its default collector now calls the recovered
 [collection/filtering](FemboyCum/research-tools/CANDIDATE_ENTRY_COLLECTION.md)
 and [history selection/preparation](FemboyCum/research-tools/CANDIDATE_HISTORY.md)
 implementations, including their real window and matrix dependencies.
+Explicit baseline routes now connect the
+[entry test](FemboyCum/research-tools/CANDIDATE_ENTRY_TEST.md) to recovered
+[state processing and client correction math](FemboyCum/research-tools/CANDIDATE_ENTRY_STATE.md).
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

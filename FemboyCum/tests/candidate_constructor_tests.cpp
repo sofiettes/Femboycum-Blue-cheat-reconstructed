@@ -1,5 +1,6 @@
 #include "fc/candidate_constructor.hpp"
 #include "fc/candidate_history.hpp"
+#include "fc/candidate_entry_state.hpp"
 #include <algorithm>
 #include <bit>
 #include <cfenv>
@@ -48,6 +49,8 @@ struct Fixture final:fc::CandidateConstructorEffects,fc::CandidatePopulationEffe
     fc::CandidateConstructorFrameSite last_frame_site{};
     Frame* prepared_argument_frame{};
     bool missing_frame{},collector_throw_after_clear{};
+    U population_peb{},population_receiver{},population_value{};
+    unsigned population_float_calls{};
     explicit Fixture(U count=3):collected_count(count){
         add(arguments,28);add(descriptor,12);add(actor,0x200);add(alternate_actor,0x200);add(cell,4);add(metadata,0x300);add(reference,12);
         add(0x424A0000u,0x80000);add(owner,0x50000);add(context,0x100);
@@ -142,9 +145,13 @@ struct Fixture final:fc::CandidateConstructorEffects,fc::CandidatePopulationEffe
     std::uint8_t read_byte(U object,U offset)override{return locate(object+offset,1)[0];}
     std::array<U,4> read_history_quad4(U)override{throw Failure{};}
     std::array<U,2> view_angles_xy()override{return{};}
-    U peb_object()override{throw Failure{};}
+    U peb_object()override{if(!population_peb)throw Failure{};return population_peb;}
     U integer_virtual34(U)override{throw Failure{};}
-    U float_virtual30_return_bits(U)override{throw Failure{};}
+    U float_virtual30_return_bits(U receiver)override{
+        if(!population_receiver)throw Failure{};
+        check(receiver==population_receiver,"constructor baseline population receiver differs");
+        ++population_float_calls;event("population-float");return population_value;
+    }
     std::uint8_t condition_414f21d0_al()override{throw Failure{};}
     U fallback_414f2d80_eax()override{throw Failure{};}
     void direction_angles_41575170(const fc::PointScalarBits3&,fc::PointScalarBits3&)override{throw Failure{};}
@@ -199,9 +206,10 @@ struct ConnectedCollectionEffects final:fc::CandidateHistoryEffects{
     U atan2_4202f7d0_binary32(double,double)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual CRT atan2");}
 };
 
-struct DefaultConstructorFixture final:fc::CandidateConstructorEffects{
+struct DefaultConstructorFixture final:fc::CandidateConstructorEffects,fc::CandidateEntryStateEffects{
     Fixture data{1};ConnectedCollectionEffects collection{data};unsigned providers{},raw_pointer_allocations{};
     U raw_pointer_token{},before_output{};bool missing_inputs{};
+    std::vector<U> operand_calls;bool missing_operand{};unsigned state_calls{};
     DefaultConstructorFixture(){
         const auto slot=Fixture::owner+data.index*0x10940u;
         data.add(0x900000u,4);data.put(0x900000u,slot);data.put(slot,0x900000u);
@@ -238,6 +246,16 @@ struct DefaultConstructorFixture final:fc::CandidateConstructorEffects{
         return{collection.frame_for_call(0x414B4220u,0x4149BB0Au,parent),collection,collection};
     }
     void run(){fc::construct_candidates_ordinary(Fixture::arguments,{data.math,data},*this);}
+    void run_baseline(){fc::CandidateHistoryBaselineComponents baseline{*this,*this};fc::construct_candidates_baseline_ordinary(Fixture::arguments,{data.math,data},*this,baseline);}
+    U instruction_operand_word(U cell)override{
+        operand_calls.push_back(cell);check(cell==0x41400CDEu,"constructor consumed an unexpected runtime operand");
+        if(missing_operand)throw Failure{};return data.population_receiver;
+    }
+    U actor_index_virtual28_from_target(U,U,U)override{++state_calls;throw fc::UnsupportedCandidateConstructorPath("unbound actual state index");}
+    U convar_integer_virtual34_from_target(U,U,U)override{++state_calls;throw fc::UnsupportedCandidateConstructorPath("unbound actual state convar");}
+    std::uint8_t engine_virtual174_al_from_target(U,U,U)override{++state_calls;throw fc::UnsupportedCandidateConstructorPath("unbound actual state engine");}
+    U sin_420338d0_binary32(double)override{++state_calls;throw fc::UnsupportedCandidateConstructorPath("unbound actual state sin");}
+    U cos_42030390_binary32(double)override{++state_calls;throw fc::UnsupportedCandidateConstructorPath("unbound actual state cos");}
 };
 
 bool retained(U offset){return offset==0x1F||(offset>=0x6C&&offset<=0xBF)||(offset>=0xC1&&offset<=0xC7)||
@@ -492,6 +510,78 @@ void overlapping_arguments_and_cached_descriptor(){
     check(f.locate(Fixture::arguments,28).data()+16==f.frames.front()->bytes.data()+0xC,
         "argument4/localC fixture does not share actual byte storage");
 }
+void baseline_default_constructor_pipeline(){
+    DefaultConstructorFixture raw,baseline;raw.run();baseline.run_baseline();
+    const U raw_record=raw.data.get(Fixture::descriptor),baseline_record=baseline.data.get(Fixture::descriptor);
+    check(raw.data.candidate_record(raw_record)==baseline.data.candidate_record(baseline_record),
+        "baseline constructor changed the shared real fast collection/population policy");
+    check(baseline.providers==1&&baseline.collection.history_frames==1&&baseline.operand_calls.empty()&&baseline.state_calls==0,
+        "baseline constructor skipped actual default collector or acquired unused runtime/state inputs");
+
+    const auto configure=[](DefaultConstructorFixture& f){
+        auto& d=f.data;d.add(0x4223CA04u,4);d.add(0xB00000u,0x100);d.put(0x4223CA04u,0xB00000u);
+        d.put(0xB00020u,bits(0.015625f));d.add(0x4223E328u,4);d.add(0x42241A3Cu,4);
+        d.locate(0x425009DCu,1)[0]=1;d.put(Fixture::entry_base+0x94,bits(1));
+        d.add(Fixture::owner+0x435940u,8);d.add(0xB10000u,0x100);d.put(0xB100A8u,0x20);
+        d.population_peb=0xB10000u;d.population_receiver=0xB20000u;d.population_value=bits(0.2f);
+        d.hook=[&f](const std::string& event){if(event=="index"&&
+            f.data.last_frame_site==fc::CandidateConstructorFrameSite::RecordInitialization)
+            f.data.put(0x42241C4Cu,1);
+        };
+    };
+    DefaultConstructorFixture live;configure(live);live.run_baseline();
+    const U record=live.data.get(Fixture::descriptor);
+    check(live.operand_calls==std::vector<U>{0x41400CDEu}&&live.data.population_float_calls==1&&live.state_calls==0,
+        "real baseline constructor did not acquire the surviving population-window operand");
+    check(live.data.get(record+4)==Fixture::entry_base&&live.data.locate(record+0x14,1)[0]==1&&
+        live.data.locate(record+0x15,1)[0]==0&&live.data.locate(record+0x1D,1)[0]==1,
+        "real default collection/population did not retain actual nonfast flags and selected entry");
+    check(live.providers==1&&live.collection.history_frames==1&&live.data.frees==std::vector<std::array<U,2>>{{live.raw_pointer_token,4}},
+        "baseline constructor changed actual collector frame/lifetime or normal cleanup");
+
+    DefaultConstructorFixture missing;configure(missing);missing.missing_operand=true;bool caught=false;
+    try{missing.run_baseline();}catch(const Failure&){caught=true;}
+    const U partial=missing.data.get(Fixture::descriptor);
+    check(caught&&missing.operand_calls==std::vector<U>{0x41400CDEu}&&missing.data.population_float_calls==0&&
+        partial!=0&&missing.data.get(Fixture::descriptor+4)==partial+0x170u&&missing.data.get(partial+4)==Fixture::entry_base,
+        "missing baseline population operand fabricated fallback or lost published record/geometry");
+    check(missing.data.frees.empty()&&missing.data.regions.at(missing.raw_pointer_token).live&&
+        missing.data.locate(partial+0x14,1)[0]==0&&missing.data.locate(partial+0x15,1)[0]==0,
+        "missing operand invented constructor cleanup or completed window flags");
+
+    DefaultConstructorFixture guard;configure(guard);guard.data.put(0xB100A8u,0x21);caught=false;
+    try{guard.run_baseline();}catch(const fc::UnsupportedCandidatePopulationPath&){caught=true;}
+    check(caught&&guard.operand_calls.empty()&&guard.data.population_float_calls==0&&guard.data.frees.empty(),
+        "failed effective PEB guard acquired later operand or invented cleanup");
+
+    DefaultConstructorFixture failed_call;configure(failed_call);
+    failed_call.data.hook=[&](const std::string& event){
+        if(event=="index"&&failed_call.data.last_frame_site==fc::CandidateConstructorFrameSite::RecordInitialization)
+            failed_call.data.put(0x42241C4Cu,1);
+        if(event=="population-float"){
+            const U current=failed_call.data.get(Fixture::descriptor);
+            failed_call.data.locate(current+0x17,1)[0]=0x6D;throw Failure{};
+        }
+    };caught=false;
+    try{failed_call.run_baseline();}catch(const Failure&){caught=true;}
+    const U failed_record=failed_call.data.get(Fixture::descriptor);
+    check(caught&&failed_call.data.population_float_calls==1&&failed_call.operand_calls==std::vector<U>{0x41400CDEu}&&
+        failed_call.data.locate(failed_record+0x17,1)[0]==0x6D&&failed_call.data.get(failed_record+4)==Fixture::entry_base,
+        "actual baseline population call failure lost record/geometry or its live mutation");
+    check(failed_call.data.frees.empty()&&failed_call.data.regions.at(failed_call.raw_pointer_token).live,
+        "actual baseline population failure invented constructor cleanup");
+
+    DefaultConstructorFixture unavailable;unavailable.missing_inputs=true;caught=false;
+    try{unavailable.run_baseline();}catch(const fc::UnsupportedCandidateConstructorPath&){caught=true;}
+    const U out=unavailable.data.frames.front()->token+0x10;
+    check(caught&&unavailable.providers==1&&unavailable.collection.index_calls==0&&unavailable.operand_calls.empty()&&
+        unavailable.data.get(out)==0xBDBDBDBDu&&unavailable.data.get(out+4)==0xBDBDBDBDu&&
+        unavailable.data.get(out+8)==0xBDBDBDBDu,"missing baseline collector inputs fabricated output stores or consumed later bindings");
+    DefaultConstructorFixture lazy;lazy.missing_inputs=true;lazy.data.put(Fixture::arguments,0);lazy.run_baseline();
+    check(lazy.providers==0&&lazy.operand_calls.empty()&&lazy.state_calls==0,
+        "null actor baseline constructor acquired unused child bindings");
+}
+
 void default_actual_collector_pipeline(){
     DefaultConstructorFixture f;f.run();auto& data=f.data;
     const auto record=data.get(Fixture::descriptor);
@@ -543,5 +633,6 @@ int main(){try{
     normal_release_and_header_boundaries();
     overlapping_arguments_and_cached_descriptor();
     default_actual_collector_pipeline();
+    baseline_default_constructor_pipeline();
     std::cout<<"candidate constructor: "<<checks<<" checks passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<"candidate constructor failed after "<<checks<<" checks: "<<e.what()<<'\n';return 1;}}

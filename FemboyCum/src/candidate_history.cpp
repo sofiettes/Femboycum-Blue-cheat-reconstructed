@@ -1,4 +1,6 @@
 #include "fc/candidate_history.hpp"
+#include "fc/candidate_entry_state.hpp"
+#include "fc/candidate_entry_test.hpp"
 #include <array>
 #include <bit>
 #include <cstring>
@@ -1097,7 +1099,8 @@ bool suppressed(Memory& m,Effects& e) {
     U receiver=m.word(0x42508430);
     return receiver?integer(receiver,m,e)!=0:false;
 }
-U updater(U slot,U input_a,U actor,U output,Frame frame,Memory& m,Effects& e) {
+U updater(U slot,U input_a,U actor,U output,Frame frame,Memory& m,Effects& e,
+    WrapperInstructionOperands* operands) {
     const U s=frame.stack_base;
     m.put(s+0x64,input_a);m.put(s+0x68,actor);m.put(s+0x6C,output);
     m.put(s+0x18,m.word(s+0x64));
@@ -1118,7 +1121,7 @@ U updater(U slot,U input_a,U actor,U output,Frame frame,Memory& m,Effects& e) {
     else if(!m.word(0x42241C4C))return 1;
     U env=environment_sum(m,e);m.put(s+0x48,0x20);
     if(env!=0x20)throw UnsupportedCandidateHistoryPath("history updater PEB sum differs from0x20");
-    m.put(s+0x48,0x2E18D9F8);receiver=m.word(s+0x48);(void)m.word(receiver);
+    m.put(s+0x48,operands?operands->instruction_operand_word(0x413F96CF):0x2E18D9F8);receiver=m.word(s+0x48);(void)m.word(receiver);
     m.put(s+0x30,e.float_virtual30_return_bits(receiver));
     F x0=m.s(s+0x30);U owner=m.word(0x424B004C);F x4=m.s(owner+0x435940);m.put(s+0x24,owner);
     F x1=m.s(owner+0x435944);x1=_mm_add_ss(x1,x4);F x2=_mm_setzero_ps();x2=_mm_max_ss(x2,x1);
@@ -1147,6 +1150,7 @@ U updater(U slot,U input_a,U actor,U output,Frame frame,Memory& m,Effects& e) {
     auto call_window=[&](U time,U site) {
         m.put(s+0x10,s+0x64);m.put(s+0xC,s+0x44);F window=m.s(s+0x20);m.put(s+4,low(window));m.put(s,time);m.put(s+8,0);
         U window_owner=m.word(s+0x24);Frame child=e.frame_for_call(0x41400BF0,site,s);
+        if(operands)return candidate_collection_population_window_baseline_ordinary(window_owner,time,low(window),0,s+0x44,s+0x64,child,m.storage,e,*operands);
         return candidate_collection_population_window_ordinary(window_owner,time,low(window),0,s+0x44,s+0x64,child,m.storage,e);
     };
     if(position) {
@@ -1224,19 +1228,24 @@ publish:
 flags_done:
     m.put_byte(current_slot+0x1916,static_cast<std::uint8_t>(flag));m.put_byte(current_slot+0x1915,1);return 2;
 }
-void prepare(U entry,U input_value,U input_option,Frame frame,Memory& m,Effects& e) {
+void prepare(U entry,U input_value,U input_option,Frame frame,Memory& m,Effects& e,
+    CandidateHistoryBaselineComponents* baseline) {
     const U s=frame.stack_base,bp=frame.frame_pointer;
     m.put(bp+8,input_value);m.put(bp+0xC,input_option);
     if(suppressed(m,e)||m.word(entry+0xB4)==0x7FFFFFFF)return;
     m.put_byte(s+0xF4,0);F test_pair=m.p(s+0xF0);m.put64(s-8,low64(test_pair));
     U test_value=low(test_pair),test_option=static_cast<U>(low64(test_pair)>>32);
-    if(e.test_413ffe80_al(entry,test_value,test_option,m.storage)||m.word(entry+0xB4)!=0xFFFFFFFF)return;
+    const auto tested=baseline?candidate_entry_test_with_processing_al_ordinary(entry,test_value,test_option,
+        e.frame_for_call(0x413FFE80,0x413F3B50,s),m.storage,e,baseline->operands,baseline->state):
+        e.test_413ffe80_al(entry,test_value,test_option,m.storage);
+    if(tested||m.word(entry+0xB4)!=0xFFFFFFFF)return;
     m.put(s+0xC,entry);U index=m.word(entry+0x3C);
-    U checksum=shared_checksum(m,0x7FFE0000);m.put(s+0xC0,0xADB39A48);
-    if(checksum!=m.word(s+0xC0))throw UnsupportedCandidateHistoryPath("history preparation shared-data checksum opaque successor");
+    U checksum=shared_checksum(m,0x7FFE0000);m.put(s+0xC0,baseline?0x79A719u:0xADB39A48u);
+    const auto compared=m.word(s+0xC0);
+    if(!baseline&&checksum!=compared)throw UnsupportedCandidateHistoryPath("history preparation shared-data checksum opaque successor");
     U env=environment_sum(m,e);m.put(s+0xC0,0x20);if(env!=m.word(s+0xC0))throw UnsupportedCandidateHistoryPath("history preparation PEB sum opaque successor");
-    m.put(s+0xC0,0x2CF551DC);U receiver=m.word(s+0xC0);(void)m.word(receiver);m.put(s-4,index);
-    U actor=e.entity_virtual0c(receiver,index);U cached_entry=m.word(s+0xC);if(!actor)return;
+    m.put(s+0xC0,baseline?baseline->operands.instruction_operand_word(0x413F3DDE):0x2CF551DC);U receiver=m.word(s+0xC0);U receiver_table=m.word(receiver);m.put(s-4,index);
+    U actor=baseline?e.entity_virtual0c_from_target(receiver,m.word(receiver_table+0xC),index):e.entity_virtual0c(receiver,index);U cached_entry=m.word(s+0xC);if(!actor)return;
     if(!m.word(actor))throw UnsupportedCandidateHistoryPath("history preparation has zero actor vtable");
     if(!e.actor_virtual278_al(actor))return;
     U cached_actor=actor;m.put(s+0x3C,actor);U entity_index=index_of(actor,m,e);
@@ -1246,7 +1255,9 @@ void prepare(U entry,U input_value,U input_option,Frame frame,Memory& m,Effects&
     if(m.byte(bp+0xC))time=m.s(bp+8);
     else {timing=m.word(0x4223CA04);F interval=m.s(timing+0x20);m.put(s+0x38,low(interval));U value=time_getter(e.frame_for_call(0x414F2D80,0x413F3EB5,s),m,e);time=_mm_setzero_ps();time=_mm_cvtsi32_ss(time,si(value));time=_mm_mul_ss(time,m.s(s+0x38));}
     m.put(s+0xB8,low(time));m.put_byte(s+0xBC,1);F state_pair=m.p(s+0xB8);m.put64(s-8,low64(state_pair));cached_actor=m.word(s+0x3C);m.put(s-0xC,cached_actor);
-    e.state_41b65ac0(s+0xC0,cached_actor,low(state_pair),static_cast<U>(low64(state_pair)>>32),m.storage);
+    if(baseline)(void)construct_candidate_entry_state_ordinary(s+0xC0,cached_actor,low(state_pair),static_cast<U>(low64(state_pair)>>32),
+        e.frame_for_call(0x41B65AC0,0x413F3EF2,s),m.storage,e,baseline->state);
+    else e.state_41b65ac0(s+0xC0,cached_actor,low(state_pair),static_cast<U>(low64(state_pair)>>32),m.storage);
     index=m.word(cached_entry+0x3C);m.put(s-4,index);U context=e.context_41343b20(index);
     if(context&&m.word(context+0xB0)) {
         U data=m.word(context+0xA4),mask=m.word(context+0xA8)-1;U record=m.word(data+(mask&m.word(context+0xAC))*4);
@@ -1268,15 +1279,18 @@ void prepare(U entry,U input_value,U input_option,Frame frame,Memory& m,Effects&
     U live_entry=m.word(s+0xC),matrices=live_entry+0x78C0;U source=m.word(s+0xC)+0xC0;
     m.put(s-4,byte_count);m.put(s-8,source);m.put(s-0xC,matrices);m.storage.copy_4200c9a0(matrices,source,byte_count);
     cached_actor=m.word(s+0x3C);
-    auto process=[&](U actor_value,U destination) {m.put(s-4,s+0xC0);m.put(s-8,0x7FF00);m.put(s-0xC,destination);e.process_41b6d170(actor_value,destination,0x7FF00,s+0xC0,m.storage);};
-    live_entry=m.word(s+0xC);process(cached_actor,matrices);U flags=m.word(live_entry+0xB0);
+    auto process=[&](U actor_value,U destination,U site) {m.put(s-4,s+0xC0);m.put(s-8,0x7FF00);m.put(s-0xC,destination);
+        if(baseline)(void)process_candidate_entry_matrices_return_bits_ordinary(actor_value,destination,0x7FF00,s+0xC0,
+            e.frame_for_call(0x41B6D170,site,s),m.storage,e,baseline->state);
+        else e.process_41b6d170(actor_value,destination,0x7FF00,s+0xC0,m.storage);};
+    live_entry=m.word(s+0xC);process(cached_actor,matrices,0x413F4386);U flags=m.word(live_entry+0xB0);
     if(flags&0x20) {
-        matrices=m.word(s+0xC)+0x90C0;source=m.word(s+0xC)+0x18C0;U bytes=m.word(s+0x38);m.put(s-4,bytes);m.put(s-8,source);m.put(s-0xC,matrices);m.storage.copy_4200c9a0(matrices,source,bytes);process(cached_actor,matrices);
-        matrices=m.word(s+0xC)+0xA8C0;source=m.word(s+0xC)+0x30C0;bytes=m.word(s+0x38);m.put(s-4,bytes);m.put(s-8,source);m.put(s-0xC,matrices);m.storage.copy_4200c9a0(matrices,source,bytes);live_entry=m.word(s+0xC);process(cached_actor,matrices);flags=m.word(live_entry+0xB0);
-        if(flags&0x80) {matrices=m.word(s+0xC)+0xC0C0;source=m.word(s+0xC)+0x48C0;bytes=m.word(s+0x38);m.put(s-4,bytes);m.put(s-8,source);m.put(s-0xC,matrices);m.storage.copy_4200c9a0(matrices,source,bytes);live_entry=m.word(s+0xC);process(cached_actor,matrices);flags=m.word(live_entry+0xB0);}
+        matrices=m.word(s+0xC)+0x90C0;source=m.word(s+0xC)+0x18C0;U bytes=m.word(s+0x38);m.put(s-4,bytes);m.put(s-8,source);m.put(s-0xC,matrices);m.storage.copy_4200c9a0(matrices,source,bytes);process(cached_actor,matrices,0x413F43C6);
+        matrices=m.word(s+0xC)+0xA8C0;source=m.word(s+0xC)+0x30C0;bytes=m.word(s+0x38);m.put(s-4,bytes);m.put(s-8,source);m.put(s-0xC,matrices);m.storage.copy_4200c9a0(matrices,source,bytes);live_entry=m.word(s+0xC);process(cached_actor,matrices,0x413F43FB);flags=m.word(live_entry+0xB0);
+        if(flags&0x80) {matrices=m.word(s+0xC)+0xC0C0;source=m.word(s+0xC)+0x48C0;bytes=m.word(s+0x38);m.put(s-4,bytes);m.put(s-8,source);m.put(s-0xC,matrices);m.storage.copy_4200c9a0(matrices,source,bytes);live_entry=m.word(s+0xC);process(cached_actor,matrices,0x413F443A);flags=m.word(live_entry+0xB0);}
     }
     U bytes=m.word(s+0x38);
-    if(flags&0x40) {matrices=m.word(s+0xC)+0xD8C0;source=m.word(s+0xC)+0x60C0;m.put(s-4,bytes);m.put(s-8,source);m.put(s-0xC,matrices);m.storage.copy_4200c9a0(matrices,source,bytes);cached_actor=m.word(s+0x3C);live_entry=m.word(s+0xC);process(cached_actor,matrices);}
+    if(flags&0x40) {matrices=m.word(s+0xC)+0xD8C0;source=m.word(s+0xC)+0x60C0;m.put(s-4,bytes);m.put(s-8,source);m.put(s-0xC,matrices);m.storage.copy_4200c9a0(matrices,source,bytes);cached_actor=m.word(s+0x3C);live_entry=m.word(s+0xC);process(cached_actor,matrices,0x413F447B);}
     m.put(live_entry+0xB4,0);
 }
 void rotate_matrix(U pitch,U yaw,U roll,U origin,U delta,U matrix,U site,Frame parent,Memory& m,Effects& e) {
@@ -1294,7 +1308,8 @@ void history_transform(U pointer_fields,U matrix,U yaw_base,Frame frame,Memory& 
     matrix_adjust(0,yaw_base,0,origin,delta,matrix,e.frame_for_call(0x413F4A00,0x413F467E,s),m,e);
 }
 
-U selection(U slot,U input_a,U actor,Frame frame,Memory& m,Effects& e) {
+U selection(U slot,U input_a,U actor,Frame frame,Memory& m,Effects& e,
+    CandidateHistoryBaselineComponents* baseline) {
     const U s=frame.stack_base,bp=frame.frame_pointer;
     m.put(bp+8,input_a);m.put(bp+0xC,actor);
     if(!m.word(slot+0x10))return 0;
@@ -1313,7 +1328,7 @@ U selection(U slot,U input_a,U actor,Frame frame,Memory& m,Effects& e) {
     }
     U actor_value=m.word(bp+0xC);U metadata=m.word(offset+actor_value);if(!metadata)return 0;U header=m.word(metadata);m.put(s+0xAC,header);if(!header)return 0;m.put(s+0x8C,metadata);
     U a=m.word(bp+8);m.put(s+0x30,0);m.put(s-4,s+0x30);U actor_arg=m.word(bp+0xC);m.put(s-8,actor_arg);m.put(s-0xC,a);
-    U result=updater(slot,a,actor_arg,s+0x30,e.frame_for_call(0x413F9580,0x413FA2D8,s),m,e);U output=m.word(s+0x30);if(output)return output;if(!result)return 0;
+    U result=updater(slot,a,actor_arg,s+0x30,e.frame_for_call(0x413F9580,0x413FA2D8,s),m,e,baseline?&baseline->operands:nullptr);U output=m.word(s+0x30);if(output)return output;if(!result)return 0;
     if(result==1) {m.put(entry+0xAC,m.word(0x424F4B18));return entry;}
     F dz=m.s(slot+0x1878);dz=_mm_sub_ss(dz,m.s(entry+8));F dxy=m.p(slot+0x1870);dxy=_mm_sub_ps(dxy,m.p(entry));m.putf(s+0x90,dxy,true);m.put64(s,low64(dxy));m.putf(s+0xE0,dz,true);m.put(s+8,low(dz));m.put(slot+0x1924,0xFFFFFFFF);
     network=m.word(s+0x4C);U network_table=m.word(network);index=e.actor_index_virtual28_from_vtable(network,network_table);m.put(slot+0x18AC,index);
@@ -1355,7 +1370,7 @@ U selection(U slot,U input_a,U actor,Frame frame,Memory& m,Effects& e) {
         current_slot=m.word(s+0x90);entry=m.word(s+0x2C);
     }
     m.put(current_slot+0x1920,m.word(entry+0xB0));m.put_byte(s+0xDC,0);F prepare_pair=m.p(s+0xD8);m.put64(s-8,low64(prepare_pair));U prepared=m.word(s+0x4C);
-    prepare(prepared,low(prepare_pair),static_cast<U>(low64(prepare_pair)>>32),e.frame_for_call(0x413F3AC0,0x413FA7B1,s),m,e);
+    prepare(prepared,low(prepare_pair),static_cast<U>(low64(prepare_pair)>>32),e.frame_for_call(0x413F3AC0,0x413FA7B1,s),m,e,baseline);
     U final=m.word(s+0x4C);m.put(current_slot+0x1924,0x7FFFFFFF);return final;
 }
 } // namespace
@@ -1368,8 +1383,11 @@ std::uint32_t CandidateHistoryEffects::entity_virtual0c_from_target(U,U,U) {
     throw UnsupportedCandidateHistoryPath("missing captured entity virtual0C target backend");
 }
 std::uint32_t candidate_history_time_return_bits_ordinary(Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return time_getter(frame,memory,effects);}
-std::uint32_t update_candidate_history_state_ordinary(U slot,U a,U actor,U output,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return updater(slot,a,actor,output,frame,memory,effects);}
-std::uint32_t select_candidate_history_ordinary(U slot,U a,U actor,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return selection(slot,a,actor,frame,memory,effects);}
+std::uint32_t update_candidate_history_state_ordinary(U slot,U a,U actor,U output,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return updater(slot,a,actor,output,frame,memory,effects,nullptr);}
+std::uint32_t update_candidate_history_state_baseline_ordinary(U slot,U a,U actor,U output,Frame frame,CandidateStorageEffects& storage,Effects& effects,WrapperInstructionOperands& operands) {Memory memory(storage);return updater(slot,a,actor,output,frame,memory,effects,&operands);}
+std::uint32_t select_candidate_history_ordinary(U slot,U a,U actor,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return selection(slot,a,actor,frame,memory,effects,nullptr);}
+std::uint32_t select_candidate_history_baseline_ordinary(U slot,U a,U actor,Frame frame,CandidateStorageEffects& storage,Effects& effects,CandidateHistoryBaselineComponents& components) {Memory memory(storage);return selection(slot,a,actor,frame,memory,effects,&components);}
 std::uint32_t history_angular_delta_return_bits_ordinary(U first,U second,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return angular(first,second,frame,memory,effects);}
-void prepare_candidate_history_entry_ordinary(U entry,U value,U option,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);prepare(entry,value,option,frame,memory,effects);}
+void prepare_candidate_history_entry_ordinary(U entry,U value,U option,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);prepare(entry,value,option,frame,memory,effects,nullptr);}
+void prepare_candidate_history_entry_baseline_ordinary(U entry,U value,U option,Frame frame,CandidateStorageEffects& storage,Effects& effects,CandidateHistoryBaselineComponents& components) {Memory memory(storage);prepare(entry,value,option,frame,memory,effects,&components);}
 } // namespace fc

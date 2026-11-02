@@ -113,6 +113,10 @@ The operative [entry test](research-tools/CANDIDATE_ENTRY_TEST.md) builds with
 `cmake --build build/independent --config Release --target fc_candidate_entry_test_tests`
 and runs with
 `ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_entry_test$'`.
+The recovered [state and client correction math](research-tools/CANDIDATE_ENTRY_STATE.md)
+builds with `cmake --build build/independent --config Release --target fc_candidate_entry_state_tests`.
+Run both connected suites with
+`ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_entry_(test|state)$'`.
 
 Model fixtures can be inspected and built locally, but their public redistribution grant is unresolved. Passing these selected tests does not constitute a successful full DLL build or historical compatibility test.
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "fc/wrapper_instruction_operands.hpp"
 #include <cstdint>
 #include <span>
 #include <stdexcept>
@@ -58,6 +59,20 @@ std::uint32_t candidate_eligibility_return_bits_ordinary(std::uint32_t entity,
 std::uint8_t candidate_relation_al_ordinary(std::uint32_t entity,
     std::uint32_t other, CandidateEligibilityEffects& effects);
 
+// Explicit October22 successful-wrapper routes for the same eligibility and
+// relation policy. The relation consumes the actual game_type runtime operand
+// at41B70B14 after the retained PEB guard; process_environment supplies the
+// wrapper's successful fake-page hook result at41B70A92. Null/identity/earlier
+// eligibility exits require no otherwise-unused operand. A missing consumed
+// binding fails explicitly, with no captured raw receiver fallback. Actual
+// virtual calls retain their mutation/throw contracts and earlier effects.
+// These entries share the raw algorithms; no image discovery/patching occurs.
+std::uint8_t candidate_relation_al_baseline_ordinary(std::uint32_t entity,
+    std::uint32_t other, CandidateEligibilityEffects& effects,
+    WrapperInstructionOperands& operands);
+std::uint32_t candidate_eligibility_return_bits_baseline_ordinary(std::uint32_t entity,
+    CandidateEligibilityEffects& effects, WrapperInstructionOperands& operands);
+
 // Complete31-row initialized ordinary41B70940; raw token=(entity|1)+offset.
 // Offset0 is not replaced with an invented fallback or null return.
 std::uint32_t candidate_type_object_ordinary(std::uint32_t entity,
@@ -77,5 +92,7 @@ void update_candidate_history_ordinary(std::uint32_t record, std::uint32_t entit
 // raw stack/cookie/SEH/fault/unwind, live acquisition or whole-core claim exists.
 // No native FP arithmetic is performed by these bodies; rawDWORD copies retain
 // all bits, including signaling-NaN representations.
+// The separate252-row record updater has no direct wrapper byte changes and no
+// nested History-updater call. Its existing entry remains the shared policy.
 
 } // namespace fc

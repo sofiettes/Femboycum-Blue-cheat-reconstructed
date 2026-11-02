@@ -1,5 +1,35 @@
 # Prepared-copy validation
 
+## Composed baseline history and state processing, 2026-11-02
+
+The clean staged-source archive passes **36/36 selected strict MSVC x86
+CTests**, totaling **98,070 authored checks**. Updated suites are eligibility
+**1,502**, collection **335**, history **12,365**, entry test **4,546** and
+constructor **10,779**. The new state/client-math suite contributes **342**.
+
+IDA Pro 9.4 matches the state graph's **2,372 instructions**, including 52
+caller joins; 2,320 belong to the core/client bodies. The closed client wrapper,
+solver, basis and small math helpers are implemented directly. Separate lane
+analysis checks consumed/stored SIMD values. Independent source/header/fixture
+review is clear for all changed components.
+
+Required baseline inputs now propagate through eligibility, full collection,
+history selection/updater/preparation, entry testing, state construction,
+matrix processing and candidate construction. All five entry-test processing
+sites call the actual processor with shared storage and exact frame joins.
+Fixtures follow both client correction paths, check analytic translations,
+endpoints and segment lengths, and retain native cached/fresh reads and partial
+effects at actual failures. Raw-reference APIs retain their separate routes.
+
+The wrapper's preparation comparison is CMP at `0x413F3D29`, followed by its
+single JE at `0x413F3D2F`; successful wrapper setup replaces that JE with JMP.
+The surviving reads and local stores remain in the baseline source.
+
+These checks execute authored code. Live engine/query/CRT bindings, full native
+ABI/SEH/unwind and FP-status/payload parity, the enclosing builder and complete
+resolver/firing/anti-aim integration remain unfinished. The portable release
+continues to use the original compiled core.
+
 ## Baseline worker and scheduled dispatch, 2026-11-02
 
 The clean staged-source archive passes **35/35 selected strict MSVC x86

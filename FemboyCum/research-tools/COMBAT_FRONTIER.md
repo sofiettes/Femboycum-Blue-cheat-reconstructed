@@ -129,10 +129,12 @@ The [entry collector and filters](CANDIDATE_ENTRY_COLLECTION.md) implement
 and ownership. The connected [history cluster](CANDIDATE_HISTORY.md) implements
 reverse/ring selection, state publication, preparation and direct matrix/angle
 dependencies. The [entry-test controller](CANDIDATE_ENTRY_TEST.md) now has tested
-operative source with all five matrix-bank paths. State/process/query/CRT
-bindings, enclosing operative history routing and live acquisition remain
-explicit dependencies; these components do not close the complete resolver or
-firing path.
+operative source with all five matrix-bank paths, connected to the recovered
+[state and client correction math](CANDIDATE_ENTRY_STATE.md). Explicit baseline
+history, collection and constructor routes share these real implementations.
+Live query/CRT/engine bindings and enclosing native integration remain explicit
+dependencies; these components do not close the complete resolver or firing
+path.
 
 The [eligibility/relation/type/updater bodies](CANDIDATE_ELIGIBILITY.md) now
 have complete supported ordinary source, 871 body rows plus 14 caller rows.

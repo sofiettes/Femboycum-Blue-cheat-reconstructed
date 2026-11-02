@@ -1,4 +1,5 @@
 #include "fc/candidate_constructor.hpp"
+#include "fc/candidate_history.hpp"
 #include <array>
 #include <bit>
 #include <optional>
@@ -289,6 +290,13 @@ void CandidateConstructorEffects::collect_414b4220(U output, U actor, std::uint8
         inputs.frame, storage, inputs.effects, inputs.history);
 }
 
+void CandidateConstructorEffects::collect_baseline_414b4220(U output,U actor,std::uint8_t mode,
+    U local_b,U local_a,CandidateStorageEffects& storage,CandidateHistoryBaselineComponents& baseline) {
+    const auto inputs=collection_inputs_414b4220(output);
+    (void)collect_candidate_entries_baseline_ordinary(output,actor,mode,local_b,local_a,
+        inputs.frame,storage,inputs.effects,inputs.history,baseline);
+}
+
 U initialize_candidate_record_ordinary(U record,U actor,CandidateConstructorEffects& effects) {
     return initialize(record,actor,effects,effects,nullptr);
 }
@@ -296,7 +304,9 @@ U append_candidate_record_ordinary(U descriptor,U position,U actor_pointer,Candi
     return append(descriptor,position,actor_pointer,effects,effects,nullptr);
 }
 
-void construct_candidates_ordinary(U arguments,CandidateConstructorComponents components,CandidateConstructorEffects& effects) {
+namespace {
+void construct(U arguments,CandidateConstructorComponents components,CandidateConstructorEffects& effects,
+    CandidateHistoryBaselineComponents* baseline) {
     Memory memory(effects,effects);
     memory.arguments=arguments; memory.argument_bytes=effects.bind_bytes(arguments,28);
     if(memory.argument_bytes.size()!=28)throw UnsupportedCandidateConstructorPath("constructor seven-DWORD arguments are unavailable");
@@ -321,7 +331,8 @@ void construct_candidates_ordinary(U arguments,CandidateConstructorComponents co
     if(memory.byte(0x424B34C8u+index*72u)==0)return;
     const auto collect_mode=static_cast<std::uint8_t>(memory.arg(5));
     const auto collect_a=memory.arg(1),collect_b=memory.arg(2);
-    effects.collect_414b4220(memory.address(0x10),actor,collect_mode,collect_b,collect_a,memory);
+    if(baseline)effects.collect_baseline_414b4220(memory.address(0x10),actor,collect_mode,collect_b,collect_a,memory,*baseline);
+    else effects.collect_414b4220(memory.address(0x10),actor,collect_mode,collect_b,collect_a,memory);
     auto end=memory.get(0x14);
     const auto pointer_bytes=end-memory.get(0x10);
     if(pointer_bytes!=0){
@@ -381,12 +392,25 @@ void construct_candidates_ordinary(U arguments,CandidateConstructorComponents co
             auto& candidate=effects.candidate_record(record);
             const auto reference=memory.reference(reference_token);
             Population population(memory,components.population);
-            populate_candidate_ordinary(candidate,entry,reference,local_a,local_b,components.math,population);
+            if(baseline)populate_candidate_baseline_ordinary(candidate,entry,reference,local_a,local_b,
+                components.math,population,baseline->operands);
+            else populate_candidate_ordinary(candidate,entry,reference,local_a,local_b,components.math,population);
             end=memory.get(0x14);live_output=memory.arg(4);iterator=memory.get(0xC)+4u;
         }
         end=memory.get(0x10);
     }
     if(end!=0)release(end,memory.get(0x18)-end,memory);
+}
+
+} // namespace
+
+void construct_candidates_ordinary(U arguments,CandidateConstructorComponents components,CandidateConstructorEffects& effects) {
+    construct(arguments,components,effects,nullptr);
+}
+
+void construct_candidates_baseline_ordinary(U arguments,CandidateConstructorComponents components,
+    CandidateConstructorEffects& effects,CandidateHistoryBaselineComponents& baseline) {
+    construct(arguments,components,effects,&baseline);
 }
 
 } // namespace fc

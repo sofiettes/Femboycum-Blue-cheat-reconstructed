@@ -1,6 +1,7 @@
 #pragma once
 
 #include "fc/candidate_storage.hpp"
+#include "fc/wrapper_instruction_operands.hpp"
 #include <cstdint>
 #include <stdexcept>
 
@@ -22,6 +23,7 @@ struct CandidateCollectionCallFrame {
 };
 
 class CandidateHistoryEffects;
+struct CandidateHistoryBaselineComponents;
 
 class CandidateEntryCollectionEffects {
 public:
@@ -118,6 +120,55 @@ bool candidate_collection_population_window_ordinary(std::uint32_t context,
     std::uint32_t output_byte_pointer, std::uint32_t local_b_pointer,
     std::uint32_t local_a_pointer, CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
     CandidateEntryCollectionEffects& effects);
+
+// Same addressed argument/scratch projection, calling the October22 successful-
+// wrapper population window. The required runtime operand is consumed by that
+// actual body at41400CDE, after its retained fake-page reads. Fast exits do not
+// consume it; a missing used binding fails without a captured-token fallback.
+// This additive adapter does not change the collector's other child routes.
+bool candidate_collection_population_window_baseline_ordinary(std::uint32_t context,
+    std::uint32_t time_bits, std::uint32_t window_bits,
+    std::uint32_t output_byte_pointer, std::uint32_t local_b_pointer,
+    std::uint32_t local_a_pointer, CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateEntryCollectionEffects& effects, WrapperInstructionOperands& operands);
+
+// October22 successful-wrapper routes through the same complete collection
+// bodies. Every reached population-window and history-selection call uses its
+// real baseline controller with these required inputs. Unaffected inline,
+// vector, leaf, fast-gate and special-filter policy stays shared. Raw entries
+// above remain separate references; no reached baseline call falls back to a
+// raw runtime token or a whole-policy effect. Inputs are consumed only when
+// native control reaches the relevant actual call or operand.
+std::uint32_t collect_candidate_entries_baseline_ordinary(std::uint32_t output,
+    std::uint32_t actor, std::uint8_t mode, std::uint32_t local_b,
+    std::uint32_t local_a, CandidateCollectionCallFrame frame,
+    CandidateStorageEffects& storage, CandidateEntryCollectionEffects& effects,
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents& components);
+std::uint32_t collect_candidate_entries_fast_return_bits_baseline_ordinary(
+    std::uint32_t output, std::uint32_t actor, std::uint32_t local_a,
+    std::uint32_t local_b, CandidateCollectionCallFrame frame,
+    CandidateStorageEffects& storage, CandidateEntryCollectionEffects& effects,
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents& components);
+void collect_candidate_entries_fallback_baseline_ordinary(std::uint32_t output,
+    std::uint32_t actor, std::uint32_t unused_word, std::uint32_t local_b,
+    std::uint32_t local_a, CandidateCollectionCallFrame frame,
+    CandidateStorageEffects& storage, CandidateEntryCollectionEffects& effects,
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents& components);
+std::uint32_t collect_candidate_entries_window_baseline_ordinary(std::uint32_t output,
+    std::uint32_t actor, std::uint32_t window_bits, std::uint32_t local_b,
+    std::uint32_t local_a, CandidateCollectionCallFrame frame,
+    CandidateStorageEffects& storage, CandidateEntryCollectionEffects& effects,
+    WrapperInstructionOperands& operands);
+std::uint32_t filter_candidate_entries_baseline_ordinary(std::uint32_t output,
+    std::uint32_t input, std::uint32_t actor, std::uint32_t window_bits,
+    std::uint32_t local_a, std::uint32_t local_b, std::uint8_t mode,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateEntryCollectionEffects& effects, WrapperInstructionOperands& operands);
+std::uint32_t candidate_fallback_predicate_return_bits_baseline_ordinary(
+    std::uint32_t slot, std::uint32_t local_a, std::uint32_t local_b,
+    std::uint32_t incoming_eax, CandidateCollectionCallFrame frame,
+    CandidateStorageEffects& storage, CandidateEntryCollectionEffects& effects,
+    WrapperInstructionOperands& operands);
 
 // Valid native-sized frames/storage, initialized consumed inputs, supported
 // TLS/index/PEB/local-pointer domains and successful actual runtime contracts

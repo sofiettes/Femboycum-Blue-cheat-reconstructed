@@ -1,8 +1,10 @@
 #include "fc/candidate_entry_test.hpp"
+#include "fc/candidate_entry_state.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
 #include <cstring>
+#include <cmath>
 #include <emmintrin.h>
 #include <functional>
 #include <iostream>
@@ -30,6 +32,7 @@ struct Fixture final:fc::CandidateStorageEffects,fc::CandidateHistoryEffects,fc:
     std::vector<std::array<std::uint8_t,0x30>> state_snapshots;
     std::vector<Binding> bindings;
     std::function<void(U)> hook;
+    std::function<Frame(U,U,U)> supplied_frame;
     U operand=interface_object,entity_result=actor,index=1,context_result=context,history_index=0,history_result=history,mode=0,query_result=123,converted_result=77,current_epoch=1,formats{};
     bool operand_present=true,default_target0c=false,default_target34=false;std::uint8_t valid_actor=1;
     Fixture(){
@@ -51,7 +54,7 @@ struct Fixture final:fc::CandidateStorageEffects,fc::CandidateHistoryEffects,fc:
     void dispose_41da7be5(U,U)override{throw std::runtime_error("unexpected free");}
     void dispose_aligned_41da7bf3(U,U,U)override{throw std::runtime_error("unexpected aligned free");}
     U instruction_operand_word(U cell)override{check(cell==0x41400188,"actual operand cell");hit(cell);if(!operand_present)throw std::runtime_error("missing actual interface operand");return operand;}
-    Frame frame_for_call(U callee,U site,U parent)override{frames.push_back({callee,site,parent});Frame result{next_frame,next_frame+0x200};next_frame+=0x1000;add(result.stack_base-0x100,0x500,0xA5);return result;}
+    Frame frame_for_call(U callee,U site,U parent)override{frames.push_back({callee,site,parent});if(supplied_frame)return supplied_frame(callee,site,parent);Frame result{next_frame,next_frame+0x200};next_frame+=0x1000;add(result.stack_base-0x100,0x500,0xA5);return result;}
     U thread_epoch(U tls)override{check(tls==7,"thread index");return current_epoch;}
     U peb_object()override{return peb;}
     U entity_virtual0c_from_target(U receiver,U target,U input_index)override{target0c.push_back({receiver,target,input_index});hit(0xC);if(default_target0c)return fc::CandidateHistoryEffects::entity_virtual0c_from_target(receiver,target,input_index);return entity_result;}
@@ -136,4 +139,187 @@ void final_live_reads_and_partial_prefixes(){
 }
 
 }
-int main(){try{check((_mm_getcsr()&0xFFC0u)==0x1F80u,"required strict SSE2 FP controls");basic_and_false_paths();modes_and_raw_options();targets_guards_and_failures();flags_counts_and_aliases();integer_and_fp_boundaries();final_live_reads_and_partial_prefixes();std::cout<<checks<<" candidate entry test checks passed\n";return 0;}catch(const std::exception& error){std::cerr<<"after "<<checks<<" checks: "<<error.what()<<'\n';return 1;}}
+namespace {
+struct ProcessingFailure {};
+
+struct ProcessingCase final : fc::CandidateEntryStateEffects {
+    Fixture f;
+    std::vector<std::array<U,3>> targets;
+    std::vector<U> operand_calls;
+    std::map<U,U> operands;
+    std::function<void()> on_index;
+    unsigned index_calls{},sin_calls{},cos_calls{};
+    unsigned fail_index{},fail_trig{};
+    U fail_frame_site{};
+    static constexpr U masks=0x49000000u,network_table=0x46001000u;
+
+    ProcessingCase() {
+        // The nested native frames share one seeded backing region with their
+        // caller, including real PUSH argument aliases. No callee seed/result
+        // is supplied by the frame binding.
+        f.blocks.erase(f.frame.stack_base-0x100);
+        f.add(f.frame.stack_base-0x1000,0x1400,0xA5);
+        f.add(network_table,0x40,0);f.set(network_table+0x28,0xABCDEF12u);
+        f.blocks.at(Fixture::header).resize(0x400,0);
+        f.add(masks,0x400,0);f.set(Fixture::metadata+0x30,masks);
+        f.add(0x424B34C8u,0xD8,0);f.byte(0x424B34C8u+72u,1);
+        f.global(0x42501CB4u,0);f.global(0x4223DC24u,0);f.global(0x42508430u,0);
+        f.byte(Fixture::history,0);
+        for(U off:{0xCu,0x1Cu,0x20u,0x24u,0x28u,0x2Cu,0x30u,0x34u})f.set(Fixture::history+off,0);
+        for(U off:{0u,4u,8u,0x38u})f.set(Fixture::entry+off,0);
+        f.set(Fixture::actor+0x1808,0);
+        for(U bank:{0xC0u,0x18C0u,0x30C0u,0x48C0u,0x60C0u})for(U row=0;row<2;++row) {
+            const U base=Fixture::entry+bank+row*48;
+            for(U word=0;word<12;++word)f.set(base+word*4,0);
+            f.set(base,bits(1));f.set(base+0x14,bits(1));f.set(base+0x28,bits(1));
+            f.set(base+0x2C,bits(10.0f+10.0f*static_cast<float>(row)));
+            f.set(masks+row*4,0x7FF00);
+        }
+        f.supplied_frame=[&](U callee,U site,U parent) -> Frame {
+            if(site==fail_frame_site)throw ProcessingFailure{};
+            if(callee==0x41B6D170u) {
+                check(parent==f.frame.stack_base,"entry processing frame used a different parent stack");
+                const U bp=parent-0x14u;return{((bp-12u)&~15u)-0x140u,bp};
+            }
+            if(callee==0x41574070u)return{parent-0x9Cu,0};
+            if(callee==0x107E7560u){const U argument_base=parent-0x14u,bp=(argument_base-8u)&~15u;return{bp-0x50u,bp};}
+            if(callee==0x107E7780u){const U argument_base=parent-0x1Cu,bp=(argument_base-8u)&~15u;return{bp-0xD0u,bp};}
+            if(callee==0x107E73A0u){const U bp=parent-0x10u;return{bp,bp};}
+            throw ProcessingFailure{};
+        };
+    }
+    std::uint8_t run() {
+        return fc::candidate_entry_test_with_processing_al_ordinary(Fixture::entry,bits(1),1,
+            f.frame,f,f,f,*this);
+    }
+    U instruction_operand_word(U cell)override {
+        operand_calls.push_back(cell);
+        const auto found=operands.find(cell);if(found==operands.end())throw ProcessingFailure{};
+        return found->second;
+    }
+    U actor_index_virtual28_from_target(U receiver,U table,U target)override {
+        targets.push_back({receiver,table,target});++index_calls;
+        check((receiver==Fixture::actor+8||receiver==0x22000008u)&&table==network_table&&target==0xABCDEF12u,
+            "entry processing lost actual receiver/table/captured target");
+        if(on_index)on_index();
+        if(index_calls==fail_index)throw ProcessingFailure{};
+        return receiver==Fixture::actor+8?1u:2u;
+    }
+    U convar_integer_virtual34_from_target(U,U,U)override{throw ProcessingFailure{};}
+    std::uint8_t engine_virtual174_al_from_target(U,U,U)override{throw ProcessingFailure{};}
+    U sin_420338d0_binary32(double angle)override {
+        ++sin_calls;if(sin_calls+cos_calls==fail_trig)throw ProcessingFailure{};
+        return bits(static_cast<float>(std::sin(angle)));
+    }
+    U cos_42030390_binary32(double angle)override {
+        ++cos_calls;if(sin_calls+cos_calls==fail_trig)throw ProcessingFailure{};
+        return bits(static_cast<float>(std::cos(angle)));
+    }
+};
+
+void real_processing_composition() {
+    const std::array<U,5> destinations{0x78C0,0x90C0,0xA8C0,0xC0C0,0xD8C0};
+    const std::array<U,5> sites{0x41400892,0x414008D2,0x41400907,0x41400946,0x41400980};
+    for(U flags:{0u,0x20u,0x80u,0x40u,0xE0u}) {
+        ProcessingCase c;c.f.set(Fixture::entry+0xB0,flags);
+        check(c.run()==1,"entry test with real processing did not complete");
+        std::vector<U> selected{0};
+        if(flags&0x20){selected.push_back(1);selected.push_back(2);if(flags&0x80)selected.push_back(3);}
+        if(flags&0x40)selected.push_back(4);
+        check(c.index_calls==selected.size()&&c.f.process_matrices.empty()&&
+            c.sin_calls==selected.size()*3&&c.cos_calls==c.sin_calls,
+            "entry test substituted a processing result or skipped actual matrix/angle policy");
+        std::vector<U> actual_sites;
+        for(const auto& call:c.f.frames)if(call[0]==0x41B6D170u)actual_sites.push_back(call[1]);
+        check(actual_sites.size()==selected.size()&&c.f.copy_dest.size()==selected.size(),
+            "entry test processing call/frame count differs");
+        for(std::size_t n=0;n<selected.size();++n){
+            const U bank=selected[n];
+            check(actual_sites[n]==sites[bank]&&c.f.copy_dest[n]==Fixture::entry+destinations[bank],
+                "entry test processing used a different native call site or matrix bank");
+            for(U row=0;row<2;++row)check(c.f.get(Fixture::entry+destinations[bank]+row*48+0x2C)==
+                bits(-4.0f+10.0f*static_cast<float>(row)),"composed matrix translation differs from analytic vertical correction");
+        }
+        check(c.f.get(Fixture::entry+0xB4)==101&&c.f.get(Fixture::entry+0xB8)==50,
+            "real processing lost the entry test's earlier cache publication");
+    }
+    for(unsigned stage=1;stage<=5;++stage) {
+        ProcessingCase c;c.f.set(Fixture::entry+0xB0,0xE0);c.fail_index=stage;bool caught=false;
+        try{c.run();}catch(const ProcessingFailure&){caught=true;}
+        check(caught&&c.index_calls==stage&&c.f.copy_dest.size()==stage&&c.f.process_matrices.empty(),
+            "composed processing failure did not stop at its actual bank");
+        for(unsigned bank=0;bank<stage;++bank)check(c.f.get(Fixture::entry+destinations[bank]+0x2C)==
+            bits(bank+1==stage?10.0f:-4.0f),"composed processing throw lost copied/current or completed earlier banks");
+        check(c.f.get(Fixture::entry+0xB4)==101&&c.f.get(Fixture::entry+0xB8)==50,
+            "composed processing throw rolled back cache writes");
+    }
+    ProcessingCase frame;frame.fail_frame_site=0x41400892;bool caught=false;
+    try{frame.run();}catch(const ProcessingFailure&){caught=true;}
+    check(caught&&frame.index_calls==0&&frame.f.copy_dest.size()==1&&
+        frame.f.get(frame.f.frame.stack_base-4)==frame.f.frame.stack_base+0x90&&
+        frame.f.get(frame.f.frame.stack_base-8)==0x7FF00&&
+        frame.f.get(frame.f.frame.stack_base-0xC)==Fixture::entry+0x78C0,
+        "missing actual process frame lost preceding copy/PUSH stores or invoked backend");
+    ProcessingCase trig;trig.fail_trig=2;caught=false;
+    try{trig.run();}catch(const ProcessingFailure&){caught=true;}
+    check(caught&&trig.index_calls==1&&trig.sin_calls+trig.cos_calls==2&&trig.f.copy_dest.size()==1&&
+        trig.f.get(Fixture::entry+0x78C0+0x2C)==bits(10),
+        "actual processing CRT throw invented output correction or skipped partial call prefix");
+
+    ProcessingCase live;live.f.add(0x22000000,0x3000,0);live.f.set(0x22000008,ProcessingCase::network_table);
+    live.f.set(0x22001000,Fixture::metadata);live.f.byte(0x424B34C8u+144u,1);
+    live.on_index=[&]{if(live.index_calls==1){
+        live.f.set(live.f.frame.stack_base+0x3C,0x22000000);
+        live.f.set(Fixture::entry+0xB0,0xE0);
+    }};
+    check(live.run()==1&&live.targets.size()==5,"actual processor mutation did not affect later bank decisions");
+    for(unsigned bank=0;bank<5;++bank)check(live.targets[bank][0]==(bank==4?0x22000008u:Fixture::actor+8),
+        "entry test lost cached middle actors or fresh final actor across real processing");
+}
+
+void real_processing_client_composition() {
+    const auto setup=[](ProcessingCase& c,bool second){
+        c.f.set(Fixture::header+0x9C,3);c.f.set(Fixture::entry+0x38,bits(3));c.f.byte(Fixture::history,1);
+        const U bank=0x424B34C8u+72u;
+        c.f.set(bank+0xC,second?3u:2u);c.f.set(bank+0x10,second?2u:3u);
+        c.f.set(Fixture::header+0x11C,1);c.f.set(Fixture::header+0x120,0x200);
+        c.f.set(Fixture::header+0x20C,0x40);c.f.set(Fixture::header+0x240,0);
+        c.f.set(Fixture::header+0x25C,1);c.f.set(Fixture::header+0x278,2);
+        for(U row=0;row<3;++row){
+            const U matrix=Fixture::entry+0xC0+row*48;
+            for(U word=0;word<12;++word)c.f.set(matrix+word*4,0);
+            c.f.set(matrix,bits(1));c.f.set(matrix+0x14,bits(1));c.f.set(matrix+0x28,bits(1));
+            c.f.set(matrix+0xC,bits(static_cast<float>(row)));c.f.set(matrix+0x1C,bits(row==1?1.0f:0.0f));
+            c.f.set(ProcessingCase::masks+row*4,0x7FF00);
+        }
+        c.operands.emplace(second?0x41B6DC3Du:0x41B6DBE5u,0xD00001u);
+    };
+    for(bool second:{false,true}) {
+        ProcessingCase c;setup(c,second);
+        check(c.run()==1&&c.f.process_matrices.empty(),"entry test did not use real processing/client tail");
+        check(c.operand_calls==std::vector<U>{second?0x41B6DC3Du:0x41B6DBE5u},
+            "composed processing consumed an unused or different client signature operand");
+        check(std::count_if(c.f.frames.begin(),c.f.frames.end(),[](const auto& call){return call[0]==0x107E7560u;})==1&&
+            std::count_if(c.f.frames.begin(),c.f.frames.end(),[](const auto& call){return call[0]==0x107E7780u;})==1,
+            "composed entry test skipped actual client wrapper/solver");
+        const U matrices=Fixture::entry+0x78C0;
+        check(c.f.get(matrices+0x2C)==bits(-1)&&c.f.get(matrices+96+0xC)==bits(2)&&
+            c.f.get(matrices+96+0x1C)==0&&c.f.get(matrices+96+0x2C)==0,
+            "composed processing/client math changed root translation or retained target endpoint");
+        const auto distance=[&](U a,U b){double squared=0;for(U off:{0xCu,0x1Cu,0x2Cu}){
+            const double delta=static_cast<double>(std::bit_cast<float>(c.f.get(matrices+a*48+off)))-
+                static_cast<double>(std::bit_cast<float>(c.f.get(matrices+b*48+off)));squared+=delta*delta;
+        }return std::sqrt(squared);};
+        check(std::abs(distance(0,1)-std::sqrt(2.0))<0.0005&&std::abs(distance(1,2)-std::sqrt(3.0))<0.0005,
+            "composed client solve changed independently measured segment lengths");
+    }
+    ProcessingCase missing;setup(missing,false);missing.operands.clear();bool caught=false;
+    try{missing.run();}catch(const ProcessingFailure&){caught=true;}
+    check(caught&&missing.f.copy_dest.size()==1&&missing.f.get(Fixture::entry+0xB4)==101&&
+        missing.f.get(Fixture::entry+0x78C0+0x2C)==bits(-1)&&
+        std::none_of(missing.f.frames.begin(),missing.f.frames.end(),[](const auto& call){return call[0]==0x107E7560u;}),
+        "missing actual client operand lost preceding translations/cache or invented client result");
+}
+}
+
+int main(){try{check((_mm_getcsr()&0xFFC0u)==0x1F80u,"required strict SSE2 FP controls");basic_and_false_paths();modes_and_raw_options();targets_guards_and_failures();flags_counts_and_aliases();integer_and_fp_boundaries();final_live_reads_and_partial_prefixes();real_processing_composition();real_processing_client_composition();std::cout<<checks<<" candidate entry test checks passed\n";return 0;}catch(const std::exception& error){std::cerr<<"after "<<checks<<" checks: "<<error.what()<<'\n';return 1;}}

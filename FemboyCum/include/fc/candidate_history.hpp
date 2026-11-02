@@ -1,8 +1,15 @@
 #pragma once
 
 #include "fc/candidate_entry_collection.hpp"
+#include "fc/wrapper_instruction_operands.hpp"
 
 namespace fc {
+
+class CandidateEntryStateEffects;
+struct CandidateHistoryBaselineComponents {
+    WrapperInstructionOperands& operands;
+    CandidateEntryStateEffects& state;
+};
 
 class UnsupportedCandidateHistoryPath final : public std::runtime_error {
 public:
@@ -59,6 +66,19 @@ std::uint32_t update_candidate_history_state_ordinary(std::uint32_t slot,
     CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
     CandidateHistoryEffects& effects);
 
+// Explicit October22 successful-wrapper route for this same complete498-row
+// updater. The retained effective PEB guard/local48=.20 precede acquisition of
+// actual sv_maxunlag operand413F96CF. Its local48 store, receiver/table read and
+// historical virtual30 binary32 return remain in native order. Both reached
+// window calls use the actual baseline window adapter with this same required
+// provider, including its separate41400CDE operand. Earlier fast returns demand
+// neither operand. No captured raw receiver or raw child-route fallback occurs.
+// This does not convert the separate selector/prepare APIs to operative routes.
+std::uint32_t update_candidate_history_state_baseline_ordinary(std::uint32_t slot,
+    std::uint32_t local_a, std::uint32_t actor, std::uint32_t output_word,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateHistoryEffects& effects, WrapperInstructionOperands& operands);
+
 // Complete555-row413F9E00. Native return is a token:0, a retained ring entry,
 // the updater's explicit output, or slot+1870 after the complete correction.
 // All actual copy/rotation/prepare work remains inline or calls real helpers.
@@ -66,6 +86,14 @@ std::uint32_t select_candidate_history_ordinary(std::uint32_t slot,
     std::uint32_t local_a, std::uint32_t actor,
     CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
     CandidateHistoryEffects& effects);
+
+// Operative composition of the complete selector, updater and preparation.
+// Required actual state/processing inputs replace no inline policy. The same
+// bundle remains live through every named child and exact frame acquisition.
+std::uint32_t select_candidate_history_baseline_ordinary(std::uint32_t slot,
+    std::uint32_t local_a, std::uint32_t actor,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateHistoryEffects& effects, CandidateHistoryBaselineComponents& components);
 
 // Complete127-row41573C40 and real37-row raw float classifier. The return is
 // the historical caller's narrowed ST0 bits. Finite, infinite, NaN, denormal
@@ -90,6 +118,17 @@ void prepare_candidate_history_entry_ordinary(std::uint32_t entry,
     std::uint32_t value_bits, std::uint32_t option,
     CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
     CandidateHistoryEffects& effects);
+
+// Successful-wrapper557-row preparation with forced checksum edge, retained
+// page reads/localC0=79A719 and required interface operand413F3DDE. Calls the
+// real operative entry test and its actual matrix processor, the complete780
+// state constructor and all five real667 processing sites. Input F0/F4/BC seeds,
+// raw arguments and actual storage/frame/CRT contracts stay required. There is
+// no test/state/processing policy-result callback on this route.
+void prepare_candidate_history_entry_baseline_ordinary(std::uint32_t entry,
+    std::uint32_t value_bits, std::uint32_t option,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateHistoryEffects& effects, CandidateHistoryBaselineComponents& components);
 
 // Complete direct matrix dependencies:413F4620(23),413F4A00(201),41573520(98),
 //41574990(82),415730C0(107). Call frames are acquired lazily at actual sites.

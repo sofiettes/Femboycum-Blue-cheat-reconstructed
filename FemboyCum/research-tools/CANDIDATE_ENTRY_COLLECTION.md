@@ -68,7 +68,12 @@ constructor join. This module owns 14 bodies and 1,862 rows; the other three
 are part of [history selection and preparation](CANDIDATE_HISTORY.md).
 Independent review checked all owned bodies and final fixtures.
 
-The strict x86 collection suite passes 188 checks with real history,
+Explicit baseline collection routes pass the required provider/bundle through
+all three native population-window sites, four history-selector sites and two
+outer window-collection calls. The 14 owned bodies have no direct startup patch
+intersections. Inline ownership, retry and selection policy remains shared.
+
+The strict x86 collection suite passes 335 checks with real history,
 population, geometry and entry-gate implementations linked. Coverage includes
 native output ordering, shared-frame aliases, retry behavior, raw returns,
 NaNs, subnormals, exact numerical grouping, allocation/header limits and

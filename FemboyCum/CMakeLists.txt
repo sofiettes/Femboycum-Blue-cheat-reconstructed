@@ -125,6 +125,7 @@ set(FC_ORDINARY_COMPONENTS
   candidate_entry_collection
   candidate_history
   candidate_entry_test
+  candidate_entry_state
 )
 foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)
@@ -151,8 +152,9 @@ target_link_libraries(fc_candidate_dispatch PUBLIC fc_point_worker)
 target_link_libraries(fc_candidate_constructor PUBLIC fc_candidate_storage fc_candidate_population fc_candidate_entry_collection)
 # The recovered collection and history clusters call each other directly.
 target_link_libraries(fc_candidate_entry_collection PUBLIC fc_candidate_population fc_target_selection_helpers fc_candidate_history)
-target_link_libraries(fc_candidate_history PUBLIC fc_candidate_entry_collection)
-target_link_libraries(fc_candidate_entry_test PUBLIC fc_candidate_history)
+target_link_libraries(fc_candidate_history PUBLIC fc_candidate_entry_collection fc_candidate_entry_test fc_candidate_entry_state)
+target_link_libraries(fc_candidate_entry_test PUBLIC fc_candidate_history fc_candidate_entry_state)
+target_link_libraries(fc_candidate_entry_state PUBLIC fc_candidate_entry_collection)
 add_library(fc_voice_message STATIC src/voice_message.cpp)
 target_include_directories(fc_voice_message PUBLIC include)
 if(MSVC)

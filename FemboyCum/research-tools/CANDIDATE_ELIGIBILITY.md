@@ -62,7 +62,12 @@ rows, 885 total. Separate original-ZIP patch/NOP evidence pins the mode query.
 Independent review checked every body, caller contract, exact buffer bytes and
 final fixture expectations.
 
-The strict MSVC x86 suite passes 1,000 checks. Coverage includes ordinary-false
+Explicit baseline relation/eligibility entry points require the actual
+`game_type` operand at `0x41B70B14` after the retained effective PEB guard.
+They share the raw calculation policy and retain its early exits. The separate
+record updater has no direct wrapper byte changes.
+
+The strict MSVC x86 suite passes 1,502 checks. Coverage includes ordinary-false
 versus unsupported gates, raw returns, both format fallbacks and retained
 views, saved/fresh resource reads, all cache families, interleaved aliases,
 write-to-cache aliases, zero/wrapped trailing-copy counts and partial failures.

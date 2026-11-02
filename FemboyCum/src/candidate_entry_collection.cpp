@@ -191,6 +191,16 @@ bool candidate_collection_population_window_ordinary(U context, U time, U window
     return candidate_population_window_live_ordinary(context, bindings, inputs);
 }
 
+bool candidate_collection_population_window_baseline_ordinary(U context, U time, U window, U output,
+    U b, U a, CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    WrapperInstructionOperands& operands) {
+    const auto f = frame.stack_base;
+    write(s, f + 0x24, time); write(s, f + 0x28, window); write(s, f + 0x2C, output);
+    write(s, f + 0x30, b); write(s, f + 0x34, a);
+    WindowBindings bindings(s, f); Inputs inputs(s, e);
+    return candidate_population_window_live_baseline_ordinary(context, bindings, inputs, operands);
+}
+
 U candidate_entry_geometry_ordinary(U entry, U selector, U option, CandidateStorageEffects& s) {
     const auto flags = read(s, entry + 0xB0);
     if (option == 1u && (flags & 0x40u) != 0) return entry + 0x60C0u;
@@ -362,8 +372,22 @@ U filter_candidate_entries_special_ordinary(U output, U input, CandidateCollecti
     return read(s, p + 8);
 }
 
-U collect_candidate_entries_window_ordinary(U output, U actor, U window, U local_b, U local_a,
-    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e) {
+namespace {
+bool routed_window(U context, U time, U window, U output, U b, U a,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    WrapperInstructionOperands* operands) {
+    if (operands) return candidate_collection_population_window_baseline_ordinary(context, time, window,
+        output, b, a, frame, s, e, *operands);
+    return candidate_collection_population_window_ordinary(context, time, window, output, b, a, frame, s, e);
+}
+U routed_selection(U slot, U a, U actor, CandidateCollectionCallFrame frame, CandidateStorageEffects& s,
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents* components) {
+    if (components) return select_candidate_history_baseline_ordinary(slot, a, actor, frame, s, history, *components);
+    return select_candidate_history_ordinary(slot, a, actor, frame, s, history);
+}
+U collection_window(U output, U actor, U window, U local_b, U local_a,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    WrapperInstructionOperands* operands) {
     const auto p = frame.frame_pointer;
     write(s, p + 8, output); write(s, p + 0xC, actor); write(s, p + 0x10, window);
     write(s, p + 0x14, local_b); write(s, p + 0x18, local_a); clear_vector(output, s);
@@ -390,8 +414,8 @@ U collect_candidate_entries_window_ordinary(U output, U actor, U window, U local
         const auto input_time = read(s, entry + 0x94); const auto byte_output = entry + 0xA4u;
         const auto window_bits = read(s, p + 0x10); write(s, p - 0x28, cursor);
         const auto window_frame = e.frame_for_call(0x41400BF0u, 0x414A5452u, frame.stack_base);
-        const auto accepted = candidate_collection_population_window_ordinary(context, input_time,
-            window_bits, byte_output, p + 0x14, p + 0x18, window_frame, s, e);
+        const auto accepted = routed_window(context, input_time,
+            window_bits, byte_output, p + 0x14, p + 0x18, window_frame, s, e, operands);
         cursor = read(s, p - 0x28); holder = read(s, p - 0x24); ring = read(s, holder);
         if (accepted) {
             const auto live_data = read(s, ring + 4); const auto live_mask = read(s, ring + 8) - 1u;
@@ -424,8 +448,9 @@ U collect_candidate_entries_window_ordinary(U output, U actor, U window, U local
     return read(s, p + 8);
 }
 
-U candidate_fallback_predicate_return_bits_ordinary(U slot, U local_a, U local_b, U incoming_eax,
-    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e) {
+U fallback_predicate(U slot, U local_a, U local_b, U incoming_eax,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    WrapperInstructionOperands* operands) {
     const auto p = frame.frame_pointer;
     write(s, p + 8, slot); write(s, p + 0xC, local_a); write(s, p + 0x10, local_b);
     const auto first = byte(s, 0x425009E9u); const auto second = byte(s, 0x425009BCu);
@@ -444,17 +469,17 @@ U candidate_fallback_predicate_return_bits_ordinary(U slot, U local_a, U local_b
     const auto data = read(s, ring + 4); const auto mask = read(s, ring + 8) - 1u;
     const auto entry = read(s, data + (mask & cursor) * 4u); const auto time = read(s, entry + 0x94);
     const auto window_frame = e.frame_for_call(0x41400BF0u, 0x414962D2u, frame.stack_base);
-    if (!candidate_collection_population_window_ordinary(context, time, 0x3E4CCCCDu,
-        entry + 0xA4u, p - 0x24u, p - 0x28u, window_frame, s, e)) return 0;
+    if (!routed_window(context, time, 0x3E4CCCCDu,
+        entry + 0xA4u, p - 0x24u, p - 0x28u, window_frame, s, e, operands)) return 0;
     const auto fresh_ring = read(s, holder); const auto fresh_data = read(s, fresh_ring + 4);
     const auto masked_index = (read(s, fresh_ring + 8) - 1u) & cursor;
     const auto fresh_entry = read(s, fresh_data + masked_index * 4u);
     return byte(s, fresh_entry + 0xA4) != 0 ? (masked_index & 0xFFFFFF00u) | 1u : 0;
 }
 
-U collect_candidate_entries_fast_return_bits_ordinary(U output, U actor, U local_a, U local_b,
+U collection_fast(U output, U actor, U local_a, U local_b,
     CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
-    CandidateHistoryEffects& history) {
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents* components) {
     const auto f = frame.stack_base;
     write(s, f + 0x20, output); write(s, f + 0x24, actor);
     write(s, f + 0x28, local_a); write(s, f + 0x2C, local_b);
@@ -488,7 +513,7 @@ U collect_candidate_entries_fast_return_bits_ordinary(U output, U actor, U local
     if (candidate_population_fast_gate_ordinary(inputs)) {
         const auto passed_actor = read(s, f + 0x24); const auto passed_a = read(s, f + 0x28);
         const auto child = e.frame_for_call(0x413F9E00u, 0x4149F9E1u, f);
-        const auto entry = select_candidate_history_ordinary(slot, passed_a, passed_actor, child, s, history);
+        const auto entry = routed_selection(slot, passed_a, passed_actor, child, s, history, components);
         write(s, f + 4, entry);
         if (entry != 0) {
             const auto out = read(s, f + 0x20); const auto end = read(s, out + 4);
@@ -521,7 +546,7 @@ U collect_candidate_entries_fast_return_bits_ordinary(U output, U actor, U local
     if (stamp == read(s, shared + 0x16C)) {
         const auto passed_actor = read(s, f + 0x24);
         const auto child = e.frame_for_call(0x413F9E00u, 0x4149FABAu, f);
-        const auto selected = select_candidate_history_ordinary(slot, a, passed_actor, child, s, history);
+        const auto selected = routed_selection(slot, a, passed_actor, child, s, history, components);
         write(s, f, selected); if (selected == 0) return result; source = f;
     } else {
         write(s, entry + 0xA8, read(s, 0x424F4B18u)); source = f + 4u;
@@ -532,9 +557,9 @@ U collect_candidate_entries_fast_return_bits_ordinary(U output, U actor, U local
     return result;
 }
 
-void collect_candidate_entries_fallback_ordinary(U output, U actor, U unused, U local_b, U local_a,
+void collection_fallback(U output, U actor, U unused, U local_b, U local_a,
     CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
-    CandidateHistoryEffects& history) {
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents* components) {
     const auto f = frame.stack_base;
     write(s, f + 0x20, output); write(s, f + 0x24, actor); write(s, f + 0x28, unused);
     write(s, f + 0x2C, local_b); write(s, f + 0x30, local_a);
@@ -553,7 +578,7 @@ void collect_candidate_entries_fallback_ordinary(U output, U actor, U unused, U 
             const auto stamp = read(s, entry + 0x84); const auto shared = read(s, 0x4223F428u);
             if (stamp == read(s, shared + 0x16C)) {
                 const auto child = e.frame_for_call(0x413F9E00u, 0x414964F9u, f);
-                const auto selected = select_candidate_history_ordinary(slot, a, actor_token, child, s, history);
+                const auto selected = routed_selection(slot, a, actor_token, child, s, history, components);
                 write(s, f, selected); if (selected == 0) return;
                 const auto end = read(s, out + 4);
                 if (end != read(s, out + 8)) { write(s, end, selected); write(s, out + 4, read(s, out + 4) + 4u); }
@@ -566,14 +591,15 @@ void collect_candidate_entries_fallback_ordinary(U output, U actor, U unused, U 
         } else {
             const auto b = read(s, f + 0x2C);
             const auto predicate_frame = e.frame_for_call(0x414961E0u, 0x4149651Fu, f);
-            const auto predicate = candidate_fallback_predicate_return_bits_ordinary(slot, a, b, flags, predicate_frame, s, e);
+            const auto predicate = fallback_predicate(slot, a, b, flags, predicate_frame, s, e,
+                components ? &components->operands : nullptr);
             if (static_cast<std::uint8_t>(predicate) != 0) append_latest = true;
             else {
                 const auto stamp = read(s, entry + 0x84); const auto shared = read(s, 0x4223F428u);
                 if (stamp == read(s, shared + 0x16C)) {
                     const auto fresh_a = read(s, f + 0x30);
                     const auto child = e.frame_for_call(0x413F9E00u, 0x41496546u, f);
-                    const auto selected = select_candidate_history_ordinary(slot, fresh_a, actor_token, child, s, history);
+                    const auto selected = routed_selection(slot, fresh_a, actor_token, child, s, history, components);
                     write(s, f, selected);
                     if (selected != 0) {
                         const auto append_frame = e.frame_for_call(0x41335240u, 0x41496557u, f);
@@ -592,8 +618,9 @@ void collect_candidate_entries_fallback_ordinary(U output, U actor, U unused, U 
     }
 }
 
-U filter_candidate_entries_ordinary(U output, U input, U actor, U window, U local_a, U local_b,
-    std::uint8_t mode, CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e) {
+U collection_filter(U output, U input, U actor, U window, U local_a, U local_b,
+    std::uint8_t mode, CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    WrapperInstructionOperands* operands) {
     const auto p = frame.frame_pointer; const auto f = frame.stack_base;
     write(s, p + 8, output); write(s, p + 0xC, input); write(s, p + 0x10, actor);
     write(s, p + 0x14, window); write(s, p + 0x18, local_a); write(s, p + 0x1C, local_b); write(s, p + 0x20, mode);
@@ -673,8 +700,8 @@ U filter_candidate_entries_ordinary(U output, U input, U actor, U window, U loca
             const auto time = read(s, selected_entry + 0x94); write(s, f + 0xE0, byte_output);
             const auto passed_window = read(s, p + 0x14);
             const auto child = e.frame_for_call(0x41400BF0u, 0x414ABDF1u, f);
-            const auto accepted = candidate_collection_population_window_ordinary(context, time, passed_window,
-                byte_output, f + 0x70, f + 0xE4, child, s, e);
+            const auto accepted = routed_window(context, time, passed_window,
+                byte_output, f + 0x70, f + 0xE4, child, s, e, operands);
             entry = read(s, f + 0x3C);
             if (accepted && byte(s, read(s, f + 0xE0)) != 0) write(s, f + 0x60, entry);
             out = read(s, p + 8); cursor = read(s, f + 0x7C); end = read(s, f + 0xA8);
@@ -738,15 +765,15 @@ U filter_candidate_entries_ordinary(U output, U input, U actor, U window, U loca
     return read(s, p + 8);
 }
 
-U collect_candidate_entries_ordinary(U output, U actor, std::uint8_t mode, U local_b, U local_a,
+U collection(U output, U actor, std::uint8_t mode, U local_b, U local_a,
     CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
-    CandidateHistoryEffects& history) {
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents* components) {
     const auto p = frame.frame_pointer;
     write(s, p + 8, output); write(s, p + 0xC, actor); write(s, p + 0x10, mode);
     write(s, p + 0x14, local_b); write(s, p + 0x18, local_a); clear_vector(output, s);
     const auto fast_b = read(s, p + 0x14); const auto fast_a = read(s, p + 0x18);
     const auto fast_actor = read(s, p + 0xC); const auto fast_frame = e.frame_for_call(0x4149F8D0u, 0x414B4274u, frame.stack_base);
-    const auto fast = collect_candidate_entries_fast_return_bits_ordinary(output, fast_actor, fast_a, fast_b, fast_frame, s, e, history);
+    const auto fast = collection_fast(output, fast_actor, fast_a, fast_b, fast_frame, s, e, history, components);
     auto out = read(s, p + 8); if (static_cast<std::uint8_t>(fast) != 0) return out;
     F selected, interval; U count = 0; bool inspect = false;
     if (byte(s, 0x425009DCu) != 0) {
@@ -794,8 +821,8 @@ U collect_candidate_entries_ordinary(U output, U actor, std::uint8_t mode, U loc
     const auto passed_a = read(s, p + 0x18); const auto passed_b = read(s, p + 0x14);
     write(s, p - 0x20, bits(window)); const auto passed_actor = read(s, p + 0xC);
     const auto first_window_frame = e.frame_for_call(0x414A5310u, 0x414B4343u, frame.stack_base);
-    (void)collect_candidate_entries_window_ordinary(p - 0x2Cu, passed_actor, bits(window), passed_b,
-        passed_a, first_window_frame, s, e);
+    (void)collection_window(p - 0x2Cu, passed_actor, bits(window), passed_b,
+        passed_a, first_window_frame, s, e, components ? &components->operands : nullptr);
     auto begin = read(s, p - 0x2C); auto end = read(s, p - 0x28);
     bool have_entries = begin != end;
     if (!have_entries) {
@@ -805,7 +832,8 @@ U collect_candidate_entries_ordinary(U output, U actor, std::uint8_t mode, U loc
         if (!above_equal(prior, larger)) {
             const auto a = read(s, p + 0x18); const auto b = read(s, p + 0x14); const auto object = read(s, p + 0xC);
             const auto second_window_frame = e.frame_for_call(0x414A5310u, 0x414B43F1u, frame.stack_base);
-            (void)collect_candidate_entries_window_ordinary(p - 0x3Cu, object, bits(larger), b, a, second_window_frame, s, e);
+            (void)collection_window(p - 0x3Cu, object, bits(larger), b, a, second_window_frame, s, e,
+                components ? &components->operands : nullptr);
             const auto old_begin = read(s, p - 0x2C);
             if (old_begin != 0) dispose(old_begin, read(s, p - 0x24) - old_begin, s);
             begin = read(s, p - 0x3C); end = read(s, p - 0x38);
@@ -823,8 +851,8 @@ U collect_candidate_entries_ordinary(U output, U actor, std::uint8_t mode, U loc
             const auto raw_mode = byte(s, p + 0x10); const auto b = read(s, p + 0x14); const auto a = read(s, p + 0x18);
             const auto retained_window = read(s, p - 0x20); const auto object = read(s, p + 0xC);
             const auto filter_frame = e.frame_for_call(0x414AB700u, 0x414B44A3u, frame.stack_base);
-            (void)filter_candidate_entries_ordinary(p - 0x3Cu, p - 0x2Cu, object, retained_window, a, b,
-                raw_mode, filter_frame, s, e);
+            (void)collection_filter(p - 0x3Cu, p - 0x2Cu, object, retained_window, a, b,
+                raw_mode, filter_frame, s, e, components ? &components->operands : nullptr);
         }
         out = read(s, p + 8); const auto old_begin = read(s, out);
         if (out != p - 0x3Cu) {
@@ -838,11 +866,70 @@ U collect_candidate_entries_ordinary(U output, U actor, std::uint8_t mode, U loc
         const auto a = read(s, p + 0x18); const auto b = read(s, p + 0x14);
         const auto object = read(s, p + 0xC); const auto destination = read(s, p + 8);
         const auto fallback_frame = e.frame_for_call(0x41496430u, 0x414B445Eu, frame.stack_base);
-        collect_candidate_entries_fallback_ordinary(destination, object, 0, b, a, fallback_frame, s, e, history);
+        collection_fallback(destination, object, 0, b, a, fallback_frame, s, e, history, components);
     }
     const auto temp_begin = read(s, p - 0x2C); out = read(s, p + 8);
     if (temp_begin != 0) dispose(temp_begin, read(s, p - 0x24) - temp_begin, s);
     return out;
+}
+} // namespace
+
+U collect_candidate_entries_window_ordinary(U output, U actor, U window, U b, U a,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e) {
+    return collection_window(output, actor, window, b, a, frame, s, e, nullptr);
+}
+U collect_candidate_entries_window_baseline_ordinary(U output, U actor, U window, U b, U a,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    WrapperInstructionOperands& operands) {
+    return collection_window(output, actor, window, b, a, frame, s, e, &operands);
+}
+U candidate_fallback_predicate_return_bits_ordinary(U slot, U a, U b, U incoming,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e) {
+    return fallback_predicate(slot, a, b, incoming, frame, s, e, nullptr);
+}
+U candidate_fallback_predicate_return_bits_baseline_ordinary(U slot, U a, U b, U incoming,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    WrapperInstructionOperands& operands) {
+    return fallback_predicate(slot, a, b, incoming, frame, s, e, &operands);
+}
+U collect_candidate_entries_fast_return_bits_ordinary(U output, U actor, U a, U b,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    CandidateHistoryEffects& history) {
+    return collection_fast(output, actor, a, b, frame, s, e, history, nullptr);
+}
+U collect_candidate_entries_fast_return_bits_baseline_ordinary(U output, U actor, U a, U b,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents& components) {
+    return collection_fast(output, actor, a, b, frame, s, e, history, &components);
+}
+void collect_candidate_entries_fallback_ordinary(U output, U actor, U unused, U b, U a,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    CandidateHistoryEffects& history) {
+    collection_fallback(output, actor, unused, b, a, frame, s, e, history, nullptr);
+}
+void collect_candidate_entries_fallback_baseline_ordinary(U output, U actor, U unused, U b, U a,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents& components) {
+    collection_fallback(output, actor, unused, b, a, frame, s, e, history, &components);
+}
+U filter_candidate_entries_ordinary(U output, U input, U actor, U window, U a, U b, std::uint8_t mode,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e) {
+    return collection_filter(output, input, actor, window, a, b, mode, frame, s, e, nullptr);
+}
+U filter_candidate_entries_baseline_ordinary(U output, U input, U actor, U window, U a, U b, std::uint8_t mode,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    WrapperInstructionOperands& operands) {
+    return collection_filter(output, input, actor, window, a, b, mode, frame, s, e, &operands);
+}
+U collect_candidate_entries_ordinary(U output, U actor, std::uint8_t mode, U b, U a,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    CandidateHistoryEffects& history) {
+    return collection(output, actor, mode, b, a, frame, s, e, history, nullptr);
+}
+U collect_candidate_entries_baseline_ordinary(U output, U actor, std::uint8_t mode, U b, U a,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& s, CandidateEntryCollectionEffects& e,
+    CandidateHistoryEffects& history, CandidateHistoryBaselineComponents& components) {
+    return collection(output, actor, mode, b, a, frame, s, e, history, &components);
 }
 
 } // namespace fc

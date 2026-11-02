@@ -38,11 +38,21 @@ the earlier pointer; return reloads the saved pointer afterward while the
 completion marker uses the retained slot.
 
 Preparation owns all bank selection, copy and state/process call ordering.
-The larger test, state constructor and matrix-processing bodies remain their
-actual named dependencies. Middle processing calls retain the cached actor;
+The explicit baseline route calls the real recovered entry test, state
+constructor and matrix processor with the same storage and required bundle.
+Middle processing calls retain the cached actor;
 the final flag-40 call consumes its later restored actor.
 
 ## Frames, math and runtime effects
+
+The baseline updater consumes actual `sv_maxunlag` at `0x413F96CF` and routes
+both nested windows through the same provider. Baseline preparation retains the
+checksum reads and surviving `79A719` store, then follows the wrapper's forced
+branch. Its interface cell `0x413F3DDE` requires the actual resolved entity-list
+object. Raw-reference entry points retain their own contracts. All baseline
+child routes call the recovered implementations directly, including
+[entry testing](CANDIDATE_ENTRY_TEST.md) and
+[state/client processing](CANDIDATE_ENTRY_STATE.md).
 
 All argument and data-local addresses use supplied mutable storage and explicit
 x86 frame tokens. Selector `D8..DB` and `DD..DF` remain incoming bytes; only
@@ -68,7 +78,7 @@ total. Separate defined-byte and frame proofs record the incoming seed ranges
 and packed-lane definitions. Independent reviews cover all bodies, call
 contracts and final fixtures.
 
-The strict x86 history suite passes 8,584 checks. Tests exercise the actual
+The strict x86 history suite passes 12,365 checks. Tests exercise the actual
 collection/window and matrix dependencies, including
 reverse/ring selection, both correction paths, all five matrix banks, seed
 layers, live argument and actor mutations, exceptional math and failure

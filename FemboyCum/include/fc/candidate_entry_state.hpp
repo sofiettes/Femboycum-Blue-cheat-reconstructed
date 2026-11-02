@@ -1,0 +1,96 @@
+#pragma once
+
+#include "fc/candidate_entry_collection.hpp"
+#include "fc/wrapper_instruction_operands.hpp"
+
+namespace fc {
+
+class UnsupportedCandidateEntryStatePath final : public std::runtime_error {
+public:
+    explicit UnsupportedCandidateEntryStatePath(const char* reason);
+};
+
+// Separate from the common collection effects, avoiding a second common base.
+// All methods are required inputs/actual calls. No captured-address, zero-frame
+// or successful-processing fallback is inferred when a binding is missing.
+class CandidateEntryStateEffects : public WrapperInstructionOperands {
+public:
+    // Actual target/table loaded by the caller. The processor loads its index
+    // target before its following frame store; a backend must invoke that same
+    // target rather than re-derive it from an actor that a store may change.
+    virtual std::uint32_t actor_index_virtual28_from_target(
+        std::uint32_t receiver, std::uint32_t vtable, std::uint32_t target) = 0;
+    virtual std::uint32_t convar_integer_virtual34_from_target(
+        std::uint32_t receiver, std::uint32_t vtable, std::uint32_t target) = 0;
+    virtual std::uint8_t engine_virtual174_al_from_target(
+        std::uint32_t receiver, std::uint32_t vtable, std::uint32_t target) = 0;
+    // Exact historical ST0->FSTP32 result bits for the widened binary32 angle.
+    virtual std::uint32_t sin_420338d0_binary32(double angle) = 0;
+    virtual std::uint32_t cos_42030390_binary32(double angle) = 0;
+};
+
+// Native client functions keep an original-stack argument base in EBX,
+// independently of aligned EBP. This third required token is never guessed
+// from the common frame. All three values resolve through the same raw storage.
+struct CandidateEntryClientFrame {
+    CandidateCollectionCallFrame native;
+    std::uint32_t argument_base;
+};
+
+// Complete780-row41B65AC0 ordinary state construction. Output is exactly the
+// accessed0x30-byte (48-byte) prefix: byte0 and4..2F are initialized;1..3 retain their input.
+// Native stack(actor,timeBits,rawOptionDWORD), RET0C, EAX=output. Only the low
+// optionbyte selects time. Diagnostics/TLS/property/frame reads and partial
+// stores retain their actual order. No allocation/ownership policy is added.
+//
+// Wrapper baseline: common.peb_object() supplies the actual successful source
+// PEB-spoof block token, not the host PEB. Surviving MOV immediate41B664BC uses
+// extras.instruction_operand_word at that exact point for VEngineClient014;
+// captured raw5325D3E8 is not a runtime fallback. Original wrapper NOPs remove
+// the later interface fold. Cold TLS/opaque pointers fail explicitly at use.
+std::uint32_t construct_candidate_entry_state_ordinary(std::uint32_t output,
+    std::uint32_t actor, std::uint32_t time_bits, std::uint32_t raw_option,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateEntryCollectionEffects& common, CandidateEntryStateEffects& extras);
+
+// Complete667-row41B6D170, including its real10-row suppression and105-row
+// angle-vector helper. Native ECXactor/stack(matrixBank,mask,state), RET0C;
+// EAX retains native EBX bits, though the preparation caller discards them.
+// Inline SSE correction/mask/metadata policy calls the complete source-bound
+// client math directly. There is no complete-bones/processing-result callback.
+// Signed metadata count<257 includes nonpositive ordinary returns; the native
+// index128 terminal exists only at its actual selected flagged-bank access.
+std::uint32_t process_candidate_entry_matrices_return_bits_ordinary(
+    std::uint32_t actor, std::uint32_t matrices, std::uint32_t mask,
+    std::uint32_t state, CandidateCollectionCallFrame frame,
+    CandidateStorageEffects& storage, CandidateEntryCollectionEffects& common,
+    CandidateEntryStateEffects& extras);
+
+// Complete105-row41574070. Arguments and angle pointees remain live at native
+// joins; output pointer tokens are captured before the six actual CRT calls.
+void candidate_entry_angle_vectors_ordinary(std::uint32_t angles,
+    std::uint32_t output0, std::uint32_t output1, std::uint32_t output2,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateEntryStateEffects& extras);
+
+// Complete source-bound client graph:107E7560(147),107E7780(487),
+//107E73A0(107),101A72B0(7),101A4210(7), all literal arithmetic. Preferred VAs
+// identify the proven legacy-file bodies, not current runtime addresses. The
+// native wrapper/solver use plainRET; the internal basis helper uses RET8.
+// Actual two signature cells+NOP joins bind the same unique clientRVA7E7560.
+// Core caller derives argument_base=parentStack-14; nested solver uses-1C.
+// Matrix basis/translation updates and failure prefixes retain literal order.
+std::uint32_t adjust_candidate_entry_chain_return_bits_ordinary(
+    std::uint32_t index0, std::uint32_t index1, std::uint32_t index2,
+    std::uint32_t target_xyz, std::uint32_t matrices,
+    CandidateEntryClientFrame frame, CandidateStorageEffects& storage,
+    CandidateEntryCollectionEffects& common);
+
+// Valid initialized consumed cells, exact live aliases/frame lifetimes, warm
+// properties and supported native index domains are required. Earlier stores
+// survive missing inputs/callee throws/terminal boundaries; no cleanup is
+// invented. SSE2 nearest/even, masked exceptions, gradual underflow and strict
+// compilation are required. Actual CRT/engine/format providers, native ABI,
+// SEH/fault/unwind, full FP-status/NaN-payload parity and complete game/core
+// integration remain outside this source projection.
+} // namespace fc

@@ -1,4 +1,5 @@
 #include "fc/candidate_entry_test.hpp"
+#include "fc/candidate_entry_state.hpp"
 #include <array>
 #include <bit>
 #include <cstring>
@@ -222,7 +223,8 @@ void diagnostic(Frame frame,Memory& m) {
     xmm0=_mm_xor_ps(xmm0,m.f(eax)); //414007EB
     m.putf(esi+0x60,xmm0,true); //414007EE
 }
-std::uint8_t test(U entry,U value,U option,Frame frame,Memory& m,Effects& e,WrapperInstructionOperands& operands) {
+std::uint8_t test(U entry,U value,U option,Frame frame,Memory& m,Effects& e,
+    WrapperInstructionOperands& operands,CandidateEntryStateEffects* processing) {
     const U s=frame.stack_base,bp=frame.frame_pointer;
     m.put(bp+8,value);m.put(bp+0xC,option);
     m.put(s+0x34,m.word(0x424B004C));U entry_index=m.word(entry+0x3C);m.put(s+0x38,entry_index);
@@ -282,18 +284,28 @@ std::uint8_t test(U entry,U value,U option,Frame frame,Memory& m,Effects& e,Wrap
     if(header) {header=m.word(header);if(header){U count=m.word(header+0x9C);if(si(count)>=128)count=128;count_bytes=(count<<4)*3;}}
     m.put(s+0x34,count_bytes);U restored_entry=m.word(s+0xC),matrices=restored_entry+0x78C0;U source=m.word(s+0xC)+0xC0;
     auto copy=[&](U destination,U input,U count){m.put(s-4,count);m.put(s-8,input);m.put(s-0xC,destination);m.storage.copy_4200c9a0(destination,input,count);};
-    auto process=[&](U actor_value,U destination){m.put(s-4,s+0x90);m.put(s-8,0x7FF00);m.put(s-0xC,destination);e.process_41b6d170(actor_value,destination,0x7FF00,s+0x90,m.storage);};
-    copy(matrices,source,count_bytes);cached_actor=m.word(s+0x3C);restored_entry=m.word(s+0xC);process(cached_actor,matrices);U flags=m.word(restored_entry+0xB0);
+    auto process=[&](U actor_value,U destination,U site){
+        m.put(s-4,s+0x90);m.put(s-8,0x7FF00);m.put(s-0xC,destination);
+        if(processing) {
+            const auto child=e.frame_for_call(0x41B6D170u,site,s);
+            (void)process_candidate_entry_matrices_return_bits_ordinary(actor_value,destination,
+                0x7FF00,s+0x90,child,m.storage,e,*processing);
+        } else e.process_41b6d170(actor_value,destination,0x7FF00,s+0x90,m.storage);
+    };
+    copy(matrices,source,count_bytes);cached_actor=m.word(s+0x3C);restored_entry=m.word(s+0xC);process(cached_actor,matrices,0x41400892u);U flags=m.word(restored_entry+0xB0);
     if(flags&0x20) {
-        matrices=m.word(s+0xC)+0x90C0;source=m.word(s+0xC)+0x18C0;U count=m.word(s+0x34);copy(matrices,source,count);process(cached_actor,matrices);
-        matrices=m.word(s+0xC)+0xA8C0;source=m.word(s+0xC)+0x30C0;count=m.word(s+0x34);copy(matrices,source,count);restored_entry=m.word(s+0xC);process(cached_actor,matrices);flags=m.word(restored_entry+0xB0);
-        if(flags&0x80) {matrices=m.word(s+0xC)+0xC0C0;source=m.word(s+0xC)+0x48C0;count=m.word(s+0x34);copy(matrices,source,count);restored_entry=m.word(s+0xC);process(cached_actor,matrices);flags=m.word(restored_entry+0xB0);}
+        matrices=m.word(s+0xC)+0x90C0;source=m.word(s+0xC)+0x18C0;U count=m.word(s+0x34);copy(matrices,source,count);process(cached_actor,matrices,0x414008D2u);
+        matrices=m.word(s+0xC)+0xA8C0;source=m.word(s+0xC)+0x30C0;count=m.word(s+0x34);copy(matrices,source,count);restored_entry=m.word(s+0xC);process(cached_actor,matrices,0x41400907u);flags=m.word(restored_entry+0xB0);
+        if(flags&0x80) {matrices=m.word(s+0xC)+0xC0C0;source=m.word(s+0xC)+0x48C0;count=m.word(s+0x34);copy(matrices,source,count);restored_entry=m.word(s+0xC);process(cached_actor,matrices,0x41400946u);flags=m.word(restored_entry+0xB0);}
     }
-    U state=s+0x90;U count=m.word(s+0x34);
-    if(flags&0x40) {matrices=restored_entry+0xD8C0;source=restored_entry+0x60C0;copy(matrices,source,count);U final_actor=m.word(s+0x3C);m.put(s-4,state);m.put(s-8,0x7FF00);m.put(s-0xC,matrices);e.process_41b6d170(final_actor,matrices,0x7FF00,state,m.storage);}
+    U count=m.word(s+0x34);
+    if(flags&0x40) {matrices=restored_entry+0xD8C0;source=restored_entry+0x60C0;copy(matrices,source,count);U final_actor=m.word(s+0x3C);process(final_actor,matrices,0x41400980u);}
     return 1;
 }
 } // namespace
 UnsupportedCandidateEntryTestPath::UnsupportedCandidateEntryTestPath(const char* reason):std::runtime_error(reason) {}
-std::uint8_t candidate_entry_test_al_ordinary(U entry,U value,U option,Frame frame,CandidateStorageEffects& storage,Effects& history,WrapperInstructionOperands& operands) {Memory memory(storage);return test(entry,value,option,frame,memory,history,operands);}
+std::uint8_t candidate_entry_test_al_ordinary(U entry,U value,U option,Frame frame,CandidateStorageEffects& storage,Effects& history,WrapperInstructionOperands& operands) {Memory memory(storage);return test(entry,value,option,frame,memory,history,operands,nullptr);}
+std::uint8_t candidate_entry_test_with_processing_al_ordinary(U entry,U value,U option,Frame frame,
+    CandidateStorageEffects& storage,Effects& history,WrapperInstructionOperands& operands,
+    CandidateEntryStateEffects& processing) {Memory memory(storage);return test(entry,value,option,frame,memory,history,operands,&processing);}
 } // namespace fc

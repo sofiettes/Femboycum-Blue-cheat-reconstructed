@@ -5,6 +5,8 @@
 
 namespace fc {
 
+class CandidateEntryStateEffects;
+
 class UnsupportedCandidateEntryTestPath final : public std::runtime_error {
 public:
     explicit UnsupportedCandidateEntryTestPath(const char* reason);
@@ -30,6 +32,18 @@ std::uint8_t candidate_entry_test_al_ordinary(std::uint32_t entry,
     std::uint32_t value_bits, std::uint32_t option,
     CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
     CandidateHistoryEffects& history, WrapperInstructionOperands& operands);
+
+// The same controller with its five actual matrix-processing boundaries
+// connected directly to the recovered667-row processor and closed client math.
+// The test's own48-byte state initialization remains inline. Required child
+// frames are acquired at the exact native call sites through history, with
+// this same storage/common input provider and the supplied extra actual calls.
+// No whole matrix-processing result callback replaces the recovered policy.
+std::uint8_t candidate_entry_test_with_processing_al_ordinary(std::uint32_t entry,
+    std::uint32_t value_bits, std::uint32_t option,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateHistoryEffects& history, WrapperInstructionOperands& operands,
+    CandidateEntryStateEffects& processing);
 
 // The interface operand40188 must be an actual successfully resolved runtime
 // VClientEntityList003 token. The PEB binding supplies the effective MOV result

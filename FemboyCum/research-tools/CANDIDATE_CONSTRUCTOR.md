@@ -61,12 +61,19 @@ Installed IDA Pro 9.4 corroborated all 885 ordinary body rows and 36 caller or
 output joins, 921 total. A separate decoder derivation tracks every initialized
 byte and frame-relative pointer. Independent review checks the complete bodies
 and the final fixtures against that evidence. Its strict MSVC x86 suite passes
-10,719 checks, including every raw mode and option byte, full initial record
+10,779 checks, including every raw mode and option byte, full initial record
 bytes, real storage/population calls, shared-buffer redirection, length/header
 bounds and partial failures. The default-path fixtures call the actual fast
 collector, history selector, pointer insertion, record initialization and
 population, with separate raw pointer and typed record allocations. The shared
-run passes all 34 selected suites, 85,649 checks. Tests execute authored code only.
+run passes all 36 selected suites, 98,070 checks. Tests execute authored code only.
+
+The explicit baseline constructor shares the same inline policy and calls the
+real baseline collector and population body with its required bundle. Fixtures
+use the actual default collector, then change the fast global at the real
+record-index call to reach the baseline population window. Missing inputs and
+an actual float-call mutation/throw preserve the published record and live
+collector buffer. No earlier stores or cleanup are invented.
 
 Live acquisition, cold TLS and opaque alternatives, native ABI/fault/SEH/unwind,
 the enclosing builder, firing commands and full resolver or

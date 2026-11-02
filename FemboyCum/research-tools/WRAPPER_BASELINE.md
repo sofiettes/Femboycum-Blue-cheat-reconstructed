@@ -18,7 +18,7 @@ included in the complete integration contract.
 | Site | Raw core | Wrapper source |
 | --- | --- | --- |
 | Builder `0x41493FCF` | Conditional page-checksum branch | Writes `EB`, making the branch unconditional |
-| Preparation `0x413F3D2F` | Second conditional branch on the checksum flags | Writes `EB`, so checksum failure also reaches the ordinary continuation |
+| Preparation `0x413F3D2F` | Conditional branch following the checksum comparison | Writes `EB`, so checksum failure also reaches the ordinary continuation |
 | Entry test `0x414000DB` | Conditional page-checksum branch | Writes `EB`, making the branch unconditional |
 
 The [NOP table](../../runtime/neverlose/nops.h) also removes checksum-folding
@@ -50,10 +50,18 @@ scheduled claims call the real baseline worker with the same provider. Tests
 include actual queued execution and concurrent helper participation. Other
 named worker dependencies still require their operative contracts.
 
-The [entry-test controller](CANDIDATE_ENTRY_TEST.md) now has an explicit operative
-API with required runtime interface and effective PEB inputs. Its recovered
-bank/copy/process policy is tested independently; connection through the
-enclosing history/preparation path is still ongoing.
+The [entry-test controller](CANDIDATE_ENTRY_TEST.md) and
+[state/matrix processor](CANDIDATE_ENTRY_STATE.md) now connect directly through
+explicit operative APIs. [History selection/preparation](CANDIDATE_HISTORY.md)
+uses the actual updater, entry test, state constructor and five processing
+paths with the same required bundle and shared storage. The preparation check
+is a six-byte CMP at `0x413F3D29` followed by the single JE at `0x413F3D2F`.
+
+[Eligibility](CANDIDATE_ELIGIBILITY.md) consumes the actual `game_type` operand.
+The [collector](CANDIDATE_ENTRY_COLLECTION.md) routes all reached window and
+selector calls to their baseline implementations. The
+[constructor](CANDIDATE_CONSTRUCTOR.md) connects that real collector and the
+baseline population body; its owned inline bodies have no startup byte changes.
 
 The [population/window component](CANDIDATE_POPULATION.md) now provides
 explicit baseline entry points using a required, lazy runtime operand binding.
@@ -62,8 +70,8 @@ eight-row patch overlap changes the effective PEB input and convar operand;
 fixtures retain the surviving scratch stores and verify missing-input behavior.
 
 The enclosing builder is being reconciled with these effective instructions
-before publication. The same review covers affected history/preparation and
-other published components. Raw proofs and their source/test receipts remain
+before publication. Other remaining runtime dependencies retain their explicit
+contracts. Raw proofs and their source/test receipts remain
 separate from proofs of the wrapper's effective behavior.
 
 Baseline integration must preserve the surviving instructions and local bytes,
