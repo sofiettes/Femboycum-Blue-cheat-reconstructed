@@ -247,3 +247,14 @@ for same-ring collection identity. Counts overlap across checkpoints. This
 proves feedback can affect future pose/context inputs; it does not provide
 complete reader source, native pose construction, trace fidelity or gameplay
 acceptance. No original core or game instructions were executed.
+
+## Point scalar and loss calculation map, 2026-11-02
+
+Installed IDA Pro 9.4 corroborated **1,296 rows** for scalar `0x4136DF20`, its
+connected loss helper `0x41371D00`, and the point-caller context/result join.
+Another 51 supplementary IDA-only rows cover dispatcher/name evidence.
+Independent review checked accumulated-range/attenuation recurrence, the
+binary32 `pow` boundary, thickness grouping, MAXSS operand behavior and writes
+before rejection. This is static analysis; complete scalar/loss source, native
+trace/exit/math contracts and live gameplay remain unverified. See
+[the scalar checkpoint](research-tools/POINT_CALCULATION.md#scalar-attenuation-and-loss-checkpoint).

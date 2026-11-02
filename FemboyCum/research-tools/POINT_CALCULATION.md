@@ -63,3 +63,30 @@ The main unresolved routines are `0x4136DF20`, `0x414F62C0`, `0x41370710`,
 `0x41370D00`, `0x414B27A0` and optional final adjustment `0x41490890`. The mapped
 scalar wrapper alone does not close those dependencies. This connects the
 reducer to real native point calculations without claiming a working ragebot.
+
+## Scalar attenuation and loss checkpoint
+
+A further IDA pass corroborated **1,296 rows**: 701 ordinary rows of scalar
+`0x4136DF20`, 431 of connected loss helper `0x41371D00`, and 164 caller/context
+join rows. Supplementary IDA-only dispatcher/name evidence identifies `pow`.
+These calculations are mapped; their full source implementations remain work.
+
+The scalar loop retains its previous remaining range R and accumulated distance
+T. Its selected recurrence subtracts T from R again, traces, then accumulates
+`fraction*R` into T. Attenuation uses that accumulated T each pass. The exponent
+`T*0.0020000000949949026f` is rounded to binary32 before conversion to double for
+`pow`. The returned factor narrows to binary32 before multiplying the scalar D.
+A reconstruction must preserve this recurrence and its operation boundaries.
+
+The connected helper handles selected material/exit conditions and thickness
+loss. Its squared-distance grouping is `(dy*dy + dz*dz) + dx*dx`; coefficients
+include the native binary32 `1/24`, `3.75` and `3`. Selected MAXSS operations
+choose their second operand zero on equality or unordered inputs. The updated
+scalar is stored before a branch rejects values ordered below 1 or unordered.
+Conventional mathematical max or reordered failure handling would change it.
+
+The point caller sets context bytes `+1A=0` and `+1B=1`, selecting the ordinary
+route around a larger alternate actor-center branch. External trace/exit and
+surface/convar operations, scalar-transform helpers, native `pow` compatibility,
+opaque paths and full unwind remain dependencies. No original core or game
+instructions were executed, and this static checkpoint adds no gameplay test.

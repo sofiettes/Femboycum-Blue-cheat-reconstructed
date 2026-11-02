@@ -201,7 +201,7 @@ void prepare_anti_aim_nested(AntiAimPrepareState& state,
         const auto remaining_current = effects.shared_current(shared);
         const auto remaining = count - remaining_current;
         // SUB/JLE includes OF: branch compares the signed original operands,
-        // while the wrapped subtraction remains the later CMP/CVTT input.
+        // while the wrapped subtraction remains the later signed CMP input.
         if (signed_word(count) <= signed_word(remaining_current)) { window_bits = 0; tail(amount, step_b, effects); return; }
         const auto estimate = _mm_cvttss_si32(_mm_add_ss(_mm_div_ss(threshold, step_b), scalar(0x3F000000u)));
         if (signed_word(remaining) >= estimate || greater(amount, threshold)) clear_duck(effects);

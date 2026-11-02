@@ -32,6 +32,7 @@ public:
     virtual void write_command_buttons(std::uint32_t value) = 0;
     virtual std::uint32_t original_input_buttons() = 0; // 424F4B10, reread lazily.
     virtual NestedPrepareToken current_entity() = 0;
+    // Opaque DWORD at entity + resolved(m_flDuckSpeed) + 0x4C.
     virtual std::uint32_t entity_neighbor_bits(NestedPrepareToken entity) = 0;
     virtual std::uint32_t entity_flags(NestedPrepareToken entity) = 0;
     virtual bool freeze_period() = 0;
