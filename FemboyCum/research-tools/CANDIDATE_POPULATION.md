@@ -30,8 +30,8 @@ constants 0.078125, 0.5 and 0.2 and the original/doubled interval choices.
 ## Window and later flags
 
 The window helper reads the supplied A DWORD before its actual virtual-30 call
-and the B DWORD afterward, only when a byte output is requested. Neither DWORD
-is written. Population passes pointers to its local B and A copies in that
+and the B DWORD afterward, only when a byte output is requested. It makes no
+direct DWORD store through either pointer. Population passes its local B and A copies in that
 order. The byte output reaches candidate `+15` before the helper returns its
 Boolean for `+14`.
 
@@ -41,6 +41,16 @@ signed CVTT/CVTDQ behavior and unordered byte/Boolean branches. Null A uses the
 actual fallback call; null B's global selection is lazy. The corroborated
 environment sum is `0x20` (32 decimal). A failed guard raises unsupported with
 earlier writes retained.
+
+The shared live-window overload projects the native argument cells and four
+scratch DWORDs through supplied storage bindings. It captures the output
+pointer once, acquires A/B lazily, reads time after the virtual call and reads
+the window at the final comparison. Interval, converted A, virtual result and
+guard/receiver stores retain their observed offsets and order. The final
+calculation rereads saved interval and A after the byte output, so valid output
+aliases affect those values and the final window. Time retains its earlier
+register value. The host-pointer wrapper delegates this same algorithm with
+its stable by-value inputs and private scratch.
 
 Afterward, byte `+16` rereads bit 4 from the captured original entry. The final
 context lookup uses a fresh candidate index, and its nonnull result gates a
@@ -53,10 +63,14 @@ Installed IDA Pro 9.4 corroborated all 384 body/helper rows plus 12 caller rows,
 396 unique rows total. The selected CFGs have no unknown exits or overlapping
 decodes. Independent review checked all bodies, contracts and final fixtures.
 
-The strict MSVC x86 suite passes 5,365 checks, including all 256 retained `+17`
+The strict MSVC x86 suite passes 5,572 checks, including all 256 retained `+17`
 values, geometry/read-order aliases, fast/window matrices, saved-A/fresh-B
 mutation, null/lazy inputs, history quad/tail extrema, signed/wrapped timing,
 NaNs, clamp/CVTT behavior and partial failures. Tests execute authored source.
+The live-storage expansion adds raw argument/scratch aliases, captured output
+identity, shared A/B pointees, lazy input timing and exact failure prefixes.
+It reuses the unchanged installed-IDA proof rather than claiming new native
+instruction coverage.
 
 Native convar/property/condition/lookup acquisition, exceptional math bindings,
 initialization/opaque alternatives, native ABI/fault/unwind, complete FP status

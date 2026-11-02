@@ -1,5 +1,26 @@
 # Prepared-copy validation
 
+## Live window arguments and scratch, 2026-11-02
+
+The shared strict MSVC x86 run passes **32/32 selected CTests**, totaling
+**77,084 authored checks**. Population expands from 5,365 to **5,572 checks**;
+other selected suite counts are unchanged.
+
+The host-pointer and raw-storage entry points share the same recovered window
+algorithm. Independent review checked all 120 ordinary instructions, the
+binding contract and the final fixtures. This expansion reuses the existing
+installed IDA Pro 9.4 proof; it adds no native instruction-coverage claim.
+
+Fixtures cover captured output identity, lazy A/B and time/window reads,
+shared pointees, converted-A scratch aliases, output writes into saved A,
+saved interval and final window, retained time-register values, guard stores
+and partial-failure prefixes. Existing population, constructor and connected
+component tests continue to pass. No original core/game code was executed.
+
+The raw interface supplies storage rather than a helper result. Collector and
+history integration, live input acquisition and complete gameplay remain
+unfinished. See [the window contract](research-tools/CANDIDATE_POPULATION.md).
+
 ## Candidate construction and record insertion, 2026-11-02
 
 The shared strict MSVC x86 run passes **32/32 selected CTests**, totaling

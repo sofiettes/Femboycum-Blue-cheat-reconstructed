@@ -131,32 +131,38 @@ bool candidate_population_fast_gate_ordinary(CandidatePopulationEffects& effects
     return effects.global_word(0x42241C4Cu) == 0;
 }
 
-bool candidate_population_window_ordinary(PointScalarToken context, U input_time_bits, U window_bits,
-    std::uint8_t* byte_output, const U* local_b, const U* local_a, CandidatePopulationEffects& effects) {
+bool candidate_population_window_live_ordinary(PointScalarToken context,
+    CandidatePopulationWindowBindings& bindings, CandidatePopulationEffects& effects) {
+    const bool byte_output = bindings.has_byte_output();
     const auto convar = effects.global_word(0x42501CA4u);
     bool fast;
     if (convar != 0) {
         const auto value = effects.integer_virtual34(convar);
         fast = (value | effects.global_word(0x42241C4Cu)) == 0;
     } else fast = effects.global_word(0x42241C4Cu) == 0;
-    if (fast) { if (byte_output) *byte_output = 1; return true; }
+    if (fast) { if (byte_output) bindings.write_byte_output(1); return true; }
+    const auto local_a = bindings.read_local_a();
     const auto a = local_a ? *local_a : effects.fallback_414f2d80_eax();
     const auto timing = effects.global_word(0x4223CA04u);
-    const auto interval = scalar(effects.read_word(timing, 0x20));
+    bindings.write_scratch(4,effects.read_word(timing, 0x20));
     const auto peb = effects.peb_object();
     auto sum = effects.read_word(peb, 0xA8); sum += effects.read_word(peb, 0xA4);
     sum += effects.read_word(peb, 0xB8); sum += effects.read_word(peb, 0xBC); sum += effects.read_word(peb, 0x64);
-    if (sum != 0x20u) throw UnsupportedCandidatePopulationPath("window helper enters its opaque PEB-sum successor");
-    const auto a_float = integer(a);
-    const auto convar_float = scalar(effects.float_virtual30_return_bits(0x2E18D9F8u));
+    bindings.write_scratch(0xC,0x20);
+    if (bindings.read_scratch(0xC) != sum) throw UnsupportedCandidatePopulationPath("window helper enters its opaque PEB-sum successor");
+    bindings.write_scratch(0,low(integer(a)));
+    bindings.write_scratch(0xC,0x2E18D9F8u);
+    bindings.write_scratch(8,effects.float_virtual30_return_bits(bindings.read_scratch(0xC)));
+    const auto convar_float = scalar(bindings.read_scratch(8));
     auto combined = scalar(effects.read_word(context, 0x435944));
     combined = _mm_add_ss(combined, scalar(effects.read_word(context, 0x435940)));
     const auto nonnegative = _mm_max_ss(_mm_setzero_ps(), combined);
     const auto mask = _mm_cmplt_ss(convar_float, combined);
     const auto selected = _mm_or_ps(_mm_and_ps(convar_float, mask), _mm_andnot_ps(mask, nonnegative));
-    const auto input_time = scalar(input_time_bits);
+    const auto input_time = scalar(bindings.input_time_bits());
     if (byte_output) {
         U b;
+        const auto local_b = bindings.read_local_b();
         if (local_b) b = *local_b;
         else {
             const auto first = effects.global_byte(0x425009E9u);
@@ -169,12 +175,37 @@ bool candidate_population_window_ordinary(PointScalarToken context, U input_time
         elapsed = _mm_mul_ss(elapsed, scalar(effects.read_word(live_timing, 0x20)));
         elapsed = _mm_sub_ss(elapsed, convar_float);
         elapsed = _mm_cvtepi32_ps(_mm_cvttps_epi32(elapsed));
-        *byte_output = static_cast<std::uint8_t>(below(elapsed, input_time));
+        bindings.write_byte_output(static_cast<std::uint8_t>(below(elapsed, input_time)));
     }
-    auto difference = _mm_sub_ss(input_time, _mm_mul_ss(interval, a_float));
+    auto interval = scalar(bindings.read_scratch(4));
+    interval = _mm_mul_ss(interval,scalar(bindings.read_scratch(0)));
+    auto difference = _mm_sub_ss(input_time, interval);
     difference = _mm_add_ss(difference, selected);
     difference = _mm_and_ps(difference, _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF)));
-    return below_equal(difference, scalar(window_bits));
+    return below_equal(difference, scalar(bindings.window_bits()));
+}
+
+bool candidate_population_window_ordinary(PointScalarToken context, U input_time_bits, U window_bits,
+    std::uint8_t* byte_output, const U* local_b, const U* local_a, CandidatePopulationEffects& effects) {
+    class HostBindings final : public CandidatePopulationWindowBindings {
+        U input_time, window;
+        std::uint8_t* output;
+        const U* b;
+        const U* a;
+        std::array<U,4> scratch;
+    public:
+        HostBindings(U time,U threshold,std::uint8_t* out,const U* second,const U* first)
+            :input_time(time),window(threshold),output(out),b(second),a(first){}
+        bool has_byte_output() override{return output!=nullptr;}
+        std::optional<U> read_local_a() override{return a?std::optional<U>{*a}:std::nullopt;}
+        std::optional<U> read_local_b() override{return b?std::optional<U>{*b}:std::nullopt;}
+        U input_time_bits() override{return input_time;}
+        U window_bits() override{return window;}
+        void write_byte_output(std::uint8_t value) override{*output=value;}
+        void write_scratch(U offset,U value) override{scratch[offset/4u]=value;}
+        U read_scratch(U offset) override{return scratch[offset/4u];}
+    } bindings(input_time_bits,window_bits,byte_output,local_b,local_a);
+    return candidate_population_window_live_ordinary(context,bindings,effects);
 }
 
 void populate_candidate_ordinary(CandidateResultRecord& record, U entry,

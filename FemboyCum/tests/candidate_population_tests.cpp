@@ -80,6 +80,31 @@ struct Fixture final:fc::CandidatePopulationEffects{
     void main_path(){memory[0x42241C4Cu]=1;}
     unsigned count(const std::string& name)const{return static_cast<unsigned>(std::count(events.begin(),events.end(),name));}
 };
+struct RawWindow final:fc::CandidatePopulationWindowBindings{
+    static constexpr U base=0x1000000u;
+    Fixture& effects;
+    std::array<std::uint8_t,0x80> memory;
+    U captured_output{};
+    explicit RawWindow(Fixture& fixture):effects(fixture){
+        memory.fill(0xA5);store(memory,0x24,bits(1));store(memory,0x28,bits(.2f));
+        store(memory,0x2C,base+0x48);store(memory,0x30,base+0x44);store(memory,0x34,base+0x40);
+        store(memory,0x40,64);store(memory,0x44,200);
+    }
+    U read_token(U token){const auto offset=token-base;if(offset>memory.size()||memory.size()-offset<4)
+        throw fc::UnsupportedCandidatePopulationPath("undefined raw window DWORD");return word(memory,offset);}
+    bool has_byte_output()override{effects.event("w:output-presence");captured_output=word(memory,0x2C);return captured_output!=0;}
+    std::optional<U> read_local_a()override{effects.event("w:a");const auto pointer=word(memory,0x34);return pointer?std::optional<U>{read_token(pointer)}:std::nullopt;}
+    std::optional<U> read_local_b()override{effects.event("w:b");const auto pointer=word(memory,0x30);return pointer?std::optional<U>{read_token(pointer)}:std::nullopt;}
+    U input_time_bits()override{effects.event("w:time");return word(memory,0x24);}
+    U window_bits()override{effects.event("w:window");return word(memory,0x28);}
+    void write_byte_output(std::uint8_t value)override{effects.event("w:output");const auto offset=captured_output-base;
+        if(offset>=memory.size())throw fc::UnsupportedCandidatePopulationPath("undefined raw window output");memory[offset]=value;}
+    void write_scratch(U offset,U value)override{effects.event("w:write"+std::to_string(offset));
+        if(offset>12||offset%4!=0)throw Failure{};store(memory,offset,value);}
+    U read_scratch(U offset)override{effects.event("w:read"+std::to_string(offset));
+        if(offset>12||offset%4!=0)throw Failure{};return word(memory,offset);}
+    bool run(){return fc::candidate_population_window_live_ordinary(Fixture::owner,*this,effects);}
+};
 void geometry_and_retained_fields(){
     for(U flags:{0u,0x80u,0x81u,0x10u,0x90u,0xFFFFFFFFu}){
         Fixture f;f.memory[Fixture::entry+0xB0]=flags;const auto before=f.record;f.run();
@@ -223,10 +248,79 @@ void complete_window_dispatch_and_aliases(){
     for(unsigned retained=0;retained<256;++retained){Fixture f;f.record[0x17]=static_cast<std::uint8_t>(retained);f.run();
         check(f.record[0x17]==retained,"false final lookup cleared a noncanonical incoming flag17");}
 }
+void live_window_storage_and_laziness(){
+    Fixture f;f.main_path();RawWindow raw(f);const auto incoming=raw.memory;
+    check(raw.run()&&raw.memory[0x48]==0,"raw window normal result/byte output differs");
+    check(word(raw.memory,0)==bits(64)&&word(raw.memory,4)==bits(.015625f)&&word(raw.memory,8)==bits(.05f)&&word(raw.memory,12)==0x2E18D9F8u,
+        "raw native scratch0/4/8/C publication differs");
+    for(unsigned i=0x10;i<raw.memory.size();++i)if(i!=0x48)check(raw.memory[i]==incoming[i],"raw window wrote outside native scratch/output cells");
+    std::vector<std::string> storage_events;for(const auto& e:f.events)if(e.starts_with("w:"))storage_events.push_back(e);
+    const std::vector<std::string> expected_events={"w:output-presence","w:a","w:write4","w:write12","w:read12","w:write0",
+        "w:write12","w:read12","w:write8","w:read8","w:time","w:b","w:output","w:read4","w:read0","w:window"};
+    check(storage_events==expected_events,"raw window native projection/write/read order differs");
+
+    Fixture fast;RawWindow quick(fast);store(quick.memory,0x30,0xDEADBEEFu);store(quick.memory,0x34,0xDEADBEEFu);const auto fast_before=quick.memory;
+    check(quick.run()&&quick.memory[0x48]==1,"raw fast window did not publish output1");
+    for(unsigned i=0;i<0x10;++i)check(quick.memory[i]==fast_before[i],"fast window fabricated initialized scratch");
+    check(fast.count("w:a")==0&&fast.count("w:b")==0&&fast.count("w:time")==0&&fast.count("w:window")==0,"fast window eagerly read unused argument inputs");
+    for(bool initially_present:{false,true}){
+        Fixture capture;capture.memory[0x42501CA4u]=Fixture::convar;RawWindow captured(capture);
+        store(captured.memory,0x2C,initially_present?RawWindow::base+0x48:0);
+        capture.hook=[&](const std::string& e){if(e=="integer")store(captured.memory,0x2C,initially_present?0:RawWindow::base+0x49);};
+        check(captured.run(),"captured-output fast path failed");
+        check(captured.memory[0x48]==(initially_present?1:0xA5)&&captured.memory[0x49]==0xA5,"byte output identity/presence was reread after actual integer call");
+        check(capture.count("w:output-presence")==1&&capture.count("w:output")==static_cast<unsigned>(initially_present),"output EDI was not captured exactly once");
+    }
+    Fixture null;null.main_path();RawWindow nulls(null);store(nulls.memory,0x2C,0);store(nulls.memory,0x30,0xDEADBEEFu);store(nulls.memory,0x34,0);
+    check(nulls.run()&&null.count("fallback")==1&&null.count("w:b")==0,"null output/A failed lazy B domain or actual A fallback");
+
+    Fixture shared;shared.main_path();RawWindow both(shared);store(both.memory,0x30,RawWindow::base+0x40);
+    shared.hook=[&](const std::string& e){if(e=="float")store(both.memory,0x40,200);};
+    check(both.run()&&both.memory[0x48]==0,"shared A/B pointee failed savedA-before-call/freshB-after-call semantics");
+    Fixture args;args.main_path();RawWindow lazy(args);store(lazy.memory,0x40,0);store(lazy.memory,0x28,bits(.1f));
+    args.hook=[&](const std::string& e){if(e=="float"){store(lazy.memory,0x24,bits(.125f));store(lazy.memory,0x28,bits(.2f));}};
+    check(lazy.run()&&lazy.memory[0x48]==0,"live time/window cells were captured before actual virtual30");
+
+    Fixture converted;converted.main_path();RawWindow same(converted);store(same.memory,0x34,RawWindow::base);store(same.memory,0x30,RawWindow::base);store(same.memory,0,64);
+    check(same.run()&&same.memory[0x48]==0&&word(same.memory,0)==bits(64),"converted-A scratch store did not alter a shared later B pointee");
+}
+void live_window_output_aliases(){
+    for(U offset:{0u,4u}){
+        Fixture f;f.main_path();f.float_bits=0;f.memory[Fixture::owner+0x435944]=0;f.memory[Fixture::owner+0x435940]=0;
+        RawWindow raw(f);store(raw.memory,0x28,0);store(raw.memory,0x44,0);store(raw.memory,0x2C,RawWindow::base+offset);
+        check(!raw.run(),"final calculation failed to reread saved A/interval after aliased output1 store");
+        check(word(raw.memory,offset)==(offset==0?bits(64)+1u:bits(.015625f)+1u),"output did not mutate actual native saved float bytes");
+    }
+    Fixture window;window.main_path();window.float_bits=0;window.memory[Fixture::owner+0x435944]=0;window.memory[Fixture::owner+0x435940]=0;
+    RawWindow limit(window);store(limit.memory,0x40,0);store(limit.memory,0x24,bits(.2f));store(limit.memory,0x2C,RawWindow::base+0x28);
+    check(!limit.run()&&word(limit.memory,0x28)==(bits(.2f)&0xFFFFFF00u),"window compare did not use post-output raw argument bytes");
+    Fixture time;time.main_path();time.float_bits=0;time.memory[Fixture::owner+0x435944]=0;time.memory[Fixture::owner+0x435940]=0;
+    RawWindow captured(time);store(captured.memory,0x28,0);store(captured.memory,0x44,0);store(captured.memory,0x2C,RawWindow::base+0x24);
+    check(captured.run()&&word(captured.memory,0x24)==bits(1)+1u,"time register was reread after aliased output instead of retaining earlier MOVSS value");
+}
+void live_window_failure_prefixes(){
+    Fixture bad;bad.main_path();bad.memory[Fixture::peb+0xA8]=0x21;RawWindow opaque(bad);bool unsupported=false;
+    try{opaque.run();}catch(const fc::UnsupportedCandidatePopulationPath&){unsupported=true;}
+    check(unsupported&&word(opaque.memory,4)==bits(.015625f)&&word(opaque.memory,12)==0x20&&word(opaque.memory,0)==0xA5A5A5A5u&&word(opaque.memory,8)==0xA5A5A5A5u,
+        "failed PEB guard lost exact interval/C prefix or initialized later locals");
+    check(bad.count("float")==0&&opaque.memory[0x48]==0xA5,"failed PEB guard called virtual30 or published output");
+    Fixture baseline;baseline.main_path();RawWindow reference(baseline);
+    std::vector<std::array<std::uint8_t,0x80>> prefixes;
+    baseline.hook=[&](const std::string&){prefixes.push_back(reference.memory);};reference.run();
+    for(std::size_t boundary=0;boundary<prefixes.size();++boundary){Fixture f;f.main_path();RawWindow raw(f);std::size_t seen=0;bool thrown=false;
+        f.hook=[&](const std::string&){if(seen++==boundary)throw Failure{};};
+        try{raw.run();}catch(const Failure&){thrown=true;}
+        check(thrown&&seen==boundary+1&&raw.memory==prefixes[boundary],"live window dependency failure changed native scratch/output prefix");
+    }
+    Fixture missing;missing.main_path();RawWindow pointer(missing);store(pointer.memory,0x34,0xDEADBEEFu);bool absent=false;
+    try{pointer.run();}catch(const fc::UnsupportedCandidatePopulationPath&){absent=true;}
+    check(absent&&word(pointer.memory,4)==0xA5A5A5A5u&&missing.count("peb")==0,"undefined A pointee fabricated failure Boolean or published later scratch");
+}
 }
 int main(){try{
     check(std::fegetround()==FE_TONEAREST,"nearest/even required");check((_mm_getcsr()&0xFFC0u)==0x1F80u,"masked SSE/gradual underflow required");
     geometry_and_retained_fields();direct_fast_and_window_math();real_history_reduction_and_outer_join();failures_and_exceptional_geometry();
     complete_window_dispatch_and_aliases();
+    live_window_storage_and_laziness();live_window_output_aliases();live_window_failure_prefixes();
     std::cout<<"candidate population: "<<checks<<" checks passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<"candidate population failed after "<<checks<<" checks: "<<e.what()<<'\n';return 1;}}

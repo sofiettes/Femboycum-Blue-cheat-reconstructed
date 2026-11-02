@@ -3,6 +3,7 @@
 #include "fc/candidate_geometry.hpp"
 #include "fc/candidate_result.hpp"
 #include "fc/point_scalar_context.hpp"
+#include <optional>
 #include <span>
 #include <stdexcept>
 
@@ -49,11 +50,42 @@ public:
 //42501CA4 and global42241C4C remain lazily acquired at their native branches.
 bool candidate_population_fast_gate_ordinary(CandidatePopulationEffects& effects);
 
+class CandidatePopulationWindowBindings {
+public:
+    virtual ~CandidatePopulationWindowBindings() = default;
+    // Pure storage projection, not helper policy. Output presence/identity is
+    // captured once on entry (native EDI); A/B pointer cells and their DWORDs
+    // are acquired lazily at the actual read, with null represented by nullopt.
+    // Reads preserve inputs. Stores publish directly to supplied live storage;
+    // coherent aliases among arguments, pointees and scratch remain visible.
+    virtual bool has_byte_output() = 0;
+    virtual std::optional<std::uint32_t> read_local_a() = 0;
+    virtual std::optional<std::uint32_t> read_local_b() = 0;
+    virtual std::uint32_t input_time_bits() = 0;
+    virtual std::uint32_t window_bits() = 0;
+    virtual void write_byte_output(std::uint8_t value) = 0;
+    // Native post-prologue data-local offsets0/4/8/C, each a raw LE DWORD.
+    // No host uint32_t object or alignment is inferred from a raw byte view.
+    virtual void write_scratch(std::uint32_t offset, std::uint32_t bits) = 0;
+    virtual std::uint32_t read_scratch(std::uint32_t offset) = 0;
+};
+
+// Same complete120-row ordinary algorithm as the host-pointer wrapper below.
+// Raw adapters map actual native argument cells24/28/2C/30/34 (time/window/
+// output/B/A) relative to the post-prologue ESP, plus scratch0/4/8/C. The output
+// token is captured once; time is read after virtual30 and window at the final
+// compare. Native saved interval/A are reread after the output store. Caller
+// bindings own lifetime, initial bytes and consistent x86-token aliases.
+bool candidate_population_window_live_ordinary(PointScalarToken context,
+    CandidatePopulationWindowBindings& bindings, CandidatePopulationEffects& effects);
+
 // Complete120-row ordinary41400BF0, with its failed PEB-sum successor surfaced
 // as unsupported. Logical host pointers project the observed nullable inputs,
 // not a native ABI. LocalA (fifth native argument) is read before virtual30;
 // localB (fourth argument) is read later only when byte_output is nonnull.
 // Neither local DWORD is written. The byte output precedes the final Boolean.
+// Delegates the shared live body with stable by-value time/window and private
+// scratch; the raw overload above projects mutable native argument/scratch cells.
 bool candidate_population_window_ordinary(PointScalarToken context,
     std::uint32_t input_time_bits, std::uint32_t window_bits,
     std::uint8_t* byte_output, const std::uint32_t* local_b,
