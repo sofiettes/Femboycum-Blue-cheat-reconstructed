@@ -4,6 +4,9 @@ The playable release still uses the original precompiled native core. There is
 no complete reconstructed opponent resolver, ragebot, or integrated anti-aim
 system. Existing anti-aim math/state models and record-cleanup slices are
 separate from reconstructing those full gameplay features.
+The [wrapper baseline audit](WRAPPER_BASELINE.md) also tracks startup changes
+to the captured core. Ordinary raw-image proofs require this reconciliation
+before they establish the working package's native behavior.
 
 This map records selected native relationships in the exact core with SHA-256
 `682ce73b371349f87da6fd9365f8550e240dcdb97951e80445e70286275ad96e`,

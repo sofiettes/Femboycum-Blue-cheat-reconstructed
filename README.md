@@ -48,6 +48,9 @@ implementations, including their real window and matrix dependencies.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.
+The [wrapper baseline audit](FemboyCum/research-tools/WRAPPER_BASELINE.md)
+records how startup patches and runtime bindings affect the raw-core component
+proofs. Those changes are being reconciled before native integration claims.
 
 ## Build
 

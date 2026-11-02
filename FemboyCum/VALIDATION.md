@@ -1,5 +1,15 @@
 # Prepared-copy validation
 
+## Wrapper baseline scope, 2026-11-02
+
+The checkpoints below validate selected ordinary raw-core paths. The working
+wrapper applies instruction and runtime-operand changes before core entry.
+Static review has confirmed unconditional checksum branches, removed folding
+instructions, replacement environment inputs and runtime interface/convar
+bindings. The enclosing builder and affected existing components are being
+reconciled with those effective instructions. See
+[the source-bound differences and validation limits](research-tools/WRAPPER_BASELINE.md).
+
 ## Collection, history and the constructor default, 2026-11-02
 
 The shared strict MSVC x86 run passes **34/34 selected CTests**, totaling
