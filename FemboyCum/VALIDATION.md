@@ -150,3 +150,56 @@ with installed IDA Pro 9.4 against 1,606 instruction rows from the pinned core.
 These fixtures use authored event/engine/storage effects; they do not execute
 original modules or establish resolver, shot-result classifier, native allocator,
 full x87 or gameplay compatibility. See [the collector scope](research-tools/SHOT_FEEDBACK_RECONSTRUCTION.md).
+
+## Anti-aim veto and candidate geometry, 2026-11-01
+
+The two new independent targets passed their MSVC x86 CTests: **283 checks** for
+`research.antiaim_veto` and **390 checks** for `research.candidate_geometry`.
+The veto preserves its sentinel/matching/stale paths and ordered side effects.
+The geometry prefix preserves its field writes, binary32 operation boundaries,
+angle behavior and zero-direction metric 89. Its fixture also checks rounding,
+SSE exception masks and DAZ/FTZ control bits for the supported FP environment.
+
+Installed IDA evidence separately covers 227 selected veto rows, 11 engine
+command rows, and 1,379 candidate-stage rows. The tests use supplied effects and
+execute no original modules. Native math bindings, remaining history/flag stages,
+the full anti-aim owner and complete targeting/resolver integration are still
+unfinished. See [veto behavior](research-tools/ANTIAIM_VETO.md) and
+[geometry behavior](research-tools/CANDIDATE_GEOMETRY.md).
+
+## Anti-aim preparation and result selection, 2026-11-02
+
+Three additional independent libraries and fixtures built with MSVC x86
+`/W4 /WX /fp:strict /arch:SSE2`:
+
+| CTest | Authored checks | Reconstructed scope |
+| --- | ---: | --- |
+| `research.antiaim_prepare` | 4,079 | Ordinary preparation body, explicit nested/prediction effects |
+| `research.candidate_result` | 359 | Complete normal-return point-result reducer |
+| `research.shot_result_geometry` | 273 | Complete selected geometry predicate |
+
+Preparation tests cover lazy/repeated property reads, all 256 phase bytes,
+prediction angle timing, grouped velocity arithmetic and retained writes after
+effect failures. Reducer tests cover profile timing/terminal boundaries,
+raw flags, integer wrap, unordered comparisons, signed zero and copy ranges.
+Both fixtures assert the required rounding and SSE controls. Geometry tests
+also preserve control bits and include a finite case whose result crosses the
+strict distance-one boundary if floating operations are reassociated.
+
+Independent source-to-IDA review found no actionable semantic mismatches within
+these scopes. Installed IDA Pro 9.4 separately corroborated 674 selected
+preparation rows at 646 unique addresses, all 299 reducer instructions within
+the candidate checkpoint, and all 117 geometry instructions within the
+3,316-row classifier checkpoint. These are static proofs plus authored-code
+execution, not differential execution against the original native core.
+
+The source boundary check passed for 448 files, including all 33 recovered
+source hashes and 225 pinned third-party source hashes. No original core/game
+code was executed. Nested anti-aim preparation, prediction, point calculation,
+snapshot/replay/trace dependencies, complete resolver behavior and gameplay
+integration remain outstanding. The playable release continues to use the
+original core; these components do not change its runtime behavior.
+
+See [preparation](research-tools/ANTIAIM_PREPARATION.md),
+[point-result selection](research-tools/CANDIDATE_RESULT.md) and
+[shot geometry](research-tools/SHOT_RESULT_GEOMETRY.md).

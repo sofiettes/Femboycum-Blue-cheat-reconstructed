@@ -13,6 +13,9 @@ and 186 client-profile rows for the command/hook map. A separate shot collector/
 corroborated 1,606 rows. No original core or game code was executed.
 A separate aim/fire and pending-shot producer pass corroborated 1,230 rows
 across 25 bounded slices.
+The candidate checkpoint adds 1,379 rows across 30 slices; the classifier
+checkpoint adds 3,316 rows. Counts describe selected proof coverage, not a
+complete recovered core.
 
 ```mermaid
 flowchart TD
@@ -22,12 +25,19 @@ flowchart TD
     D --> E[4147A2A0 aim/fire owner]
     E --> M[414BA1E0 pending-shot producer]
     C --> F[41367250 anti-aim owner]
+    C --> P[413611C0 preparation body]
     F --> G[41360E20 inverter decision leaf]
+    F --> V[41365CF0 pending-drop veto]
+    E --> Q[41493C80 candidate builder]
+    Q --> R[414A5530 per-candidate worker]
+    R --> S[4149C740 point calculation frontier]
+    S --> T[4149E790 result reducer]
     H[4157105E event listener call] --> I[414B6A00 feedback collector]
     I --> J[24-byte tagged event queue]
     J --> K[414C0590 pending-shot consumer]
     M --> K
     K --> L[414C0A50 result classifier frontier]
+    L --> N[414C02F0 geometry predicate]
 ```
 
 The arrows identify selected call/data relationships. They do not prove all
@@ -51,11 +61,20 @@ owner; it does not reconstruct that owner's full angle, movement or packet logic
 The complete command layout and combat enable/configuration predicates remain
 under investigation.
 
+The independently buildable [preparation body](ANTIAIM_PREPARATION.md) now
+preserves ordinary gates, prediction angle swapping, velocity gating, phase
+bytes and conditional forward movement. The [pending-drop veto](ANTIAIM_VETO.md)
+preserves its matching/stale stamp paths and ordered effects. Nested preparation,
+prediction internals, full angle generation and packet behavior remain open.
+
 The aim/fire owner invokes a candidate builder at `0x41493C80`, then a selector
 at `0x41477AF0` over observed `0x170`-byte records. Selected paths share pending
-shot producer `0x414BA1E0`. Candidate construction at `0x4149B660` and worker
-dispatch at `0x41494D80` are the next targeting frontiers; their fields are not
-yet labelled as damage, hitchance, or completed target-ranking logic.
+shot producer `0x414BA1E0`. The [geometry prefix](CANDIDATE_GEOMETRY.md) and
+[point-result reducer](CANDIDATE_RESULT.md) now have tested source projections.
+The reducer writes the incumbent consumed by the later selector; it does not
+calculate the point result itself. Remaining candidate history/flags, worker
+dispatch and point calculation `0x4149C740` are targeting frontiers. Unproved
+fields are not labelled as damage or hitchance.
 
 ## Shot feedback path
 
@@ -69,14 +88,23 @@ must remain explicit unsupported paths, with prior effects retained.
 The consumer joins weapon hashes and victim/target indices to pending shot
 records, gathers impact triples, and forwards selected hurt/impact data to
 `0x414C0A50`. Pending records have observed stride `0xF1A0` and processed/expected
-counters at `+0x44`/`+0x40`. The called classifier's outcome and subsequent state
-consumers still need reconstruction. Event collection alone establishes no
+counters at `+0x44`/`+0x40`. The called classifier's complete calculation and
+subsequent state consumers still need reconstruction. Event collection alone establishes no
 opponent-resolver update. Local anti-bruteforce hurt tails are a separate path.
 The producer independently writes the matching target index at `+0x18` and
 weapon hashes at `+0x9C`/`+0xA0`, establishing this producer/consumer join.
 
-The independently buildable [collector](SHOT_FEEDBACK_RECONSTRUCTION.md) now
-preserves those gates and field writes through explicit adapters. The next
-implementation work follows pending-shot production and consumption, result classification,
-target generation/selection, and the full anti-aim owner. Existing callback and
-transport tests do not establish completion of any combat feature.
+The independently buildable [collector](SHOT_FEEDBACK_RECONSTRUCTION.md)
+preserves those gates and field writes through explicit adapters. The classifier's
+[complete geometry predicate](SHOT_RESULT_GEOMETRY.md) is also implemented. Its
+ordinary control flow and emitted `aim_ack` state strings are mapped, but replay,
+snapshot and trace calculations remain dependencies. The strings include
+`correction`, `backtrack failure`, `damage rejection`, `prediction error` and
+`spread`; naming those outputs does not prove their physical causes.
+
+The classifier also writes per-target history/feedback fields, separate from
+local anti-bruteforce state. Their downstream readers still need tracing before
+claiming a reconstructed opponent resolver. The next implementation work follows
+these connected calculations, target generation/selection and the full anti-aim
+owner. Existing callback/transport or component tests do not establish completion
+of a full combat feature.
