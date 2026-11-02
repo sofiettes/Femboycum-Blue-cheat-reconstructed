@@ -78,6 +78,181 @@ struct Fixture {
 };
 using Outcome = fc::CandidateResultOutcome;
 
+class LiveInputs final : public fc::CandidateResultLiveInputs {
+public:
+    std::array<std::uint8_t, 8> context{};
+    std::array<std::uint8_t, 4> counter{};
+    fc::CandidateResultAccumulator accumulator{};
+    fc::CandidateResultAccumulator alternate_accumulator{};
+    fc::CandidateResultRecord candidate{};
+    fc::CandidateResultRecord alternate_candidate{};
+    fc::CandidatePointResult point{};
+    Profile profile;
+    fc::CandidateResultCounterView counter_bytes{counter};
+    fc::CandidateResultAccumulatorView accumulator_bytes{accumulator};
+    std::array<unsigned, 16> events{};
+    unsigned event_count{}, candidate_reads{}, flag_reads{};
+    std::uint32_t flags{}, seen_accumulator_token{}, seen_candidate_token{};
+    std::uint32_t aggregate_at_flags{};
+    bool missing_accumulator{}, missing_flags{};
+
+    LiveInputs() {
+        set(context, 4, 0x10);
+        set(accumulator, 0, 0x30);
+        set(alternate_accumulator, 0, 0x31);
+        set(point, 0x1c, 2);
+    }
+    fc::CandidateResultCounterView counter_view() override {
+        events[event_count++] = 1;
+        return counter_bytes;
+    }
+    fc::CandidateResultAccumulatorView accumulator_view() override {
+        events[event_count++] = 2;
+        seen_accumulator_token = get(context, 4);
+        if (missing_accumulator) throw std::runtime_error("missing accumulator");
+        if (seen_accumulator_token == 0x11) return alternate_accumulator;
+        return accumulator_bytes;
+    }
+    fc::CandidateResultRecord& candidate_for_token(std::uint32_t token) override {
+        events[event_count++] = 3;
+        ++candidate_reads;
+        seen_candidate_token = token;
+        if (token == 0x30) return candidate;
+        if (token == 0x31) return alternate_candidate;
+        throw std::runtime_error("missing candidate");
+    }
+    std::uint32_t entry_flags(fc::CandidateResultRecord& supplied) override {
+        events[event_count++] = 4;
+        ++flag_reads;
+        check(&supplied == &candidate || &supplied == &alternate_candidate,
+              "entry lookup did not receive the resolved candidate");
+        aggregate_at_flags = static_cast<std::uint32_t>(accumulator_bytes[0x18]) |
+            (static_cast<std::uint32_t>(accumulator_bytes[0x19]) << 8) |
+            (static_cast<std::uint32_t>(accumulator_bytes[0x1a]) << 16) |
+            (static_cast<std::uint32_t>(accumulator_bytes[0x1b]) << 24);
+        if (missing_flags) throw std::runtime_error("missing entry");
+        return flags;
+    }
+    Outcome run() {
+        return fc::reduce_candidate_result(*this, fc::CandidatePointConstView{point}, profile);
+    }
+};
+
+void live_context_aliases_and_acquisition_order() {
+    LiveInputs redirected;
+    redirected.counter_bytes = fc::CandidateResultCounterView{redirected.context.data() + 4, 4};
+    check(redirected.run() == Outcome::FirstSelected && get(redirected.context, 4) == 0x11,
+          "counter alias did not change the later accumulator token");
+    check(redirected.seen_accumulator_token == 0x11 && redirected.seen_candidate_token == 0x31 &&
+          redirected.candidate[0xc0] == 0 && redirected.alternate_candidate[0xc0] == 1,
+          "changed context token did not select the actual alternate live storage");
+    check(redirected.event_count == 3 && redirected.events[0] == 1 &&
+          redirected.events[1] == 2 && redirected.events[2] == 3,
+          "live counter/accumulator/candidate acquisition order differs");
+    check(get(redirected.accumulator, 0) == 0x30 && get(redirected.counter, 0) == 0,
+          "redirected reduction changed the original counter or accumulator");
+
+    LiveInputs candidate_token;
+    candidate_token.counter_bytes = fc::CandidateResultCounterView{candidate_token.accumulator.data(), 4};
+    set(candidate_token.point, 0x1c, 4);
+    check(candidate_token.run() == Outcome::FirstSelected &&
+          candidate_token.seen_candidate_token == 0x31 && candidate_token.candidate_reads == 2 &&
+          candidate_token.alternate_candidate[0xc0] == 1,
+          "counter alias of accumulator0 was ignored by candidate binding");
+
+    LiveInputs absent_accumulator;
+    absent_accumulator.missing_accumulator = true;
+    bool threw{};
+    try { (void)absent_accumulator.run(); } catch (const std::runtime_error&) { threw = true; }
+    check(threw && get(absent_accumulator.counter, 0) == 1 &&
+          absent_accumulator.event_count == 2 && absent_accumulator.candidate_reads == 0,
+          "unavailable accumulator lost counter increment or consumed later input");
+
+    for (bool group : {false, true}) {
+        LiveInputs absent_candidate;
+        set(absent_candidate.accumulator, 0, 0xbad);
+        set(absent_candidate.point, 0x1c, group ? 2u : 4u);
+        real(absent_candidate.point, 0x34, 0.5f);
+        real(absent_candidate.point, 0x3c, 100);
+        threw = false;
+        try { (void)absent_candidate.run(); } catch (const std::runtime_error&) { threw = true; }
+        check(threw && get(absent_candidate.counter, 0) == 1 &&
+              absent_candidate.candidate_reads == 1 && absent_candidate.flag_reads == 0,
+              "unavailable candidate binding acquisition prefix differs");
+        check(get(absent_candidate.accumulator, 0x18) ==
+                  (group ? std::bit_cast<std::uint32_t>(0.5f) : 0u),
+              "candidate token was consumed before or after the wrong aggregation prefix");
+    }
+}
+
+void live_lazy_entry_flags_and_partial_writes() {
+    LiveInputs first;
+    first.missing_flags = true;
+    check(first.run() == Outcome::FirstSelected && first.flag_reads == 0,
+          "first publication consumed unused entry flags");
+    LiveInputs rejected;
+    set(rejected.point, 0x1c, 4);
+    rejected.accumulator[6] = 1;
+    rejected.missing_flags = true;
+    check(rejected.run() == Outcome::Retained && rejected.flag_reads == 0 &&
+          rejected.candidate_reads == 1,
+          "early profile rejection consumed later candidate or entry inputs");
+
+    for (bool policy : {false, true}) {
+        LiveInputs tied;
+        tied.candidate[0xc0] = 1;
+        tied.accumulator[8] = policy ? 1 : 0;
+        check(tied.run() == Outcome::Retained && tied.flag_reads == (policy ? 2u : 1u),
+              "entry flags were cached across or consumed outside the two native sites");
+    }
+    LiveInputs absent_flags;
+    absent_flags.candidate[0xc0] = 1;
+    absent_flags.accumulator[8] = 1;
+    absent_flags.missing_flags = true;
+    real(absent_flags.point, 0x34, 0.5f);
+    real(absent_flags.point, 0x3c, 100);
+    const auto before = absent_flags.candidate;
+    bool threw{};
+    try { (void)absent_flags.run(); } catch (const std::runtime_error&) { threw = true; }
+    check(threw && absent_flags.flag_reads == 1 && absent_flags.candidate == before &&
+          get(absent_flags.counter, 0) == 1 && absent_flags.aggregate_at_flags == 0x3f000000u &&
+          get(absent_flags.accumulator, 0x14) == 0x3f000000u &&
+          get(absent_flags.accumulator, 0x10) == 0x42c80000u,
+          "unavailable entry input did not preserve the completed aggregate prefix");
+}
+
+void live_accumulator_overlap_rereads() {
+    LiveInputs active;
+    active.accumulator_bytes = fc::CandidateResultAccumulatorView{active.candidate.data() + 0xac, 0x1c};
+    set(active.candidate, 0xac, 0x30);
+    set(active.point, 0x34, 0x3f800001u);
+    check(active.run() == Outcome::Replaced && active.candidate[0xc0] == 1 && active.flag_reads == 1,
+          "candidate active byte was cached before aliased aggregate publication");
+
+    LiveInputs kind;
+    kind.accumulator_bytes = fc::CandidateResultAccumulatorView{kind.point.data() + 8, 0x1c};
+    set(kind.point, 8, 0x30);
+    kind.point[0xf] = 1;
+    real(kind.point, 0x34, 1);
+    kind.candidate[0xc0] = 1;
+    set(kind.candidate, 0x8c, 2);
+    check(kind.run() == Outcome::Retained && get(kind.point, 0x1c) == 0x3f800000u &&
+          kind.flag_reads == 0,
+          "kind policy used its pre-aggregation value after an aliased store");
+
+    LiveInputs metric;
+    metric.accumulator_bytes = fc::CandidateResultAccumulatorView{metric.point.data() + 0x28, 0x1c};
+    set(metric.point, 0x28, 0x30);
+    metric.point[0x25] = 1;
+    real(metric.point, 0x34, 5);
+    real(metric.point, 0x3c, 20);
+    metric.candidate[0xc0] = 1;
+    set(metric.candidate, 0x98, 0x30);
+    real(metric.candidate, 0xa4, 10);
+    check(metric.run() == Outcome::Replaced && get(metric.point, 0x34) == 0x41a00000u,
+          "numeric ranking reused the value cached before an aliased maximum store");
+}
+
 void copies_counter_and_untouched_fields() {
     Fixture f;
     f.counter = 0xffffffffu;
@@ -403,6 +578,9 @@ int main() {
         profile_priority_and_raw_flags();
         gaps_integer_order_and_ties();
         unordered_maxima_and_signed_zero();
+        live_context_aliases_and_acquisition_order();
+        live_lazy_entry_flags_and_partial_writes();
+        live_accumulator_overlap_rereads();
         std::cout << "candidate result reduction authored checks: " << checks << '\n';
         return 0;
     } catch (const std::exception& failure) {

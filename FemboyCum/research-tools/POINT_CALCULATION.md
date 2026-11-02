@@ -3,7 +3,8 @@
 The supported ordinary body of `0x4149C740` now has a source implementation in
 `point_calculator.cpp`. It includes both option paths, source metadata selection,
 real ray geometry, scalar-context setup, the inline SIMD basis, all eleven sample
-groups, the 128-bit acceptance mask and the final policy/counter tail. The worker
+groups, the 128-bit acceptance mask and the final policy/counter tail. The
+[worker](POINT_WORKER.md)
 checks point byte `+20` before invoking the [result reducer](CANDIDATE_RESULT.md).
 
 Installed IDA Pro 9.4 corroborated 1,036 rows across 12 slices, including the
@@ -117,7 +118,7 @@ The 75-check fixture includes authored x87 return probes.
 
 Native property/cache providers, matching RNG/math behavior, filter lifetimes,
 live interface acquisition and complete FP-status/fault/unwind parity remain
-open. Main candidate construction/history flags, worker dispatch, target
+open. Main candidate construction/history flags, task dispatch, target
 selection and firing commands also remain unfinished, as do the complete
 resolver and anti-aim owner. The playable release continues to use the original
 compiled core.

@@ -1,7 +1,7 @@
 # Point construction and shared worker storage
 
 `fc_point_construction` now implements the four ordinary point generators used
-by the mapped candidate worker, plus their insertion/growth and scale policies.
+by the [candidate worker](POINT_WORKER.md), plus their insertion/growth and scale policies.
 The generators call the real recovered capsule arithmetic where the native
 code does. They build independently of Core and the excluded exponent table.
 
@@ -76,8 +76,8 @@ bytes throughout dependencies and exceptions; they have no array-copy fallback.
 
 Connected fixtures verify intermediate publication, partial writes after a
 thrown scalar dependency, retained byte `+27`, the surrounding trace bytes and
-the reducer's exact incumbent copy. The complete enclosing worker is separate
-work and is not established by these fixtures.
+the reducer's exact incumbent copy. The enclosing worker has its own connected
+fixture and [supported scope](POINT_WORKER.md).
 
 ## Validation and remaining work
 
@@ -90,8 +90,8 @@ default bytes, selector routes, packed cancellation, geometry seams, allocator
 branches, live inputs and per-stage failures. Independent review found no
 remaining actionable mismatch in these supported bodies.
 
-Native allocation/property/math providers, the enclosing worker, target
-selection/firing and live integration remain unfinished. Complete
+Native allocation/property/math providers, target selection/firing and live
+integration remain unfinished. Complete
 FP-status/NaN-payload, cross-CPU estimate, native fault/ABI and unwind parity
 remain outside the supported contracts. The playable release uses the original
 compiled core.

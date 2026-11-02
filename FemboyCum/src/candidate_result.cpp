@@ -27,8 +27,8 @@ template<class Storage>
 float scalar(const Storage& bytes, std::size_t offset) noexcept {
     return std::bit_cast<float>(word(bytes, offset));
 }
-template<std::size_t Size>
-void store(std::array<std::uint8_t, Size>& bytes, std::size_t offset,
+template<class Storage>
+void store(Storage& bytes, std::size_t offset,
            std::uint32_t value) noexcept {
     for (unsigned index = 0; index < 4; ++index)
         bytes[offset + index] = static_cast<std::uint8_t>(value >> (index * 8));
@@ -83,34 +83,25 @@ void copy_replacement(CandidateResultRecord& candidate,
     copy_chunk(candidate, point, 0x48, 8);
 }
 
-} // namespace
-
-CandidateResultOutcome reduce_candidate_result(
-    std::uint32_t& counter, CandidateResultAccumulator& accumulator,
-    CandidateResultRecord& candidate, const CandidatePointResult& point,
-    std::uint32_t entry_flags, CandidateResultProfile& profile) noexcept {
-    return reduce_candidate_result(counter, accumulator, candidate,
-        CandidatePointConstView{point}, entry_flags, profile);
-}
-
-CandidateResultOutcome reduce_candidate_result(
-    std::uint32_t& counter, CandidateResultAccumulator& accumulator,
-    CandidateResultRecord& candidate, CandidatePointConstView point,
-    std::uint32_t entry_flags, CandidateResultProfile& profile) noexcept {
-    ++counter;
-    const auto kind = word(point, 0x1c);
+template<class Storage, class CandidateBinding, class EntryFlags>
+CandidateResultOutcome reduce_body(
+    Storage& accumulator, CandidatePointConstView point,
+    CandidateResultProfile& profile, CandidateBinding&& candidate_binding,
+    EntryFlags&& entry_flags) {
     std::uint8_t priority = accumulator[7];
-    const bool active = candidate[0xc0] != 0;
+    const auto kind = word(point, 0x1c);
     const auto load_profile = [&profile](std::uint32_t& flags) noexcept {
         const auto index = profile.read_index();
         if (index >= 16) return false;
         flags = profile.read_flags(index);
         return true;
     };
-    const auto special_allowed = [&]() noexcept {
-        return candidate[0x138] == 0 || signed_word(point, 0x28) >= 3;
-    };
     if (!group23(kind)) {
+        auto& candidate = candidate_binding();
+        const bool active = candidate[0xc0] != 0;
+        const auto special_allowed = [&]() noexcept {
+            return candidate[0x138] == 0 || signed_word(point, 0x28) >= 3;
+        };
         if (!active && accumulator[6] != 0) {
             std::uint32_t flags{};
             if (!load_profile(flags)) return CandidateResultOutcome::UnsupportedProfileIndex;
@@ -145,8 +136,8 @@ CandidateResultOutcome reduce_candidate_result(
     const float weighted = mul32(mul32(scalar(point, 0x3c), weight), scalar(point, 0x34));
     store(accumulator, 0x18, std::bit_cast<std::uint32_t>(
         add32(weighted, scalar(accumulator, 0x18))));
-    const float new34 = scalar(point, 0x34);
-    if (new34 >= scalar(accumulator, 0x14)) {
+    const float aggregate34 = scalar(point, 0x34);
+    if (aggregate34 >= scalar(accumulator, 0x14)) {
         store(accumulator, 0x14, word(point, 0x34));
         // MAXSS selects its second operand for equality or unordered operands.
         store(accumulator, 0x10,
@@ -156,7 +147,8 @@ CandidateResultOutcome reduce_candidate_result(
     if (point[0x25] != 0 && scalar(point, 0x3c) > scalar(accumulator, 0xc))
         store(accumulator, 0xc, word(point, 0x3c));
 
-    if (!active) {
+    auto& candidate = candidate_binding();
+    if (candidate[0xc0] == 0) {
         copy_first(candidate, point);
         return CandidateResultOutcome::FirstSelected;
     }
@@ -168,7 +160,7 @@ CandidateResultOutcome reduce_candidate_result(
     const bool new_high = signed_word(point, 0x28) >= 3;
     const bool old_high = signed_word(candidate, 0x98) >= 3;
     if (accumulator[8] != 0) {
-        if ((entry_flags & 4u) != 0) {
+        if ((entry_flags(candidate) & 4u) != 0) {
             if (new_high != old_high) return finish(new_high);
             if (point[0x25] != candidate[0x95]) return finish(point[0x25] != 0);
         } else {
@@ -176,8 +168,9 @@ CandidateResultOutcome reduce_candidate_result(
             if (new_high != old_high) return finish(new_high);
         }
     }
-    if (priority != 0 && group23(kind) != group23(word(candidate, 0x8c)))
-        return finish(group23(kind));
+    const auto current_kind = word(point, 0x1c);
+    if (priority != 0 && group23(current_kind) != group23(word(candidate, 0x8c)))
+        return finish(group23(current_kind));
     const bool new_composite = point[0x23] != 0 && point[0x25] != 0;
     const bool old_composite = candidate[0x93] != 0 && candidate[0x95] != 0;
     if (new_composite != old_composite) return finish(new_composite);
@@ -190,6 +183,7 @@ CandidateResultOutcome reduce_candidate_result(
     };
     if (gap > threshold) return finish(prefer3c());
 
+    const float new34 = scalar(point, 0x34);
     const float delta = sub32(new34, scalar(candidate, 0xa4));
     const float absolute = std::bit_cast<float>(
         std::bit_cast<std::uint32_t>(delta) & 0x7fffffffu);
@@ -197,7 +191,7 @@ CandidateResultOutcome reduce_candidate_result(
     const auto greater_integer = [&](std::size_t point_offset, std::size_t old_offset) noexcept {
         return signed_word(point, point_offset) > signed_word(candidate, old_offset);
     };
-    if ((entry_flags & 4u) == 0) {
+    if ((entry_flags(candidate) & 4u) == 0) {
         if (word(point, 0x2c) != word(candidate, 0x9c))
             return finish(greater_integer(0x2c, 0x9c));
         if (word(point, 0x28) != word(candidate, 0x98))
@@ -214,6 +208,41 @@ CandidateResultOutcome reduce_candidate_result(
     if (scalar(candidate, 0xa8) >= scalar(point, 0x38))
         return CandidateResultOutcome::Retained;
     return finish(prefer3c());
+}
+
+} // namespace
+
+CandidateResultOutcome reduce_candidate_result(
+    std::uint32_t& counter, CandidateResultAccumulator& accumulator,
+    CandidateResultRecord& candidate, const CandidatePointResult& point,
+    std::uint32_t entry_flags, CandidateResultProfile& profile) noexcept {
+    return reduce_candidate_result(counter, accumulator, candidate,
+        CandidatePointConstView{point}, entry_flags, profile);
+}
+
+CandidateResultOutcome reduce_candidate_result(
+    std::uint32_t& counter, CandidateResultAccumulator& accumulator,
+    CandidateResultRecord& candidate, CandidatePointConstView point,
+    std::uint32_t entry_flags, CandidateResultProfile& profile) noexcept {
+    ++counter;
+    return reduce_body(accumulator, point, profile,
+        [&]() noexcept -> CandidateResultRecord& { return candidate; },
+        [&](CandidateResultRecord&) noexcept { return entry_flags; });
+}
+
+CandidateResultOutcome reduce_candidate_result(
+    CandidateResultLiveInputs& inputs, CandidatePointConstView point,
+    CandidateResultProfile& profile) {
+    auto counter = inputs.counter_view();
+    store(counter, 0, word(counter, 0) + 1u);
+    auto accumulator = inputs.accumulator_view();
+    return reduce_body(accumulator, point, profile,
+        [&]() -> CandidateResultRecord& {
+            return inputs.candidate_for_token(word(accumulator, 0));
+        },
+        [&](CandidateResultRecord& candidate) {
+            return inputs.entry_flags(candidate);
+        });
 }
 
 } // namespace fc

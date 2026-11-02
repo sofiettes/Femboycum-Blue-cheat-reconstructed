@@ -81,7 +81,7 @@ at `0x41477AF0` over observed `0x170`-byte records. Selected paths share pending
 shot producer `0x414BA1E0`. The [geometry prefix](CANDIDATE_GEOMETRY.md) and
 [point-result reducer](CANDIDATE_RESULT.md) now have tested source projections.
 The reducer writes the incumbent consumed by the later selector; it does not
-calculate the point result itself. Remaining candidate history/flags, worker
+calculate the point result itself. Remaining candidate history/flags, task
 dispatch, target selection and firing commands are targeting frontiers. Unproved
 fields are not labelled as damage or hitchance.
 
@@ -90,6 +90,14 @@ supported 880-instruction ordinary calculator flow, both option paths, literal
 SIMD basis and 128-index sample mask. Its connected fixture calls actual
 reconstructed gate, scale, pose, scalar, transform, geometry and policy bodies.
 Live property/cache/math/filter inputs remain explicit dependencies.
+
+The [per-candidate worker](POINT_WORKER.md) now connects the real generators,
+factor calculation, feedback stage, calculator and reducer. Its 2,604 ordinary
+rows include option-1 prepass, option-0 generated/centroid paths, row masks,
+spatial ranking, stop rules and final summaries. Shared scratch and redirected
+pointer cells use live storage, including the earlier trace/centroid overlap.
+Actual external helpers remain explicit dependencies. This does not close the
+candidate builder, final target selector or firing owner.
 
 The connected [scalar, loss, gate and exit controllers](POINT_SCALAR_RECONSTRUCTION.md)
 now have source implementations and a shared-context integration fixture. The
@@ -106,7 +114,7 @@ The [sample-bank, pose-count and final-adjustment components](POINT_SAMPLES_AND_
 now have tested ordinary implementations. These add the 256-row initializer,
 two 128-pair writer loops, real multi-pose intersection counting and direct or
 32-sample final qualification. The ordinary main calculator is now connected in
-authored fixtures; live integration, resolver pose construction and the enclosing
+authored fixtures; live integration, resolver pose construction and the overall
 targeting/firing owner remain unfinished.
 
 ## Shot feedback path

@@ -1,5 +1,42 @@
 # Prepared-copy validation
 
+## Per-candidate worker and live reduction, 2026-11-02
+
+The shared MSVC 19.51.36260 x86/Ninja Release build passes **24/24 selected
+CTests**, totaling **45,277 fixture assertions** in one invocation with
+`/W4 /WX /fp:strict /arch:SSE2` and Windows SDK 10.0.26100.0. The new
+`research.point_worker` suite passes **3,350 checks**. The expanded
+`research.candidate_result` suite passes **382 checks**; the other 22 suite
+counts match the preceding construction/feedback checkpoint.
+
+Installed IDA Pro 9.4 corroborated all 2,604 supported ordinary worker rows
+and its six-row caller thunk. Two independent reviews checked both halves,
+the mutable frame/pointer delta and final fixtures. Review corrected native
+probe-index and spill publication, raw EDX retention after SETNE DL, cached
+history-candidate identity, and required post-call minimum/history/row reads.
+All committed 128-bit scratch stores have defined upper lanes in this scope.
+
+The connected worker fixtures call the real recovered factor, generators,
+geometry, calculator, gates, pose, transforms, candidate-feedback stage and
+reducer on the exercised paths. Worker-level scalar returns and unclosed
+native helper dependencies are supplied effects. Separate scalar/pipeline
+suites execute those recovered controllers. No original core/game code was
+executed.
+
+The live reducer preserves counter increment before accumulator acquisition,
+lazy candidate/entry reads and preceding writes on unavailable bindings.
+Alias regressions cover changed context pointers and accumulator stores into
+later-consumed point/candidate bytes. Worker tests also cover safe point views,
+shared trace/centroid storage and the explicit point/candidate separation
+boundary at candidate consumption.
+
+Full candidate construction/history, target selection and firing, unclosed
+helper bodies, live engine acquisition, complete resolver/anti-aim, native
+fault/unwind and complete FP-status parity remain unfinished. The portable
+release still uses the original compiled core. See
+[the worker contract](research-tools/POINT_WORKER.md) and
+[the shared reducer](research-tools/CANDIDATE_RESULT.md).
+
 ## Point construction and connected feedback recovery, 2026-11-02
 
 The strict MSVC 19.51.36260 x86/Ninja Release run passes **23/23 selected

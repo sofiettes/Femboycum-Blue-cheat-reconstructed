@@ -14,6 +14,8 @@ using CandidatePointResult = std::array<std::uint8_t, 0x50>;
 using CandidatePointView = std::span<std::uint8_t, 0x50>;
 using CandidatePointConstView = std::span<const std::uint8_t, 0x50>;
 using CandidateResultAccumulator = std::array<std::uint8_t, 0x1c>;
+using CandidateResultCounterView = std::span<std::uint8_t, 4>;
+using CandidateResultAccumulatorView = std::span<std::uint8_t, 0x1c>;
 
 // Caller-owned, stable profile inputs. The native index comes from its selected
 // profile object and the flags from that profile's selected DWORD. No game
@@ -61,5 +63,26 @@ CandidateResultOutcome reduce_candidate_result(
     std::uint32_t& counter, CandidateResultAccumulator& accumulator,
     CandidateResultRecord& candidate, CandidatePointConstView point,
     std::uint32_t entry_flags, CandidateResultProfile& profile) noexcept;
+
+// Input acquisition for a live native context. These methods resolve storage or
+// read the referenced entry flags; they do not implement reduction policy and
+// must not mutate the inputs. An unavailable binding may throw at consumption.
+// Counter acquisition/increment precedes accumulator acquisition. Candidate
+// tokens and entry flags are reread only at their native consumption points.
+// Counter/accumulator views may refer to other live context bytes. The point and
+// candidate storage must remain separate from each other; their copies retain
+// the ordinary nonoverlapping contract above.
+class CandidateResultLiveInputs {
+public:
+    virtual ~CandidateResultLiveInputs() = default;
+    virtual CandidateResultCounterView counter_view() = 0;
+    virtual CandidateResultAccumulatorView accumulator_view() = 0;
+    virtual CandidateResultRecord& candidate_for_token(std::uint32_t token) = 0;
+    virtual std::uint32_t entry_flags(CandidateResultRecord& candidate) = 0;
+};
+
+CandidateResultOutcome reduce_candidate_result(
+    CandidateResultLiveInputs& inputs, CandidatePointConstView point,
+    CandidateResultProfile& profile);
 
 } // namespace fc
