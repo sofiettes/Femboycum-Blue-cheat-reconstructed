@@ -112,6 +112,12 @@ atomic claim protocol and invokes the real worker. Its pool/task/handle effects
 remain explicit native dependencies; the enclosing builder/evaluator is still
 being reconstructed.
 
+Seven [array/ownership bodies](CANDIDATE_STORAGE.md) now have tested source,
+including real candidate move/destruction inside reserve. They preserve raw
+overlaps, inactive-result retention, padding and saved/fresh descriptor reads.
+The larger constructor, eligibility/updater, entry collector and enclosing
+builder remain under reconstruction.
+
 The [complete population body](CANDIDATE_POPULATION.md) now preserves its
 geometry, history/window choice and later flags, including both real small
 flag helpers. The worker's default [collision probe](POINT_WORKER_PROBE.md)

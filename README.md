@@ -35,6 +35,8 @@ and [worker probe](FemboyCum/research-tools/POINT_WORKER_PROBE.md) also have
 reviewed source; the worker uses the recovered probe by default.
 The [task dispatcher](FemboyCum/research-tools/CANDIDATE_DISPATCH.md) invokes
 that real worker, and the selector defaults now use both recovered helpers.
+[Candidate storage](FemboyCum/research-tools/CANDIDATE_STORAGE.md) covers the
+seven reserve, move and destruction bodies with their native ownership order.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

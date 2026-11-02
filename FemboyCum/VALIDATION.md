@@ -1,5 +1,28 @@
 # Prepared-copy validation
 
+## Candidate storage and ownership, 2026-11-02
+
+The shared strict MSVC x86 run passes **30/30 selected CTests**, totaling
+**65,183 authored checks**. The new `research.candidate_storage` suite passes
+**838 checks**; previous selected counts are unchanged.
+
+Installed IDA Pro 9.4 corroborated all seven complete storage bodies, 664 rows
+including terminal suffixes, within the 1,315-row builder/ownership checkpoint.
+The separate source proof rechecks every matched instruction byte. Independent
+review checked all seven algorithms, contracts and final fixtures.
+
+Coverage includes nine-vector release/transfer order, null-begin stale metadata,
+raw active-byte result-copy modes, self/forward/reverse overlapping moves,
+golden paired chunk preloads, request aliases, saved/fresh descriptor values,
+allocation/header/length bounds and failures through begin/end/capacity
+publication. The authored copy backend requires live source storage, so it
+cannot mask copy-after-disposal behavior.
+
+Actual allocator/copy/deallocator bodies, native ABI/fault/unwind, enclosing
+candidate construction/building/evaluation and live gameplay remain unfinished.
+No original core/game code was executed. See
+[the storage contracts](research-tools/CANDIDATE_STORAGE.md).
+
 ## Selector defaults and candidate dispatch, 2026-11-02
 
 The shared strict MSVC x86 run passes **29/29 selected CTests**, totaling
