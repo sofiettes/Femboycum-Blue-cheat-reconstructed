@@ -143,7 +143,9 @@ snapshot and trace operations themselves remain unreconstructed.
 The classifier's per-target fields now have a proven
 [downstream feedback path](TARGET_FEEDBACK.md), through the same history ring,
 decision readers and cached selection into future candidate pose/context inputs.
-Those reader policies are mapped but not completely implemented; full pose/angle
+The complete ordinary compact reader now has tested source, preserving raw
+decision returns, prefix stopping and normal vector cleanup. Its corrected target
+slot stride is 68 decimal (`0x44`). The larger reader, full pose/angle
 construction, native traces and live resolver behavior remain unfinished.
 The next implementation work follows these connected calculations, target
 generation/selection and the full anti-aim owner. Existing callback/transport or

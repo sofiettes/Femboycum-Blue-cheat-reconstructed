@@ -1,5 +1,25 @@
 # Prepared-copy validation
 
+## Compact target-feedback reader, 2026-11-02
+
+`fc_target_feedback_compact_tests` builds independently of Core under the same
+strict MSVC x86 toolchain. Its selected CTest passes **4,656 authored checks**.
+The complete 151-row ordinary decision and normal-release body is supported by
+the existing installed IDA checkpoint. Tests cover raw override results, exact
+pair size, stopped-prefix and final selection scans, field laziness, wrapped
+addresses, normal/large allocation release and per-stage failures.
+
+Independent review caught and corrected the target-slot stride before source
+publication. SHL 6 followed by index-times-4 computes **68 decimal (`0x44`)**;
+the earlier documentation's `0x68` literal was incorrect. Classifier and both
+reader call sites confirm the same corrected stride. Literal-address and shift
+fixtures verify it independently of the controller's multiplication constant.
+
+The actual collector, cache callers, larger decision reader, pose construction,
+native allocator/fault/unwind behavior and live resolver remain unfinished.
+These fixtures execute authored code and do not load the original core/game.
+See [the feedback reconstruction scope](research-tools/TARGET_FEEDBACK.md).
+
 ## Ordinary point calculator and helper integration, 2026-11-02
 
 Three more independent MSVC 19.51.36260 x86 targets build with Ninja Release,
