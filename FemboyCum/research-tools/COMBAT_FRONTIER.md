@@ -76,6 +76,12 @@ calculate the point result itself. Remaining candidate history/flags, worker
 dispatch and point calculation `0x4149C740` are targeting frontiers. Unproved
 fields are not labelled as damage or hitchance.
 
+The next [point-calculation checkpoint](POINT_CALCULATION.md) pins 1,036 rows,
+including an 880-instruction ordinary calculator flow. It traces reducer inputs
+to scalar/trace stages and a 128-index sample mask. That calculator remains
+unimplemented as a whole; its external calculations and native approximate
+reciprocal operations cannot be replaced by constant or guessed results.
+
 ## Shot feedback path
 
 The collector returns immediately when the pending-shot range is empty. It
@@ -101,6 +107,11 @@ ordinary control flow and emitted `aim_ack` state strings are mapped, but replay
 snapshot and trace calculations remain dependencies. The strings include
 `correction`, `backtrack failure`, `damage rejection`, `prediction error` and
 `spread`; naming those outputs does not prove their physical causes.
+
+The [replayed pair selector](SHOT_PAIR_SELECTION.md) now preserves the ordinary
+selection policy and partial output timing behind explicit apply/trace effects.
+Its caller publishes selected results to the target sequence entry. The native
+snapshot and trace operations themselves remain unreconstructed.
 
 The classifier also writes per-target history/feedback fields, separate from
 local anti-bruteforce state. Their downstream readers still need tracing before

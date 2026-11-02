@@ -203,3 +203,22 @@ original core; these components do not change its runtime behavior.
 See [preparation](research-tools/ANTIAIM_PREPARATION.md),
 [point-result selection](research-tools/CANDIDATE_RESULT.md) and
 [shot geometry](research-tools/SHOT_RESULT_GEOMETRY.md).
+
+## Replayed shot-pair selection, 2026-11-02
+
+`fc_shot_pair_selection` built independently of Core. CTest
+`research.shot_pair_selection` passed **2,857 authored checks** with MSVC x86
+`/W4 /WX /fp:strict /arch:SSE2`. Checks cover all low flag bytes, all five
+choices, ordered/unordered distance gates, native swept-byte behavior,
+replay/trace mutations, partial output writes and failures at each effect.
+Finite regression cases guard both distinct squared-length groupings.
+
+Installed IDA Pro 9.4 separately corroborated 220 ordinary policy instructions
+and 47 caller/target-feedback-store rows. Independent source review found no
+actionable semantic mismatch within that scope. Tests execute authored effects
+and arithmetic; snapshot application, trace ABI, native unwind and live game
+behavior remain unverified. See [pair selection](research-tools/SHOT_PAIR_SELECTION.md).
+
+The separate [point-calculation map](research-tools/POINT_CALCULATION.md) adds
+1,036 static rows linking reducer inputs to their producers. That map is not a
+completed point-calculator implementation or gameplay validation.
