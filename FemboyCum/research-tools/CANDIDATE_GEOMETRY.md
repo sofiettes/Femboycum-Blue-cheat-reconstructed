@@ -2,8 +2,10 @@
 
 I reconstructed the geometry prefix of `0x4149C000` and its two angle helpers
 in `fc_candidate_geometry`. It writes an entry token, center, distance, angular
-metric and mode into an opaque `0x170`-byte candidate record. The history/flag
-stage and the later point evaluator are still separate work.
+metric and mode into an opaque `0x170`-byte candidate record. The complete
+[population body and history/flag helpers](CANDIDATE_POPULATION.md) now have
+their own source implementation. Enclosing candidate building/evaluation and
+firing integration remain unfinished.
 
 The center is origin plus half the sum of the lower/upper vectors. Distance uses
 the native grouping `sqrt((dy*dy + dz*dz) + dx*dx)`. Direction is normalized only
@@ -17,7 +19,7 @@ also preserves signed zero, the observed nonfinite-difference reset, operand
 selection, and the separate binary32 rounding boundaries.
 
 Only offsets `+4`, `+8/+C/+10`, `+D0/+D4/+D8` are written. Other bytes, including
-the unresolved history flags, are preserved. The entry address is a 32-bit token
+the history flags, are preserved by this geometry-only entry. The entry address is a 32-bit token
 and is never dereferenced. Supply explicit atan2, fmod and binary32 sqrt effects
 that return normally. Original CRT equivalence remains unverified; there is no
 implicit production math binding.

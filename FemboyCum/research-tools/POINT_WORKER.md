@@ -71,7 +71,7 @@ Independent instruction reviews cover both halves and the shared-frame reads.
 The component tests execute source-built code with supplied native inputs;
 the original core and game instructions are not executed.
 
-CTest `research.point_worker` passes 3,350 strict MSVC x86 checks. Fixtures
+CTest `research.point_worker` passes 3,537 strict MSVC x86 checks. Fixtures
 connect the actual factor, construction, geometry, calculator, gate, pose,
 transform, candidate-feedback and reducer code on the exercised paths. Scalar
 returns and unclosed native dependencies remain explicit supplied effects in
@@ -79,6 +79,12 @@ this worker fixture. Separate component suites cover their recovered bodies.
 Regressions exercise mutable pointer cells, probe-loop termination, raw EDX,
 row/history/minimum rereads, shared trace/centroid bytes, ranking spill order,
 partial failures and point/candidate separation at actual consumption.
+
+The default [collision probe](POINT_WORKER_PROBE.md) now executes its recovered
+138-row body. Its context exposes raw cells and lazy bindings, and each call
+requires a separate mutable Ray seed through `probe_ray_scratch(ordinal)`.
+Connected fixtures exercise the real probe before the worker's separate outer
+trace, including the 18 retained Ray bytes and explicit reuse between calls.
 
 Initialized TLS/cache state, supported profiles and indices, valid pointer and
 allocation domains, and the corroborated PEB guard remain explicit requirements.

@@ -1,5 +1,40 @@
 # Prepared-copy validation
 
+## Candidate population and recovered worker probe, 2026-11-02
+
+The shared strict MSVC x86 run passes **27/27 selected CTests**, totaling
+**52,898 authored checks**. New population and probe suites pass **5,365** and
+**1,932** checks. The worker suite expands to **3,537**; other selected counts
+are unchanged from the preceding selector checkpoint.
+
+Installed IDA Pro 9.4 corroborated population's complete 252 rows, real fast
+gate's 12, ordinary window helper's 120 and 12 caller rows. Independent review
+checked all bodies and final fixtures, including a targeted saved-A/fresh-B
+mutation across the actual virtual-30 call. Coverage includes geometry/read
+order, all retained flag-17 bytes, history SIMD/tail extrema, shared native
+cells, signed/wrapped timing, NaNs, clamp/CVTT and partial outputs.
+
+The probe checkpoint adds 138 ordinary rows, three valid-cookie helper rows
+and 21 caller/context rows. Original wrapper patch/NOP cells corroborate the
+engine interface join. Independent review checked the complete source and
+1,932 fixtures. All 18 retained Ray bytes, option-byte behavior, exact hull
+math, unordered flags, lazy bindings, byte aliases and failure prefixes are
+covered.
+
+The worker now delegates to the recovered probe by default. Its adapter uses
+live raw context cells and requires separate mutable per-call Ray scratch.
+Connected fixtures execute real probe/worker/prepass calculations through the
+separate outer trace and summaries, and check explicit scratch reuse, missing
+seeds/bindings and trace exceptions. A separate independent adapter/fixture
+review found no remaining findings.
+
+Native trace outputs and unclosed convar/property/query/math/helper inputs
+remain supplied effects. No original core/game instructions were executed.
+Enclosing candidate building/task dispatch/firing, live acquisition and the
+complete resolver/anti-aim remain unfinished. See
+[population](research-tools/CANDIDATE_POPULATION.md) and
+[the default worker probe](research-tools/POINT_WORKER_PROBE.md).
+
 ## Final target selector, 2026-11-02
 
 `research.target_selection` passes **137 authored checks** under the same

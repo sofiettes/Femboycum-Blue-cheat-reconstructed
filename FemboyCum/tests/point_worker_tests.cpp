@@ -50,6 +50,7 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
     fc::CandidateResultRecord candidate{};
     fc::PointWorkerIncomingScratch scratch;
     fc::PointCalculatorIncomingScratch calculator_scratch{};
+    fc::ProbeRayBytes helper_ray{};
     std::array<std::uint8_t,12> reference{};
     std::array<fc::PointRayPrimitive,19> primitives{};
     std::array<fc::PointRayEntry,1> entries{{{0,1,0}}};
@@ -79,6 +80,9 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
     fc::PointScalarBits3 adjusted_reference{},adjusted_direction{};
     std::array<std::uint8_t,0x48> observed_ray{};
     unsigned scalar_calls{}, trace_calls{}, probe_calls{}, factor_calls{}, scratch_calls{};
+    unsigned probe_scratch_calls{};
+    bool recovered_probe{}, inside_recovered_probe{}, missing_probe_scratch{};
+    fc::PointScalarBits3 probe_endpoint{};
     unsigned epoch_calls{};
     U trace_tail_after_backend{};
     U expected_worker_filter{frame_base+0x1F8};
@@ -88,6 +92,7 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
 
     Fixture() {
         scratch.fill(0xA5);
+        helper_ray.fill(0x9B);
         calculator_scratch.scalar_context.fill(0x6D);
         calculator_scratch.target_option_word=0xABCDEF00;
         add(0x424A0000u,0x100000); add(0x42230000u,0x10000);
@@ -182,18 +187,34 @@ struct Fixture final : fc::PointWorkerEffects, fc::PointScalarTransformEffects,
         check(object==local&&mode==8&&zero==0,"worker filter arguments differ");event("filter-worker");
     }
     void probe_414b3fc0(fc::PointWorkerProbeContext ctx,fc::PointWorkerVectorView start,fc::PointWorkerVectorView end,U option) override {
-        check(option==1&&ctx.filter==expected_worker_filter,"probe arguments differ");
-        retained_lower=ctx.lower;retained_upper=ctx.upper;retained_trace=ctx.output;
         retained_probe_fields=ctx.pointer_fields;retained_probe_end=end;
         check(word(start,0)==word(reference,0),"probe baseline differs");
-        store(ctx.output,0xC,word(end,0));store(ctx.output,0x10,word(end,4));store(ctx.output,0x14,word(end,8));
+        if(recovered_probe) {
+            for(U i=0;i<3;++i)probe_endpoint[i]=word(end,i*4);
+            ++probe_calls;event("probe");inside_recovered_probe=true;
+            try { fc::PointWorkerEffects::probe_414b3fc0(ctx,start,end,option); }
+            catch(...) { inside_recovered_probe=false;throw; }
+            inside_recovered_probe=false;return;
+        }
+        check(option==1&&word(ctx.pointer_fields,8)==expected_worker_filter,"probe arguments differ");
+        retained_lower=ctx.bindings.vector_binding(word(ctx.pointer_fields,0));
+        retained_upper=ctx.bindings.vector_binding(word(ctx.pointer_fields,4));
+        retained_trace=ctx.bindings.trace_binding(word(ctx.pointer_fields,12));
+        store(retained_trace,0xC,word(end,0));store(retained_trace,0x10,word(end,4));store(retained_trace,0x14,word(end,8));
         ++probe_calls; event("probe");
+    }
+    fc::ProbeRayBytes& probe_ray_scratch(U ordinal) override {
+        check(ordinal==probe_scratch_calls++,"helper Ray scratch ordinal differs");
+        event("probe-ray-scratch");
+        if(missing_probe_scratch)throw fc::UnsupportedPointWorkerPath("missing fixture helper Ray seed");
+        return helper_ray;
     }
     void trace_virtual14(U object,fc::PointWorkerRayView ray,U mask,U filter,fc::PointWorkerTraceView output) override {
         check(object==0x53267404u&&filter==expected_worker_filter,"trace object/filter differs");
         check(mask==0x0201400Bu||mask==0x0200400Bu,"trace mask differs");
         check(word(ray,0x40)==0,"trace transform was not cleared");
         std::copy(ray.begin(),ray.end(),observed_ray.begin());
+        if(inside_recovered_probe)for(U i=0;i<3;++i)store(output,0xC+i*4,probe_endpoint[i]);
         retained_trace=output; store(output,0x2C,trace_fraction);output[0x36]=trace_startsolid;output[0x37]=trace_allsolid;
         trace_tail_after_backend=word(output,0x50); ++trace_calls; event("trace");
     }
@@ -722,6 +743,48 @@ void final_native_spill_regressions() {
         else check(f.alternate_candidate[0xC0]==1,"nonoverlapping redirected candidate did not receive real reduced point");
     }
 }
+void recovered_probe_connected_paths() {
+    Fixture f;configure_prepass(f);f.recovered_probe=true;f.run();
+    check(f.probe_calls==1&&f.probe_scratch_calls==1&&f.trace_calls==2&&f.candidate[0xC0]==1,
+        "worker did not call the real seeded probe before its separate trace/calculator/reducer chain");
+    check(word(f.helper_ray,8)==bits(4)&&word(f.helper_ray,0x28)==bits(-4)&&
+        word(f.helper_ray,0x38)==bits(4)&&f.helper_ray[0x44]==0&&f.helper_ray[0x45]==1,
+        "connected helper lost native fixed-height hull or raw ray flags");
+    constexpr std::array<U,18> padding{12,13,14,15,28,29,30,31,44,45,46,47,60,61,62,63,70,71};
+    for(U offset:padding)check(f.helper_ray[offset]==0x9B,
+        "default worker probe invented padding instead of consuming its separate seed");
+    check(std::count(f.sites.begin(),f.sites.end(),fc::PointWorkerCalculatorSite::ReferencePrepass)==1&&
+        word(f.candidate,0xF0)==50,"real probe did not connect through reference prepass and worker summary");
+
+    Fixture reused;configure_prepass(reused);reused.recovered_probe=true;reused.trace_fraction=bits(.5f);
+    reused.hook=[&](const std::string& e){if(e=="trace"&&!reused.inside_recovered_probe&&reused.trace_calls==2){
+        reused.trace_fraction=bits(1);reused.helper_ray[0xC]=0x4D;
+    }};reused.run();
+    check(reused.probe_calls==2&&reused.probe_scratch_calls==2&&reused.trace_calls==4&&
+        reused.helper_ray[0xC]==0x4D,"per-invocation probe scratch lost explicitly supplied reuse or ordinal");
+
+    Fixture missing;configure_prepass(missing);missing.recovered_probe=true;missing.missing_probe_scratch=true;
+    const auto incoming=missing.helper_ray;bool caught=false;
+    try{missing.run();}catch(const fc::UnsupportedPointWorkerPath&){caught=true;}
+    check(caught&&missing.probe_scratch_calls==1&&missing.trace_calls==0&&missing.helper_ray==incoming&&
+        missing.get(Fixture::entry+0xB4)==0xFFFFFFFFu,
+        "missing separate probe seed fabricated zeros, traced, or rolled back prior worker stores");
+
+    Fixture binding;configure_prepass(binding);binding.recovered_probe=true;
+    binding.hook=[&](const std::string& e){if(e=="probe")store(binding.retained_probe_fields,0,0xBAD);};
+    caught=false;try{binding.run();}catch(const fc::UnsupportedPointWorkerPath&){caught=true;}
+    check(caught&&binding.probe_scratch_calls==1&&binding.trace_calls==0&&
+        word(binding.helper_ray,0)==0&&word(binding.helper_ray,0x10)==0&&
+        word(binding.helper_ray,0x14)==0x9B9B9B9Bu&&binding.helper_ray[0x45]==0x9B,
+        "default probe ignored live pointer cells or lost exact lazy-binding write prefix");
+
+    Fixture failed;configure_prepass(failed);failed.recovered_probe=true;
+    failed.hook=[&](const std::string& e){if(e=="trace"&&failed.inside_recovered_probe)throw Failure{};};
+    caught=false;try{failed.run();}catch(const Failure&){caught=true;}
+    check(caught&&failed.probe_scratch_calls==1&&failed.trace_calls==1&&failed.scalar_calls==0&&
+        failed.disposals.empty()&&failed.helper_ray[0x44]==0&&word(failed.retained_trace,0x2C)==bits(1),
+        "real probe trace failure swallowed earlier helper/output writes or invented worker continuation");
+}
 }
 int main(){try{
     check(std::fegetround()==FE_TONEAREST,"nearest/even required");
@@ -732,6 +795,6 @@ int main(){try{
     general_centroid_and_quantity_extremes();
     qualified_group_stop_and_fresh_kind();
     redirected_inputs_and_live_native_cells();readiness_epoch_snapshot();
-    final_native_spill_regressions();
+    final_native_spill_regressions();recovered_probe_connected_paths();
     std::cout<<"point worker: "<<checks<<" checks passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<"point worker failed after "<<checks<<" checks: "<<e.what()<<'\n';return 1;}}

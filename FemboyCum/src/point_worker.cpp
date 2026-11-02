@@ -124,7 +124,7 @@ std::uint32_t selector_mask(std::uint32_t selector) noexcept {
     }
 }
 
-struct Worker : CandidateResultLiveInputs {
+struct Worker : CandidateResultLiveInputs, PointWorkerProbeBindings {
     CandidateResultRecord& original_candidate;
     ConstBytes reference;
     std::uint32_t timing;
@@ -132,6 +132,7 @@ struct Worker : CandidateResultLiveInputs {
     PointWorkerComponents components;
     PointWorkerEffects& effects;
     std::uint32_t calculator_ordinal{};
+    std::uint32_t probe_ordinal{};
     std::uint32_t metadata_header{};
     std::uint32_t selector_count{};
     std::optional<std::uint32_t> frame_base;
@@ -178,21 +179,21 @@ struct Worker : CandidateResultLiveInputs {
             return std::span<std::uint8_t, Size>{original_candidate.data() + delta, Size};
         return std::nullopt;
     }
-    PointWorkerVectorView vector_binding(std::uint32_t token) {
+    PointWorkerVectorView vector_binding(std::uint32_t token) override {
         if (const auto known = known_bytes<12>(token)) return *known;
         return effects.redirected_vector(token);
     }
-    PointWorkerTraceView trace_binding(std::uint32_t token) {
+    PointWorkerTraceView trace_binding(std::uint32_t token) override {
         if (const auto known = known_bytes<0x54>(token)) return *known;
         return effects.redirected_trace(token);
     }
     PointWorkerProbeContext probe_context() {
-        const auto lower = vector_binding(frame.get(0x80));
-        const auto upper = vector_binding(frame.get(0x84));
-        const auto filter = frame.get(0x88);
-        const auto output = trace_binding(frame.get(0x8C));
-        return {lower, upper, filter, output,
-            std::span<std::uint8_t, 0x10>{frame.bytes.data() + 0x80, 0x10}};
+        return {PointWorkerProbeContextView{frame.bytes.data() + 0x80, 0x10},
+            *this, probe_ordinal++};
+    }
+    PointScalarToken process_environment() override { return effects.process_environment(); }
+    std::uint32_t read_word(PointScalarToken object, std::uint32_t offset_value) override {
+        return read(object, offset_value);
     }
     CandidateResultCounterView counter_view() override {
         const auto token = frame.get(0x50);
@@ -1204,6 +1205,13 @@ void Worker::spatial_point() {
 } // namespace
 
 UnsupportedPointWorkerPath::UnsupportedPointWorkerPath(const char* reason) : std::runtime_error(reason) {}
+
+void PointWorkerEffects::probe_414b3fc0(PointWorkerProbeContext context,
+    PointWorkerVectorView start, PointWorkerVectorView end, std::uint32_t option) {
+    auto& ray = probe_ray_scratch(context.invocation_ordinal);
+    (void)probe_point_worker_ordinary(context.pointer_fields, start, end, option,
+        ray, context.bindings, *this);
+}
 
 void calculate_candidate_worker_ordinary(CandidateResultRecord& candidate,
     ConstBytes reference, std::uint32_t timing, const PointWorkerIncomingScratch& incoming,

@@ -4,6 +4,7 @@
 #include "fc/point_construction.hpp"
 #include "fc/point_scalar_transform.hpp"
 #include "fc/candidate_feedback.hpp"
+#include "fc/point_worker_probe.hpp"
 #include <array>
 #include <cstdint>
 #include <span>
@@ -56,18 +57,16 @@ struct PointWorkerComponents {
     PointWorkerCalculatorScratch& calculator_scratch;
 };
 
-// Logical views of the four native context fields supplied to414B3FC0. The
-// pointer ABI is deliberately projected as safe byte views plus an x86 token.
-// Views refer directly to source-owned storage and preserve shared aliases.
+// Live pointer cells supplied to414B3FC0. Pointees are acquired by the helper
+// only at consumption. The ordinal identifies this separate helper invocation
+// for caller-supplied Ray scratch, including its18 retained padding bytes.
 struct PointWorkerProbeContext {
-    PointWorkerVectorView lower;
-    PointWorkerVectorView upper;
-    PointScalarToken filter;
-    PointWorkerTraceView output;
-    std::span<std::uint8_t, 0x10> pointer_fields;
+    PointWorkerProbeContextView pointer_fields;
+    PointWorkerProbeBindings& bindings;
+    std::uint32_t invocation_ordinal;
 };
 
-class PointWorkerEffects {
+class PointWorkerEffects : public PointWorkerProbeTraceEffects {
 public:
     virtual ~PointWorkerEffects() = default;
     // Actual global/property acquisition. Global arguments are the original
@@ -126,10 +125,17 @@ public:
         std::uint32_t mode, std::uint32_t zero) = 0; //Observed mode8,zero0; EAX unused.
     virtual void probe_414b3fc0(PointWorkerProbeContext context,
         PointWorkerVectorView start, PointWorkerVectorView end,
-        std::uint32_t option) = 0;
+        std::uint32_t option);
+    // Mandatory mutable working storage for the default recovered probe.
+    // This is a separate helper frame; it cannot be inferred from the worker
+    // scratch or from zero padding. Reuse must reflect actual acquired seeds.
+    virtual ProbeRayBytes& probe_ray_scratch(std::uint32_t invocation_ordinal) {
+        (void)invocation_ordinal;
+        throw UnsupportedPointWorkerPath("missing nested worker-probe Ray scratch");
+    }
     virtual void trace_virtual14(PointScalarToken trace_object,
         PointWorkerRayView ray, std::uint32_t mask, PointScalarToken filter,
-        PointWorkerTraceView output) = 0;
+        PointWorkerTraceView output) override = 0;
 
     virtual PointScalarToken object_413130e0(PointScalarToken property_object) = 0;
     virtual PointScalarToken object_41b70940(PointScalarToken actor) = 0;

@@ -30,6 +30,9 @@ also have connected source fixtures. The [per-candidate worker](FemboyCum/resear
 connects these components with its row selection, ranking and centroid logic.
 The [final target selector](FemboyCum/research-tools/TARGET_SELECTION.md) also
 has tested ordinary source, including its marking and literal ranking rules.
+The [population/flag helpers](FemboyCum/research-tools/CANDIDATE_POPULATION.md)
+and [worker probe](FemboyCum/research-tools/POINT_WORKER_PROBE.md) also have
+reviewed source; the worker uses the recovered probe by default.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.
