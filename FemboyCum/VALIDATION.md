@@ -1,5 +1,24 @@
 # Prepared-copy validation
 
+## Final target selector, 2026-11-02
+
+`research.target_selection` passes **137 authored checks** under the same
+strict MSVC x86 settings. The shared invocation passes **25/25 selected
+CTests**, totaling **45,414 checks**. Earlier 24-suite counts are unchanged.
+
+Installed IDA Pro 9.4 corroborated all 303 selected CFG rows plus the separate
+index terminal call. Independent source review checked the entire selected
+body and final fixtures. Tests cover both traversals, raw-byte preferences,
+signed ranking/timestamp boundaries, descriptor aliases, helper mutations,
+retained marks, lazy TLS/property reads, terminal/exception prefixes and the
+strict float-15 tail, including a subtraction-rounding regression and unordered
+fallbacks.
+
+The native qualification and entry-gate helpers remain explicit effects.
+Candidate construction/task dispatch, firing, live native acquisition and
+complete resolver/anti-aim remain unfinished. No original core/game code was
+executed. See [the selector contract](research-tools/TARGET_SELECTION.md).
+
 ## Per-candidate worker and live reduction, 2026-11-02
 
 The shared MSVC 19.51.36260 x86/Ninja Release build passes **24/24 selected

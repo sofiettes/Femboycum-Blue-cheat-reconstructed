@@ -82,7 +82,7 @@ shot producer `0x414BA1E0`. The [geometry prefix](CANDIDATE_GEOMETRY.md) and
 [point-result reducer](CANDIDATE_RESULT.md) now have tested source projections.
 The reducer writes the incumbent consumed by the later selector; it does not
 calculate the point result itself. Remaining candidate history/flags, task
-dispatch, target selection and firing commands are targeting frontiers. Unproved
+dispatch, selector helper backends and firing commands are targeting frontiers. Unproved
 fields are not labelled as damage or hitchance.
 
 The [point-calculation implementation](POINT_CALCULATION.md) covers the complete
@@ -97,7 +97,14 @@ rows include option-1 prepass, option-0 generated/centroid paths, row masks,
 spatial ranking, stop rules and final summaries. Shared scratch and redirected
 pointer cells use live storage, including the earlier trace/centroid overlap.
 Actual external helpers remain explicit dependencies. This does not close the
-candidate builder, final target selector or firing owner.
+candidate builder or firing owner.
+
+The [final target selector](TARGET_SELECTION.md) now has complete supported
+ordinary source for its 303-row CFG. It preserves both traversals, retained
+C8/C9 marks, recent-stamp gating, raw-byte/signed ranking and the D4/D0 float
+tail. Its 137-check suite covers aliases, helper mutations and partial failures.
+Native helper bodies, property/cache acquisition and the enclosing aim/fire
+integration remain open.
 
 The connected [scalar, loss, gate and exit controllers](POINT_SCALAR_RECONSTRUCTION.md)
 now have source implementations and a shared-context integration fixture. The

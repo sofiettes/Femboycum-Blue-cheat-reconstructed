@@ -89,5 +89,6 @@ nearest/even with masked exceptions and gradual underflow is required. Host
 reciprocal estimates run directly; cross-CPU estimate equivalence is unproved.
 
 This component does not replace the portable release's original compiled core.
-The complete candidate builder, target selector, firing path, opponent pose
-production and live gameplay integration remain open.
+The [target selector](TARGET_SELECTION.md) has its own supported ordinary
+source. Complete candidate building, selector helper backends, firing,
+opponent pose production and live gameplay integration remain open.

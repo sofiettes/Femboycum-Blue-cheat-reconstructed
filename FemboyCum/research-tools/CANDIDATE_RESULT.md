@@ -48,6 +48,7 @@ passed **382 authored checks** under MSVC x86 `/W4 /WX /fp:strict /arch:SSE2`,
 including unsupported profile timing, flag/profile priority, wrapped integer
 boundaries, NaNs, signed zero and copy boundaries. Live-context regressions
 also cover redirected pointer cells, overlapping accumulator stores, lazy entry
-reads and partial failures. Tests execute authored code only. Final target
-selection and gameplay integration remain outstanding; see the
+reads and partial failures. Tests execute authored code only. The
+[final target selector](TARGET_SELECTION.md) also has tested ordinary source.
+Complete targeting/firing and gameplay integration remain outstanding; see the
 [worker scope](POINT_WORKER.md) for the enclosing calculation.

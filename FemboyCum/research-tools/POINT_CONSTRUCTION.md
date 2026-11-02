@@ -90,7 +90,7 @@ default bytes, selector routes, packed cancellation, geometry seams, allocator
 branches, live inputs and per-stage failures. Independent review found no
 remaining actionable mismatch in these supported bodies.
 
-Native allocation/property/math providers, target selection/firing and live
+Native allocation/property/math providers, targeting/firing and live
 integration remain unfinished. Complete
 FP-status/NaN-payload, cross-CPU estimate, native fault/ABI and unwind parity
 remain outside the supported contracts. The playable release uses the original
