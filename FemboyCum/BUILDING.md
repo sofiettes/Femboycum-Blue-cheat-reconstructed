@@ -36,6 +36,7 @@ cmake -S . -B build/independent -G "Visual Studio 18 2026" -A Win32 -DBUILD_TEST
 cmake --build build/independent --config Release --parallel 3 --target fc_bit_writer_tests fc_hook_transactions_tests fc_hook_publication_tests fc_voice_message_tests fc_voice_call_tests fc_shot_feedback_tests fc_antiaim_veto_tests fc_antiaim_prepare_tests fc_antiaim_nested_prepare_tests fc_candidate_geometry_tests fc_candidate_result_tests fc_shot_result_geometry_tests fc_shot_pair_selection_tests
 cmake --build build/independent --config Release --parallel 3 --target recovered_api_overloads_tests recovered_bruteforce_state_tests recovered_desync_math_tests recovered_hidden_overrides_tests recovered_inverter_decision_tests recovered_inverter_request_tests recovered_localization_key_tests recovered_rotation_math_tests recovered_turn16_quantization_tests recovered_button_pulse_tests recovered_choice_state_tests recovered_property_lookup_tests recovered_sequence_cache_builder_tests recovered_sequence_selector_tests recovered_text_setting_tests recovered_vector_values_tests
 cmake --build build/independent --config Release --parallel 3 --target fc_point_scalar_tests fc_point_scalar_loss_tests fc_point_scalar_target_gate_tests fc_point_scalar_exit_tests fc_point_scalar_pipeline_tests
+cmake --build build/independent --config Release --parallel 3 --target fc_scalar_trace_tests fc_point_ray_test_tests fc_point_scalar_transform_tests fc_scalar_trace_x86_tests
 ctest --test-dir build/independent -C Release --output-on-failure -R '^(research\.(bit_writer|hook_transactions|hook_publication|voice_message|voice_call|shot_feedback|antiaim_veto|antiaim_prepare|antiaim_nested_prepare|candidate_geometry|candidate_result|shot_result_geometry|shot_pair_selection)|recovered_.*)$'
 python tools/check_source_boundary.py --build build/independent
 ```
@@ -44,6 +45,10 @@ Run the scalar/component integration suites separately with
 `ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.point_scalar'`.
 They build without Core; the five targets and their explicit backend contracts
 are described in [the scalar reconstruction notes](research-tools/POINT_SCALAR_RECONSTRUCTION.md).
+The new ray/trace/transform suites run with
+`ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(scalar_trace|scalar_trace_x86|point_ray_test|point_scalar_transform)$'`.
+The native adapter target requires MSVC Win32. See
+[the trace and transform scope](research-tools/RAY_TRACE_TRANSFORMS.md).
 
 Model fixtures can be inspected and built locally, but their public redistribution grant is unresolved. Passing these selected tests does not constitute a successful full DLL build or historical compatibility test.
 

@@ -3,7 +3,8 @@
 The worker calls `0x4149C740` for each `0x50`-byte point result before checking
 byte `+20` and invoking the implemented [result reducer](CANDIDATE_RESULT.md).
 The calculator is mapped but has no complete reconstructed implementation yet.
-Its trace, scalar, pose and sampling dependencies remain active work.
+Its connected scalar, ray/trace and transform components have tested ordinary
+implementations; pose/sample acquisition and calculator integration remain work.
 
 Installed IDA Pro 9.4 corroborated **1,036 rows across 12 slices** from the pinned
 October 22 core. The selected ordinary calculator flow has 880 unique,
@@ -59,10 +60,11 @@ ordinary sqrt/division has not been validated. Sample-bank initialization,
 native trace inputs, pose data, early-exit arithmetic and terminal bounds
 behavior must also be preserved.
 
-The main unresolved trace/scaling routines are `0x414F62C0`, `0x41370710`,
-`0x41370D00`, `0x414B27A0` and optional final adjustment `0x41490890`. The mapped
-scalar wrapper alone does not close those dependencies. This connects the
-reducer to real native point calculations without claiming a working ragebot.
+The [ray/trace and transform components](RAY_TRACE_TRANSFORMS.md) now implement
+the supported ordinary bodies of `0x414F62C0`, `0x41370710` and `0x41370D00`.
+Remaining helpers include `0x414B27A0` and optional final adjustment `0x41490890`.
+Actual live inputs/backends, complete sampling setup and the calculator itself
+still need reconstruction and integration.
 
 ## Scalar attenuation and loss checkpoint
 

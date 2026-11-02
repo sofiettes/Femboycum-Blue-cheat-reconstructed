@@ -286,3 +286,33 @@ These are static proofs and authored-code tests. Original core/game execution,
 native trace/surface/property/convar/math bindings, opaque initialization,
 complete unwind and live gameplay acceptance remain unverified. See
 [the component and integration scope](research-tools/POINT_SCALAR_RECONSTRUCTION.md).
+
+## Ray geometry, trace controllers/binding and transforms, 2026-11-02
+
+Four additional MSVC x86 CTests passed with `/W4 /WX /fp:strict /arch:SSE2`:
+
+| CTest | Authored checks |
+| --- | ---: |
+| `research.point_ray_test` | 90 |
+| `research.scalar_trace` | 325 |
+| `research.point_scalar_transform` | 1,415 |
+| `research.scalar_trace_x86` | 1,312 |
+
+The **3,142 checks** cover actual box/capsule math, ordered result retention,
+entity/filter/geometry and scratch-definedness paths, dynamic armor/convar
+calculations, x87 return conversion and physical x86 calls. Independent review
+found and corrected the adapter's initially const packed Ray: the engine
+temporarily writes field `+40`, so the wire local is mutable. An authored target
+now mutates/restores that field. Other reviews found no remaining actionable
+mismatches within the supported bodies.
+
+The x86 fixture links both real trace controllers to the binding adapter and
+authored RET 12/RET 16 engine targets. It checks receivers, argument order,
+alignment, raw values, vtable rereads, nested calls, direct outputs and stack
+balance. This is ABI/controller validation, not original-engine execution.
+
+Installed IDA Pro 9.4 corroborated 998 ray/caller, 561 trace-controller,
+490 transform/property and 627 installed-engine rows. Whole-core/game acceptance,
+live interface/entity/filter/property/convar acquisition, opaque/TLS paths,
+native unwind and complete FP status/NaN-payload parity remain unverified. See
+[the detailed scope](research-tools/RAY_TRACE_TRANSFORMS.md).

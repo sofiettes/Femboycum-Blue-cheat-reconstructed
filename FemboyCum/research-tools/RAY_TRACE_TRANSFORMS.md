@@ -1,0 +1,84 @@
+# Ray tests, native trace calls and damage transforms
+
+The source now includes the connected ray geometry, trace controllers and scalar
+transforms used by the mapped point calculator. Their ordinary calculations are
+implemented and tested. Live entity/filter/property/convar bindings and the
+complete point calculator remain unfinished.
+
+| CTest | Scope | Authored checks |
+| --- | --- | ---: |
+| `research.point_ray_test` | Ordered ray policy, transformed boxes and full capsule arithmetic | 90 |
+| `research.scalar_trace` | Primary ray construction and secondary entity/filter/clipping controller | 325 |
+| `research.point_scalar_transform` | Team/kind factors, armor predicate, heavy armor and connected wrapper | 1,415 |
+| `research.scalar_trace_x86` | Supplied engine binding, physical ABI and real-controller bridge | 1,312 |
+
+All four pass with MSVC x86 `/W4 /WX /fp:strict /arch:SSE2`, totaling **3,142
+authored checks**. Independent source-to-instruction reviews found no remaining
+actionable mismatches within these scopes.
+
+## Geometry and ordered selection
+
+`fc_point_ray_test` implements `0x414F62C0`, primitive helper `0x414F3560` and
+capsule helper `0x4149F0B0`. It consumes decoded entries, matrix/vector/radius
+descriptors, start/delta bits, scale inputs and the caller's threshold bank.
+All box/capsule math executes in source; there is no geometry-success callback.
+
+The policy preserves entry order, category banks and early returns. It can
+retain index/metadata/fraction writes even when returning false. Capsule paths
+include degenerate spheres, parallel/skew rays, inside cases and cold end caps.
+Two native short-delta quirks remain literal: one projection subtracts retained
+endpoint components, and its squared residual is compared to raw radius.
+The box path retains its matrix, half-then-double scaling and six-plane tests.
+Unknown/out-of-range accessed cells are explicit unsupported paths.
+
+## Trace controllers and binding
+
+`fc_scalar_trace` implements the primary `0x4136FFA0` constructor/call and
+secondary `0x4136F1D0` entity-clipping loop. It preserves lazy entity/filter/cache
+checks, live vector reads, the initial RSQRTPS ratio, geometry gates and ordered
+trace replacement. Secondary scratch leaves selected bytes uninitialized and
+reuses them across entities. Known-byte tracking and an explicit incoming seed
+preserve that state. An unknown consumed byte raises unsupported after any prior
+output chunks already written.
+
+The separately buildable `fc_scalar_trace_x86` binds a caller-supplied matching
+`EngineTraceClient004` object. Installed-engine factory, registration, RTTI and
+method evidence establish ECX receivers, slots `0/+0C/+14`, RET 12 for contents
+and RET 16 for clipping/tracing. The adapter packs an aligned `0x50`-byte Ray
+and passes caller output storage directly. Its wire object is mutable because
+the engine temporarily writes/restores the transform field at `+40`.
+
+The ABI fixture verifies argument order, stack balance, raw contents return and
+entity outputs, Ray fields/padding, output retention, nested calls and changed
+virtual targets. It also executes the real primary and secondary controllers
+through the adapter. The targets are authored functions; no engine or game code
+is executed by these tests. The adapter acquires no live interface and asserts
+no output-definedness mask or collision-physics correctness.
+
+## Team, kind and armor transforms
+
+`fc_point_scalar_transform` implements factor `0x41370710`, adjustment
+`0x41370D00`, armor predicate `0x4136CC20` and wrapper `0x41371CA0`.
+The factor retains the native guard and all eight kinds, cached team selection,
+CT/T body/head convars and raw nonzero heavy-armor behavior. The named convars
+are corroborated by existing wrapper joins.
+
+Armor eligibility keeps local/resource selection, separate index reads, helmet
+and positive-armor tests. Adjustment preserves its dynamic rereads, signed armor
+conversion, ordinary/heavy constants and ordered threshold mask. The wrapper
+calls both real calculations with native `factor*input` order. Its binary32
+return contract includes signaling-NaN quieting, checked with authored x87
+FLD32/FSTP32 fixtures; complete FPU status/payload parity remains unproved.
+
+## Evidence and remaining integration
+
+Installed IDA Pro 9.4 corroborated 998 ray/caller rows, 561 trace-controller rows,
+490 transform/property rows and 627 installed-engine interface/method/fill rows.
+The exact October 22 core and pinned installed-engine hashes remain the inputs.
+These counts describe static proof coverage, not exhaustive gameplay testing.
+
+CPU estimate identity across machines, opaque/TLS paths, native faults/unwind,
+live data acquisition and backend lifetimes remain open. The larger point
+calculator still needs its source, sample-bank initialization, remaining helpers
+and integration into targeting/firing commands. No complete reconstructed
+ragebot, opponent resolver or anti-aim system is claimed.

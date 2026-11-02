@@ -97,6 +97,11 @@ ordinary calculations include retained-range attenuation, material/thickness
 loss and the inline alternate actor-center path. Actual trace/property/math
 backends and the remaining point-calculator/sampling pipeline are still open.
 
+The [new ray, trace and damage-transform checkpoint](RAY_TRACE_TRANSFORMS.md)
+adds full ordinary box/capsule geometry, entity clipping, team/armor math and a
+supplied-binding x86 trace adapter. The interface ABI is pinned to the installed
+engine; live acquisition and gameplay acceptance remain unverified.
+
 ## Shot feedback path
 
 The collector returns immediately when the pending-shot range is empty. It

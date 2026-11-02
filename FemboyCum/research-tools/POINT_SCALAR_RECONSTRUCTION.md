@@ -76,8 +76,9 @@ exit/caller rows. These counts overlap. The ordinary bodies account for 701,
 other opaque/TLS initialization paths, native faults/unwind and live bindings
 remain outside the supported projections.
 
-Trace helpers, surfaces, convars, properties and scalar transforms still need
-native implementations and ABI validation. The larger point calculator also
-needs its sampling setup and remaining dependencies. These components execute
+The [trace/ray controllers, transforms and supplied x86 trace binding](RAY_TRACE_TRANSFORMS.md)
+now have source. Live surfaces, convars, properties, entity/filter bindings and
+interface acquisition still need integration. The larger point calculator also
+needs its sampling setup and remaining dependencies. These fixtures execute
 authored code only and do not replace the playable release's original core or
 establish a complete ragebot, resolver or anti-aim system.
