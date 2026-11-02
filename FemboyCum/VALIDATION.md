@@ -1,5 +1,33 @@
 # Prepared-copy validation
 
+## Candidate primitive banks and growth, 2026-11-02
+
+The clean staged-source archive passes **39/39 selected strict MSVC x86
+CTests**, totaling **131,991 authored checks**. New suites contribute
+**6,612** for the primitive-bank builder and **3,311** for its storage growth.
+The preceding 37 component counts are unchanged.
+
+The builder implements the complete 481-row ordinary policy and real ten-row
+column writer. It calls recovered growth directly. Shared raw storage retains
+frame/argument aliases, sequential column writes, exact packed matrix math,
+scale/radius branches, native alignment requirements and partial effects.
+Growth retains the live requested argument cell, literal unsigned/SAR count
+arithmetic, zero-fill/copy/disposal order and begin/end/capacity publication.
+
+IDA Pro 9.4 matches 512 selected builder/helper/caller instructions and a
+separate 125 growth/caller instructions. Caller rows overlap these checkpoints.
+The growth scope includes 97 ordinary body rows and two explicit external
+nonreturning error-call boundaries. The selected bodies have no direct startup
+patch overlaps. Independent source, fixture and fresh compiled-input reviews
+are clear; authored tests check concrete bytes and ordered failures.
+
+These producers are available as source components. The worker's later
+candidate-preparation calls still need their real parent implementations and
+default wiring. Native acquisition, CRT/allocator backends, ABI/SEH/unwind,
+complete FP-status/payload parity and full gameplay acceptance remain open.
+The playable release still uses the original core. See
+[primitive-bank scope](research-tools/CANDIDATE_PRIMITIVES.md).
+
 ## Worker history preparation, 2026-11-02
 
 The clean staged-source archive passes **37/37 selected strict MSVC x86

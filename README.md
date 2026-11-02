@@ -52,6 +52,10 @@ The enclosing [candidate builder](FemboyCum/research-tools/CANDIDATE_BUILDER.md)
 now calls these baseline construction and dispatch components directly.
 The baseline worker also defaults to recovered history preparation, state
 construction and matrix processing with live argument and stack bindings.
+[Primitive-bank construction and storage growth](FemboyCum/research-tools/CANDIDATE_PRIMITIVES.md)
+now have tested source, including their matrix/shape policy and real allocation,
+fill, copy and disposal sequence. Their enclosing candidate-preparation calls
+still need to be connected to the worker defaults.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.
