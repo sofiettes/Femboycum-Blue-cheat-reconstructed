@@ -120,6 +120,7 @@ set(FC_ORDINARY_COMPONENTS
   target_selection_helpers
   candidate_dispatch
   candidate_storage
+  candidate_eligibility
 )
 foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)

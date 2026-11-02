@@ -115,8 +115,14 @@ being reconstructed.
 Seven [array/ownership bodies](CANDIDATE_STORAGE.md) now have tested source,
 including real candidate move/destruction inside reserve. They preserve raw
 overlaps, inactive-result retention, padding and saved/fresh descriptor reads.
-The larger constructor, eligibility/updater, entry collector and enclosing
+The larger constructor, entry collector and enclosing
 builder remain under reconstruction.
+
+The [eligibility/relation/type/updater bodies](CANDIDATE_ELIGIBILITY.md) now
+have complete supported ordinary source, 871 body rows plus 14 caller rows.
+Eligibility invokes the real relation/type implementations. The updater owns
+the exact record writes, cached/fresh input timing and final raw block copy.
+Live native acquisition and the enclosing candidate pipeline remain open.
 
 The [complete population body](CANDIDATE_POPULATION.md) now preserves its
 geometry, history/window choice and later flags, including both real small

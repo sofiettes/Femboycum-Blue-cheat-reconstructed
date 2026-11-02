@@ -1,5 +1,29 @@
 # Prepared-copy validation
 
+## Eligibility, relation, type getter and history update, 2026-11-02
+
+The shared strict MSVC x86 run passes **31/31 selected CTests**, totaling
+**66,183 authored checks**. The new `research.candidate_eligibility` suite
+passes **1,000 checks**; other selected counts are unchanged.
+
+Installed IDA Pro 9.4 corroborated all 871 body instructions and 14 builder
+caller rows. Exact original-ZIP patch/NOP evidence identifies the mode query;
+symbolic defined-byte and frame-address-taint checks prove all observed format
+buffers. Independent review checked all bodies, caller joins, buffer bytes and
+final fixtures without remaining findings.
+
+Tests exercise real eligibility-to-relation/type calls, ordinary-false versus
+unsupported gates, raw EAX/AL behavior, mode/resource branches, both format
+fallbacks with retained buffers, snapshot/fresh reads, all cache families,
+interleaved DWORD writes, write-to-cache aliases, raw signaling-NaN copies,
+zero/wrapped copy counts and partial failures. Relation consumes no unproved
+incoming EBX high bits; history update introduces no FP arithmetic.
+
+Native virtual/property/cache acquisition, cold/opaque alternatives, stack
+ABI/fault/SEH/unwind, enclosing candidate building/construction/collection and
+live gameplay remain unfinished. No original core/game code was executed. See
+[the eligibility and update contract](research-tools/CANDIDATE_ELIGIBILITY.md).
+
 ## Candidate storage and ownership, 2026-11-02
 
 The shared strict MSVC x86 run passes **30/30 selected CTests**, totaling
