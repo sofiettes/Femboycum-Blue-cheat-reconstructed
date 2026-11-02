@@ -706,7 +706,7 @@ struct ConnectedGates final : fc::PointCalculationGateEffects {
         throw std::logic_error("unused connected exceptional metric");
     }
 };
-struct Connected final : Fixture {
+struct Connected : Fixture {
     ConnectedTransform transform;
     ConnectedPose pose{*this};
     ConnectedPolicy policy{*this};
@@ -739,8 +739,8 @@ struct Connected final : Fixture {
         ++policy_calls; event("policy"); fc::adjust_point_policy_ordinary(state, policy);
     }
 };
-void connected_components() {
-    Connected f; f.current = 0; f.words[{Fixture::parameters, 0xF0}] = 100;
+void configure_connected(Connected& f) {
+    f.current = 0; f.words[{Fixture::parameters, 0xF0}] = 100;
     f.words[{Fixture::parameters, 0x110}] = bits(1); f.words[{Fixture::entry, 0xB0}] = 0x20;
     f.words[{Fixture::profile, 0x106C}] = 0; f.words[{Fixture::profile, 0x1064}] = 179;
     f.words[{Fixture::profile, 0xC7E}] = 0; f.words[{Fixture::profile, 0xC7C}] = 1;
@@ -752,7 +752,9 @@ void connected_components() {
     for (std::size_t bank = 0; bank != 4; ++bank) {
         store(f.candidate, 0x13C + bank * 12, 1); store(f.candidate, 0x140 + bank * 12, 2);
     }
-    f.run();
+}
+void connected_components() {
+    Connected f; configure_connected(f); f.run();
     check(f.point[0x20] == 1 && word(f.point, 0x2C) == 2 && f.point[0x25] == 1,
         "connected pose counter/calculator qualification differs");
     check(word(f.point, 0x3C) == bits(100) && word(f.point, 0x30) == 2 && f.transform.calls == 2,
@@ -765,6 +767,76 @@ void connected_components() {
         "connected scale/finite angular/secondary controller chain was bypassed");
 }
 
+struct ViewConnected final : Connected {
+    std::array<std::uint8_t,0x208> frame;
+    ViewConnected() {
+        frame.fill(0xA5);
+        std::copy(point.begin(),point.end(),frame.begin()+0xA0);
+        frame[0xC7]=0xD7;
+    }
+    fc::CandidatePointView view() { return fc::CandidatePointView{frame.data()+0xA0,0x50}; }
+    bool angular_gate_view(fc::CandidatePointConstView p, std::span<const std::uint8_t> r) override {
+        check(p.data()==frame.data()+0xA0,"angular view copied or reinterpreted point storage");
+        event("angular"); return fc::point_initial_gate_ordinary(p,r,math,gates);
+    }
+    std::int32_t pose_count_view(fc::CandidatePointConstView p,const fc::CandidateResultRecord& c,
+        const fc::PointRayInput& ray) override {
+        check(p.data()==frame.data()+0xA0,"pose counter lost shared point storage");
+        event("poses"); return fc::count_point_poses_ordinary(p,c,ray,pose);
+    }
+    void adjust_policy_view(fc::PointPolicyAdjustViewState state) override {
+        check(state.point.data()==frame.data()+0xA0,"policy point was buffered");
+        ++policy_calls; event("policy"); fc::adjust_point_policy_ordinary(state,policy);
+    }
+    void run_view() { fc::calculate_point_ordinary(view(),candidate,reference,0,incoming,*this); }
+};
+struct ViewProfile final : fc::CandidateResultProfile {
+    std::uint32_t read_index() noexcept override { return 0; }
+    std::uint32_t read_flags(std::uint32_t) noexcept override { return 0; }
+};
+void live_worker_point_views() {
+    ViewConnected f; configure_connected(f);
+    bool observed_before_policy{},observed_published{};
+    f.action=[&](const std::string& event) {
+        if (event=="policy") {
+            observed_before_policy=true;
+            check(word(f.frame,0xDC)==bits(100)&&f.frame[0xC0]==0&&f.frame[0xC7]==0xD7,
+                "policy did not observe preceding calculator writes in worker frame");
+        }
+        if (event=="context") {
+            observed_published=true;
+            check(f.frame[0xC0]==1&&word(f.frame,0xC8)==4,
+                "context callback did not observe eligibility/policy writes immediately");
+        }
+    };
+    f.run_view();
+    check(observed_before_policy&&observed_published&&f.policy_calls==1,"live controller chain did not reach real policy/tail");
+    check(f.frame[0xC7]==0xD7&&f.frame[0xF0]==0xA5&&f.frame[0xF3]==0xA5&&f.frame[0x9F]==0xA5,
+        "point view changed retained27 or bytes outside actual50-byte extent");
+    check(f.point[0x20]==0,"view controller wrote disconnected array fixture instead of worker bytes");
+    fc::CandidateResultAccumulator accumulator{}; std::uint32_t counter=0; ViewProfile profile;
+    check(fc::reduce_candidate_result(counter,accumulator,f.candidate,fc::CandidatePointConstView{f.view()},0,profile)==
+        fc::CandidateResultOutcome::FirstSelected&&counter==1&&f.candidate[0x97]==0xD7,
+        "real reducer did not consume complete shared point bytes including retained27");
+    ViewConnected failed; configure_connected(failed);
+    failed.action=[&](const std::string& event) {
+        if(event=="scalar") {
+            check(word(failed.frame,0xBC)==1&&word(failed.frame,0xCC)==2&&failed.frame[0xC5]==1,
+                "scalar dependency did not observe preexisting point-prefix writes");
+            throw InjectedFailure{};
+        }
+    };
+    bool caught{};
+    try { failed.run_view(); } catch(const InjectedFailure&) { caught=true; }
+    check(caught&&word(failed.frame,0xD8)==bits(2)&&word(failed.frame,0xDC)==0&&failed.frame[0xC0]==0,
+        "throwing view dependency lost earlier writes or published later results");
+    check(failed.frame[0xC7]==0xD7&&failed.frame[0xF0]==0xA5,"failure changed shared trace-tail or incoming27 byte");
+    Fixture missing; auto backing=missing.point; const auto before=backing;
+    unsupported([&]{fc::calculate_point_ordinary(fc::CandidatePointView{backing},missing.candidate,
+        missing.reference,0,missing.incoming,missing);},"missing view adapter invented an array-copy fallback");
+    check(backing==before&&missing.events.empty(),"missing view hook changed point before unsupported call");
+}
+
 } // namespace
 
 int main() {
@@ -774,7 +846,7 @@ int main() {
         condition_table_and_metadata(); sampler_masks_and_stops();
         exceptional_groups_and_remaining_reads(); extra_poses_and_live_ray_inputs();
         nonvertical_basis_and_rereads();
-        unsupported_and_effect_failure_prefixes(); connected_components();
+        unsupported_and_effect_failure_prefixes(); connected_components(); live_worker_point_views();
         std::cout << "point-calculator checks: " << checks << '\n'; return 0;
     } catch (const std::exception& error) {
         std::cerr << "point-calculator failure after " << checks << " checks: " << error.what() << '\n'; return 1;

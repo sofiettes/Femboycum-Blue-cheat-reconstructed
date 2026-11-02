@@ -2,12 +2,17 @@
 
 #include <array>
 #include <cstdint>
+#include <span>
 
 namespace fc {
 
 // Authored opaque storage for the selected native layouts, not C++ game classes.
 using CandidateResultRecord = std::array<std::uint8_t, 0x170>;
 using CandidatePointResult = std::array<std::uint8_t, 0x50>;
+// Live fixed-size views allow the worker's point to share actual scratch bytes.
+// They create no array object, copy, ownership, or pointer reinterpretation.
+using CandidatePointView = std::span<std::uint8_t, 0x50>;
+using CandidatePointConstView = std::span<const std::uint8_t, 0x50>;
 using CandidateResultAccumulator = std::array<std::uint8_t, 0x1c>;
 
 // Caller-owned, stable profile inputs. The native index comes from its selected
@@ -50,6 +55,11 @@ enum class CandidateResultOutcome {
 CandidateResultOutcome reduce_candidate_result(
     std::uint32_t& counter, CandidateResultAccumulator& accumulator,
     CandidateResultRecord& candidate, const CandidatePointResult& point,
+    std::uint32_t entry_flags, CandidateResultProfile& profile) noexcept;
+
+CandidateResultOutcome reduce_candidate_result(
+    std::uint32_t& counter, CandidateResultAccumulator& accumulator,
+    CandidateResultRecord& candidate, CandidatePointConstView point,
     std::uint32_t entry_flags, CandidateResultProfile& profile) noexcept;
 
 } // namespace fc

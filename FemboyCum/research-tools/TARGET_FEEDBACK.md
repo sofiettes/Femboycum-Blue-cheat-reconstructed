@@ -1,9 +1,9 @@
 # Target feedback and future pose selection
 
 Static IDA evidence connects shot classification to later candidate pose
-selection. The compact reader now has a tested ordinary source implementation;
-the larger reader, collection/descriptor construction and live native trace
-backend remain unfinished.
+selection. The collector, both ordinary readers and the cache wrapper now have
+tested source and connected fixtures. Pose/descriptor construction and the live
+native trace/backend integration remain unfinished.
 
 The classifier finds a sequence entry by target slot and sequence number. Its
 selected paths write state DWORD `+14`, an override byte `+28`, values `+2C/+30`
@@ -30,9 +30,9 @@ recency tests and ordering.
 | Stage | Proven use |
 | --- | --- |
 | Compact decision `0x413FE770` | Implemented ordinary source reads state `+14`, override `+28`, raw result `+30` and pair data; returns a DWORD |
-| Reader `0x413FE970` | Uses state `+14`, override `+28`, value `+2C`, pair options and timing/history inputs to select an index |
-| Cached wrapper `0x413F3A40` | Stores selection/reason and a global stamp in the current entry |
-| Candidate stage `0x414AB5D0` | Stores returned selection at candidate `+DC` and reason at `+E4` |
+| Reader `0x413FE970` | Implemented ordinary policy uses state `+14`, override `+28`, value `+2C`, pair options and timing/history inputs |
+| Cached wrapper `0x413F3A40` | Implemented wrapper stores selection/reason and a fresh stamp, or returns its cached selection |
+| Candidate stage `0x414AB5D0` | Implemented stage stores returned selection at candidate `+DC` and reason at `+E4` |
 | Worker | Chooses candidate `+134 = (+E0 == 1 ? 4 : +DC)` |
 | Point calculator | Supplies descriptor `candidate+F8 + 12*candidate[+134]` to the primary trace; skips matching `+DC` in additional-pose tests |
 
@@ -45,7 +45,8 @@ every future candidate.
 This is a concrete feedback effect on pose/context inputs. The 12-byte
 descriptors are not established yaw angles or matrices. Full opponent angle
 generation, physical trace fidelity and complete live resolver behavior remain
-unfinished. The compact reader has source; the larger reader remains mapped.
+unfinished. The decision/collection components have source; native pose
+generation and complete live integration remain open.
 
 ## Compact reader source and validation
 
@@ -58,8 +59,8 @@ qualifying-entry decision. Raw bytes, signed count tests and unsigned `+C-1`
 selection retain their native roles.
 
 The controller passes the computed 68-byte target slot to the actual named
-collector interface and retains original sequence-entry tokens. Collection
-itself remains an external dependency. It writes no caller-context cache cells;
+collector interface and retains original sequence-entry tokens. That collector
+now has a source implementation. The compact reader writes no context cache cells;
 the `+50/+54` stores belong to the separate proven callers.
 
 Normal release uses capacity minus begin, preserves the large-allocation header
@@ -69,6 +70,55 @@ cleanup is invented. The strict x86 suite passes 4,656 authored checks covering
 all decisions, lazy reads, raw return values, release boundaries and failures.
 Stride tests independently use the native shifts, literal addresses and wrap,
 so they do not repeat the previously incorrect multiplication constant.
+
+## Collection, larger reader and cache
+
+`target_feedback_collection.cpp` implements all 682 supported ordinary
+instructions of `0x414C3840`: angular inputs, ring traversal, raw flag equality,
+optional-input branches and the native fallback passes. Descriptor-cell/start/
+count snapshots remain distinct from per-iteration descriptor/array/capacity
+reads. The 35-degree filters preserve equality and unordered decisions. It
+appends original pointers in order, using the actual growth dependency only
+when capacity is exhausted. Its suite passes 221 checks, including descriptor
+and slot changes during actual calls.
+
+`target_feedback_reader.cpp` implements the 1,131-row larger policy and 33-row
+cache wrapper. It preserves reason/cache writes, current-selection retention,
+the eight-cell history, wrapped signed time arithmetic, angular tests, pair
+options, recent-entry exclusions and ranking. The two globals used by the
+recent scan reload after an accepted append when traversal continues; skipped
+entries retain their current snapshots. That review correction has a mutation
+regression. The reader suite passes 1,202 checks.
+
+The 47-check connected fixture calls the real collector, compact reader, larger
+reader and cache wrapper over one byte-addressed input store. It verifies raw
+`+30` versus `+2C` results from the same original sequence, optional current-field
+pointers, release ownership, cache hits, fresh-stamp updates and compact-driven
+rejection. Native query/entity/math/allocation providers are authored inputs.
+
+Supported larger-reader paths require the selected PEB sum `0x20` (32 decimal),
+hot TLS and valid input objects. Actual virtual query output is required only
+when consumed; no zero output scratch is invented. Invalid allocator headers,
+cold/opaque paths, native faults/SEH/unwind, full CRT/FP status and live bindings
+remain outside these source contracts. The candidate stage that copies the
+selection/reason into `+DC/+E4` now has source; complete pose generation remains
+unfinished.
+
+## Candidate feedback stage
+
+`candidate_feedback.cpp` adds the complete 83-row `0x414AB5D0` stage and 34-row
+`0x413F8870` compact cache wrapper. The actual query byte is captured before
+initial `+E0/+DC/+E4` clears. The kind-3/kind-2 prescreens keep their fresh flag,
+threshold and signed conversion reads. Qualification updates candidate `+19`
+and the referenced entry's `+B0` bit `0x400` before any query-byte bypass.
+
+The remaining path calls the real compact and larger cache/readers, then stores
+raw `+E0`, selection `+DC` and freshly read reason `+E4` in native order. The
+reference pointer token is an explicit input binding; no host pointer is
+truncated to supply it. Its 4,396-check suite includes the real collector/reader
+chain: qualification changes bit `0x400` and changes selected value/reason from
+`17/6` to preserved `9/5`. The actual query/prescreen and other native input
+providers remain explicit dependencies.
 
 ## Evidence scope
 

@@ -40,6 +40,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_scalar
 cmake --build build/independent --config Release --parallel 3 --target fc_point_pose_count_tests fc_point_sample_bank_tests fc_point_policy_adjust_tests
 cmake --build build/independent --config Release --parallel 3 --target fc_point_calculator_tests fc_point_calculation_gates_tests fc_point_scale_tests
 cmake --build build/independent --config Release --parallel 3 --target fc_target_feedback_compact_tests
+cmake --build build/independent --config Release --parallel 3 --target fc_point_construction_tests fc_client_capsule_geometry_tests fc_target_feedback_collection_tests fc_target_feedback_reader_tests fc_target_feedback_pipeline_tests fc_candidate_feedback_tests
 ctest --test-dir build/independent -C Release --output-on-failure -R '^(research\.(bit_writer|hook_transactions|hook_publication|voice_message|voice_call|shot_feedback|antiaim_veto|antiaim_prepare|antiaim_nested_prepare|candidate_geometry|candidate_result|shot_result_geometry|shot_pair_selection)|recovered_.*)$'
 python tools/check_source_boundary.py --build build/independent
 ```
@@ -62,6 +63,10 @@ The calculator fixture links the real recovered helper controllers. See
 The compact target-feedback reader runs with
 `ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.target_feedback_compact$'`.
 See [its raw-token, collector and cleanup contracts](research-tools/TARGET_FEEDBACK.md).
+The construction and feedback suites run with
+`ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(point_construction|client_capsule_geometry|target_feedback_.*|candidate_feedback)$'`.
+See [point construction and shared storage](research-tools/POINT_CONSTRUCTION.md)
+and [the connected feedback policies](research-tools/TARGET_FEEDBACK.md).
 
 Model fixtures can be inspected and built locally, but their public redistribution grant is unresolved. Passing these selected tests does not constitute a successful full DLL build or historical compatibility test.
 

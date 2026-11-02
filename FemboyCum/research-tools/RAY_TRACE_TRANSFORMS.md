@@ -7,14 +7,18 @@ entity/filter/property/convar bindings remain unfinished.
 
 | CTest | Scope | Authored checks |
 | --- | --- | ---: |
-| `research.point_ray_test` | Ordered ray policy, transformed boxes and full capsule arithmetic | 90 |
+| `research.point_ray_test` | Ordered ray policy, transformed boxes and full capsule arithmetic | 95 |
 | `research.scalar_trace` | Primary ray construction and secondary entity/filter/clipping controller | 325 |
 | `research.point_scalar_transform` | Team/kind factors, armor predicate, heavy armor and connected wrapper | 1,415 |
 | `research.scalar_trace_x86` | Supplied engine binding, physical ABI and real-controller bridge | 1,312 |
 
-All four pass with MSVC x86 `/W4 /WX /fp:strict /arch:SSE2`, totaling **3,142
+All four pass with MSVC x86 `/W4 /WX /fp:strict /arch:SSE2`, totaling **3,147
 authored checks**. Independent source-to-instruction reviews found no remaining
 actionable mismatches within these scopes.
+
+The same capsule arithmetic is exposed through a caller-seeded fraction/byte
+interface for [point construction](POINT_CONSTRUCTION.md). The direct fixtures
+check retained outputs and distinguish zero fraction from the separate marker.
 
 ## Geometry and ordered selection
 

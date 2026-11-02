@@ -24,7 +24,9 @@ profiles and data links. The release ZIP contains no personal profiles.
 
 The [point-calculation pipeline](FemboyCum/research-tools/POINT_CALCULATION.md)
 now has tested ordinary source, including its 128-sample logic, geometry, scalar
-and final point policy. The complete ragebot, resolver, anti-aim and native input
+and final point policy. [Point construction](FemboyCum/research-tools/POINT_CONSTRUCTION.md)
+and the [feedback collector/readers/candidate stage](FemboyCum/research-tools/TARGET_FEEDBACK.md)
+also have connected source fixtures. The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.
 

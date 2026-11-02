@@ -57,4 +57,8 @@ std::int32_t count_point_poses_ordinary(const CandidatePointResult& point,
     const CandidateResultRecord& candidate, const PointRayInput& ray,
     PointPoseCountEffects& effects);
 
+std::int32_t count_point_poses_ordinary(CandidatePointConstView point,
+    const CandidateResultRecord& candidate, const PointRayInput& ray,
+    PointPoseCountEffects& effects);
+
 } // namespace fc

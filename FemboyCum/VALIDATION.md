@@ -1,5 +1,49 @@
 # Prepared-copy validation
 
+## Point construction and connected feedback recovery, 2026-11-02
+
+The strict MSVC 19.51.36260 x86/Ninja Release run passes **23/23 selected
+CTests**, totaling **41,904 fixture assertions** in one invocation. The same
+Windows SDK 10.0.26100.0 and `/W4 /WX /fp:strict /arch:SSE2` settings apply.
+Six new suites account for 11,991 of those assertions:
+
+| Suite | Checks |
+| --- | ---: |
+| `research.point_construction` | 1,487 |
+| `research.client_capsule_geometry` | 4,638 |
+| `research.target_feedback_collection` | 221 |
+| `research.target_feedback_reader` | 1,202 |
+| `research.candidate_feedback` | 4,396 |
+| `research.target_feedback_pipeline` | 47 |
+
+Construction uses the real recovered core and client geometry. The client
+target is joined through all three original ZIP signature-patch cells and
+their NOP spans to the unique installed-client RVA `0x876D60`. Installed IDA
+corroborated the complete 762-row client body/helpers. Actual exits use plain
+RET; the earlier caller-only callee-pop inference is superseded. Independent
+analytic geometry grids and caller-seed/partial-output fixtures pass.
+
+The collector, both decision readers, cache wrappers and candidate feedback
+stage execute their actual recovered policies over shared token-addressed
+fixtures. The candidate's qualification bit `0x400` demonstrably changes the
+real chain's selection/reason. Review corrected a recent-scan NOW/SCALE reload
+after accepted appends, with a mutation regression. Further mutation fixtures
+distinguish cached active-pass fields from fresh descriptor/fallback reads.
+
+Existing point components also accept live fixed-size scratch views. The
+expanded calculator suite passes 2,462 checks and ray suite 95, covering
+immediate shared writes, retained byte `+27`, exception prefixes and the raw
+capsule output byte. Independent source and fixture reviews found no remaining
+actionable mismatch in these scopes.
+
+All execution here is authored/source-built test code. The original core/game
+instructions were not run. Native acquisition/backends, the full candidate
+worker/target selector/firing path, complete resolver/anti-aim, native faults/
+unwind and full FP-status parity remain unfinished. This checkpoint does not
+replace the playable release's original core or unblock the excluded full-Core
+table. See [construction](research-tools/POINT_CONSTRUCTION.md) and
+[feedback scope](research-tools/TARGET_FEEDBACK.md).
+
 ## Compact target-feedback reader, 2026-11-02
 
 `fc_target_feedback_compact_tests` builds independently of Core under the same

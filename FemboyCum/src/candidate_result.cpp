@@ -10,21 +10,21 @@ namespace {
 static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559 &&
               std::numeric_limits<float>::digits == 24);
 
-template<std::size_t Size>
-std::uint32_t word(const std::array<std::uint8_t, Size>& bytes,
+template<class Storage>
+std::uint32_t word(const Storage& bytes,
                    std::size_t offset) noexcept {
     return static_cast<std::uint32_t>(bytes[offset]) |
            (static_cast<std::uint32_t>(bytes[offset + 1]) << 8) |
            (static_cast<std::uint32_t>(bytes[offset + 2]) << 16) |
            (static_cast<std::uint32_t>(bytes[offset + 3]) << 24);
 }
-template<std::size_t Size>
-std::int32_t signed_word(const std::array<std::uint8_t, Size>& bytes,
+template<class Storage>
+std::int32_t signed_word(const Storage& bytes,
                          std::size_t offset) noexcept {
     return std::bit_cast<std::int32_t>(word(bytes, offset));
 }
-template<std::size_t Size>
-float scalar(const std::array<std::uint8_t, Size>& bytes, std::size_t offset) noexcept {
+template<class Storage>
+float scalar(const Storage& bytes, std::size_t offset) noexcept {
     return std::bit_cast<float>(word(bytes, offset));
 }
 template<std::size_t Size>
@@ -57,14 +57,14 @@ std::uint32_t unsigned_magnitude(std::uint32_t value) noexcept {
     return std::bit_cast<std::int32_t>(value) < 0 ? 0u - value : value;
 }
 
-void copy_chunk(CandidateResultRecord& candidate, const CandidatePointResult& point,
+void copy_chunk(CandidateResultRecord& candidate, CandidatePointConstView point,
                 std::size_t offset, std::size_t size) noexcept {
     // The native caller supplies separate result and candidate storage.
     for (std::size_t index = 0; index < size; ++index)
         candidate[0x70 + offset + index] = point[offset + index];
 }
 void copy_first(CandidateResultRecord& candidate,
-                const CandidatePointResult& point) noexcept {
+                CandidatePointConstView point) noexcept {
     // Native descending vector stores precede publishing the active byte.
     copy_chunk(candidate, point, 0x40, 0x10);
     copy_chunk(candidate, point, 0x30, 0x10);
@@ -74,7 +74,7 @@ void copy_first(CandidateResultRecord& candidate,
     candidate[0xc0] = 1;
 }
 void copy_replacement(CandidateResultRecord& candidate,
-                      const CandidatePointResult& point) noexcept {
+                      CandidatePointConstView point) noexcept {
     for (std::size_t offset = 0; offset < 0x18; offset += 4)
         copy_chunk(candidate, point, offset, 4);
     copy_chunk(candidate, point, 0x18, 0x10);
@@ -88,6 +88,14 @@ void copy_replacement(CandidateResultRecord& candidate,
 CandidateResultOutcome reduce_candidate_result(
     std::uint32_t& counter, CandidateResultAccumulator& accumulator,
     CandidateResultRecord& candidate, const CandidatePointResult& point,
+    std::uint32_t entry_flags, CandidateResultProfile& profile) noexcept {
+    return reduce_candidate_result(counter, accumulator, candidate,
+        CandidatePointConstView{point}, entry_flags, profile);
+}
+
+CandidateResultOutcome reduce_candidate_result(
+    std::uint32_t& counter, CandidateResultAccumulator& accumulator,
+    CandidateResultRecord& candidate, CandidatePointConstView point,
     std::uint32_t entry_flags, CandidateResultProfile& profile) noexcept {
     ++counter;
     const auto kind = word(point, 0x1c);

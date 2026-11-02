@@ -49,7 +49,7 @@ bool above_equal(F a,F b) noexcept { return (_mm_movemask_ps(_mm_cmpge_ss(a,b)) 
 bool below(F a,F b) noexcept {
     return (_mm_movemask_ps(_mm_or_ps(_mm_cmplt_ss(a,b),_mm_cmpunord_ss(a,b))) & 1)!=0;
 }
-struct CapsuleResult { std::uint32_t fraction{0x3F800000u}; std::uint8_t inside{}; };
+using CapsuleResult = PointCapsuleResult;
 
 // Branch-structured SSE projection of the complete capsule arithmetic. Vector
 // temporaries keep native lane permutations and individual operation rounding.
@@ -498,7 +498,7 @@ short_delta_distance:
     output.inside=1;
     lane3=_mm_xor_ps(lane3,lane3);
 commit_fraction:
-    output.fraction=bits(lane3);
+    output.fraction_bits=bits(lane3);
 finish:
     return;
 parallel_lower_root:
@@ -569,7 +569,7 @@ std::int32_t primitive_fraction(const PointRayInput& ray,const PointRayPrimitive
     const auto zero=_mm_setzero_ps();
     const auto radius=primitive_scalar(primitive,0x48);
     if (!above_equal(zero,radius)) {
-        CapsuleResult output;
+        CapsuleResult output{0x3F800000u, 0};
         const auto bound=scalar(category_fraction);
         const auto delta_z=_mm_mul_ss(scalar(ray.delta[2]),bound);
         const auto delta_xy=_mm_mul_ps(_mm_shuffle_ps(bound,bound,0),pair(ray.delta[0],ray.delta[1]));
@@ -577,7 +577,7 @@ std::int32_t primitive_fraction(const PointRayInput& ray,const PointRayPrimitive
         const std::array<std::uint32_t,6> endpoints{word(primitive,0x30),word(primitive,0x34),
             word(primitive,0x38),word(primitive,0x3C),word(primitive,0x40),word(primitive,0x44)};
         capsule_fraction(output,ray.start,delta,endpoints,bits(radius));
-        auto fraction=scalar(output.fraction);
+        auto fraction=scalar(output.fraction_bits);
         if (!above(scalar(0x3F800000u),fraction)) return -1;
         fraction=_mm_mul_ss(fraction,scalar(category_fraction));
         category_fraction=bits(fraction);
@@ -678,6 +678,12 @@ PointRayInput scaled_ray(const PointRayInput& ray,const PointScalarBits3& origin
 }
 
 UnsupportedPointRayPath::UnsupportedPointRayPath(const char* reason):std::runtime_error(reason) {}
+
+void calculate_point_capsule_fraction_ordinary(PointCapsuleResult& output,
+    const PointScalarBits3& start, const PointScalarBits3& delta,
+    const std::array<std::uint32_t, 6>& endpoints, std::uint32_t radius_bits) {
+    capsule_fraction(output, start, delta, endpoints, radius_bits);
+}
 
 bool test_point_ray_ordinary(const PointRayInput& input,
     std::span<const PointRayEntry> entries,std::span<const PointRayPrimitive> primitives,

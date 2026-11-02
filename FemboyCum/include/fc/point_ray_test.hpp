@@ -19,6 +19,23 @@ using PointRayPrimitive = std::array<std::uint8_t, 0x50>;
 using PointRayResult = std::array<std::uint8_t, 0x18>;
 using PointRayThresholds = std::array<std::uint32_t, 11>;
 
+// Observed output DWORD0/byte4 of4149F0B0. Both are caller-initialized inputs;
+// a miss or tiny-radius return can retain either cell. Native padding is unused.
+struct PointCapsuleResult {
+    std::uint32_t fraction_bits;
+    std::uint8_t inside;
+};
+
+// The same complete493-instruction capsule arithmetic used by point ray tests,
+// exposed for actual point construction. Writes fraction conditionally and sets
+// inside to1 only on the selected short-delta path; zero fraction elsewhere can
+// retain this byte. Preserves caller seeds, native lane/order
+// and short-delta quirks. Inputs and output are distinct valid storage; FP and
+// estimate/status limits are those documented for test_point_ray_ordinary.
+void calculate_point_capsule_fraction_ordinary(PointCapsuleResult& output,
+    const PointScalarBits3& start, const PointScalarBits3& delta,
+    const std::array<std::uint32_t, 6>& endpoints, std::uint32_t radius_bits);
+
 // Decoded immutable fields of one native0x40-byte entry. Metadata is the DWORD
 // at its referenced object's+4, not an inferred hitgroup/priority meaning.
 struct PointRayEntry {

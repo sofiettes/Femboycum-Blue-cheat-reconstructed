@@ -31,6 +31,20 @@ struct PointPolicyAdjustState {
     std::span<const std::uint8_t> reference_xyz;
 };
 
+// Identical native references with a live point view into worker scratch.
+// Every write is visible through the backing bytes during named dependencies.
+struct PointPolicyAdjustViewState {
+    CandidatePointView point;
+    CandidateResultRecord*& candidate;
+    PointRayResult& result;
+    std::uint32_t saved_candidate_index;
+    PointScalarActorRay& ray;
+    PointScalarBits3& scale_origin;
+    std::uint32_t& scale_bits;
+    PointScalarBits3& direction;
+    std::span<const std::uint8_t> reference_xyz;
+};
+
 class PointPolicyAdjustEffects : public PointPoseGeometryEffects {
 public:
     // Actual global pointers 424B040C,4223CA04,42505204, respectively. Their
@@ -64,6 +78,9 @@ public:
 // cookie failure and unwind behavior are not supplied. Geometry limits are
 // those of test_point_ray_ordinary; this is not a live engine binding.
 void adjust_point_policy_ordinary(PointPolicyAdjustState state,
+    PointPolicyAdjustEffects& effects);
+
+void adjust_point_policy_ordinary(PointPolicyAdjustViewState state,
     PointPolicyAdjustEffects& effects);
 
 } // namespace fc

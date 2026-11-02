@@ -13,11 +13,16 @@ below 65 and profile index below 16. Native initializer, opaque, fault, terminal
 and unwind paths remain explicit unsupported boundaries. No original core or
 game instructions were executed.
 
-The x86 suite passes 2,437 authored checks. Its connected fixture calls the real
+The x86 suite passes 2,462 authored checks. Its connected fixture calls the real
 reconstructed angular/secondary gates, scale getter, pose counter, ray geometry,
 scalar, transform and final policy. It supplies authored property, trace, math,
 filter and cache inputs. This establishes controller integration under those
 inputs; native input acquisition and live gameplay remain unfinished.
+
+Fixed-size [live point views](POINT_CONSTRUCTION.md) now preserve the worker's
+shared trace/centroid bytes through the actual gates, calculator, policy and
+reducer. Tests verify immediate callback visibility, retained byte `+27`,
+surrounding storage and partial writes when a dependency throws.
 
 ## Point fields produced
 

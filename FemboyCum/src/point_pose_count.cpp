@@ -29,6 +29,12 @@ UnsupportedPointPoseCountPath::UnsupportedPointPoseCountPath(const char* reason)
 std::int32_t count_point_poses_ordinary(const CandidatePointResult& point,
     const CandidateResultRecord& candidate, const PointRayInput& ray,
     PointPoseCountEffects& effects) {
+    return count_point_poses_ordinary(CandidatePointConstView{point}, candidate, ray, effects);
+}
+
+std::int32_t count_point_poses_ordinary(CandidatePointConstView point,
+    const CandidateResultRecord& candidate, const PointRayInput& ray,
+    PointPoseCountEffects& effects) {
     const auto flags = effects.entry_flags(word(candidate, 4));
     if ((flags & 0x20u) == 0 || (flags & 0x100u) != 0 || word(candidate, 0xE0) == 1)
         return std::bit_cast<std::int32_t>(word(candidate, 0xD8));

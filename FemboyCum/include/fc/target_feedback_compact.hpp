@@ -20,8 +20,10 @@ class TargetFeedbackCompactEffects {
 public:
     virtual ~TargetFeedbackCompactEffects() = default;
     virtual std::uint32_t owner_base() = 0; //Actual424B1C98.
-    // Actual414C3840, called with owner+target*68 (decimal68-byte/0x44 stride), zero-initialized output,
-    // current-entry context and option0. Its output contains ORIGINAL entry
+    // Actual414C3840: compact passes owner+target*68 (decimal68-byte/0x44),
+    // zero-initialized output, current-entry context and a null optional-input
+    // pointer. Other callers may pass a valid DWORD pointer for this input.
+    // Its output contains ORIGINAL entry
     // tokens from that target slot's ring20/2C/30, preserving collector order.
     // Filtering/math/allocation belong to this named callee, not a fabricated
     // vector or invented successful predicate. A missing collector is unsupported.

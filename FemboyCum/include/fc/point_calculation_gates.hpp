@@ -64,6 +64,10 @@ bool point_initial_gate_ordinary(const CandidatePointResult& point,
     std::span<const std::uint8_t> reference_xyz, CandidateGeometryMath& math,
     PointCalculationGateEffects& effects);
 
+bool point_initial_gate_ordinary(CandidatePointConstView point,
+    std::span<const std::uint8_t> reference_xyz, CandidateGeometryMath& math,
+    PointCalculationGateEffects& effects);
+
 // Complete ordinary41496100 AL Boolean. The raw selector at profileC7E picks
 // C7C only when0; every other byte picksC7D through native CMP/SBB. Both signed
 // counts are read before their OR decision. Later flag/value/shared reads stay

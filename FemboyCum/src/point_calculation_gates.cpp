@@ -44,6 +44,12 @@ UnsupportedPointCalculationGatePath::UnsupportedPointCalculationGatePath(const c
 bool point_initial_gate_ordinary(const CandidatePointResult& point,
     std::span<const std::uint8_t> reference, CandidateGeometryMath& math,
     PointCalculationGateEffects& effects) {
+    return point_initial_gate_ordinary(CandidatePointConstView{point}, reference, math, effects);
+}
+
+bool point_initial_gate_ordinary(CandidatePointConstView point,
+    std::span<const std::uint8_t> reference, CandidateGeometryMath& math,
+    PointCalculationGateEffects& effects) {
     const auto profile = effects.global_word(PointCalculationGateGlobalWord::ProfileObject);
     const auto selector = effects.read_byte(profile, 0x106C);
     const auto setting = effects.read_word(profile, 0x1064u + 4u * selector);

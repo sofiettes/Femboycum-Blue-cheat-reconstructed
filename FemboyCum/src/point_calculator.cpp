@@ -3,6 +3,7 @@
 #include <bit>
 #include <cstddef>
 #include <emmintrin.h>
+#include <type_traits>
 
 namespace fc {
 namespace {
@@ -83,7 +84,8 @@ PointScalarToken checked_actor(PointScalarToken actor) {
         throw UnsupportedPointCalculatorPath("low nonzero local-actor pointer enters an unsupported native path");
     return actor;
 }
-bool ray_test(CandidatePointResult& point, CandidateResultRecord& candidate,
+template<class Point>
+bool ray_test(Point& point, CandidateResultRecord& candidate,
     PointScalarActorRay& ray, PointRayResult& result, std::uint32_t saved_index,
     const PointScalarBits3& origin, std::uint32_t scale, std::uint32_t pose,
     PointCalculatorEffects& effects) {
@@ -96,7 +98,8 @@ bool ray_test(CandidatePointResult& point, CandidateResultRecord& candidate,
     return test_point_ray_ordinary({ray.start, ray.delta}, entries, primitives,
         result, origin, scale, thresholds, mode);
 }
-std::uint32_t condition(CandidatePointResult& point, CandidateResultRecord& candidate,
+template<class Point>
+std::uint32_t condition(Point& point, CandidateResultRecord& candidate,
     PointCalculatorEffects& effects) {
     if (candidate[0x1A] != 0 && (word(point, 0x1C) & 0xFFFFFFFEu) != 2u) return 1;
     if (candidate[0xCB] != 0) return 1;
@@ -184,13 +187,15 @@ void sample_ray(PointScalarActorRay& ray, PointRayResult& result,
     ray.start = {x, y, z};
     store(result, 0x14, 0x3F800000u);
 }
-void add_mask(CandidatePointResult& point, std::uint32_t index) {
+template<class Point>
+void add_mask(Point& point, std::uint32_t index) {
     if (index >= 128u)
         throw UnsupportedPointCalculatorPath("successful sample enters terminal4149DBD7");
     const auto offset = static_cast<std::size_t>(0x40u + (index >> 5) * 4u);
     store(point, offset, word(point, offset) | bit_for(index));
 }
-void sample_policy(CandidatePointResult& point, CandidateResultRecord& candidate,
+template<class Point>
+void sample_policy(Point& point, CandidateResultRecord& candidate,
     PointScalarActorRay& ray, PointRayResult& result, const Direction& initial,
     const PointScalarBits3& scale_origin, std::uint32_t scale, std::uint32_t saved_index,
     std::uint32_t saved_condition, std::span<const std::uint8_t> reference,
@@ -273,10 +278,16 @@ summary:
 UnsupportedPointCalculatorPath::UnsupportedPointCalculatorPath(const char* reason)
     : std::runtime_error(reason) {}
 
-void calculate_point_ordinary(CandidatePointResult& point, CandidateResultRecord& candidate,
+template<class Point>
+void calculate_point_impl(Point& point, CandidateResultRecord& candidate,
     std::span<const std::uint8_t> reference, std::uint8_t option,
     const PointCalculatorIncomingScratch& incoming, PointCalculatorEffects& effects) {
-    if (!effects.angular_gate(point, reference)) return;
+    const bool angular = [&] {
+        if constexpr (std::is_same_v<Point, CandidatePointResult>)
+            return effects.angular_gate(point, reference);
+        else return effects.angular_gate_view(CandidatePointConstView{point}, reference);
+    }();
+    if (!angular) return;
     const auto cell = effects.metadata_cell(word(candidate, 0));
     const auto metadata = cell == 0 ? 0u : effects.read_word(cell, 0);
     const auto selector = effects.metadata_selector(word(candidate, 0));
@@ -306,7 +317,11 @@ void calculate_point_ordinary(CandidatePointResult& point, CandidateResultRecord
     PointScalarActorRay ray;
     finish_ray(ray, delta_xy, delta_z);
     ray.start = {reference_xy_bits[0], reference_xy_bits[1], reference_z};
-    const auto poses = effects.pose_count(point, candidate, {ray.start, ray.delta});
+    const auto poses = [&] {
+        if constexpr (std::is_same_v<Point, CandidatePointResult>)
+            return effects.pose_count(point, candidate, {ray.start, ray.delta});
+        else return effects.pose_count_view(CandidatePointConstView{point}, candidate, {ray.start, ray.delta});
+    }();
     store(point, 0x2C, raw(poses));
     point[0x25] = static_cast<std::uint8_t>(poses >= signed_bits(word(candidate, 0xD8)));
     const auto saved_condition = condition(point, candidate, effects);
@@ -428,9 +443,13 @@ void calculate_point_ordinary(CandidatePointResult& point, CandidateResultRecord
         if (signed_bits(word(candidate, 0x60)) > _mm_cvttss_si32(scalar(word(point, 0x34)))) return;
     }
     auto* active_candidate = &candidate;
-    if (candidate[0x138] != 0)
-        effects.adjust_policy({point, active_candidate, result, saved_index, ray,
+    if (candidate[0x138] != 0) {
+        if constexpr (std::is_same_v<Point, CandidatePointResult>)
+            effects.adjust_policy({point, active_candidate, result, saved_index, ray,
+                scale_origin, scale, direction, reference});
+        else effects.adjust_policy_view({point, active_candidate, result, saved_index, ray,
             scale_origin, scale, direction, reference});
+    }
     point[0x20] = 1;
     if (!active_candidate)
         throw UnsupportedPointCalculatorPath("final candidate pointer is null");
@@ -446,6 +465,18 @@ void calculate_point_ordinary(CandidatePointResult& point, CandidateResultRecord
     }
     const auto counter = effects.current_counter();
     effects.write_word(final_context, counter_offset, counter);
+}
+
+void calculate_point_ordinary(CandidatePointResult& point, CandidateResultRecord& candidate,
+    std::span<const std::uint8_t> reference, std::uint8_t option,
+    const PointCalculatorIncomingScratch& incoming, PointCalculatorEffects& effects) {
+    calculate_point_impl(point, candidate, reference, option, incoming, effects);
+}
+
+void calculate_point_ordinary(CandidatePointView point, CandidateResultRecord& candidate,
+    std::span<const std::uint8_t> reference, std::uint8_t option,
+    const PointCalculatorIncomingScratch& incoming, PointCalculatorEffects& effects) {
+    calculate_point_impl(point, candidate, reference, option, incoming, effects);
 }
 
 } // namespace fc

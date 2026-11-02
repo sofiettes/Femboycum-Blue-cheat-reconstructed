@@ -192,12 +192,36 @@ void scales_and_unsupported_paths() {
     catch (const fc::UnsupportedPointRayPath&) { unsupported=true; }
     check(unsupported && word(partial,4)==0xFFFFFFFFu && word(partial,0x14)==bits(0.4f),"unsupported metadata lookup lost earlier accepted writes");
 }
+void direct_capsule_output_contract() {
+    const std::array<std::uint32_t,6> sphere{bits(5),0,0,bits(5),0,0};
+    fc::PointCapsuleResult output{0x7F801234u,0xA5};
+    fc::calculate_point_capsule_fraction_ordinary(output, {}, xyz(10,0,0), sphere, 0);
+    check(output.fraction_bits==0x7F801234u && output.inside==0xA5,
+        "tiny-radius direct capsule changed raw caller seeds");
+    output={bits(1),0xA5};
+    fc::calculate_point_capsule_fraction_ordinary(output, {}, xyz(10,0,0), sphere, bits(1));
+    check(std::abs(value(output.fraction_bits)-0.4f)<0.000001f && output.inside==0xA5,
+        "direct capsule crossing lost fraction or retained inside byte");
+    output={bits(.125f),0x80};
+    fc::calculate_point_capsule_fraction_ordinary(output, xyz(0,10,0), xyz(10,0,0), sphere, bits(1));
+    check(output.fraction_bits==bits(.125f) && output.inside==0x80,
+        "direct capsule miss did not retain both caller cells");
+    output={0xDEADBEEFu,0xA5};
+    fc::calculate_point_capsule_fraction_ordinary(output, xyz(5,0,0), xyz(10,0,0), sphere, bits(1));
+    check(output.fraction_bits==0 && output.inside==0xA5,
+        "sphere inside path did not retain the separate output byte");
+    const std::array<std::uint32_t,6> axis{bits(1),0,0,bits(11),0,0};
+    output={bits(1),0xA5};
+    fc::calculate_point_capsule_fraction_ordinary(output, xyz(6,.4f,0), {}, axis, bits(.25f));
+    check(output.fraction_bits==0 && output.inside==1,
+        "short-delta capsule branch did not write zero fraction and byte1");
+}
 }
 int main() {
     try {
         check(std::fegetround()==FE_TONEAREST,"nearest/even rounding required");
         check((_mm_getcsr()&0xFFC0u)==0x1F80u,"masked exceptions and gradual underflow required");
-        box_geometry_and_retained_fields(); capsule_geometry(); exceptional_and_native_capsule_boundaries(); ordered_policy_and_failure_retention(); scales_and_unsupported_paths();
+        box_geometry_and_retained_fields(); capsule_geometry(); exceptional_and_native_capsule_boundaries(); ordered_policy_and_failure_retention(); scales_and_unsupported_paths(); direct_capsule_output_contract();
         std::cout<<"point ray checks: "<<checks<<'\n'; return 0;
     } catch(const std::exception& e) {std::cerr<<"point ray failure: "<<e.what()<<'\n';return 1;}
 }

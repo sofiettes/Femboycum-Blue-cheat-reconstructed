@@ -36,6 +36,20 @@ public:
         PointScalarToken filter, const PointScalarTarget& target) = 0; //4136DF20/FSTP32
     virtual bool secondary_gate() = 0; //41496100
     virtual void adjust_policy(PointPolicyAdjustState state) = 0; //41490890
+    // Live worker-scratch adapters. No array copy/copyback fallback is valid:
+    // callbacks must observe and mutate the actual point bytes at each stage.
+    // Existing array adapters remain valid for array-backed point calls.
+    virtual bool angular_gate_view(CandidatePointConstView,
+        std::span<const std::uint8_t>) {
+        throw UnsupportedPointCalculatorPath("missing live point angular-gate adapter");
+    }
+    virtual std::int32_t pose_count_view(CandidatePointConstView,
+        const CandidateResultRecord&, const PointRayInput&) {
+        throw UnsupportedPointCalculatorPath("missing live point pose-count adapter");
+    }
+    virtual void adjust_policy_view(PointPolicyAdjustViewState) {
+        throw UnsupportedPointCalculatorPath("missing live point policy adapter");
+    }
     virtual PointScalarToken context_for_index(std::uint32_t index) = 0; //41343B20
 
     // Initialized TLS-backed property cells, keyed by the actual actor token.
@@ -80,6 +94,14 @@ public:
 // identity, complete FPU status/NaN payload parity, pointer ABI, cookies, SEH and
 // native cleanup are not supplied. This is not a live engine binding.
 void calculate_point_ordinary(CandidatePointResult& point,
+    CandidateResultRecord& candidate, std::span<const std::uint8_t> reference_xyz,
+    std::uint8_t option, const PointCalculatorIncomingScratch& incoming,
+    PointCalculatorEffects& effects);
+
+// Same controller over caller-owned backing bytes, including worker trace/point
+// overlays. All point callbacks use the live-view hooks above. Storage remains
+// live through dependencies and exceptions; no object reinterpretation occurs.
+void calculate_point_ordinary(CandidatePointView point,
     CandidateResultRecord& candidate, std::span<const std::uint8_t> reference_xyz,
     std::uint8_t option, const PointCalculatorIncomingScratch& incoming,
     PointCalculatorEffects& effects);

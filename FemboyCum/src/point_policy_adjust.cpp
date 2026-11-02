@@ -38,13 +38,16 @@ bool ordered_unequal(__m128 left, __m128 right) noexcept {
     return (_mm_movemask_ps(_mm_and_ps(_mm_cmpord_ss(left, right),
         _mm_cmpneq_ss(left, right))) & 1) != 0;
 }
-CandidateResultRecord& candidate(PointPolicyAdjustState& state) {
+template<class State>
+CandidateResultRecord& candidate(State& state) {
     if (!state.candidate) throw UnsupportedPointPolicyAdjustPath("point-policy candidate pointer is null");
     return *state.candidate;
 }
-void increment(CandidatePointResult& point) { store(point, 0x28, word(point, 0x28) + 1u); }
+template<class Point>
+void increment(Point& point) { store(point, 0x28, word(point, 0x28) + 1u); }
 
-bool test_bank(PointPolicyAdjustState& state, PointPolicyAdjustEffects& effects,
+template<class State>
+bool test_bank(State& state, PointPolicyAdjustEffects& effects,
                std::uint32_t bank) {
     auto& descriptor_owner = candidate(state);
     const auto descriptor = 0x13Cu + bank * 12u;
@@ -102,7 +105,8 @@ Basis basis(const PointScalarBits3& direction) noexcept {
     return {at68, at78, at88};
 }
 
-void sample_ray(PointPolicyAdjustState& state, PointPolicyAdjustEffects& effects,
+template<class State>
+void sample_ray(State& state, PointPolicyAdjustEffects& effects,
                 const Basis& axes, std::uint32_t index) {
     const auto source = effects.sample_object();
     const auto sample = pair(effects.sample_pair(index));
@@ -137,7 +141,8 @@ void sample_ray(PointPolicyAdjustState& state, PointPolicyAdjustEffects& effects
 UnsupportedPointPolicyAdjustPath::UnsupportedPointPolicyAdjustPath(const char* reason)
     : std::runtime_error(reason) {}
 
-void adjust_point_policy_ordinary(PointPolicyAdjustState state, PointPolicyAdjustEffects& effects) {
+template<class State>
+void adjust_point_policy_impl(State state, PointPolicyAdjustEffects& effects) {
     const auto object = effects.adjustment_object();
     bool samples = false;
     if (ordered_unequal(_mm_setzero_ps(), scalar(effects.read_word(object, 0xE8)))) {
@@ -183,6 +188,14 @@ void adjust_point_policy_ordinary(PointPolicyAdjustState state, PointPolicyAdjus
             }
         if (qualified == 15) return;
     }
+}
+
+void adjust_point_policy_ordinary(PointPolicyAdjustState state, PointPolicyAdjustEffects& effects) {
+    adjust_point_policy_impl(state, effects);
+}
+
+void adjust_point_policy_ordinary(PointPolicyAdjustViewState state, PointPolicyAdjustEffects& effects) {
+    adjust_point_policy_impl(state, effects);
 }
 
 } // namespace fc
