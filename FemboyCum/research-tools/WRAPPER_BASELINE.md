@@ -69,9 +69,10 @@ Its raw reference entry points share the calculation policy. The selected
 eight-row patch overlap changes the effective PEB input and convar operand;
 fixtures retain the surviving scratch stores and verify missing-input behavior.
 
-The enclosing builder is being reconciled with these effective instructions
-before publication. Other remaining runtime dependencies retain their explicit
-contracts. Raw proofs and their source/test receipts remain
+The [enclosing builder](CANDIDATE_BUILDER.md) now calls the baseline eligibility,
+constructor and dispatcher with required runtime inputs. Other remaining
+worker/runtime dependencies retain their explicit contracts. Raw proofs and
+their source/test receipts remain
 separate from proofs of the wrapper's effective behavior.
 
 Baseline integration must preserve the surviving instructions and local bytes,

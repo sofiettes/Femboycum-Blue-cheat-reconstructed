@@ -126,6 +126,7 @@ set(FC_ORDINARY_COMPONENTS
   candidate_history
   candidate_entry_test
   candidate_entry_state
+  candidate_builder
 )
 foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)
@@ -155,6 +156,7 @@ target_link_libraries(fc_candidate_entry_collection PUBLIC fc_candidate_populati
 target_link_libraries(fc_candidate_history PUBLIC fc_candidate_entry_collection fc_candidate_entry_test fc_candidate_entry_state)
 target_link_libraries(fc_candidate_entry_test PUBLIC fc_candidate_history fc_candidate_entry_state)
 target_link_libraries(fc_candidate_entry_state PUBLIC fc_candidate_entry_collection)
+target_link_libraries(fc_candidate_builder PUBLIC fc_candidate_constructor fc_candidate_dispatch fc_candidate_eligibility fc_candidate_entry_collection)
 add_library(fc_voice_message STATIC src/voice_message.cpp)
 target_include_directories(fc_voice_message PUBLIC include)
 if(MSVC)
@@ -317,7 +319,7 @@ if(BUILD_TESTING)
   target_link_libraries(fc_target_feedback_collection_tests PRIVATE fc_target_feedback_compact)
   target_link_libraries(fc_target_feedback_reader_tests PRIVATE fc_target_feedback_collection)
   target_link_libraries(fc_candidate_feedback_tests PRIVATE fc_target_feedback_collection)
-  foreach(worker_fixture_target IN ITEMS fc_point_worker_tests fc_candidate_dispatch_tests)
+  foreach(worker_fixture_target IN ITEMS fc_point_worker_tests fc_candidate_dispatch_tests fc_candidate_builder_tests)
     target_link_libraries(${worker_fixture_target} PRIVATE fc_point_pose_count fc_point_scalar fc_point_policy_adjust fc_point_scale fc_point_calculation_gates fc_target_feedback_collection)
   endforeach()
   target_link_libraries(fc_target_selection_tests PRIVATE fc_candidate_result)

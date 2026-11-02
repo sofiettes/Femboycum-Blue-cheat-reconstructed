@@ -1,5 +1,28 @@
 # Prepared-copy validation
 
+## Composed candidate builder, 2026-11-02
+
+The clean staged-source archive passes **37/37 selected strict MSVC x86
+CTests**, totaling **120,227 authored checks**. The new builder suite
+contributes **22,157**; preceding component counts are unchanged.
+
+The source follows the effective wrapper counterpart of the complete 651-row
+raw builder. Its separate 684-node effective view accounts for startup changes.
+Required runtime inputs propagate through baseline eligibility, constructor and
+dispatch paths. The constructor adapter retains the supplied shared storage and
+bundle; scheduled work retains its typed claim through the actual joins.
+
+The composed fixture reaches the real default collection, population window,
+worker probe and separate outer trace. A helper running during submission
+performs actual authored worker work. Missing bindings and actual trace failures
+retain native publication, atomic claim and allocation prefixes. Source/header/
+fixture review and the fresh compiled-input hash checks are independently clear.
+
+Named remaining worker/engine dependencies, native ABI/SEH/unwind, cold
+initialization and complete gameplay acceptance remain unfinished. The tests
+execute authored source; the playable release still uses the original core.
+See [builder scope](research-tools/CANDIDATE_BUILDER.md).
+
 ## Composed baseline history and state processing, 2026-11-02
 
 The clean staged-source archive passes **36/36 selected strict MSVC x86

@@ -84,8 +84,10 @@ at `0x41477AF0` over observed `0x170`-byte records. Selected paths share pending
 shot producer `0x414BA1E0`. The [geometry prefix](CANDIDATE_GEOMETRY.md) and
 [point-result reducer](CANDIDATE_RESULT.md) now have tested source projections.
 The reducer writes the incumbent consumed by the later selector; it does not
-calculate the point result itself. Remaining candidate building, pool/native
-input acquisition and firing commands are targeting frontiers. Unproved
+calculate the point result itself. The [candidate builder](CANDIDATE_BUILDER.md)
+now implements enumeration, construction, dispatch and compaction through the
+baseline components. Pool/native input acquisition and enclosing firing
+decisions remain targeting frontiers. Unproved
 fields are not labelled as damage or hitchance.
 
 The [point-calculation implementation](POINT_CALCULATION.md) covers the complete
@@ -99,8 +101,8 @@ factor calculation, feedback stage, calculator and reducer. Its 2,604 ordinary
 rows include option-1 prepass, option-0 generated/centroid paths, row masks,
 spatial ranking, stop rules and final summaries. Shared scratch and redirected
 pointer cells use live storage, including the earlier trace/centroid overlap.
-Actual external helpers remain explicit dependencies. This does not close the
-candidate builder or firing owner.
+Actual external helpers and the enclosing firing owner remain explicit
+dependencies.
 
 The [final target selector](TARGET_SELECTION.md) now has complete supported
 ordinary source for its 303-row CFG. It preserves both traversals, retained
@@ -112,8 +114,8 @@ integration remain open.
 Both selector helpers now have complete source and are its default callees.
 The [candidate dispatcher](CANDIDATE_DISPATCH.md) also implements the ordinary
 atomic claim protocol and invokes the real worker. Its pool/task/handle effects
-remain explicit native dependencies; the enclosing builder/evaluator is still
-being reconstructed.
+remain explicit native dependencies. The enclosing builder now calls the
+baseline dispatcher directly.
 
 Seven [array/ownership bodies](CANDIDATE_STORAGE.md) now have tested source,
 including real candidate move/destruction inside reserve. They preserve raw
@@ -122,7 +124,8 @@ The [constructor](CANDIDATE_CONSTRUCTOR.md) now has supported ordinary source,
 including record initialization and insertion. It calls the real storage and
 population bodies, preserving live arguments, working frames and raw option
 bytes. Its default now calls the recovered entry collector directly.
-The enclosing builder and its native integration remain under reconstruction.
+The enclosing builder now uses this baseline constructor. Native acquisition
+and firing integration remain unfinished.
 
 The [entry collector and filters](CANDIDATE_ENTRY_COLLECTION.md) implement
 14 bodies, including real pointer growth, window retries, geometry/flag choices
@@ -140,14 +143,14 @@ The [eligibility/relation/type/updater bodies](CANDIDATE_ELIGIBILITY.md) now
 have complete supported ordinary source, 871 body rows plus 14 caller rows.
 Eligibility invokes the real relation/type implementations. The updater owns
 the exact record writes, cached/fresh input timing and final raw block copy.
-Live native acquisition and the enclosing candidate pipeline remain open.
+Live native acquisition and the enclosing aim/fire owner remain open.
 
 The [complete population body](CANDIDATE_POPULATION.md) now preserves its
 geometry, history/window choice and later flags, including both real small
 flag helpers. The worker's default [collision probe](POINT_WORKER_PROBE.md)
 also uses its recovered body, with explicit separate Ray scratch and lazy
-context bindings. Enclosing builder/evaluator/task dispatch and actual native
-acquisition are still separate frontiers.
+context bindings. Builder and task-dispatch source are connected; actual native
+acquisition and remaining worker helpers are separate frontiers.
 
 The connected [scalar, loss, gate and exit controllers](POINT_SCALAR_RECONSTRUCTION.md)
 now have source implementations and a shared-context integration fixture. The
