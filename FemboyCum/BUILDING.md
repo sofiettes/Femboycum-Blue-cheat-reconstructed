@@ -44,6 +44,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_point_
 cmake --build build/independent --config Release --parallel 3 --target fc_point_worker_tests
 cmake --build build/independent --config Release --parallel 3 --target fc_target_selection_tests
 cmake --build build/independent --config Release --parallel 3 --target fc_point_worker_probe_tests fc_candidate_population_tests
+cmake --build build/independent --config Release --parallel 3 --target fc_target_selection_helpers_tests fc_candidate_dispatch_tests
 ctest --test-dir build/independent -C Release --output-on-failure -R '^(research\.(bit_writer|hook_transactions|hook_publication|voice_message|voice_call|shot_feedback|antiaim_veto|antiaim_prepare|antiaim_nested_prepare|candidate_geometry|candidate_result|shot_result_geometry|shot_pair_selection)|recovered_.*)$'
 python tools/check_source_boundary.py --build build/independent
 ```
@@ -80,6 +81,10 @@ The population and probe suites run with
 `ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_population|point_worker_probe|point_worker)$'`.
 See [population and its connected flag helpers](research-tools/CANDIDATE_POPULATION.md)
 and [the worker's default probe](research-tools/POINT_WORKER_PROBE.md).
+The selector-helper and dispatcher suites run with
+`ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(target_selection_helpers|target_selection|candidate_dispatch)$'`.
+See [the selector's real default helpers](research-tools/TARGET_SELECTION.md)
+and [task dispatch and worker claims](research-tools/CANDIDATE_DISPATCH.md).
 
 Model fixtures can be inspected and built locally, but their public redistribution grant is unresolved. Passing these selected tests does not constitute a successful full DLL build or historical compatibility test.
 

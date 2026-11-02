@@ -81,8 +81,8 @@ at `0x41477AF0` over observed `0x170`-byte records. Selected paths share pending
 shot producer `0x414BA1E0`. The [geometry prefix](CANDIDATE_GEOMETRY.md) and
 [point-result reducer](CANDIDATE_RESULT.md) now have tested source projections.
 The reducer writes the incumbent consumed by the later selector; it does not
-calculate the point result itself. Remaining candidate building, task
-dispatch, selector helper backends and firing commands are targeting frontiers. Unproved
+calculate the point result itself. Remaining candidate building, pool/native
+input acquisition and firing commands are targeting frontiers. Unproved
 fields are not labelled as damage or hitchance.
 
 The [point-calculation implementation](POINT_CALCULATION.md) covers the complete
@@ -103,8 +103,14 @@ The [final target selector](TARGET_SELECTION.md) now has complete supported
 ordinary source for its 303-row CFG. It preserves both traversals, retained
 C8/C9 marks, recent-stamp gating, raw-byte/signed ranking and the D4/D0 float
 tail. Its 137-check suite covers aliases, helper mutations and partial failures.
-Native helper bodies, property/cache acquisition and the enclosing aim/fire
+Live property/cache acquisition and the enclosing aim/fire
 integration remain open.
+
+Both selector helpers now have complete source and are its default callees.
+The [candidate dispatcher](CANDIDATE_DISPATCH.md) also implements the ordinary
+atomic claim protocol and invokes the real worker. Its pool/task/handle effects
+remain explicit native dependencies; the enclosing builder/evaluator is still
+being reconstructed.
 
 The [complete population body](CANDIDATE_POPULATION.md) now preserves its
 geometry, history/window choice and later flags, including both real small

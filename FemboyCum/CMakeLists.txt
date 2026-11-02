@@ -93,7 +93,34 @@ if(MSVC)
     target_compile_options(fc_candidate_result PRIVATE /arch:SSE2)
   endif()
 endif()
-foreach(component IN ITEMS point_scalar point_scalar_loss point_scalar_target_gate point_scalar_exit scalar_trace point_ray_test point_scalar_transform point_pose_count point_sample_bank point_policy_adjust point_scale point_calculation_gates point_calculator point_construction client_capsule_geometry target_feedback_compact target_feedback_collection target_feedback_reader candidate_feedback point_worker target_selection point_worker_probe candidate_population)
+set(FC_ORDINARY_COMPONENTS
+  point_scalar
+  point_scalar_loss
+  point_scalar_target_gate
+  point_scalar_exit
+  scalar_trace
+  point_ray_test
+  point_scalar_transform
+  point_pose_count
+  point_sample_bank
+  point_policy_adjust
+  point_scale
+  point_calculation_gates
+  point_calculator
+  point_construction
+  client_capsule_geometry
+  target_feedback_compact
+  target_feedback_collection
+  target_feedback_reader
+  candidate_feedback
+  point_worker
+  target_selection
+  point_worker_probe
+  candidate_population
+  target_selection_helpers
+  candidate_dispatch
+)
+foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)
   target_include_directories(fc_${component} PUBLIC include)
   if(MSVC)
@@ -112,6 +139,8 @@ target_link_libraries(fc_target_feedback_reader PUBLIC fc_target_feedback_compac
 target_link_libraries(fc_candidate_feedback PUBLIC fc_target_feedback_reader)
 target_link_libraries(fc_point_worker PUBLIC fc_point_scalar_transform fc_point_construction fc_point_calculator fc_candidate_feedback fc_candidate_result fc_point_worker_probe)
 target_link_libraries(fc_candidate_population PUBLIC fc_candidate_geometry)
+target_link_libraries(fc_target_selection PUBLIC fc_target_selection_helpers)
+target_link_libraries(fc_candidate_dispatch PUBLIC fc_point_worker)
 add_library(fc_voice_message STATIC src/voice_message.cpp)
 target_include_directories(fc_voice_message PUBLIC include)
 if(MSVC)
@@ -257,7 +286,7 @@ if(BUILD_TESTING)
     endif()
   endif()
   add_test(NAME research.candidate_result COMMAND fc_candidate_result_tests)
-  foreach(component IN ITEMS point_scalar point_scalar_loss point_scalar_target_gate point_scalar_exit scalar_trace point_ray_test point_scalar_transform point_pose_count point_sample_bank point_policy_adjust point_scale point_calculation_gates point_calculator point_construction client_capsule_geometry target_feedback_compact target_feedback_collection target_feedback_reader candidate_feedback point_worker target_selection point_worker_probe candidate_population)
+  foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
     add_executable(fc_${component}_tests tests/${component}_tests.cpp)
     target_link_libraries(fc_${component}_tests PRIVATE fc_${component})
     if(MSVC)
@@ -268,11 +297,16 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME research.${component} COMMAND fc_${component}_tests)
   endforeach()
+  # Keep this authored test name clear of Windows installer-name heuristics.
+  set_target_properties(fc_candidate_dispatch_tests PROPERTIES OUTPUT_NAME fc_candidate_jobs_tests)
   target_link_libraries(fc_point_calculator_tests PRIVATE fc_point_pose_count fc_point_scalar fc_point_scalar_transform fc_point_policy_adjust fc_point_scale fc_point_calculation_gates fc_candidate_result)
   target_link_libraries(fc_target_feedback_collection_tests PRIVATE fc_target_feedback_compact)
   target_link_libraries(fc_target_feedback_reader_tests PRIVATE fc_target_feedback_collection)
   target_link_libraries(fc_candidate_feedback_tests PRIVATE fc_target_feedback_collection)
-  target_link_libraries(fc_point_worker_tests PRIVATE fc_point_pose_count fc_point_scalar fc_point_policy_adjust fc_point_scale fc_point_calculation_gates fc_target_feedback_collection)
+  foreach(worker_fixture_target IN ITEMS fc_point_worker_tests fc_candidate_dispatch_tests)
+    target_link_libraries(${worker_fixture_target} PRIVATE fc_point_pose_count fc_point_scalar fc_point_policy_adjust fc_point_scale fc_point_calculation_gates fc_target_feedback_collection)
+  endforeach()
+  target_link_libraries(fc_target_selection_tests PRIVATE fc_candidate_result)
   add_executable(fc_target_feedback_pipeline_tests tests/target_feedback_pipeline_tests.cpp)
   target_link_libraries(fc_target_feedback_pipeline_tests PRIVATE fc_target_feedback_reader fc_target_feedback_collection)
   if(MSVC)

@@ -159,6 +159,16 @@ struct Selector {
 
 UnsupportedTargetSelectionPath::UnsupportedTargetSelectionPath(const char* reason) : std::runtime_error(reason) {}
 
+std::uint8_t TargetSelectionEffects::qualify_414b4d50(std::uint32_t receiver,
+    std::uint32_t target_index, std::uint32_t scalar_word50) {
+    return static_cast<std::uint8_t>(qualify_target_return_bits_ordinary(
+        receiver, target_index, scalar_word50, *this));
+}
+
+std::uint8_t TargetSelectionEffects::entry_gate_413f6d50(std::uint32_t entry) {
+    return static_cast<std::uint8_t>(target_entry_gate_return_bits_ordinary(entry, *this));
+}
+
 std::uint32_t select_target_ordinary(TargetSelectionDescriptorView descriptor,
     TargetSelectionEffects& effects) {
     return Selector{descriptor, effects}.run();

@@ -118,7 +118,7 @@ The 75-check fixture includes authored x87 return probes.
 
 Native property/cache providers, matching RNG/math behavior, filter lifetimes,
 live interface acquisition and complete FP-status/fault/unwind parity remain
-open. Main candidate building, task dispatch, targeting
+open. Main candidate building, task-pool backends, targeting
 integration and firing commands also remain unfinished, as do the complete
 resolver and anti-aim owner. The playable release continues to use the original
 compiled core.

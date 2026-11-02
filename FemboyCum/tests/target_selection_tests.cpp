@@ -33,6 +33,7 @@ struct Fixture final : fc::TargetSelectionEffects {
     std::vector<std::uint8_t> qualified, gated;
     std::function<void(Fixture&,unsigned)> on_qualify, on_gate;
     unsigned qualify_calls{},gate_calls{};
+    bool recovered_helpers{};
     U epoch{};
     explicit Fixture(unsigned size=2) {
         put(descriptor,0,base); put(descriptor,4,base+size*0x170u);
@@ -76,11 +77,13 @@ struct Fixture final : fc::TargetSelectionEffects {
     std::uint8_t qualify_414b4d50(U object,U index,U scalar) override {
         events.push_back({'q',object,index,scalar}); const auto ordinal=qualify_calls++;
         if(on_qualify)on_qualify(*this,ordinal);
+        if(recovered_helpers)return fc::TargetSelectionEffects::qualify_414b4d50(object,index,scalar);
         return ordinal<qualified.size()?qualified[ordinal]:0;
     }
     std::uint8_t entry_gate_413f6d50(U object) override {
         events.push_back({'e',object}); const auto ordinal=gate_calls++;
         if(on_gate)on_gate(*this,ordinal);
+        if(recovered_helpers)return fc::TargetSelectionEffects::entry_gate_413f6d50(object);
         return ordinal<gated.size()?gated[ordinal]:0;
     }
     U run() { return fc::select_target_ordinary(descriptor,*this); }
@@ -273,6 +276,69 @@ void failure_prefixes() {
     check(throws<Failure>([&]{entry.run();})&&entry.record(0)[0xC8]==1&&entry.gate_calls==1,
           "entry helper failure invented cleanup or rolled back earlier mark");
 }
+
+void recovered_helpers_and_reducer_pipeline() {
+    constexpr U bank=0x800000;
+    Fixture marked;marked.recovered_helpers=true;marked.recent();
+    marked.set_global(Fixture::receiver+0x1154,bank);
+    marked.set_global(Fixture::receiver+0x1158,bank+0xF1A0u);
+    marked.set_global(bank+0x1C,77);marked.set_global(bank+0x18,1);
+    marked.memory[bank+0xCC]=1;marked.set_global(bank+0xA8,91);
+    marked.set_global(bank+0xB0,0x11223345u);
+    put(marked.record(0),0x50,0x11223344u);put(marked.record(1),0x50,0x22334455u);
+    marked.set_global(0x4223E328,0);marked.set_global(0x424B1C74,0);
+    marked.set_global(Fixture::entry(1)+0x40,0x200);marked.set_global(Fixture::entry(1)+0x84,100);
+    marked.stamp(1,95);
+    check(marked.run()==Fixture::token(1)&&marked.record(0)[0xC8]==1&&marked.record(1)[0xC8]==0&&
+          marked.record(1)[0xC9]==0&&marked.qualify_calls==2&&marked.gate_calls==1,
+          "real default helpers lost C8/raw ranking or treated nonzero EAX high bits as BooleanAL");
+    for(const auto field:{std::pair<char,U>{'w',0x1C},{'w',0x18},{'r',0xCC},{'w',0xA8},{'w',0xB0}}) {
+        const auto reads=std::count_if(marked.events.begin(),marked.events.end(),[&](const Event& e){
+            return e.kind==field.first&&e.a==bank&&e.b==field.second;
+        });
+        check(reads==2,"connected qualification skipped a later record read after a failed index test");
+    }
+    check(fc::target_entry_gate_return_bits_ordinary(Fixture::entry(1),marked)==0x200u,
+          "connected entry gate did not retain its raw high24 result bits");
+
+    Fixture recent;recent.recovered_helpers=true;recent.recent();
+    recent.set_global(Fixture::receiver+0x1154,bank);recent.set_global(Fixture::receiver+0x1158,bank);
+    recent.set_global(0x424B1C74,0);recent.set_global(0x4223E328,1000);
+    for(unsigned i=0;i<2;++i){recent.set_global(Fixture::entry(i)+0x40,0);recent.set_global(Fixture::entry(i)+0x84,0);}
+    recent.stamp(0,80);recent.stamp(1,95);
+    check(recent.run()==Fixture::token(1)&&recent.record(0)[0xC9]==0&&recent.record(1)[0xC9]==1&&
+          recent.gate_calls==2&&recent.reads('g',0x424F4B18)==1,
+          "empty real qualification/recovered entry gates did not connect to the native recent-record policy");
+
+    Fixture missing;missing.recovered_helpers=true;missing.recent();
+    missing.set_global(Fixture::receiver+0x1154,bank);missing.set_global(Fixture::receiver+0x1158,bank+0xF1A0u);
+    missing.set_global(bank+0x1C,77);missing.set_global(bank+0x18,1);missing.memory[bank+0xCC]=1;
+    missing.set_global(bank+0xA8,91);missing.set_global(bank+0xB0,1000);
+    check(throws<Failure>([&]{missing.run();})&&missing.record(0)[0xC8]==1&&
+          missing.record(1)[0xC8]==0&&missing.gate_calls==1,
+          "missing real entry-gate input rolled back the preceding real qualification mark");
+
+    struct NoProfile final : fc::CandidateResultProfile {
+        unsigned reads{};
+        U read_index() noexcept override { ++reads;return 0; }
+        U read_flags(U) noexcept override { ++reads;return 0; }
+    } profile;
+    Fixture pipeline;pipeline.recovered_helpers=true;
+    pipeline.set_global(Fixture::receiver+0x1154,bank);pipeline.set_global(Fixture::receiver+0x1158,bank);
+    std::array<U,2> counters{};
+    std::array<fc::CandidateResultAccumulator,2> accumulators{};
+    for(unsigned i=0;i<2;++i){
+        auto& record=pipeline.record(i);record[0xC0]=0;
+        fc::CandidatePointResult point{};put(point,0x1C,2);put(point,0x28,i+1);
+        put(point,0x34,bits(100));put(point,0x3C,bits(50));
+        check(fc::reduce_candidate_result(counters[i],accumulators[i],record,point,0,profile)==
+                  fc::CandidateResultOutcome::FirstSelected&&record[0xC0]==1,
+              "real reducer did not publish the selector's two candidate points");
+    }
+    check(pipeline.run()==Fixture::token(1)&&profile.reads==0&&counters[0]==1&&counters[1]==1&&
+          word(pipeline.record(1),0x98)==2&&pipeline.qualify_calls==2&&pipeline.gate_calls==0,
+          "real reducer-to-selector/default-helper pipeline did not consume the copied signed point rank");
+}
 } // namespace
 
 int main() {
@@ -281,7 +347,7 @@ int main() {
         check((_mm_getcsr()&0xFFC0u)==0x1F80u,"fixture requires masked SSE exceptions and gradual underflow");
         fast_count_and_inactive_paths();qualification_marks_and_cached_walk();recent_timestamp_arithmetic();
         inline_entry_gates_and_fresh_calls();ranking_raw_bytes_signed_fields_and_precedence();
-        property_reads_and_float_tail();failure_prefixes();
+        property_reads_and_float_tail();failure_prefixes();recovered_helpers_and_reducer_pipeline();
         std::cout<<"target selection authored checks: "<<checks<<'\n';return 0;
     } catch(const std::exception& failure) { std::cerr<<failure.what()<<'\n';return 1; }
 }

@@ -1,5 +1,32 @@
 # Prepared-copy validation
 
+## Selector defaults and candidate dispatch, 2026-11-02
+
+The shared strict MSVC x86 run passes **29/29 selected CTests**, totaling
+**64,345 authored checks**. New selector-helper and dispatcher suites pass
+**9,089** and **2,346** checks. The selector suite expands to **149** with
+real-default and reducer-to-selector fixtures; other counts are unchanged.
+
+Installed IDA Pro 9.4 corroborated all 65 helper instructions plus 16 selector
+caller rows. Pure helper inputs replace the default whole-callee boundaries.
+Review verified raw EAX high bits, Boolean AL consumption, unconditional record
+reads, signed/wrapped arithmetic, lazy inputs and exact failure prefixes. The
+connected selector tests distinguish false AL from nonzero full EAX and retain
+prior real qualification marks after later input failure.
+
+The dispatch proof covers 141 ordinary controller rows, 33 claim-helper rows,
+six real-worker thunk rows and 21 builder joins. Independent source and final
+fixture reviews are clear. Tests exercise the actual worker, task/handle order,
+live context and cleanup reads, signed/wrapped counts, partial failures and
+seven actual threads claiming 24 records without duplication. The shared
+fixture exception reporting was corrected to use one mutex consistently.
+
+No original core/game code was executed. Native pool/stack/engine acquisition,
+enclosing candidate building/evaluation/firing, complete resolver/anti-aim and
+native fault/unwind/FP-status parity remain unfinished. See
+[selector helper scope](research-tools/TARGET_SELECTION.md) and
+[dispatch contracts](research-tools/CANDIDATE_DISPATCH.md).
+
 ## Candidate population and recovered worker probe, 2026-11-02
 
 The shared strict MSVC x86 run passes **27/27 selected CTests**, totaling

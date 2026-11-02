@@ -61,5 +61,5 @@ NaNs, clamp/CVTT behavior and partial failures. Tests execute authored source.
 Native convar/property/condition/lookup acquisition, exceptional math bindings,
 initialization/opaque alternatives, native ABI/fault/unwind, complete FP status
 and cross-CRT transcendental identity remain unfinished. The enclosing
-candidate builder/task dispatcher and aim/fire path still need integration.
+candidate builder/evaluator, native pool and aim/fire path still need integration.
 The portable release continues to use the original compiled core.

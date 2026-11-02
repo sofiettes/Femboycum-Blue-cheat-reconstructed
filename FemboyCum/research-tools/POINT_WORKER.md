@@ -96,5 +96,6 @@ reciprocal estimates run directly; cross-CPU estimate equivalence is unproved.
 
 This component does not replace the portable release's original compiled core.
 The [target selector](TARGET_SELECTION.md) has its own supported ordinary
-source. Complete candidate building, selector helper backends, firing,
+source. The [task dispatcher](CANDIDATE_DISPATCH.md) invokes this actual worker.
+Complete candidate building, pool/native input acquisition, firing,
 opponent pose production and live gameplay integration remain open.
