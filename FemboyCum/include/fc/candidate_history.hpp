@@ -33,6 +33,14 @@ public:
         std::uint32_t index) = 0;
     virtual std::uint8_t actor_virtual278_al(std::uint32_t receiver) = 0;
 
+    // Actual captured dispatch targets used by the operative entry-test body.
+    // Missing implementations fail when called; no table/literal fallback is
+    // inferred after native argument or spill stores may have changed aliases.
+    virtual std::uint32_t integer_virtual34_from_target(
+        std::uint32_t receiver, std::uint32_t target);
+    virtual std::uint32_t entity_virtual0c_from_target(
+        std::uint32_t receiver, std::uint32_t target, std::uint32_t index);
+
     // Exact historical ST0 narrowing sites. Return bits are already rounded to
     // the requested binary format; an extra double-to-float cast is not implied.
     // These are actual CRT calls, not angle/matrix policy substitutes.
@@ -64,6 +72,12 @@ std::uint32_t select_candidate_history_ordinary(std::uint32_t slot,
 // and signed-zero classification/normalization follows the native branches.
 std::uint32_t history_angular_delta_return_bits_ordinary(
     std::uint32_t first_bits, std::uint32_t second_bits,
+    CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateHistoryEffects& effects);
+
+// Real41-row initialized414F2D80. Keeps actual query/conversion calls and
+// source-bound property/TLS inputs; no whole time-result policy callback.
+std::uint32_t candidate_history_time_return_bits_ordinary(
     CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
     CandidateHistoryEffects& effects);
 

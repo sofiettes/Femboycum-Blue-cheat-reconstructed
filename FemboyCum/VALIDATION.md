@@ -1,5 +1,28 @@
 # Prepared-copy validation
 
+## Operative candidate entry test, 2026-11-02
+
+The clean staged-source archive passes **35/35 selected strict MSVC x86
+CTests**, totaling **89,381 authored checks**. The new entry-test suite
+contributes **3,713**; the preceding selected component counts are unchanged.
+
+IDA Pro 9.4 matches all 614 ordinary raw body instructions and 64 additional
+caller/failure-boundary instructions. The separate 652-node wrapper view retains
+the native reads and surviving stores while applying the original package's
+source-bound continuation, interface operand and PEB hook contracts. No original
+core/game execution or effective image patch is used by this validation.
+
+Independent source/fixture review is clear after correcting four diagnostic
+formatter argument stores. Success and throw fixtures verify that exact prefix.
+Other fixtures cover all five matrix banks, complete state bytes, raw options,
+captured dispatch targets, live aliases, exceptional time inputs and preserved
+partial effects. The minimal shared history API additions export its real time
+getter and require captured-target backends when consumed.
+
+Existing raw history/preparation policies retain their separate scope. Full
+state, resolver, firing and gameplay integration remain unfinished. See
+[entry-test scope](research-tools/CANDIDATE_ENTRY_TEST.md).
+
 ## Source-bound baseline window and population, 2026-11-02
 
 The clean staged-source archive passes **34/34 selected strict MSVC x86

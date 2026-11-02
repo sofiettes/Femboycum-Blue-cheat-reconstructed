@@ -109,6 +109,10 @@ that graph with
 `ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_entry_collection|candidate_history|candidate_constructor)$'`.
 See [collection and filtering](research-tools/CANDIDATE_ENTRY_COLLECTION.md)
 and [history selection/preparation](research-tools/CANDIDATE_HISTORY.md).
+The operative [entry test](research-tools/CANDIDATE_ENTRY_TEST.md) builds with
+`cmake --build build/independent --config Release --target fc_candidate_entry_test_tests`
+and runs with
+`ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_entry_test$'`.
 
 Model fixtures can be inspected and built locally, but their public redistribution grant is unresolved. Passing these selected tests does not constitute a successful full DLL build or historical compatibility test.
 

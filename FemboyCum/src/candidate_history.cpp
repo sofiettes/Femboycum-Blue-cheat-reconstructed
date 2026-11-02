@@ -1351,6 +1351,13 @@ U selection(U slot,U input_a,U actor,Frame frame,Memory& m,Effects& e) {
 } // namespace
 
 UnsupportedCandidateHistoryPath::UnsupportedCandidateHistoryPath(const char* reason):std::runtime_error(reason) {}
+std::uint32_t CandidateHistoryEffects::integer_virtual34_from_target(U,U) {
+    throw UnsupportedCandidateHistoryPath("missing captured virtual34 target backend");
+}
+std::uint32_t CandidateHistoryEffects::entity_virtual0c_from_target(U,U,U) {
+    throw UnsupportedCandidateHistoryPath("missing captured entity virtual0C target backend");
+}
+std::uint32_t candidate_history_time_return_bits_ordinary(Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return time_getter(frame,memory,effects);}
 std::uint32_t update_candidate_history_state_ordinary(U slot,U a,U actor,U output,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return updater(slot,a,actor,output,frame,memory,effects);}
 std::uint32_t select_candidate_history_ordinary(U slot,U a,U actor,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return selection(slot,a,actor,frame,memory,effects);}
 std::uint32_t history_angular_delta_return_bits_ordinary(U first,U second,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return angular(first,second,frame,memory,effects);}

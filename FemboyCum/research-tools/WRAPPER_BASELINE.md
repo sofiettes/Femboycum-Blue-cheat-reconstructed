@@ -43,6 +43,11 @@ part of component validation.
 
 ## Current integration work
 
+The [entry-test controller](CANDIDATE_ENTRY_TEST.md) now has an explicit operative
+API with required runtime interface and effective PEB inputs. Its recovered
+bank/copy/process policy is tested independently; connection through the
+enclosing history/preparation path is still ongoing.
+
 The [population/window component](CANDIDATE_POPULATION.md) now provides
 explicit baseline entry points using a required, lazy runtime operand binding.
 Its raw reference entry points share the calculation policy. The selected
