@@ -1,5 +1,29 @@
 # Prepared-copy validation
 
+## Candidate construction and record insertion, 2026-11-02
+
+The shared strict MSVC x86 run passes **32/32 selected CTests**, totaling
+**76,877 authored checks**. The new `research.candidate_constructor` suite
+passes **10,694 checks**; previous selected counts are unchanged.
+
+Installed IDA Pro 9.4 corroborated 885 ordinary body rows and 36 caller/output
+joins. Independent review checked all three bodies, exact decoder buffers,
+defined-byte masks, retained fields and final fixtures. Review corrected two
+descriptor reads: reserve reloads the argument after local stores, while the
+entry loop retains its earlier descriptor until the post-population refresh.
+A coherent overlapping argument/frame fixture exercises both joins.
+
+Coverage includes every raw mode and option byte, literal selection and flag
+behavior, complete initial record bytes, real storage/population calls,
+insertion order, signed metadata gates, actor and output redirection, retained
+formatter/request aliases, allocation/header bounds and partial-failure state.
+Tests execute authored source only; no original core/game code was executed.
+
+The larger entry collector and context/history calls remain explicit native
+dependencies. Live acquisition, cold/opaque branches, native ABI/fault/unwind,
+the enclosing builder and full firing/resolver/anti-aim integration remain
+unfinished. See [the constructor contract](research-tools/CANDIDATE_CONSTRUCTOR.md).
+
 ## Eligibility, relation, type getter and history update, 2026-11-02
 
 The shared strict MSVC x86 run passes **31/31 selected CTests**, totaling

@@ -121,6 +121,7 @@ set(FC_ORDINARY_COMPONENTS
   candidate_dispatch
   candidate_storage
   candidate_eligibility
+  candidate_constructor
 )
 foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)
@@ -143,6 +144,8 @@ target_link_libraries(fc_point_worker PUBLIC fc_point_scalar_transform fc_point_
 target_link_libraries(fc_candidate_population PUBLIC fc_candidate_geometry)
 target_link_libraries(fc_target_selection PUBLIC fc_target_selection_helpers)
 target_link_libraries(fc_candidate_dispatch PUBLIC fc_point_worker)
+
+target_link_libraries(fc_candidate_constructor PUBLIC fc_candidate_storage fc_candidate_population)
 add_library(fc_voice_message STATIC src/voice_message.cpp)
 target_include_directories(fc_voice_message PUBLIC include)
 if(MSVC)

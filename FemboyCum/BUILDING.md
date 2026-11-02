@@ -47,6 +47,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_point_
 cmake --build build/independent --config Release --parallel 3 --target fc_target_selection_helpers_tests fc_candidate_dispatch_tests
 cmake --build build/independent --config Release --parallel 3 --target fc_candidate_storage_tests
 cmake --build build/independent --config Release --parallel 3 --target fc_candidate_eligibility_tests
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_constructor_tests
 ctest --test-dir build/independent -C Release --output-on-failure -R '^(research\.(bit_writer|hook_transactions|hook_publication|voice_message|voice_call|shot_feedback|antiaim_veto|antiaim_prepare|antiaim_nested_prepare|candidate_geometry|candidate_result|shot_result_geometry|shot_pair_selection)|recovered_.*)$'
 python tools/check_source_boundary.py --build build/independent
 ```
@@ -93,6 +94,11 @@ See [ownership, overlaps and reserve publication](research-tools/CANDIDATE_STORA
 Eligibility and history update run with
 `ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_eligibility$'`.
 See [the four connected bodies and native input contracts](research-tools/CANDIDATE_ELIGIBILITY.md).
+
+Candidate construction, record initialization and insertion run with
+`ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_constructor$'`.
+The fixture links the real storage and population bodies. See
+[constructor arguments, working frames and remaining dependencies](research-tools/CANDIDATE_CONSTRUCTOR.md).
 
 Model fixtures can be inspected and built locally, but their public redistribution grant is unresolved. Passing these selected tests does not constitute a successful full DLL build or historical compatibility test.
 

@@ -39,6 +39,9 @@ that real worker, and the selector defaults now use both recovered helpers.
 seven reserve, move and destruction bodies with their native ownership order.
 [Eligibility and history update](FemboyCum/research-tools/CANDIDATE_ELIGIBILITY.md)
 also have tested source, including the real relation and type getter.
+[Candidate construction](FemboyCum/research-tools/CANDIDATE_CONSTRUCTOR.md)
+connects record initialization and insertion to the recovered storage and
+population bodies; entry collection remains a separate native dependency.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

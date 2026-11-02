@@ -102,7 +102,7 @@ candidate builder or firing owner.
 The [final target selector](TARGET_SELECTION.md) now has complete supported
 ordinary source for its 303-row CFG. It preserves both traversals, retained
 C8/C9 marks, recent-stamp gating, raw-byte/signed ranking and the D4/D0 float
-tail. Its 137-check suite covers aliases, helper mutations and partial failures.
+tail. Its 149-check suite covers aliases, helper mutations and partial failures.
 Live property/cache acquisition and the enclosing aim/fire
 integration remain open.
 
@@ -115,8 +115,11 @@ being reconstructed.
 Seven [array/ownership bodies](CANDIDATE_STORAGE.md) now have tested source,
 including real candidate move/destruction inside reserve. They preserve raw
 overlaps, inactive-result retention, padding and saved/fresh descriptor reads.
-The larger constructor, entry collector and enclosing
-builder remain under reconstruction.
+The [constructor](CANDIDATE_CONSTRUCTOR.md) now has supported ordinary source,
+including record initialization and insertion. It calls the real storage and
+population bodies, preserving live arguments, working frames and raw option
+bytes. Entry collection, the enclosing builder and its native integration remain
+under reconstruction.
 
 The [eligibility/relation/type/updater bodies](CANDIDATE_ELIGIBILITY.md) now
 have complete supported ordinary source, 871 body rows plus 14 caller rows.
