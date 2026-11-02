@@ -26,6 +26,7 @@ flowchart TD
     E --> M[414BA1E0 pending-shot producer]
     C --> F[41367250 anti-aim owner]
     C --> P[413611C0 preparation body]
+    P --> NP[41362A50 nested duck state machine]
     F --> G[41360E20 inverter decision leaf]
     F --> V[41365CF0 pending-drop veto]
     E --> Q[41493C80 candidate builder]
@@ -38,6 +39,11 @@ flowchart TD
     M --> K
     K --> L[414C0A50 result classifier frontier]
     L --> N[414C02F0 geometry predicate]
+    L --> O[414BAD30 pair selection]
+    L --> U[Target sequence feedback]
+    U --> W[413FE970 feedback reader]
+    W --> X[Future candidate pose/context selection]
+    X --> S
 ```
 
 The arrows identify selected call/data relationships. They do not prove all
@@ -64,8 +70,11 @@ under investigation.
 The independently buildable [preparation body](ANTIAIM_PREPARATION.md) now
 preserves ordinary gates, prediction angle swapping, velocity gating, phase
 bytes and conditional forward movement. The [pending-drop veto](ANTIAIM_VETO.md)
-preserves its matching/stale stamp paths and ordered effects. Nested preparation,
-prediction internals, full angle generation and packet behavior remain open.
+preserves its matching/stale stamp paths and ordered effects. The
+[nested duck state machine](ANTIAIM_NESTED_PREPARATION.md) now directly shares
+the parent's state and preserves its eligibility, timing, counters and cubic
+window search. Prediction internals, full angle generation and packet behavior
+remain open.
 
 The aim/fire owner invokes a candidate builder at `0x41493C80`, then a selector
 at `0x41477AF0` over observed `0x170`-byte records. Selected paths share pending
@@ -113,9 +122,11 @@ selection policy and partial output timing behind explicit apply/trace effects.
 Its caller publishes selected results to the target sequence entry. The native
 snapshot and trace operations themselves remain unreconstructed.
 
-The classifier also writes per-target history/feedback fields, separate from
-local anti-bruteforce state. Their downstream readers still need tracing before
-claiming a reconstructed opponent resolver. The next implementation work follows
-these connected calculations, target generation/selection and the full anti-aim
-owner. Existing callback/transport or component tests do not establish completion
-of a full combat feature.
+The classifier's per-target fields now have a proven
+[downstream feedback path](TARGET_FEEDBACK.md), through the same history ring,
+decision readers and cached selection into future candidate pose/context inputs.
+Those reader policies are mapped but not completely implemented; full pose/angle
+construction, native traces and live resolver behavior remain unfinished.
+The next implementation work follows these connected calculations, target
+generation/selection and the full anti-aim owner. Existing callback/transport or
+component tests do not establish completion of a full combat feature.

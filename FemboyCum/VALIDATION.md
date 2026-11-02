@@ -222,3 +222,28 @@ behavior remain unverified. See [pair selection](research-tools/SHOT_PAIR_SELECT
 The separate [point-calculation map](research-tools/POINT_CALCULATION.md) adds
 1,036 static rows linking reducer inputs to their producers. That map is not a
 completed point-calculator implementation or gameplay validation.
+
+## Nested anti-aim state and feedback consumers, 2026-11-02
+
+`fc_antiaim_nested_prepare` and its fixture built with MSVC x86
+`/W4 /WX /fp:strict /arch:SSE2`. CTest `research.antiaim_nested_prepare` passed
+**1,278 authored checks**. It links the existing preparation component and
+executes both controllers on the same state. Coverage includes lazy eligibility,
+manual/timer paths, latch/state phases, all ten cubic search stop indices,
+signed/modulo boundaries, SUB/JLE overflow cases, nonfinite arithmetic and partial
+publication failures.
+Independent review found no actionable source mismatch within the supported scope.
+
+Installed IDA Pro 9.4 separately corroborated 1,212 unique nested-body/helper
+rows. Property/convar backends, TLS/opaque alternatives, full native unwind,
+prediction internals and the complete anti-aim angle/packet owner remain
+unfinished. These checks execute authored code only. See
+[nested preparation](research-tools/ANTIAIM_NESTED_PREPARATION.md).
+
+Three further static checkpoints establish the
+[target-feedback consumer path](research-tools/TARGET_FEEDBACK.md): 238 rows for
+the compact reader/joins, 1,302 for the larger reader/candidate joins, and 790
+for same-ring collection identity. Counts overlap across checkpoints. This
+proves feedback can affect future pose/context inputs; it does not provide
+complete reader source, native pose construction, trace fidelity or gameplay
+acceptance. No original core or game instructions were executed.
