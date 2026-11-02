@@ -2,6 +2,7 @@
 
 #include "fc/candidate_population.hpp"
 #include "fc/candidate_storage.hpp"
+#include "fc/candidate_entry_collection.hpp"
 
 namespace fc {
 
@@ -15,6 +16,12 @@ enum class CandidateConstructorFrameSite { Construction, RecordInitialization };
 struct CandidateConstructorWorkingFrame {
     std::uint32_t token;
     std::span<std::uint8_t, 0xB8> bytes;
+};
+
+struct CandidateConstructorCollectionInputs {
+    CandidateCollectionCallFrame frame;
+    CandidateEntryCollectionEffects& effects;
+    CandidateHistoryEffects& history;
 };
 
 class CandidateConstructorEffects : public CandidateStorageEffects {
@@ -42,13 +49,21 @@ public:
     virtual void format_41bc0660(std::span<std::uint8_t> format,
         std::span<std::uint8_t> member, std::span<std::uint8_t> table,
         std::span<std::uint8_t> property) = 0;
-    // Actual larger414B4220 boundary, not a completed-selection policy hook.
-    // Its first stores initialize output0/4/8 before subsequent helper calls.
-    // The storage reference resolves the caller's actual frame/argument aliases
-    // as well as external bytes. Four-byte native call padding is not an arg.
+    // Required pure inputs for the default real collector. Supply the actual
+    // seeded native frame and bound actual dependencies; no successful result
+    // or synthesized incoming bytes are inferred. Missing inputs fail lazily
+    // when the constructor reaches414B4220, before that collector's stores.
+    virtual CandidateConstructorCollectionInputs collection_inputs_414b4220(
+        std::uint32_t output_descriptor);
+    // The default calls the complete recovered collector directly. Existing
+    // explicit actual-callee overrides remain supported. The supplied storage
+    // resolves this caller's actual frame/argument aliases and external bytes;
+    // the default forwards that same object through the real collector chain.
+    // Collector itself initializes output0/4/8 before subsequent helper calls.
+    // Four-byte native call padding is not an argument.
     virtual void collect_414b4220(std::uint32_t output_descriptor,
         std::uint32_t actor, std::uint8_t mode, std::uint32_t local_b,
-        std::uint32_t local_a, CandidateStorageEffects& storage) = 0;
+        std::uint32_t local_a, CandidateStorageEffects& storage);
 };
 
 struct CandidateConstructorComponents {
@@ -75,14 +90,15 @@ std::uint32_t append_candidate_record_ordinary(std::uint32_t descriptor,
 // mode/option bytes are consumed. Mode!=0 does not normalize option: raw XOR1,
 // OR and CMP1 selection, position flags and live argument rereads stay native.
 // Calls real record initialization/append/reserve/population and typed actual
-// collector/history helpers. Requested-count local90 overlaps the earlier
+// default collector and typed actual history helpers. Requested-count local90 overlaps the earlier
 // formatter90..AF buffer; both use the same supplied working-frame bytes.
 //
 // Pure acquisition preserves inputs. Actual named calls may mutate valid live
 // aliases or throw; earlier frame/record/allocation writes remain. Frame and
 // argument token ranges resolve before external storage. Valid finite ranges,
 // initialized TLS, index/length/header guards and nested component input domains
-// are required. No native ABI/SEH/unwind/cold TLS/body414B4220 is fabricated.
+// are required. Native ABI/SEH/unwind/cold TLS and actual remaining runtime
+// dependencies are outside this source projection.
 void construct_candidates_ordinary(std::uint32_t arguments,
     CandidateConstructorComponents components, CandidateConstructorEffects& effects);
 

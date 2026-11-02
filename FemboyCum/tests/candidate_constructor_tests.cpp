@@ -1,4 +1,5 @@
 #include "fc/candidate_constructor.hpp"
+#include "fc/candidate_history.hpp"
 #include <algorithm>
 #include <bit>
 #include <cfenv>
@@ -149,6 +150,94 @@ struct Fixture final:fc::CandidateConstructorEffects,fc::CandidatePopulationEffe
     void direction_angles_41575170(const fc::PointScalarBits3&,fc::PointScalarBits3&)override{throw Failure{};}
     U angle_metric_41573e80_return_bits(const std::array<U,2>&,const fc::PointScalarBits3&)override{throw Failure{};}
     void run(){fc::construct_candidates_ordinary(arguments,{math,*this},*this);}
+};
+
+// Actual runtime providers for the connected default path. The constructor's
+// existing explicit collector fixture stays intact above; this separate adapter
+// deliberately does not override collect_414b4220.
+struct ConnectedCollectionEffects final:fc::CandidateHistoryEffects{
+    Fixture& data;U output{},next_frame{0x2100000u};unsigned index_calls{},history_frames{};
+    std::map<std::array<U,3>,fc::CandidateCollectionCallFrame> frames;
+    explicit ConnectedCollectionEffects(Fixture& value):data(value){}
+    fc::CandidateCollectionCallFrame frame_for_call(U callee,U site,U parent)override{
+        const std::array<U,3> key{callee,site,parent};if(auto i=frames.find(key);i!=frames.end())return i->second;
+        const auto token=next_frame;next_frame+=0x1000;data.add(token,0x400,0xD7);
+        const fc::CandidateCollectionCallFrame frame{token,token+(callee==0x414B4220u?0x3Cu:0x120u)};
+        if(callee==0x413F9E00u)++history_frames;frames.emplace(key,frame);return frame;
+    }
+    U thread_epoch(U)override{return data.thread_epoch();}
+    U peb_object()override{throw fc::UnsupportedCandidateConstructorPath("unbound actual PEB input");}
+    U actor_index_virtual28(U receiver)override{
+        if(index_calls++==0)check(data.get(output)==0&&data.get(output+4)==0&&data.get(output+8)==0,
+            "default actual collector did not initialize the constructor's same live descriptor");
+        return data.index_virtual28(receiver);
+    }
+    U actor_index_virtual28_from_vtable(U receiver,U table)override{
+        check(table==data.get(receiver),"connected actual history table token differs");return actor_index_virtual28(receiver);
+    }
+    U context_41343b20(U index)override{return data.context_41343b20(index);}
+    U history_index_413341e0(U delta,U word4)override{return data.history_413341e0_eax(delta,word4);}
+    U history_4135f0e0(U context,U index)override{return data.history_4135f0e0(context,index);}
+    U integer_virtual34(U)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual integer virtual");}
+    U float_virtual30_return_bits(U)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual float virtual");}
+    U fallback_414f2d80_eax()override{throw fc::UnsupportedCandidateConstructorPath("unbound actual fallback");}
+    void format_41bc0660(U,U,U,U)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual collection formatter");}
+    void fill_4200cf20(U token,std::uint8_t value,U bytes)override{
+        auto span=data.locate(token,bytes);std::fill(span.begin(),span.end(),value);
+    }
+    std::uint8_t test_413ffe80_al(U,U,U,fc::CandidateStorageEffects&)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual entry test");}
+    void state_41b65ac0(U,U,U,U,fc::CandidateStorageEffects&)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual state");}
+    void process_41b6d170(U,U,U,U,fc::CandidateStorageEffects&)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual bone call");}
+    U query_413130e0(U)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual query");}
+    U conversion_414f2a50(U)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual conversion");}
+    U entity_virtual0c(U,U)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual entity lookup");}
+    std::uint8_t actor_virtual278_al(U)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual actor gate");}
+    U fmod_42031040_binary32(double,double)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual CRT fmod");}
+    U sin_420338d0_binary32(double)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual CRT sin");}
+    U cos_42030390_binary32(double)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual CRT cos");}
+    std::uint64_t atan2_4202f7d0_binary64(double,double)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual CRT atan2");}
+    U atan2_4202f7d0_binary32(double,double)override{throw fc::UnsupportedCandidateConstructorPath("unbound actual CRT atan2");}
+};
+
+struct DefaultConstructorFixture final:fc::CandidateConstructorEffects{
+    Fixture data{1};ConnectedCollectionEffects collection{data};unsigned providers{},raw_pointer_allocations{};
+    U raw_pointer_token{},before_output{};bool missing_inputs{};
+    DefaultConstructorFixture(){
+        const auto slot=Fixture::owner+data.index*0x10940u;
+        data.add(0x900000u,4);data.put(0x900000u,slot);data.put(slot,0x900000u);
+        data.put(slot+4,Fixture::pointer_array);data.put(slot+8,4);data.put(slot+0xC,0);data.put(slot+0x10,1);
+        data.locate(Fixture::entry_base+0xB1,1)[0]=8;data.put(Fixture::entry_base+0x84,8);
+        data.add(0x4223FE60u,4);data.add(0x4223F428u,4);data.add(0xA00000u,0x200);
+        data.put(0x4223F428u,0xA00000u);data.put(0xA0016Cu,8);data.put(0x424F4B18u,0x13572468u);
+    }
+    std::span<std::uint8_t> bind_bytes(U token,U count)override{return data.bind_bytes(token,count);}
+    U allocate_41da7b7c(U count)override{
+        if(count<0x170u){
+            check(count==4,"connected pointer allocation must be raw four-byte storage");++raw_pointer_allocations;
+            const auto token=data.next_allocation;data.next_allocation+=0x10000;data.add(token,count,0xC9);
+            raw_pointer_token=token;data.event("allocate-pointer");return token;
+        }
+        return data.allocate_41da7b7c(count);
+    }
+    void copy_4200c9a0(U to,U from,U count)override{data.copy_4200c9a0(to,from,count);}
+    void dispose_41da7be5(U token,U count)override{data.dispose_41da7be5(token,count);}
+    void dispose_aligned_41da7bf3(U token,U count,U alignment)override{data.dispose_aligned_41da7bf3(token,count,alignment);}
+    fc::CandidateConstructorWorkingFrame working_frame(fc::CandidateConstructorFrameSite site,U identity)override{return data.working_frame(site,identity);}
+    fc::CandidateResultRecord& candidate_record(U token)override{return data.candidate_record(token);}
+    std::span<const std::uint8_t> reference_bytes(U token)override{return data.reference_bytes(token);}
+    U thread_epoch()override{return data.thread_epoch();}
+    U index_virtual28(U receiver)override{return data.index_virtual28(receiver);}
+    U context_41343b20(U index)override{return data.context_41343b20(index);}
+    U history_413341e0_eax(U delta,U index)override{return data.history_413341e0_eax(delta,index);}
+    U history_4135f0e0(U context,U index)override{return data.history_4135f0e0(context,index);}
+    void format_41bc0660(std::span<std::uint8_t> f,std::span<std::uint8_t> m,std::span<std::uint8_t> t,std::span<std::uint8_t> p)override{data.format_41bc0660(f,m,t,p);}
+    fc::CandidateConstructorCollectionInputs collection_inputs_414b4220(U output)override{
+        ++providers;collection.output=output;before_output=data.get(output);
+        if(missing_inputs)return fc::CandidateConstructorEffects::collection_inputs_414b4220(output);
+        const auto parent=data.frames.front()->token;
+        return{collection.frame_for_call(0x414B4220u,0x4149BB0Au,parent),collection,collection};
+    }
+    void run(){fc::construct_candidates_ordinary(Fixture::arguments,{data.math,data},*this);}
 };
 
 bool retained(U offset){return offset==0x1F||(offset>=0x6C&&offset<=0xBF)||(offset>=0xC1&&offset<=0xC7)||
@@ -403,6 +492,48 @@ void overlapping_arguments_and_cached_descriptor(){
     check(f.locate(Fixture::arguments,28).data()+16==f.frames.front()->bytes.data()+0xC,
         "argument4/localC fixture does not share actual byte storage");
 }
+void default_actual_collector_pipeline(){
+    DefaultConstructorFixture f;f.run();auto& data=f.data;
+    const auto record=data.get(Fixture::descriptor);
+    check(f.providers==1&&f.before_output==0xBDBDBDBDu&&data.last_collector_actor==0,
+        "default provider/default collector were replaced by the legacy explicit collector override");
+    check(f.collection.index_calls==2&&f.collection.history_frames==1&&data.index_receivers.size()==4,
+        "default chain did not call actual fast/history selection plus real record initializer");
+    check(record!=0&&data.get(Fixture::descriptor+4)==record+0x170u&&data.get(Fixture::descriptor+8)==record+0x170u,
+        "default real collection did not feed real candidate reserve/storage");
+    check(data.get(record)==Fixture::actor&&data.get(record+4)==Fixture::entry_base&&data.get(record+8)==bits(1),
+        "default chain lost actual selected entry or real geometry population");
+    check(data.get(record+0x4C)==3&&data.get(record+0x50)==64&&data.get(record+0xD8)==3,
+        "default chain skipped actual record metadata/index/property or geometry result");
+    check(data.locate(record+0x14,1)[0]==1&&data.locate(record+0x15,1)[0]==1&&data.locate(record+0x1D,1)[0]==1&&
+        data.locate(record+0x1F,1)[0]==0xA5,"default chain lost native flags/position or incoming record gap");
+    check(data.get(Fixture::entry_base+0xAC)==0x13572468u&&data.get(Fixture::owner+data.index*0x10940u+0x10930u)==13,
+        "real history selection/time stores absent from default constructor chain");
+    check(f.raw_pointer_allocations==1&&data.allocations.size()==1&&data.regions.at(f.raw_pointer_token).bytes.size()==4&&
+        data.allocations.find(f.raw_pointer_token)==data.allocations.end(),"collector pointer allocation was reinterpreted as a candidate array");
+    check(data.frees==std::vector<std::array<U,2>>({{f.raw_pointer_token,4}})&&!data.regions.at(f.raw_pointer_token).live,
+        "constructor failed to release actual collector raw pointer buffer");
+    const auto output=data.frames.front()->token+0x10;
+    check(f.collection.output==output&&data.get(output)==f.raw_pointer_token&&data.get(output+4)==f.raw_pointer_token+4&&
+        data.get(output+8)==f.raw_pointer_token+4,"default collector did not retain same constructor-frame descriptor identity");
+    DefaultConstructorFixture missing;missing.missing_inputs=true;bool unsupported=false;
+    try{missing.run();}catch(const fc::UnsupportedCandidateConstructorPath&){unsupported=true;}
+    check(unsupported&&missing.providers==1&&missing.collection.index_calls==0&&missing.data.allocations.empty()&&missing.raw_pointer_allocations==0,
+        "missing default bindings did not fail lazily before actual collector calls");
+    const auto missing_output=missing.data.frames.front()->token+0x10;
+    check(missing.data.get(missing_output)==0xBDBDBDBDu&&missing.data.get(missing_output+4)==0xBDBDBDBDu&&
+        missing.data.get(missing_output+8)==0xBDBDBDBDu,"missing inputs invented collector zero stores or cleanup");
+    DefaultConstructorFixture lazy;lazy.missing_inputs=true;lazy.data.put(Fixture::arguments,0);lazy.run();
+    check(lazy.providers==0&&lazy.collection.index_calls==0&&lazy.data.allocations.empty(),
+        "null actor consumed unneeded default collector bindings");
+    DefaultConstructorFixture partial;partial.data.hook=[&](const std::string& event){
+        if(event=="index"&&partial.data.index_receivers.size()==2)throw Failure{};};
+    bool thrown=false;try{partial.run();}catch(const Failure&){thrown=true;}
+    const auto partial_output=partial.data.frames.front()->token+0x10;
+    check(thrown&&partial.providers==1&&partial.collection.index_calls==1&&partial.data.get(partial_output)==0&&
+        partial.data.get(partial_output+4)==0&&partial.data.get(partial_output+8)==0&&partial.raw_pointer_allocations==0,
+        "actual default collector exception lost prior same-frame zero stores or invented cleanup");
+}
 }
 int main(){try{
     check(std::fegetround()==FE_TONEAREST,"nearest/even required");check((_mm_getcsr()&0xFFC0u)==0x1F80u,"masked SSE/gradual underflow required");
@@ -411,5 +542,6 @@ int main(){try{
     decoded_frames_and_throw_retention();dependency_failure_snapshots();
     normal_release_and_header_boundaries();
     overlapping_arguments_and_cached_descriptor();
+    default_actual_collector_pipeline();
     std::cout<<"candidate constructor: "<<checks<<" checks passed\n";return 0;
 }catch(const std::exception& e){std::cerr<<"candidate constructor failed after "<<checks<<" checks: "<<e.what()<<'\n';return 1;}}

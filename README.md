@@ -41,7 +41,10 @@ seven reserve, move and destruction bodies with their native ownership order.
 also have tested source, including the real relation and type getter.
 [Candidate construction](FemboyCum/research-tools/CANDIDATE_CONSTRUCTOR.md)
 connects record initialization and insertion to the recovered storage and
-population bodies; entry collection remains a separate native dependency.
+population bodies. Its default collector now calls the recovered
+[collection/filtering](FemboyCum/research-tools/CANDIDATE_ENTRY_COLLECTION.md)
+and [history selection/preparation](FemboyCum/research-tools/CANDIDATE_HISTORY.md)
+implementations, including their real window and matrix dependencies.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

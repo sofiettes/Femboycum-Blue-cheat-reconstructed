@@ -2,8 +2,8 @@
 
 `fc_candidate_constructor` implements the supported ordinary constructor,
 record initializer and growth/insertion bodies. It directly calls the recovered
-storage and population implementations. The larger entry collector remains an
-explicit native dependency.
+storage and population implementations. Its default collection call now invokes
+the recovered entry collector and history graph directly.
 
 | Native body | Implemented scope | Ordinary rows |
 | --- | --- | ---: |
@@ -47,11 +47,13 @@ retained local bytes. The requested-count local at `90` overlaps the earlier
 property-name buffer. Formatter views remain live through subsequent calls.
 Initialized TLS guards retain their native cache/epoch read order.
 
-Actual allocation, copy, disposal, virtual index, formatter, context/history
-and `0x414B4220` collection calls remain typed effects. Collection receives its
-actual output descriptor, cached actor, raw mode and B/A pointers, together
-with the shared storage resolver. Its output initialization and selection
-policy are not fabricated by the constructor.
+Actual allocation, copy, disposal, virtual index, formatter and context/history
+calls remain typed effects. The default `0x414B4220` call requires explicit
+frame and runtime dependency bindings, then directly invokes the complete
+recovered collector. It receives the actual output descriptor, cached actor,
+raw mode, B/A values and the same shared storage resolver. Missing bindings
+fail at consumption before collector stores; a reached collector owns its
+three descriptor clears. Existing explicit native-call overrides remain usable.
 
 ## Evidence and remaining work
 
@@ -59,12 +61,14 @@ Installed IDA Pro 9.4 corroborated all 885 ordinary body rows and 36 caller or
 output joins, 921 total. A separate decoder derivation tracks every initialized
 byte and frame-relative pointer. Independent review checks the complete bodies
 and the final fixtures against that evidence. Its strict MSVC x86 suite passes
-10,694 checks, including every raw mode and option byte, full initial record
+10,719 checks, including every raw mode and option byte, full initial record
 bytes, real storage/population calls, shared-buffer redirection, length/header
-bounds and partial failures. The shared run passes all 32 selected suites,
-76,877 checks. Tests execute authored code only.
+bounds and partial failures. The default-path fixtures call the actual fast
+collector, history selector, pointer insertion, record initialization and
+population, with separate raw pointer and typed record allocations. The shared
+run passes all 34 selected suites, 85,649 checks. Tests execute authored code only.
 
 Live acquisition, cold TLS and opaque alternatives, native ABI/fault/SEH/unwind,
-the entry collector, enclosing builder, firing commands and full resolver or
+the enclosing builder, firing commands and full resolver or
 anti-aim integration remain unfinished. The portable release still uses the
 original compiled native core.

@@ -118,8 +118,16 @@ overlaps, inactive-result retention, padding and saved/fresh descriptor reads.
 The [constructor](CANDIDATE_CONSTRUCTOR.md) now has supported ordinary source,
 including record initialization and insertion. It calls the real storage and
 population bodies, preserving live arguments, working frames and raw option
-bytes. Entry collection, the enclosing builder and its native integration remain
-under reconstruction.
+bytes. Its default now calls the recovered entry collector directly.
+The enclosing builder and its native integration remain under reconstruction.
+
+The [entry collector and filters](CANDIDATE_ENTRY_COLLECTION.md) implement
+14 bodies, including real pointer growth, window retries, geometry/flag choices
+and ownership. The connected [history cluster](CANDIDATE_HISTORY.md) implements
+reverse/ring selection, state publication, preparation and direct matrix/angle
+dependencies. Actual runtime test/state/process/query/CRT bodies and live
+acquisition remain explicit dependencies; these components do not close the
+complete resolver or firing path.
 
 The [eligibility/relation/type/updater bodies](CANDIDATE_ELIGIBILITY.md) now
 have complete supported ordinary source, 871 body rows plus 14 caller rows.

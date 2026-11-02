@@ -278,6 +278,17 @@ public:
 
 UnsupportedCandidateConstructorPath::UnsupportedCandidateConstructorPath(const char* reason):std::runtime_error(reason){}
 
+CandidateConstructorCollectionInputs CandidateConstructorEffects::collection_inputs_414b4220(U) {
+    throw UnsupportedCandidateConstructorPath("default collector requires explicit frame and actual dependency bindings");
+}
+
+void CandidateConstructorEffects::collect_414b4220(U output, U actor, std::uint8_t mode,
+    U local_b, U local_a, CandidateStorageEffects& storage) {
+    const auto inputs = collection_inputs_414b4220(output);
+    (void)collect_candidate_entries_ordinary(output, actor, mode, local_b, local_a,
+        inputs.frame, storage, inputs.effects, inputs.history);
+}
+
 U initialize_candidate_record_ordinary(U record,U actor,CandidateConstructorEffects& effects) {
     return initialize(record,actor,effects,effects,nullptr);
 }

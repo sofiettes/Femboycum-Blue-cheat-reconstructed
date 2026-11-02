@@ -1,5 +1,40 @@
 # Prepared-copy validation
 
+## Collection, history and the constructor default, 2026-11-02
+
+The shared strict MSVC x86 run passes **34/34 selected CTests**, totaling
+**85,649 authored checks**. Collection passes **188**, history **8,352**, and
+the expanded constructor **10,719 checks**; its previous 10,694 remain intact.
+Other selected counts are unchanged.
+
+Installed IDA Pro 9.4 corroborated the complete 17-body collection graph and
+constructor join, 3,056 rows. The collection module owns 14 bodies and 1,862
+rows. The history checkpoint covers 12 bodies, 2,336 body rows plus 22 caller
+rows. The checkpoints share three history bodies; their totals are not additive
+binary-coverage figures. Independent source and final-fixture reviews are clear.
+
+Review corrected the third updater index call to retain its original receiver
+while using the fresh actor argument's table. It also moved the selector's
+table capture before its aliased saved-network store. Coherent byte fixtures
+exercise both joins. Other fixtures cover literal SSE grouping, raw returns,
+reverse/ring searches, output order, all five matrix banks, separate incoming
+seed layers, mutable CRT/actor inputs, length/header guards and partial writes.
+Injected failure cases verify their actual call boundaries were reached.
+
+The constructor default directly invokes the real collector. Connected tests
+continue through its fast controller, history selector, pointer insertion,
+record reserve/initialization and population. The same parent frame descriptor
+is preserved; raw pointer allocations and typed candidate objects have separate
+valid backing. Missing default inputs fail lazily before collector stores;
+actual collector failures retain its preceding descriptor clears.
+
+Tests execute authored source only. Actual runtime acquisition and remaining
+test/state/process/query/CRT bodies, cold/opaque successors, native ABI/fault/
+SEH/unwind, the enclosing builder/firing pipeline and complete resolver or
+anti-aim remain unfinished. See [collection](research-tools/CANDIDATE_ENTRY_COLLECTION.md),
+[history](research-tools/CANDIDATE_HISTORY.md) and
+[the constructor default](research-tools/CANDIDATE_CONSTRUCTOR.md).
+
 ## Live window arguments and scratch, 2026-11-02
 
 The shared strict MSVC x86 run passes **32/32 selected CTests**, totaling
