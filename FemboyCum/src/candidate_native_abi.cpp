@@ -190,7 +190,7 @@ std::size_t index(Register reg) { return static_cast<std::size_t>(reg); }
 struct CandidateNativeDeferredWord::Impl {
     Core* owner;
     std::weak_ptr<unsigned char> lifetime;
-    std::optional<U> known;
+    U known_bits{}, known_mask{};
     std::shared_ptr<PendingRegister> pending;
 };
 struct CandidateNativeAbiState::Impl {
@@ -211,18 +211,29 @@ CandidateNativeDeferredWord::CandidateNativeDeferredWord(const CandidateNativeDe
     source.value_->owner->alive();
     value_ = std::make_unique<Impl>(*source.value_);
 }
-U CandidateNativeDeferredWord::read() const {
+U CandidateNativeDeferredWord::read() const { return read_masked(~U(0)); }
+U CandidateNativeDeferredWord::read_masked(U mask) const {
     const auto lifetime = value_->lifetime.lock();
     if (!lifetime) throw UnsupportedCandidateNativeAbiPath("consumed ABI word belongs to an expired invocation");
     value_->owner->alive();
-    if (value_->known) return *value_->known;
-    if (value_->pending) return value_->pending->read();
-    throw UnsupportedCandidateNativeAbiPath("consumed ABI register has no actual source input");
+    const U unknown = mask & ~value_->known_mask;
+    if (unknown == 0) return value_->known_bits & mask;
+    if (value_->pending)
+        return (value_->known_bits & mask) | (value_->pending->read() & unknown);
+    throw UnsupportedCandidateNativeAbiPath("consumed ABI register bits have no actual source input");
+}
+void CandidateNativeDeferredWord::write_masked(U mask, U captured) {
+    const auto lifetime = value_->lifetime.lock();
+    if (!lifetime) throw UnsupportedCandidateNativeAbiPath("assigned ABI word belongs to an expired invocation");
+    value_->owner->alive();
+    value_->known_bits = (value_->known_bits & ~mask) | (captured & mask);
+    value_->known_mask |= mask;
+    if (value_->known_mask == ~U(0)) value_->pending.reset();
 }
 CandidateNativeDeferredWord& CandidateNativeDeferredWord::operator=(U value) {
     const auto lifetime = value_->lifetime.lock();
     if (!lifetime) throw UnsupportedCandidateNativeAbiPath("assigned ABI word belongs to an expired invocation");
-    value_->owner->alive(); value_->known = value; value_->pending.reset(); return *this;
+    value_->owner->alive(); value_->known_bits = value; value_->known_mask = ~U(0); value_->pending.reset(); return *this;
 }
 CandidateNativeDeferredWord& CandidateNativeDeferredWord::operator=(const CandidateNativeDeferredWord& source) {
     const auto lifetime = value_->lifetime.lock();
@@ -233,7 +244,8 @@ CandidateNativeDeferredWord& CandidateNativeDeferredWord::operator=(const Candid
     source.value_->owner->alive();
     if (value_->owner != source.value_->owner)
         throw UnsupportedCandidateNativeAbiPath("deferred source MOV crosses ABI invocations");
-    value_->known = source.value_->known; value_->pending = source.value_->pending; return *this;
+    value_->known_bits = source.value_->known_bits; value_->known_mask = source.value_->known_mask;
+    value_->pending = source.value_->pending; return *this;
 }
 CandidateNativeDeferredWord& CandidateNativeDeferredWord::operator+=(U right) { return *this = read() + right; }
 CandidateNativeDeferredWord& CandidateNativeDeferredWord::operator-=(U right) { return *this = read() - right; }
@@ -287,7 +299,8 @@ void CandidateNativeAbiState::complete_opaque_call(const Call& call) {
         std::map<W, bool> unknown{{core.bounds.begin, false}, {core.bounds.end, true}};
         core.known.swap(unknown); core.byte_phase = call.phase;
         for (std::size_t i = 0; i < register_count; ++i) {
-            impl_->registers[i]->value_->known.reset();
+            impl_->registers[i]->value_->known_bits = 0;
+            impl_->registers[i]->value_->known_mask = 0;
             impl_->registers[i]->value_->pending = std::move(pending[i]);
         }
         core.fs_known.reset(); core.fs_phase = call.phase; core.calls.pop_back();

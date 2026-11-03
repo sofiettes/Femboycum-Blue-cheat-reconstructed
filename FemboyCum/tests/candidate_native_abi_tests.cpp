@@ -292,6 +292,118 @@ void nested_completion_order_and_retained_phase() {
         [&](const auto& request){return request.first==inner.phase&&request.second==Register::Ebx;})==1,
         "retained phase capture remains stable and cached across a later issued call");
 }
+void partial_unbound_and_known_source_words() {
+    Backing backing; Inputs input;
+    fc::CandidateNativeAbiState state(backing,narrow(),input,31);
+    auto& eax=state.reg(Register::Eax);
+    eax.write_masked(0xFF,0xDEADBEEF);
+    check(eax.read_masked(0xFF)==0xEF&&input.registers.empty(),
+        "AL write defines only its captured low byte without acquiring high bits");
+    check(eax.read_masked(0)==0,"zero bit consumption requires no unbound data");
+    unsupported([&]{(void)eax.read_masked(0x100);});
+    unsupported([&]{(void)eax.read();});
+    eax.write_masked(0xFF00,0xAB00);
+    check(eax.read_masked(0xFFFF)==0xABEF,"AH write preserves the separately known AL byte");
+    unsupported([&]{(void)eax.read();});
+    eax.write_masked(0xFFFF0000,0x12340000);
+    check(eax.read()==0x1234ABEF&&input.registers.empty(),
+        "separate source writes define a complete word without any entry seed");
+    eax=0x11223344;
+    eax.write_masked(0xFF00,0xFFFFAAFF);
+    check(eax.read()==0x1122AA44,"AH update ignores input bits outside the write mask");
+    eax.write_masked(0xA5A50000,0xFFFFFFFF);
+    check(eax.read()==0xB5A7AA44,"noncontiguous write mask preserves every unselected known bit");
+    check(eax.read_masked(0xFFFF0000)==0xB5A70000,"masked read retains original bit positions");
+    eax.write_masked(0,0xFFFFFFFF);
+    check(eax.read()==0xB5A7AA44,"zero mask neither defines nor overwrites source bits");
+}
+void typed_al_and_deferred_high_snapshot() {
+    Backing backing; Inputs input;
+    fc::CandidateNativeAbiState state(backing,narrow(),input,33);
+    state.define_register(Register::Esp,0x1800);
+    const auto call=state.begin_call(0x4135F3CE,6);
+    input.capture(call.phase,backing);
+    input.snapshots.at(key(call.phase)).regs[static_cast<std::size_t>(Register::Eax)]=0xA1B2C301;
+    state.complete_opaque_call(call);
+    auto& eax=state.reg(Register::Eax);
+    eax.write_masked(0xFF,1); // actual typed AL result, after opaque completion
+    auto retained=eax;
+    state.reg(Register::Edx)=eax; // MOV preserves pending high bits and typed AL
+    check(eax.read_masked(0xFF)==1&&input.registers.empty(),
+        "TEST AL after actual actor278 return needs no full returned EAX input");
+    eax.write_masked(0xFF,0);
+    check(retained.read_masked(0xFF)==1&&eax.read_masked(0xFF)==0&&input.registers.empty(),
+        "retained AL snapshot survives a later source AL overwrite");
+    state.reg(Register::Edx).write_masked(0xFF00,0x7700);
+    check(state.reg(Register::Edx).read()==0xA1B27701,
+        "MOV plus AH source update combines with the original returned high bits");
+    check(input.registers.size()==1&&input.registers[0].first==call.phase&&input.registers[0].second==Register::Eax,
+        "first consumed unknown bit acquires exactly the original phase and source register");
+    check(eax.read()==0xA1B2C300&&retained.read()==0xA1B2C301&&input.registers.size()==1,
+        "overlays stay independent while copies share one actual full-register capture");
+}
+void partial_phase_changes_and_full_overwrites() {
+    Backing backing; Inputs input;
+    fc::CandidateNativeAbiState state(backing,narrow(),input,35);
+    state.define_register(Register::Esp,0x1800);
+    const auto first=state.begin_call(0x4135F3CE,6);
+    input.capture(first.phase,backing);
+    input.snapshots.at(key(first.phase)).regs[static_cast<std::size_t>(Register::Eax)]=0x11112233;
+    state.complete_opaque_call(first);
+    state.reg(Register::Eax).write_masked(0xFF,0x44);
+    auto retained=state.reg(Register::Eax);
+    state.reg(Register::Esp)=0x1800;
+    const auto second=state.begin_call(0x4135F3E5,3);
+    input.capture(second.phase,backing);
+    input.snapshots.at(key(second.phase)).regs[static_cast<std::size_t>(Register::Eax)]=0xAAAABBCC;
+    state.complete_opaque_call(second);
+    check(state.reg(Register::Eax).read_masked(0xFF)==0xCC&&input.registers.size()==1&&
+        input.registers[0].first==second.phase,
+        "next opaque completion discards prior known AL instead of preserving it");
+    state.reg(Register::Eax).write_masked(0xFFFF,0x7788);
+    check(state.reg(Register::Eax).read()==0xAAAA7788&&input.registers.size()==1,
+        "source AX update preserves the correct current captured upper half");
+    check(retained.read()==0x11112244&&input.registers.size()==2&&input.registers.back().first==first.phase,
+        "first late masked snapshot acquisition retains its earlier exact phase");
+    state.reg(Register::Esp)=0x1800;
+    const auto third=state.begin_call(0x4135F3CE,6);
+    // No register snapshot is supplied for this phase. Full source definition
+    // through partial writes must cancel the otherwise missing dependency.
+    state.complete_opaque_call(third);
+    state.reg(Register::Eax).write_masked(0xFFFF,0x3344);
+    state.reg(Register::Eax).write_masked(0xFFFF0000,0x11220000);
+    check(state.reg(Register::Eax).read()==0x11223344&&input.registers.size()==2,
+        "complete coverage by partial writes cancels a missing full-register input");
+    state.reg(Register::Ecx)=0x55667788;
+    check(state.reg(Register::Ecx).read_masked(0xFF00)==0x7700&&input.registers.size()==2,
+        "full assignment cancels all pending bits for a selected later read");
+}
+void partial_lifetime_poison_and_owner_guards() {
+    Backing backing; Inputs input;
+    std::unique_ptr<fc::CandidateNativeDeferredWord> held;
+    {
+        fc::CandidateNativeAbiState state(backing,narrow(),input,37);
+        state.reg(Register::Eax).write_masked(0xFF,1);
+        held=std::make_unique<fc::CandidateNativeDeferredWord>(state.reg(Register::Eax));
+    }
+    unsupported([&]{(void)held->read_masked(0xFF);});
+    unsupported([&]{(void)held->read_masked(0);});
+    unsupported([&]{held->write_masked(0,0);});
+    unsupported([&]{held->write_masked(0xFF,2);});
+    fc::CandidateNativeAbiState first(backing,narrow(),input,39);
+    fc::CandidateNativeAbiState second(backing,narrow(),input,41);
+    first.reg(Register::Eax).write_masked(0xFF,1);
+    second.reg(Register::Eax).write_masked(0xFF,2);
+    unsupported([&]{first.reg(Register::Eax)=second.reg(Register::Eax);});
+    check(first.reg(Register::Eax).read_masked(0xFF)==1,
+        "rejected cross-invocation MOV leaves destination bit knowledge unchanged");
+    first.define_register(Register::Esp,0x1800);
+    const auto call=first.begin_call(0x4135F3CE,6);
+    first.fail_opaque_call(call);
+    unsupported([&]{(void)first.reg(Register::Eax).read_masked(0xFF);});
+    unsupported([&]{first.reg(Register::Eax).write_masked(0xFF,3);});
+    check(input.registers.empty(),"expired or poisoned partial words never reach actual input provider");
+}
 } // namespace
 int main() {
     static_assert(sizeof(void*)==4,"authored x86 ABI tests");
@@ -300,6 +412,8 @@ int main() {
         later_phases_and_dynamic_closed_return();volatile_incoming_words_are_lazy_too();missing_extents_coverage_and_failure();
         retained_word_expiry();checked_primitive_route_and_directional_overrides();
         nested_completion_order_and_retained_phase();
+        partial_unbound_and_known_source_words();typed_al_and_deferred_high_snapshot();
+        partial_phase_changes_and_full_overwrites();partial_lifetime_poison_and_owner_guards();
         std::cout<<"candidate native ABI: "<<checks<<" checks passed\n";return 0;
     } catch(const std::exception& error) {std::cerr<<"after "<<checks<<": "<<error.what()<<'\n';return 1;}
 }

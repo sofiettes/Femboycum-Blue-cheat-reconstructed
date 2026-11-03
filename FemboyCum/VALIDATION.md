@@ -1,5 +1,25 @@
 # Prepared-copy validation
 
+## Partial native registers, 2026-11-03
+
+The clean staged-source archive passes **43/43 selected strict MSVC x86
+CTests**, totaling **142,833 authored checks**. The call-state suite now has
+**103 checks**; the preceding component counts are unchanged.
+
+Masked source writes retain unknown preserved bits without acquiring them.
+Fixtures cover AL, AH, AX and noncontiguous masks, actual AL installation after
+opaque completion, independent copied overrides, late acquisition from an
+earlier call phase, missing high bits, full definition through partial writes,
+and lifetime, poison and invocation ownership failures. The focused build uses
+two fresh source files, two matching project headers and no project libraries.
+All 143 consumed source, header, script, compiler and system-library inputs
+match their before/after snapshots. Independent review and an exact-artifact
+rerun pass all 103 checks.
+
+This adds required call-state behavior for the generator and history paths.
+Their complete native connections, floating-point backend and full core remain
+unfinished. No original core or game code was executed.
+
 ## Shared call state and native angle entry, 2026-11-03
 
 The clean staged-source archive passes **43/43 selected strict MSVC x86

@@ -38,6 +38,15 @@ a MOV or retained value copy preserves the original phase without querying it.
 Copied values share the exact captured acquisition. They cannot dereference a
 destroyed invocation: subsequent operations fail through an expiry guard.
 
+Partial register writes preserve bit-level knowledge. An AL, AH or AX write
+defines only those bits and does not acquire the rest of its pending DWORD.
+`read_masked` consumes selected bits in their original positions; a later full
+read combines source-written bits with the original captured register phase.
+Copies retain their own overrides while sharing that phase acquisition.
+Unbound preserved bits stay unavailable. After an actual AL-returning call,
+normal opaque completion comes first, followed by the known AL assignment.
+A subsequent TEST AL therefore needs no otherwise unused high EAX input.
+
 ESP is actual phase data too. Source pushes, argument cleanup and dynamic
 epilogues use that physical value. Virtual FS:[0] is acquired lazily, updated by
 known source installations/restorations and reacquired after an unclosed call.

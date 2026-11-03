@@ -77,6 +77,13 @@ class CandidateNativeAbiState;
 class CandidateNativeDeferredWord final {
 public:
     std::uint32_t read() const;
+    // Select bits in their original DWORD positions. Known requested bits
+    // do not acquire preserved unknown bits. A zero mask still validates the
+    // invocation lifetime and poison state, but consumes no input.
+    std::uint32_t read_masked(std::uint32_t mask) const;
+    // Source AL/AX/AH and SETcc writes preserve all other known, deferred or
+    // unbound bits without reading them. Bits outside mask are ignored.
+    void write_masked(std::uint32_t mask, std::uint32_t captured_bits);
     operator std::uint32_t() const { return read(); }
     CandidateNativeDeferredWord& operator=(std::uint32_t known);
     CandidateNativeDeferredWord& operator=(const CandidateNativeDeferredWord&);
