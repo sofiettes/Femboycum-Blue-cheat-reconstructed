@@ -129,6 +129,8 @@ set(FC_ORDINARY_COMPONENTS
   candidate_entry_test
   candidate_entry_state
   candidate_builder
+  candidate_settings
+  candidate_preparation
 )
 foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)
@@ -161,6 +163,7 @@ target_link_libraries(fc_candidate_history PUBLIC fc_candidate_entry_collection 
 target_link_libraries(fc_candidate_entry_test PUBLIC fc_candidate_history fc_candidate_entry_state)
 target_link_libraries(fc_candidate_entry_state PUBLIC fc_candidate_entry_collection)
 target_link_libraries(fc_candidate_builder PUBLIC fc_candidate_constructor fc_candidate_dispatch fc_candidate_eligibility fc_candidate_entry_collection)
+target_link_libraries(fc_candidate_preparation PUBLIC fc_candidate_history fc_point_scale fc_candidate_primitive_bank)
 add_library(fc_voice_message STATIC src/voice_message.cpp)
 target_include_directories(fc_voice_message PUBLIC include)
 if(MSVC)

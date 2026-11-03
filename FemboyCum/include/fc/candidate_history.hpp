@@ -59,6 +59,17 @@ public:
     virtual std::uint32_t atan2_4202f7d0_binary32(double y, double x) = 0;
 };
 
+// Existing complete ten-row41B8AD90 policy, projected to the caller's AL test.
+// Reads the actual optional receiver and invokes its virtual34 when nonnull.
+// No complete suppression-result callback replaces this helper.
+bool candidate_history_suppressed_ordinary(CandidateStorageEffects& storage,
+    CandidateHistoryEffects& effects);
+// Same policy with the actual native entry ESP supplied. The implicit virtual
+// CALL target is read before its own return-word push. Its known return word
+// and ordinary continuation are visible to shared storage/actual calls.
+bool candidate_history_suppressed_with_stack_ordinary(std::uint32_t entry_stack,
+    CandidateStorageEffects& storage, CandidateHistoryEffects& effects);
+
 // Complete498-row413F9580. output_word is the native third argument; it is
 // written only on the actual selected-ring branch. Returns native EAX1 or2.
 std::uint32_t update_candidate_history_state_ordinary(std::uint32_t slot,

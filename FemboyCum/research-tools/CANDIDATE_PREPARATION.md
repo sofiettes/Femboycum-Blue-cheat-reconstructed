@@ -1,0 +1,116 @@
+# Candidate preparation
+
+The two early preparation bodies and their matrix selector are available as
+standalone source components. They connect the recovered scale, History,
+entry-test, state, matrix-processing and primitive-production implementations.
+The Worker defaults for `0x4148BCF0` and `0x4149DFE0` are not wired to these
+components yet. The playable release continues to use the unchanged original
+core.
+
+| Native body | Source entry point | Selected IDA rows |
+| --- | --- | ---: |
+| `0x4148BCF0` | `prepare_candidate_primitive_banks_baseline_ordinary` | 307 |
+| `0x4149DFE0` | `prepare_candidate_settings_ordinary` | 221 |
+| `0x413F89C0` | `select_candidate_preparation_matrix_bank_baseline_ordinary` | 71 |
+
+Four actual Worker caller rows bring this checkpoint to **603 matched rows**.
+The settings selection includes its three explicit terminal index-error calls.
+Installed IDA Pro 9.4 corroborated both selector tables and the four binary32
+settings constants as well. Cold initialization and the first preparation's
+opaque invalid-index successor remain outside the supported ordinary domain.
+
+## Settings and primitive production
+
+Settings keeps the signed and wrapping arithmetic, optional override policy,
+three index guards and distinct epoch/spill orders. Candidate fields
+`54/60/58/5C/64/68/CC/CB` are published in native order. Live frame reads retain
+changes made by actual calls and aliases. In particular, the second math
+argument reloads `BP-20` after both the first CRT call and candidate `+64` store.
+
+Each math product rounds in binary32 before widening to binary64. The two
+`math_42030090_binary32` invocations supply their own historical ST0-to-FSTP32
+bits, followed by native CVTTSS2SI conversion. The mapped finite operation is
+ceiling. Runtime dispatch, FP control/status, exceptional operands and the
+larger CRT reporting paths remain actual runtime contracts.
+
+Both settings CRT calls publish their native return word at the shared outgoing
+stack cell before invoking the backend. An altered return leaves the supported
+continuation before FSTP32 publication. Those words also remain visible to later
+configuration reads when their raw storage aliases the call cell.
+
+The first preparation retains its initial index through scale and formatting,
+captures reference XYZ, then freshly reads the current candidate before History
+preparation. Both metadata-cache states are implemented, including every literal
+buffer operation and the actual formatter arguments. Its normal five destination
+descriptors start at candidate `+F8` and advance by 12 bytes: slot 0 always runs,
+slots 1/2 use flag `20`, slot 3 independently uses `80`, and slot 4 uses `40`.
+
+Each reached slot calls the real matrix selector and then the complete primitive
+producer. The selector calls real baseline History and suppression before reading
+fresh flags. It preserves both native tables, selector fallback and exact full
+DWORD option equality with 1. Primitive production calls real growth and column
+writing, as described in [candidate primitives](CANDIDATE_PRIMITIVES.md).
+
+## Shared stack and actual inputs
+
+All object, global, argument and frame ranges use coherent raw token bindings.
+Nested calls share their physical stack and actual argument cells. Known CALL
+return words, child prologue stores and saved-register POP order are retained.
+Restored registers can change later frame reads, destinations and branches;
+physical ESP stays separate from a changed ESI frame base.
+
+One important join is the primitive producer's saved ESI/EDI pair: those same
+bytes become the next selector's input pair. The first selector instead requires
+the actual current eight-byte ABI input at its MOVSD consumption. Cookie
+initialization and the low option-byte zero store happen first. Seven unknown
+bytes come from that required input; source retains its own low zero byte.
+Missing or short input raises unsupported there, with no stale entry-time seed
+or zero fallback. Standalone selector calls use their supplied incoming storage.
+
+The selector's incoming EBP is also explicit, despite the selector having no own
+EBP frame, because its History call saves and restores it. Wrong argument-frame
+identity and changed child return tokens leave the supported continuation
+explicitly. Earlier effects remain visible.
+
+Cookie checking retains the live local/XOR, the CALL return-cell write and the
+fresh cookie-global comparison. The suppression call captures its actual virtual
+target before pushing a return address into a potentially aliased cell. Its
+backend receives that captured target. An altered return or cookie failure
+leaves the supported ordinary continuation explicitly.
+
+Meaningful exception-frame stores and the actual exception-chain head read are
+preserved. Native FS installation/restoration, remaining administrative ABI
+bytes, allocator/CRT internals, faults, SEH and unwind remain outside this
+projection. Runtime operand providers and warm property/TLS inputs remain
+required; see [wrapper baseline](WRAPPER_BASELINE.md).
+
+## Validation and remaining work
+
+The strict MSVC x86 suites pass **3,567 settings checks** and **6,435 preparation
+checks**. Compiler dependency reports identify the complete consumed project
+header sets, and exact source/header/library inputs are checked before and after
+the isolated builds. These component results do not claim a full archive or
+gameplay acceptance result.
+
+The preparation fixture runs real baseline History, six operative entry tests,
+the 780-row state constructor, all five 667-row matrix processors and closed
+client math, then five real primitive producers. Independent goldens verify the
+matrix Z correction from 10 to -4 and the resulting 80-byte primitive records.
+The fixture calls those algorithms directly and supplies their remaining native
+dependencies through the named interfaces.
+
+Other cases cover both formatter states, all relevant flag/selector/option
+combinations, actual unknown input bytes, signed and wrapping boundaries,
+restored-register aliases, captured targets, cookie/return-cell aliases and
+partial failures. A separate newly authored x86 probe confirms indirect CALL
+target-read ordering and the effect of a preceding PUSH.
+
+The runtime-helper proof covers **323 Capstone rows / 322 IDA units** with the
+same 1,074 addressed bytes. One waiting x87 store is decoded as WAIT plus FNSTCW
+by one decoder and combined FSTCW by the other. That normalization is explicit;
+both decoded address sets cover the same bytes without executing original code.
+
+Tests execute authored source with supplied native inputs and actual dependency
+contracts. Complete Worker default integration, native input acquisition,
+remaining ABI/FP-status/payload behavior and in-game firing, resolver and anti-aim
+acceptance remain unfinished.

@@ -1,5 +1,39 @@
 # Prepared-copy validation
 
+## Early candidate preparation and settings, 2026-11-03
+
+The clean staged-source archive passes **41/41 selected strict MSVC x86
+CTests**, totaling **141,993 authored checks**. The new preparation suite
+contributes **6,435** and settings contributes **3,567**. All preceding 39
+component counts are unchanged.
+
+Early preparation now calls the recovered scale, History, entry-test, state,
+matrix-processing and primitive-bank implementations directly. Both metadata
+cache states, literal formatter buffers, five destination descriptors and
+the complete matrix selector are covered. Settings retains the native damage,
+override, sample-count and flag policy, signed and wrapping arithmetic, three
+index-error boundaries and initialized-epoch requirements.
+
+The shared storage preserves known CALL return writes, child register saves,
+actual POP order and later reuse of those bytes. Tests exercise restored frame
+and destination registers, first-selector current ABI input, cookie and target
+aliases, both CRT return writes and partial failures before result publication.
+Missing current inputs fail when consumed; no stale stack seed is substituted.
+
+IDA Pro 9.4 matches 603 selected preparation/settings/selector/caller rows.
+The separate runtime proof covers 323 Capstone rows and 322 IDA units over the
+same 1,074 addressed bytes, with one explicit WAIT/FNSTCW decoding normalization.
+Independent review rechecks the original bytes, constants and startup-patch
+intersections. Isolated component builds pin their actual consumed source,
+header and library inputs before and after compilation; the staged archive
+is compiled separately from its canonical Git source.
+
+These are source components with authored connected fixtures. Their Worker
+default connections and the final candidate-preparation parent remain open,
+along with native engine/CRT/ABI acquisition and full gameplay acceptance.
+The playable release still uses the original compiled core. See
+[candidate-preparation scope](research-tools/CANDIDATE_PREPARATION.md).
+
 ## Candidate primitive banks and growth, 2026-11-02
 
 The clean staged-source archive passes **39/39 selected strict MSVC x86

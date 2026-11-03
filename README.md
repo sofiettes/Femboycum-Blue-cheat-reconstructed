@@ -54,8 +54,11 @@ The baseline worker also defaults to recovered history preparation, state
 construction and matrix processing with live argument and stack bindings.
 [Primitive-bank construction and storage growth](FemboyCum/research-tools/CANDIDATE_PRIMITIVES.md)
 now have tested source, including their matrix/shape policy and real allocation,
-fill, copy and disposal sequence. Their enclosing candidate-preparation calls
-still need to be connected to the worker defaults.
+fill, copy and disposal sequence.
+[Early candidate preparation and settings](FemboyCum/research-tools/CANDIDATE_PREPARATION.md)
+now call the recovered history, state and primitive-bank components directly
+and retain the native damage, override and sample-count policy. Their worker
+default connections and the final candidate-preparation parent remain unfinished.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

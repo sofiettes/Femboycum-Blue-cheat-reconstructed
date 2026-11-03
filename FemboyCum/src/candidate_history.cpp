@@ -1390,4 +1390,14 @@ std::uint32_t select_candidate_history_baseline_ordinary(U slot,U a,U actor,Fram
 std::uint32_t history_angular_delta_return_bits_ordinary(U first,U second,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return angular(first,second,frame,memory,effects);}
 void prepare_candidate_history_entry_ordinary(U entry,U value,U option,Frame frame,CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);prepare(entry,value,option,frame,memory,effects,nullptr);}
 void prepare_candidate_history_entry_baseline_ordinary(U entry,U value,U option,Frame frame,CandidateStorageEffects& storage,Effects& effects,CandidateHistoryBaselineComponents& components) {Memory memory(storage);prepare(entry,value,option,frame,memory,effects,&components);}
+bool candidate_history_suppressed_ordinary(CandidateStorageEffects& storage,Effects& effects) {Memory memory(storage);return suppressed(memory,effects);}
+bool candidate_history_suppressed_with_stack_ordinary(U entry_stack,CandidateStorageEffects& storage,Effects& effects) {
+    Memory m(storage);const U receiver=m.word(0x42508430u);if(!receiver)return false;
+    const U table=m.word(receiver);const U target=m.word(table+0x34u);
+    m.put(entry_stack-4u,0x41B8AD9Fu);
+    const U result=effects.integer_virtual34_from_target(receiver,target);
+    if(m.word(entry_stack-4u)!=0x41B8AD9Fu)
+        throw UnsupportedCandidateHistoryPath("suppression virtual return leaves its ordinary continuation");
+    return result!=0;
+}
 } // namespace fc
