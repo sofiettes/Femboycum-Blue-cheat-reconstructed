@@ -9,7 +9,10 @@ The complete [native final-preparation parent](CANDIDATE_FINAL_PREPARATION.md)
 now connects these entries and owns its actual stack probe, current registers,
 shared frame and return paths. Its transitive generator now uses the
 entry-aware angle route, including six actual CRT contexts and four live
-constant reads. Worker adoption remains unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
+constant reads. The complete 780-row State constructor now also owns its
+native frame, actual calls, virtual FS0 and return path, with 331 dedicated
+checks. Native History and EntryTest integration and Worker adoption remain
+unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 
 The playable release still uses the original precompiled native core. There is

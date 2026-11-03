@@ -27,8 +27,8 @@ by external calls.
 1,530 source-owned rows: processor 667, angle 105, client adjustment 147,
 solver 487, basis 107, two small helpers 14 and the three-row index boundary.
 The source calls the shared ten-row suppression entry, giving 1,540 rows in the
-connected selected graph. The 780-row state constructor remains the existing
-ordinary route; it is not part of this new native entry.
+connected selected graph. The separate native constructor below owns its
+780-row entry; the ordinary constructor route remains available.
 
 Each closed entry validates the issued call and physical ESP before its first
 effect. The source owns its real prologues, alignment and saved words, nested
@@ -62,6 +62,31 @@ cold runtime bodies, actual runtime acquisition and Worker adoption remain
 unfinished. The complete native final-preparation parent now calls this graph
 directly; see [native final preparation](CANDIDATE_FINAL_PREPARATION.md). This does not establish a source-built
 core, complete resolver or gameplay acceptance.
+
+## Complete native constructor
+
+`candidate_entry_state_constructor_native.cpp` adds
+`construct_candidate_entry_state_with_abi_baseline_ordinary` to the existing
+State library. It owns all 780 selected rows, the real aligned frame and saved
+registers, virtual FS0, four formatter CALLs, the captured engine virtual174
+CALL, current-register POPs and RET12. ECX supplies the output token and the
+actual native stack supplies actor, time bits and the raw option DWORD.
+No typed argument overlay or post-frame input is added.
+
+Every global, diagnostic vector, object and CPU-stack access uses checked live
+storage. Seven FS2C loads acquire actual per-occurrence array words. The PEB
+hook and surviving engine MOV consume the established explicit runtime inputs.
+The three ROR32 identities preserve register metadata without querying it.
+The separate constructor effects class supplies only the actual engine AL
+result through immutable lazy entry metadata; the existing State vtable is
+unchanged. Normal engine completion overlays AL alone, never a guessed EAX.
+
+The dedicated native constructor suite passes **331 checks**, covering all
+four diagnostic routes, both engine outcomes, raw NaN/subnormal/negative-zero
+bits, directional write-only and short storage, output/argument/frame aliases,
+changed actual GP/ESP/FS0, saved cells, return cells and failure prefixes.
+The actual History caller's returned SIMD/conditions are dead before fresh
+source definitions. Native History and EntryTest adoption remain unfinished.
 
 ## Recovered behavior
 

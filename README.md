@@ -77,7 +77,10 @@ angle helper also reads its degree factor and sign mask from live checked
 storage. The [history lookup](FemboyCum/research-tools/CANDIDATE_CONTEXT_LOOKUP.md)
 calls that generator directly with shared register and stack data. The complete native [State matrix processor and client correction graph](FemboyCum/research-tools/CANDIDATE_ENTRY_STATE.md)
 now owns its actual saved registers, aligned stack, live constants and return
-paths. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
+paths. The complete 780-row State constructor now also owns its native saves,
+aligned frame, actual engine/formatter calls, virtual FS0 and RET12, with a
+dedicated 331-check suite. Native History and EntryTest integration remain
+unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
 now connects these complete entries and owns its stack probe, current registers,
 shared frame and return paths. Worker adoption remains in progress.
 The complete ragebot, resolver, anti-aim and native input

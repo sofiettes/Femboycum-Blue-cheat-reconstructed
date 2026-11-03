@@ -15,8 +15,9 @@ the original compiled core.
 The libraries are `fc_candidate_stack_probe_native` and
 `fc_candidate_worker_final_native`. Their complete matching dependency graph
 builds independently of the excluded exponent table. The strict x86 regression
-contains 54 suites and 351,859 authored checks. The native generator suite rises from
-207 to 299; the other 51 previously published suite counts remain unchanged. See [build commands](../BUILDING.md).
+now contains 55 suites and 352,190 authored checks, including the separate
+331-check native State constructor suite. The preceding 54 suite counts remain
+unchanged, including the native generator at 299. See [build commands](../BUILDING.md).
 
 ## Registers, stack and the real probe
 

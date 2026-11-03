@@ -1,8 +1,37 @@
 # Prepared-copy validation
 
+## Complete native State constructor, 2026-11-03
+
+The selected strict MSVC x86 regression passes **55/55 CTests** and
+**352,190 authored checks**. The new constructor suite contributes **331**;
+all preceding 54 suite counts remain unchanged, including native State **972**,
+ordinary State **353**, angle ABI **343** and native generator **299**.
+
+The separate native source owns all **780 selected rows** of `41B65AC0`,
+including entry saves/alignment, checked argument and object bytes, seven
+per-occurrence TLS-array reads, four actual formatter calls, the captured
+engine virtual174 target, virtual FS0, current-register exits and RET12.
+The engine return defines only AL; unknown EAX high bits are preserved until
+source overwrites or consumes them. The constructor's own field stores leave
+output bytes 1..3 untouched; overlapping frame, saved-register or output aliases
+can still change them.
+Runtime operand `41B664BC` and the PEB token require actual supplied bindings.
+
+Tests cover all diagnostic routes, changed actual GP/ESP/FS0, raw floating
+bits, output/argument/save/return aliases, missing and short directional
+storage, source failure prefixes and partial returns. The actual History
+caller consumes no returned SIMD or condition state before fresh definitions.
+The complete matching source and all selected dependencies are built fresh;
+the established State source, header and vtables remain unchanged.
+
+Native History and EntryTest integration, runtime acquisition, Worker adoption,
+cold initialization, full FP status/traps and native unwind remain unfinished.
+The portable release still uses its original compiled core. See
+[State construction and processing](research-tools/CANDIDATE_ENTRY_STATE.md).
+
 ## Native final preparation and stack probe, 2026-11-03
 
-The selected strict MSVC x86 regression passes **54/54 CTests** and
+The preceding selected strict MSVC x86 regression passes **54/54 CTests** and
 **351,859 authored checks**. The complete stack-probe suite contributes
 **1,589**, and the joined final-preparation suite contributes **696**.
 The native generator suite now has **299 checks**, up from 207. The other 51
@@ -55,7 +84,7 @@ exports renamed, allowing exact anonymous client helpers to be tested without
 adding production API hooks. It does not replace the linked public processor.
 The complete source and every component library are compiled fresh together.
 
-Final preparation and Worker adoption, runtime acquisition, cold initializers,
+Worker adoption, runtime acquisition, cold initializers,
 full FP control/status/traps and native unwinding remain unfinished. The
 excluded exponent table still blocks a standalone full core/DLL build. These
 fixtures execute authored source; the portable release retains its original
@@ -91,7 +120,7 @@ IDA Pro 9.4 corroborates these selected bodies and their caller/constant inputs.
 Fixtures cover changed returned registers and ESP, saved-register/return-cell
 aliases, write-only outputs, missing inputs and exact failure prefixes.
 
-The final-preparation parent and its complete native State processor, Worker adoption,
+Worker adoption,
 actual runtime acquisition, full FP control/status/traps and native unwinding
 remain unfinished. The excluded exponent table still prevents a standalone
 full core/DLL build. The portable release continues to use its original

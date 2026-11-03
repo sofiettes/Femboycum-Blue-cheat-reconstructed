@@ -27,6 +27,21 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native State constructor target
+
+The complete 780-row State constructor builds in the existing State library:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_entry_state_constructor_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_entry_state_constructor_native$'
+```
+
+Its dedicated suite contributes 331 checks. The selected strict MSVC x86
+regression now contains 55 suites and 352,190 authored checks; the preceding
+54 suite counts remain unchanged. The constructor owns actual argument reads,
+aligned stack, virtual FS0, four formatter calls, the engine AL result and
+RET12. See [State construction](research-tools/CANDIDATE_ENTRY_STATE.md).
+
 ## Native final preparation and stack-probe targets
 
 Build and run both dedicated suites through their independent libraries:
@@ -36,7 +51,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_stack_probe_native|candidate_worker_final_native)$'
 ```
 
-The selected regression contains 54 suites and 351,859 authored checks.
+The preceding checkpoint contains 54 suites and 351,859 authored checks.
 These targets compile the complete probe and final-preparation source with
 their recovered dependencies, including the generator's entry-aware angle
 calls. The native generator suite now has 299 checks; its body suite and the
