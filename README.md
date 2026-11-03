@@ -79,7 +79,8 @@ calls that generator directly with shared register and stack data. The complete 
 now owns its actual saved registers, aligned stack, live constants and return
 paths. The complete 780-row State constructor now also owns its native saves,
 aligned frame, actual engine/formatter calls, virtual FS0 and RET12, with a
-dedicated 331-check suite. The complete [native Time graph](FemboyCum/research-tools/CANDIDATE_HISTORY_TIME_NATIVE.md)
+dedicated 331-check suite. Argument-range regressions also check low-byte
+options, wrapped stack addresses and the unchanged object-clock path. The complete [native Time graph](FemboyCum/research-tools/CANDIDATE_HISTORY_TIME_NATIVE.md)
 now connects the time getter, settings controller, resource predicate and tick
 calculation to the real query/resource helpers. It owns its native stack,
 current registers, live constants and return paths, with a dedicated 1,294-check

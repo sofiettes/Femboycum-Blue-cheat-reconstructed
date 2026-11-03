@@ -1,5 +1,31 @@
 # Prepared-copy validation
 
+## Constructor argument ranges, 2026-11-03
+
+The selected strict MSVC x86 regression passes **57/57 CTests** and **353,620
+authored checks**. The new constructor argument suite contributes **136**; all
+preceding 56 suite counts remain unchanged.
+
+The constructor now checks its actual option-byte address as CPU-stack data.
+When the source CMOV selects the incoming time argument, its scalar read also
+uses the stack binding. A zero low option byte keeps the actual clock-object
+read and never acquires the unused time argument or high option bytes.
+
+Separate old/corrected public-entry fixtures reproduced an unchecked option
+read and an independent wrapped scalar case. In the latter, BP `FFFFFFF4`
+places the actor at `FFFFFFFC`, time at `0` and option at `4`; the authored
+stack interval `[4,100000000)` contains actor and option but excludes time.
+These addresses are integer tokens into small backing vectors, not operating
+system mappings. Corrected reads fail before acquiring outside bytes, while
+preserving the completed CALL, saves, frame, FS0 and output prefix.
+
+The regression also covers raw float payloads and a complete constructor run
+through all four real formatter calls and the engine call, checking fields,
+RET12 and FS0. Existing interfaces, algorithms and diagnostic source paths
+remain unchanged. Runtime acquisition, native fault/unwind delivery, complete
+FP state and the source-built core remain unfinished.
+
+
 ## Complete native Time graph, 2026-11-03
 
 The selected strict MSVC x86 regression passes **56/56 CTests** and

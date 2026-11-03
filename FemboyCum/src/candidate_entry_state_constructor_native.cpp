@@ -92,7 +92,7 @@ void construct_candidate_entry_state_with_abi_baseline_ordinary(
     (void)abi.primitive_context(call);
     if(abi.reg(Reg::Esp).read()!=call.entry_esp)
         throw UnsupportedCandidateEntryStatePath("native constructor ESP differs from issued CALL");
-    Memory m(abi);Flags flags{};F xmm0{};
+    Memory m(abi);Flags flags{};F xmm0{};bool argument_time=false;
     auto& eax=abi.reg(Reg::Eax);
     auto& ebp=abi.reg(Reg::Ebp);
     auto& ebx=abi.reg(Reg::Ebx);
@@ -137,9 +137,9 @@ void construct_candidate_entry_state_with_abi_baseline_ordinary(
     m.put_byte(ebx,ecx.read_masked(0xFFu)); //41B65B52
     ecx=m.word(0x4223ca04); //41B65B54
     {const U left=ecx,right=0x10u;const U result=left+right;flags=add_flags(left,right,32);ecx=result;} //41B65B5A
-    {const U left=m.byte(eax+4),right=0u;flags=subtract_flags(left,right,0,8);} //41B65B5D
-    if(!flags.zero){ecx=eax;} //41B65B61
-    xmm0=m.s(ecx); //41B65B64
+    {const U left=m.stack_byte(eax+4),right=0u;flags=subtract_flags(left,right,0,8);} //41B65B5D
+    if(!flags.zero){ecx=eax;argument_time=true;} //41B65B61
+    xmm0=argument_time?m.stack_s(ecx):m.s(ecx); //41B65B64
     m.put(ebx+4,low(xmm0)); //41B65B68
     eax=m.word(0x42518540); //41B65B6D
     ecx=data.tls_array_word_for_fs2c_load(0x41B65B72u); //41B65B72

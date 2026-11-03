@@ -27,6 +27,21 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Constructor argument-range regression
+
+The current selected strict MSVC x86 regression contains 57 suites and 353,620
+authored checks. The new constructor regression contributes 136; all preceding
+56 suite counts remain unchanged, including the constructor's original 331.
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_constructor_stack_provenance_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_constructor_stack_provenance$'
+```
+
+It checks the actual public entry with incomplete argument envelopes, 32-bit
+address wrap, low-byte option selection and a complete four-formatter/engine
+control. These are authored storage and ABI fixtures, not game execution.
+
 ## Native Time target
 
 The complete selected Time graph builds through its own independent library:
@@ -36,7 +51,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_history_time_native$'
 ```
 
-The selected strict MSVC x86 regression contains 56 suites and 353,484 authored
+The Time checkpoint contains 56 strict MSVC x86 suites and 353,484 authored
 checks. The new Time suite contributes 1,294; all preceding 55 counts remain
 unchanged. Its getter, settings controller, resource predicate and tick helper
 call the recovered query/resource entries and cookie comparator directly.

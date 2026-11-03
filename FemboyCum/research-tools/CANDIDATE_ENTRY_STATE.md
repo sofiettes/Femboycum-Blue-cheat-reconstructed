@@ -125,3 +125,13 @@ Live engine/CRT bindings, complete native SEH/unwind, cold initialization, compl
 floating-point status/payload parity and full core/gameplay acceptance remain
 unfinished. Tests execute authored source; the portable release still uses its
 original compiled core.
+
+## Constructor argument addresses
+
+The constructor's option byte uses the actual pointer formed from current BP.
+The following scalar load uses CPU-stack storage only when the source CMOV
+selects the argument pointer; option zero retains the object clock path. The
+source preserves raw bits and acquires neither high option bytes nor an unused
+time argument. The separate 136-check public-entry regression covers both
+incomplete argument envelopes and 32-bit address wrap, plus all four formatter
+blocks and the actual engine call. The original 331-check suite is unchanged.
