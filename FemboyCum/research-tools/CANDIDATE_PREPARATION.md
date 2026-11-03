@@ -13,11 +13,34 @@ core.
 | `0x4149DFE0` | `prepare_candidate_settings_ordinary` | 221 |
 | `0x413F89C0` | `select_candidate_preparation_matrix_bank_baseline_ordinary` | 71 |
 
-Four actual Worker caller rows bring this checkpoint to **603 matched rows**.
+Four actual Worker caller rows bring this early checkpoint to **603 matched rows**.
 The settings selection includes its three explicit terminal index-error calls.
 Installed IDA Pro 9.4 corroborated both selector tables and the four binary32
 settings constants as well. Cold initialization and the first preparation's
 opaque invalid-index successor remain outside the supported ordinary domain.
+
+## Native final preparation
+
+The complete `prepare_candidate_worker_final_with_abi_ordinary` entry covers
+the selected 494-row parent at `41478530`. It calls the complete native
+context/index/history lookup and generator, initialized Scale, geometry, matrix
+State, primitive-bank and classifier entries. Its 19 CALL sites preserve actual
+argument stores and shared register/stack state. Both generator angle calls
+use the shared entry-aware native helper, with six immutable GP contexts and
+four live degree/mask reads. Source owns entry saves,
+alignment, virtual FS0, current-register-dependent loops, POPs and RET4.
+
+`candidate_stack_probe_with_abi_ordinary` closes the 19-row `41DA7E70` helper.
+It saves ECX, computes the native unsigned allocation target, reads every reached
+page base, restores ECX, relocates the original return word and performs the
+real RET. Required page bytes can lie below the eventual frame. There is no
+whole-probe result callback or supplied post-prologue frame.
+
+The native probe and joined parent suites pass 1,589 and 696 checks. The earlier
+ordinary preparation/settings components and their counts below remain separate
+routes. Worker default adoption, runtime input acquisition, selected cold paths,
+full FP control/status/traps and native faults/unwind remain unfinished. See
+[native final preparation](CANDIDATE_FINAL_PREPARATION.md) for the complete scope.
 
 ## Settings and primitive production
 

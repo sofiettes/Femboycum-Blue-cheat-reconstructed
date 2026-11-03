@@ -1128,7 +1128,7 @@ label_4146BCFA:;
     abi.push_word(ecx.read()); //4146BD44
     abi.push_word(edx.read()); //4146BD45
     abi.push_word(ebx.read()); //4146BD46
-    {const auto nested=abi.begin_call(0x4146BD47u,5u);candidate_entry_angle_vectors_with_abi_ordinary(nested,frame.stack_base,abi,common,components.angles);} //4146BD47
+    {const auto nested=abi.begin_call(0x4146BD47u,5u);candidate_entry_angle_vectors_with_native_entry_ordinary(nested,frame.stack_base,abi,common,components.angles);} //4146BD47
     {const U left=esp.read(),right=0x10u;const U result=left+right;flags=add_flags(left,right,32);esp=result;} //4146BD4C
     xmm0=_mm_xor_ps(xmm0,xmm0); //4146BD4F
     flags=float_flags(xmm0,m.stack_s(ebp-0x40),false); //4146BD52
@@ -1541,7 +1541,7 @@ label_4146C374:;
     abi.push_word(edx.read()); //4146C3C7
     abi.push_word(esi.read()); //4146C3C8
     abi.push_word(eax.read()); //4146C3C9
-    {const auto nested=abi.begin_call(0x4146C3CAu,5u);candidate_entry_angle_vectors_with_abi_ordinary(nested,frame.stack_base,abi,common,components.angles);} //4146C3CA
+    {const auto nested=abi.begin_call(0x4146C3CAu,5u);candidate_entry_angle_vectors_with_native_entry_ordinary(nested,frame.stack_base,abi,common,components.angles);} //4146C3CA
     {const U left=esp.read(),right=0x10u;const U result=left+right;flags=add_flags(left,right,32);esp=result;} //4146C3CF
     xmm0=_mm_xor_ps(xmm0,xmm0); //4146C3D2
     flags=float_flags(xmm0,m.stack_s(ebp-0xa8),false); //4146C3D5

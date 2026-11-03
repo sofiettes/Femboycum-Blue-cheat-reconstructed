@@ -2,7 +2,9 @@
 
 The generator at `0x41343200` now has a complete source route through its real
 growth, classification, movement, trace, handle and resource helpers. Its two
-movement-angle call sites use the recovered native angle entry directly.
+movement-angle call sites use the shared entry-aware native angle entry
+directly. The complete selected graph retains its explicit initialized/cold,
+numeric-domain and actual-runtime-input boundaries.
 
 The graph retains 3,051 selected generator/helper rows and the separately
 recovered 105-row angle helper. Initialized property epochs and the successful
@@ -34,15 +36,42 @@ The 37-row native classifier now lives in `candidate_native_leaf.cpp`; the
 generator calls that shared complete entry through the common primitive-entry
 context. Its source behavior and existing classifier fixtures are unchanged.
 
-The 197,829-check body suite and 207-check native suite remain separate. Native
+The 197,829-check body suite and 299-check native suite remain separate. Native
 fixtures cover both movement-angle branches, analytic motion, real resource
 and TLS work, classifier/fmod, aligned growth, changed returned ESP/EBX/ESI,
 dynamic trace EBP, partial AL, forged entry boundaries and missing inputs.
 The fill-CALL and growth-saved-SI alias cases also prove that native stack words
 can change the later copy-versus-movement branch.
 
+## Entry-aware angle composition
+
+The two native movement calls select
+`candidate_entry_angle_vectors_with_native_entry_ordinary`. Its 105-row source
+owns the actual prefix/POPs/RET and six explicit sine/cosine CALLs. Each reached
+math binding receives `CandidateNativePrimitiveEntry` with lazy, immutable
+metadata for all eight incoming GP registers and checked shared storage. It obtains its double
+from the source-stored argument after the actual CALL word exists. There is no
+extra source-side outgoing stack reload.
+
+The degree factor is loaded three times at its actual four-byte width, and the
+sign mask once as an aligned 16-byte value. These reads retain availability,
+failure prefixes and aliases. Fixture seeds supply their known test bytes;
+production has no fallback table in this native angle route.
+
+New cases count six entry-aware calls and reject the old context-only callbacks.
+One returned EBP redirects the next angle load onto the previous cosine CALL
+cell before the next sine overwrites it. Another explicitly writable fixture
+returns EBX at the mask: source stores output bytes there before rereading the
+altered mask. Missing argument or mask data retains the exact earlier source
+stores. Generic entry snapshots stay immutable through controlled activity.
+
+The existing context-only angle API and its 343-check compatibility suite remain
+available for established users. The ordinary generator body is still its
+separate 197,829-check route. Missing new native-entry bindings fail explicitly
+at the reached call. The shared State source/header and vtable are unchanged.
+
 Returned SIMD/condition liveness is checked with opaque outputs unknown.
 This establishes the selected data dependencies, not full FP control, status
-or trap parity. Native unwind, actual runtime acquisition, the enclosing final
-preparation and Worker connections, and a complete source-built core remain
-unfinished. No original core or game code executes in these fixtures.
+or trap parity. The native final-preparation parent now connects this graph.
+Native unwind, actual runtime acquisition, selected cold successors, Worker
+connections and a complete source-built core remain unfinished. No original core or game code executes in these fixtures.

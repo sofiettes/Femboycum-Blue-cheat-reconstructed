@@ -27,6 +27,22 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native final preparation and stack-probe targets
+
+Build and run both dedicated suites through their independent libraries:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_stack_probe_native_tests fc_candidate_worker_final_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_stack_probe_native|candidate_worker_final_native)$'
+```
+
+The selected regression contains 54 suites and 351,859 authored checks.
+These targets compile the complete probe and final-preparation source with
+their recovered dependencies, including the generator's entry-aware angle
+calls. The native generator suite now has 299 checks; its body suite and the
+legacy angle ABI suite remain separate. Worker adoption and the full core/DLL exclusion
+remain open. See [native final preparation](research-tools/CANDIDATE_FINAL_PREPARATION.md).
+
 ## Complete native State target
 
 The matrix processor and client correction graph use the existing State library
@@ -37,7 +53,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_entry_state_native$'
 ```
 
-The selected regression now contains 52 suites and 349,482 authored checks.
+The preceding native State checkpoint contains 52 suites and 349,482 authored checks.
 The full core/DLL exclusion above remains unchanged.
 
 ## Native preparation dependency targets

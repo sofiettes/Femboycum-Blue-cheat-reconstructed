@@ -138,6 +138,8 @@ set(FC_ORDINARY_COMPONENTS
   candidate_primitive_bank_native
   candidate_native_leaf
   point_scale_native
+  candidate_stack_probe_native
+  candidate_worker_final_native
 )
 foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)
@@ -181,6 +183,11 @@ target_link_libraries(fc_candidate_context_lookup_native PUBLIC fc_candidate_con
 target_link_libraries(fc_candidate_primitive_bank_native PUBLIC fc_candidate_native_abi)
 target_link_libraries(fc_candidate_native_leaf PUBLIC fc_candidate_native_abi)
 target_link_libraries(fc_point_scale_native PUBLIC fc_candidate_native_abi fc_point_scale)
+target_link_libraries(fc_candidate_stack_probe_native PUBLIC fc_candidate_native_abi)
+target_link_libraries(fc_candidate_worker_final_native PUBLIC
+  fc_candidate_native_abi fc_candidate_stack_probe_native fc_candidate_native_leaf
+  fc_candidate_context_history_native fc_candidate_context_lookup_native
+  fc_candidate_primitive_bank_native fc_point_scale_native fc_candidate_entry_state)
 add_library(fc_voice_message STATIC src/voice_message.cpp)
 target_include_directories(fc_voice_message PUBLIC include)
 if(MSVC)
@@ -327,6 +334,9 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME research.candidate_result COMMAND fc_candidate_result_tests)
   foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
+    if(component STREQUAL "candidate_stack_probe_native" OR component STREQUAL "candidate_worker_final_native")
+      continue()
+    endif()
     add_executable(fc_${component}_tests tests/${component}_tests.cpp)
     target_link_libraries(fc_${component}_tests PRIVATE fc_${component})
     if(MSVC)
@@ -350,6 +360,23 @@ if(BUILD_TESTING)
     endif()
   endif()
   add_test(NAME research.candidate_entry_state_native COMMAND fc_entry_state_native_tests)
+  # Short executable names keep generated x86 object paths within Windows limits.
+  add_executable(fc_stack_probe_tests tests/candidate_stack_probe_native_tests.cpp)
+  add_custom_target(fc_candidate_stack_probe_native_tests DEPENDS fc_stack_probe_tests)
+  target_link_libraries(fc_stack_probe_tests PRIVATE fc_candidate_stack_probe_native)
+  add_test(NAME research.candidate_stack_probe_native COMMAND fc_stack_probe_tests)
+  add_executable(fc_worker_final_tests tests/candidate_worker_final_native_tests.cpp)
+  add_custom_target(fc_candidate_worker_final_native_tests DEPENDS fc_worker_final_tests)
+  target_link_libraries(fc_worker_final_tests PRIVATE fc_candidate_worker_final_native)
+  add_test(NAME research.candidate_worker_final_native COMMAND fc_worker_final_tests)
+  foreach(native_final_test IN ITEMS fc_stack_probe_tests fc_worker_final_tests)
+    if(MSVC)
+      target_compile_options(${native_final_test} PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict)
+      if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+        target_compile_options(${native_final_test} PRIVATE /arch:SSE2)
+      endif()
+    endif()
+  endforeach()
   add_executable(fc_candidate_entry_angle_abi_tests tests/candidate_entry_angle_abi_tests.cpp)
   target_link_libraries(fc_candidate_entry_angle_abi_tests PRIVATE fc_candidate_entry_state)
   if(MSVC)

@@ -55,5 +55,58 @@ void native_call_and_saved_si_branch_aliases(){
 }
 void native_missing_frame(){NativeFixture f;f.missing_frame=0x41343200u;bool failed=false;try{f.run_native(1);}catch(const fc::UnsupportedCandidateContextGeneratorPath&){failed=true;}check(failed,"native missing frame fails after complete prefix");check(f.word(Fixture::S+0x7Cu)==0x4135F49Au,"native missing frame retains enclosing CALL word");check(f.word(Fixture::S+0x6Cu)==0xA0A00001u,"native missing frame retains saved SI");check(f.primitive_sites.empty(),"missing generator frame does not invoke a primitive");}
 void native_missing_argument(){NativeFixture f;f.simple();f.missing_read=Fixture::S;bool failed=false;try{f.run_native(1);}catch(const fc::UnsupportedCandidateContextGeneratorPath&){failed=true;}check(failed,"native missing actual fill argument fails in backend");check(f.word(Fixture::S-4u)==0x413432D1u,"native argument failure retains actual fill CALL word");check(f.primitive_sites.empty(),"failed backend argument read never records normal completion");}
+struct AngleFixtureStop:std::runtime_error{AngleFixtureStop():std::runtime_error("authored angle fixture stop") {}};
+template<class F>void angle_failure(F&& function){bool failed=false;try{function();}catch(const std::exception&){failed=true;}check(failed,"required angle composition failure");}
+void native_entry_angle_composition(){
+    for(U flag:{0u,1u}){
+        NativeFixture f;f.put(Fixture::G+0x174u,flag);unsigned entered{};bool immutable{};
+        f.before_native_math=[&](const Entry& entry){
+            ++entered;const auto call=entry.native().call;
+            check(f.word(call.entry_esp)==call.return_eip,"new angle CRT entry observes its actual CALL word");
+            if(entered==1){const Word original=entry.reg(Reg::Ecx);const U expected=original.read();f.active->define_register(Reg::Ecx,0xDEADBEEFu);immutable=entry.reg(Reg::Ecx).read()==expected;}
+        };
+        f.run_native(1);check(entered==6&&f.entry_math_calls==6&&f.angles==6&&f.old_math_calls==0,"both Gen branches use only six actual entry-aware math bindings");
+        check(immutable,"angle primitive entry GP metadata followed mutable active ABI");
+        check(f.word(Fixture::B+4)==bits(0.15625f)&&f.word(Fixture::B+8)==bits(0),"new entry composition retains independent ordinary motion oracle");
+    }
+    {
+        NativeFixture f;U argument{},return_cell{};bool poisoned{};
+        f.before_native_math=[&](const Entry& entry){if(f.entry_math_calls!=1)return;argument=entry.native().call.entry_esp+4;return_cell=entry.native().call.entry_esp;f.missing_read=argument;};
+        f.on_native_failure=[&](Abi& abi){try{(void)abi.reg(Reg::Esp).read();}catch(const fc::UnsupportedCandidateNativeAbiPath&){poisoned=true;}};
+        angle_failure([&]{f.run_native(1);});check(f.entry_math_calls==1&&f.angles==0&&f.old_math_calls==0&&poisoned,"missing post-CALL actual double fails in new binding and poisons continuation");
+        check(f.word(return_cell)==0x415740B4u&&f.word(argument)==f.word(argument+0x20)&&f.word(argument+4)==f.word(argument+0x24),"missing math input lost source double stores/CALL prefix");
+    }
+    {
+        NativeFixture f;U body{};bool observed{},poisoned{};
+        f.after_phase=[&](NativeFixture::Phase& phase){if(phase.call.instruction==0x415740AFu){body=phase.call.pre_call_esp;phase.gp[3]=body-8;}};
+        f.on_native_math=[&](const Entry& entry,bool,double value){if(entry.native().call.instruction!=0x415740FEu)return;observed=true;
+            check(std::bit_cast<std::uint64_t>(value)==0x3FCE0E15C0000000ull,"new angle captured previous cosine CALL word before its own return write");
+            check(entry.reg(Reg::Ebp).read()==body-8&&f.word(body-4)==0x41574103u,"argument/CALL alias uses actual incoming EBP and current CALL word");throw AngleFixtureStop();};
+        f.on_native_failure=[&](Abi& abi){try{(void)abi.reg(Reg::Esp).read();}catch(const fc::UnsupportedCandidateNativeAbiPath&){poisoned=true;}};
+        angle_failure([&]{f.run_native(1);});check(observed&&poisoned&&f.entry_math_calls==3&&f.angles==2,"CALL/argument alias retains completed two-call prefix without fake Gen success");
+    }
+    {
+        NativeFixture f;f.missing_read=0x4206D040u;bool prefix{};
+        f.on_native_failure=[&](Abi& abi){const U body=abi.reg(Reg::Esp).read();prefix=f.word(body+0x88)==0x4146C3CFu;};
+        angle_failure([&]{f.run_native(1);});check(prefix&&f.entry_math_calls==0&&f.old_math_calls==0,"missing actual degree operand stops after angle prologue before first CRT");
+    }
+    {
+        NativeFixture f;U output{};bool stopped{};
+        f.on_native_math=[&](const Entry& entry,bool,double){if(f.entry_math_calls==6){output=entry.reg(Reg::Ebx).read();f.missing_read=0x4205A560u;}};
+        f.on_native_failure=[&](Abi& abi){stopped=abi.reg(Reg::Esp).read()!=0;};
+        angle_failure([&]{f.run_native(1);});check(stopped&&f.angles==6&&f.old_math_calls==0&&f.word(output)==bits(1)&&f.word(output+4)==0,"missing reached sign mask preserves preceding output0 low64 store");
+    }
+    {
+        NativeFixture f;bool redirected{},stopped{};
+        f.on_native_math=[&](const Entry&,bool,double value){check(value==0,"constant alias oracle uses zero-angle fixture");};
+        f.after_phase=[&](NativeFixture::Phase& phase){if(phase.call.instruction==0x4157416Cu){phase.gp[0]=0x4205A560u;redirected=true;}};
+        f.on_native_trace=[&](const Entry&){if(redirected){stopped=true;throw AngleFixtureStop();}};
+        try{f.run_native(1);}catch(const AngleFixtureStop&){}
+        check(redirected&&f.angles==6&&f.old_math_calls==0,"source output/mask alias reaches the real entry-aware angle route");
+        check(f.word(0x4205A560u)==0x3F800000u&&f.word(0x4205A564u)==0&&f.word(0x4205A568u)==0x3F800000u,"source sign mask load ignored the immediately preceding aliased output write");
+        check(stopped||f.active==nullptr,"constant alias neither stops at authored primitive nor completes normally");
+    }
 }
-int main(){const auto legacy_checks=checks;try{_mm_setcsr(0x1F80u);native_copied_history();native_movement();native_resource_and_tls();native_zero_rotate_keeps_deferred_word();native_classification_and_fmod();native_actual_return_data();native_dynamic_trace_epilogue();native_growth_and_terminal_prefix();native_forged_entry();native_missing_frame();native_missing_argument();native_call_and_saved_si_branch_aliases();std::cout<<"native generator "<<(checks-legacy_checks)<<" checks passed\n";return 0;}catch(const std::exception& e){std::cerr<<"native generator check "<<(checks-legacy_checks)<<": "<<e.what()<<'\n';return 1;}}
+
+}
+int main(){const auto legacy_checks=checks;try{_mm_setcsr(0x1F80u);native_copied_history();native_movement();native_resource_and_tls();native_zero_rotate_keeps_deferred_word();native_classification_and_fmod();native_actual_return_data();native_dynamic_trace_epilogue();native_growth_and_terminal_prefix();native_forged_entry();native_missing_frame();native_missing_argument();native_call_and_saved_si_branch_aliases();native_entry_angle_composition();std::cout<<"native generator "<<(checks-legacy_checks)<<" checks passed\n";return 0;}catch(const std::exception& e){std::cerr<<"native generator check "<<(checks-legacy_checks)<<": "<<e.what()<<'\n';return 1;}}

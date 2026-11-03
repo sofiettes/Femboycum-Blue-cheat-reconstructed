@@ -1,5 +1,32 @@
 # Prepared-copy validation
 
+## Native final preparation and stack probe, 2026-11-03
+
+The selected strict MSVC x86 regression passes **54/54 CTests** and
+**351,859 authored checks**. The complete stack-probe suite contributes
+**1,589**, and the joined final-preparation suite contributes **696**.
+The native generator suite now has **299 checks**, up from 207. The other 51
+previously published suite counts remain unchanged.
+
+The native `41478530` parent owns all **494 selected rows** and its 19 CALL
+sites, connected to the complete context/index/lookup/generator, Scale,
+geometry, State, primitive-bank and classifier entries. Its `41DA7E70`
+stack probe owns all **19 rows**, including actual page reads, ECX save/restore,
+return-word relocation and the plain RET. The parent no longer needs a
+whole-probe result binding. Both generator angle calls now enter the shared
+native 105-row helper. All six CRT calls receive immutable incoming GP metadata
+and acquire their actual stored arguments at the reached call. Four degree/
+mask memory operands use actual checked reads. Source owns current registers, shared stack bytes,
+virtual FS0, dynamic loop reloads and native POP/RET order.
+
+Tests retain complete matrix/result, generator, copy-domain, failure and alias
+cases. New cases check page coverage below the returned frame, partial stores,
+actual entry FS0 and later primitive reuse of the consumed probe return cell.
+Every component is compiled fresh together. Full native faults/unwind, runtime
+acquisition, FP status/control/traps and Worker adoption remain unfinished.
+The portable release still uses the original compiled core. See
+[native final preparation](research-tools/CANDIDATE_FINAL_PREPARATION.md).
+
 ## Complete native matrix State graph, 2026-11-03
 
 The selected strict MSVC x86 run passes **52/52 CTests**, totaling

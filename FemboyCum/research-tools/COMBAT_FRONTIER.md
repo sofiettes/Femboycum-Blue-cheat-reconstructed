@@ -5,7 +5,11 @@ bank/growth/column graph, an 84-row native helper cluster and the initialized 64
 scale entry. Their shared call state and source return paths have authored
 fixtures. The complete native State processor and client correction graph now
 also own their selected register, stack, live-constant and return paths.
-The final-preparation parent and Worker adoption remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
+The complete [native final-preparation parent](CANDIDATE_FINAL_PREPARATION.md)
+now connects these entries and owns its actual stack probe, current registers,
+shared frame and return paths. Its transitive generator now uses the
+entry-aware angle route, including six actual CRT contexts and four live
+constant reads. Worker adoption remains unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 
 The playable release still uses the original precompiled native core. There is

@@ -58,8 +58,9 @@ constants, missing bindings and retained failure prefixes.
 
 The supported numeric domain remains strict SSE2 nearest/even, masked exceptions
 and gradual underflow. Complete FP control/status/traps, native SEH/unwind,
-cold runtime bodies, actual runtime acquisition, the final-preparation parent
-and Worker adoption remain unfinished. This does not establish a source-built
+cold runtime bodies, actual runtime acquisition and Worker adoption remain
+unfinished. The complete native final-preparation parent now calls this graph
+directly; see [native final preparation](CANDIDATE_FINAL_PREPARATION.md). This does not establish a source-built
 core, complete resolver or gameplay acceptance.
 
 ## Recovered behavior

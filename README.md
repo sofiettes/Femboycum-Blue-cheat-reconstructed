@@ -60,8 +60,8 @@ adds the complete suppression, fast-gate, geometry and shared classifier entries
 The scale entry also owns its initialized TLS/cache reads and native frame.
 [Early candidate preparation and settings](FemboyCum/research-tools/CANDIDATE_PREPARATION.md)
 now call the recovered history, state and primitive-bank components directly
-and retain the native damage, override and sample-count policy. Their worker
-default connections and the final candidate-preparation parent remain unfinished.
+and retain the native damage, override and sample-count policy. Their Worker
+default connections remain unfinished.
 The [shared native call data](FemboyCum/research-tools/CANDIDATE_NATIVE_ABI.md)
 tracks current stack bytes, captured call phases and deferred register values.
 Partial register writes retain unknown preserved bits until they are consumed.
@@ -71,10 +71,15 @@ The [context-table and history-index helpers](FemboyCum/research-tools/CANDIDATE
 also have complete native stack and register routes with tested return paths.
 The [native generator](FemboyCum/research-tools/CANDIDATE_CONTEXT_GENERATOR.md)
 now owns its real growth, classification, movement, trace and resource helpers,
-including the native angle route. The [history lookup](FemboyCum/research-tools/CANDIDATE_CONTEXT_LOOKUP.md)
+including the entry-aware angle route. Its six sine/cosine calls now receive
+immutable incoming register metadata and read actual stored arguments; the
+angle helper also reads its degree factor and sign mask from live checked
+storage. The [history lookup](FemboyCum/research-tools/CANDIDATE_CONTEXT_LOOKUP.md)
 calls that generator directly with shared register and stack data. The complete native [State matrix processor and client correction graph](FemboyCum/research-tools/CANDIDATE_ENTRY_STATE.md)
 now owns its actual saved registers, aligned stack, live constants and return
-paths. Final preparation and Worker adoption remain in progress.
+paths. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
+now connects these complete entries and owns its stack probe, current registers,
+shared frame and return paths. Worker adoption remains in progress.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

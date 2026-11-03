@@ -18,6 +18,11 @@ struct NativeFixture :Fixture,fc::CandidateNativeAbiInputs {
             abi.reg(Reg::Esp),abi.reg(Reg::Eax),abi.reg(Reg::Ecx),abi.reg(Reg::Edx)},stack(std::move(bytes)),fs(abi.exception_chain_head()){
             gp[4]=c.pre_call_esp+pop;
         }
+        Phase(const Entry& entry,U chain,std::vector<std::uint8_t> bytes)
+            :call(entry.native().call),gp{entry.reg(Reg::Ebx),entry.reg(Reg::Esi),entry.reg(Reg::Edi),entry.reg(Reg::Ebp),
+            entry.reg(Reg::Esp),entry.reg(Reg::Eax),entry.reg(Reg::Ecx),entry.reg(Reg::Edx)},stack(std::move(bytes)),fs(chain){
+            gp[4]=call.pre_call_esp;
+        }
     };
     Abi* active{};
     std::map<std::uint64_t,std::unique_ptr<Phase>> phases;
@@ -29,6 +34,9 @@ struct NativeFixture :Fixture,fc::CandidateNativeAbiInputs {
     std::function<void(Boundary&)> before_native_entry;
     std::function<void(Phase&)> after_phase;
     std::function<void(Abi&)> on_native_failure;
+    unsigned entry_math_calls{},old_math_calls{};
+    std::function<void(const Entry&)> before_native_math;
+    std::function<void(const Entry&,bool,double)> on_native_math;
     U entry_fs=0x11223344u;
     NativeFixture(){region(0x700000u,0x100u);region(0x701000u,0x100u);put(0x700000u,0x701000u);put(0x701008u,0);}
     std::span<const std::uint8_t> read_bytes(U a,U n) override {
@@ -112,9 +120,19 @@ struct NativeFixture :Fixture,fc::CandidateNativeAbiInputs {
         const auto bytes=entry.stack_bytes(entry.native().call.entry_esp+4u,16);std::array<double,2> args;std::memcpy(args.data(),bytes.data(),16);
         const U out=Fixture::fmod_42031040_binary32(args[0],args[1]);finish(entry.native().call);return out;
     }
-    U math(const Context& context,bool cosine){const auto bytes=context.storage.read_bytes(context.call.entry_esp+4u,8);double value;std::memcpy(&value,bytes.data(),8);++angles;const U out=bits(static_cast<float>(cosine?std::cos(value):std::sin(value)));finish(context.call);return out;}
-    U sin_420338d0_binary32_with_abi(double,const Context& context) override{return math(context,false);}
-    U cos_42030390_binary32_with_abi(double,const Context& context) override{return math(context,true);}
+    U math_entry(const Entry& entry,bool cosine){
+        ++entry_math_calls;if(before_native_math)before_native_math(entry);
+        const auto bytes=entry.stack_bytes(entry.native().call.entry_esp+4u,8);double value;std::memcpy(&value,bytes.data(),8);
+        if(on_native_math)on_native_math(entry,cosine,value);++angles;
+        const U out=bits(static_cast<float>(cosine?std::cos(value):std::sin(value)));
+        const auto call=entry.native().call;primitive_sites.push_back(call.instruction);
+        auto phase=std::make_unique<Phase>(entry,active->exception_chain_head(),regions.at(STACK_BEGIN));
+        if(after_phase)after_phase(*phase);phases.emplace(call.phase.ordinal,std::move(phase));return out;
+    }
+    U sin_420338d0_binary32_with_native_entry(const Entry& entry) override{return math_entry(entry,false);}
+    U cos_42030390_binary32_with_native_entry(const Entry& entry) override{return math_entry(entry,true);}
+    U sin_420338d0_binary32_with_abi(double,const Context&) override{++old_math_calls;throw std::runtime_error("old context-only sine binding queried");}
+    U cos_42030390_binary32_with_abi(double,const Context&) override{++old_math_calls;throw std::runtime_error("old context-only cosine binding queried");}
     void run_native(U count,U receiver_word=G){
         Abi abi(*this,{STACK_BEGIN,std::uint64_t(STACK_BEGIN)+STACK_SIZE,"native fixture complete CPU stack allocation"},*this,0x777u);active=&abi;
         for(Reg reg:{Reg::Eax,Reg::Ebx,Reg::Ecx,Reg::Edx,Reg::Esi,Reg::Edi,Reg::Ebp})abi.define_register(reg,0xA0A00000u+static_cast<U>(reg));
