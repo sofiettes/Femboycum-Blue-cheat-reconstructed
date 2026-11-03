@@ -84,7 +84,11 @@ options, wrapped stack addresses and the unchanged object-clock path. The comple
 now connects the time getter, settings controller, resource predicate and tick
 calculation to the real query/resource helpers. It owns its native stack,
 current registers, live constants and return paths, with a dedicated 1,294-check
-suite. Native History and EntryTest integration remain unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
+suite. The complete [native EntryTest controller](FemboyCum/research-tools/CANDIDATE_ENTRY_TEST.md)
+now owns all 652 selected nodes, its actual native frame and return paths, and
+all five real State processing calls. Its 10,799-check suite uses the real
+Time, context/index/lookup, generator and client correction graph. Native
+History integration and Worker adoption remain unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
 now connects these complete entries and owns its stack probe, current registers,
 shared frame and return paths. Worker adoption remains in progress.
 The complete ragebot, resolver, anti-aim and native input

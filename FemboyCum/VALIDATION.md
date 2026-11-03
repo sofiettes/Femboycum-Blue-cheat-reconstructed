@@ -1,5 +1,55 @@
 # Prepared-copy validation
 
+## Complete native EntryTest controller, 2026-11-03
+
+The selected strict MSVC x86 regression passes **58/58 CTests** and **364,419
+authored checks**. The new native EntryTest suite contributes **10,799**; all
+preceding 57 suite counts remain unchanged, including ordinary EntryTest
+**4,546**, native State **972**, native Time **1,294** and the constructor
+argument regressions **136**.
+
+The native source owns the complete **652-node selected wrapper view** of
+`413FFE80`, including all **19 CALL sites** and **five real State processor
+calls**. The underlying IDA body has 614 raw rows; the larger 678-row proof
+includes overlapping caller and failure-boundary evidence. These counts are
+separate scopes. The source owns native saves, alignment, actual argument and
+frame bytes, checksum/PEB/runtime-operand joins, virtual FS0, current returned
+GP/ESP, four POPs and RET8. True completion writes AL alone and retains the
+actual EAX high 24 bits; false completion executes the full EAX-zeroing path.
+
+All **248 semantic CPU-stack operands** use actual current register tokens.
+They include the two LEA-derived argument reads and six aligned diagnostic
+XORPS reads. The legacy UNPCKLPD memory form keeps actual EBX, 16-byte alignment
+and the declared checked m128 binding. Its interleave uses only the low 64
+memory bits; this does not assert that every processor physically fetches all
+16 encoded bytes or establish native segment/fault parity.
+
+The suite invokes the actual linked public entry **128 times** across **19
+fixture groups**. Another **128 supplementary renamed-source invocations**
+trace all 652 rows. Production tracing is a no-op; the renamed entry and trace
+objects are absent from all production archives. Coverage supplements the
+public behavioral checks. Fixtures cover wrapper reads, raw argument/float
+bits, actual target capture, changed returned registers and stack, live count
+reloads, limited copies with existing destination bytes, full Time and client
+correction paths, all bank flags, partial AL, FS0/save/RET aliases and reached
+directional read/write or primitive-call failures.
+
+The complete matching source passes from **115 fresh I386 translation units**
+and **50 fresh project archives**, with no old project library. All **378
+actually consumed inputs** match their pre/post hashes, including compiler,
+linker and the six selected runtime/system libraries observed by direct links.
+All 58 independently relinked PE32 executables retain their expected counts.
+The publication bundle preserves those exact compiled inputs; its further
+changes are documentation only.
+
+Native History integration, Worker adoption, runtime acquisition, unselected
+cold paths, complete FP control/status/traps and native unwind remain
+unfinished. These fixtures execute authored source only. The portable release
+still uses its original compiled core, and the excluded exponent table blocks
+a standalone full core/DLL build. See
+[EntryTest source and scope](research-tools/CANDIDATE_ENTRY_TEST.md).
+
+
 ## Constructor argument ranges, 2026-11-03
 
 The selected strict MSVC x86 regression passes **57/57 CTests** and **353,620

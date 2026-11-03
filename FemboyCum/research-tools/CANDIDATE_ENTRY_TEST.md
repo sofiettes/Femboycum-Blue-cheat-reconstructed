@@ -1,51 +1,89 @@
 # Candidate entry test
 
-`fc_candidate_entry_test` implements the supported entry-test controller at
-`0x413FFE80` after successful setup by the supplied October 22 wrapper. The
-known preparation caller consumes AL, so the public function returns that byte.
+`fc_candidate_entry_test` contains the ordinary controller and the separate
+complete native entry at `0x413FFE80`, after successful setup by the supplied
+October 22 wrapper. The ordinary API returns the AL byte consumed by its known
+preparation caller. The native API returns through shared register state.
 
-The static proof matches all **614 ordinary raw body instructions** in IDA Pro
-9.4. Its separate source-derived wrapper view contains **652 decoded or symbolic
-nodes**. The complete 678-instruction raw proof also includes the preparation
-call and checksum/PEB failure boundaries. These scopes overlap and are counted
-separately.
+Installed IDA Pro 9.4 matches all **614 ordinary raw body instructions**. The
+source-derived selected wrapper view contains **652 decoded or symbolic
+nodes**. The complete 678-row proof also includes the preparation call and
+checksum/PEB failure boundaries. These scopes overlap and are counted separately.
+
+## Complete native entry
+
+`candidate_entry_test_with_abi_baseline_ordinary` receives an issued CALL,
+shared ABI state, collection effects, the actual dependency bundle and wrapper
+operands. It owns all 652 selected nodes, 19 CALL sites and five calls to the
+real native State processor. The connected graph uses the real context,
+history index, lookup, generator, Time, suppression and complete State/client
+entries. No whole-controller, Time or State result binding replaces a source
+body. Existing ordinary APIs, primitive interfaces and vtables remain unchanged.
+
+The entry validates its issued boundary and physical ESP before PUSH. Source
+owns saved BP/BX/DI/SI, stack alignment, the 256-byte frame, actual argument
+reads, virtual FS0, current-register reloads and the four POPs followed by RET8.
+True completion writes only AL=1, preserving actual EAX high bits without
+demanding unknown bits. False completion zeroes full EAX. The known caller uses
+AL; returned SIMD and conditions are dead before fresh source definitions.
+
+All 248 semantic CPU-stack operands retain their actual pointer expressions.
+The two argument reads use the current EDX formed from BP, and six aligned
+diagnostic XORPS operands use the actual stored/reloaded EAX or ECX token.
+They do not substitute a pristine frame address. Legacy UNPCKLPD at `414003B6`
+keeps actual EBX, 16-byte alignment and the declared checked m128 memory
+binding. Only the low 64 memory bits contribute to its interleave. This binding
+does not claim physical fetch of all 16 bytes on every processor or complete
+segment/fault behavior.
 
 ## Recovered behavior
 
-The controller retains the native checksum reads and surviving local value,
-then follows the wrapper's unconditional continuation. The interface immediate
-at `0x41400188` requires the actual resolved `VClientEntityList003` token. PEB
-inputs represent the successful wrapper hook's effective fake-page load.
-See [wrapper baseline scope](WRAPPER_BASELINE.md).
+The controller retains all 22 checksum DWORD reads and the surviving local
+store and CMP, then follows the wrapper's unconditional continuation. The
+interface immediate at `0x41400188` requires the actual resolved
+`VClientEntityList003` token. PEB inputs represent the successful wrapper hook's
+effective load. See [wrapper baseline scope](WRAPPER_BASELINE.md).
 
 The raw option DWORD remains intact; its low byte selects the supplied time
-value or the real recovered time getter. Entry cache writes, signed tick/index
-decisions, complete 48-byte state initialization and all five matrix-bank
-copy/process paths remain source policy. Named engine, state, matrix-processing,
-query and CRT calls are explicit dependencies. Their results do not replace the
-enclosing controller's decisions.
+bits or the real recovered Time graph. Cache publication, signed tick/index
+decisions, the inline 48-byte state and all five bank copy/process paths remain
+source policy. Copy limits do not initialize destination bytes outside the
+actual copy. Later State reads consume those existing bytes when reached.
 
-Captured virtual targets are acquired before later alias-visible stores and
-passed explicitly to their actual backends. Shared frame/object storage retains
-native cached versus fresh reads. The diagnostic branch publishes its four
-formatter arguments to the actual stack cells before reloading the actor and
-making the call. Earlier stores survive a missing dependency or thrown call.
+Virtual targets are captured at their source instruction, before later
+alias-visible stores or CALL-word writes. Actual calls receive lazy immutable
+incoming register metadata and use the current returned GP/ESP/FS0 when later
+source consumes it. The diagnostic branch publishes its four formatter
+arguments to actual stack cells before reloading the actor and making its call.
+Earlier writes remain after a missing input or failed named primitive.
 
 ## Validation and remaining integration
 
-The strict MSVC x86 suite passes **4,546 authored checks**. Fixtures cover
-mode/option/flag/count paths, initialized state bytes, runtime operand identity,
-captured dispatch targets, live argument/context/count redirection, exceptional
-floating-point inputs and partial effects at failing named calls. Independent
-source and fixture review is clear.
+The complete native suite passes **10,799 authored checks** across **19 fixture
+groups**, with 128 actual public-entry invocations. A separate 128-invocation
+renamed-source run traces all 652 selected rows. That supplementary copy uses
+the same algorithm; its hook, entry and object are absent from production
+archives. Row coverage is separate from behavioral correctness checks.
 
-Its explicit processing overload calls the real recovered matrix processor at
-all five native sites while retaining the test's own inline 48-byte state.
-The suite follows both real client correction paths and verifies endpoints and
-segment lengths, shared native frames, late actor/flag changes and per-bank
-failure prefixes. Baseline history preparation uses this composed overload.
-Existing raw-reference entry points retain their own documented scope.
-Engine bindings, native
-ABI/SEH, cold initialization, complete floating-point status/payload parity and
-end-to-end gameplay acceptance remain unfinished. The tests execute authored
-source and do not run the original core or game.
+Fixtures cover all flags and bank paths, real Time query/resource/tick calls,
+all five real client correction chains, changed actual GP/ESP/BP and FS0,
+captured-target and argument aliases, raw NaN/subnormal/negative-zero bits,
+count wrap/clamp/zero and later reloads, limited scratch copies, partial AL,
+immutable call metadata, saved/return cells and exact failure prefixes. The
+two argument-pointer regressions retain mapped backing bytes outside an
+incomplete CPU-stack envelope and verify failure before later time or copy
+effects. The packed interleave has an independent low-64-bit oracle and a
+reached unaligned failure case.
+
+The existing ordinary suite remains at **4,546 checks**. Its explicit
+processing overload calls the recovered matrix processor at all five sites;
+baseline ordinary history preparation retains that composed overload. The new
+native entry does not change those historical interfaces or their frame scope.
+
+Build the native suite with `fc_candidate_entry_test_native_tests` and run
+`research.candidate_entry_test_native`. The complete matching checkpoint has
+58 strict MSVC x86 suites and 364,419 checks, with all 57 previous counts
+unchanged. Native History integration and Worker adoption remain unfinished.
+Runtime acquisition, unselected cold successors, full FP control/status/traps,
+native faults/unwind and gameplay acceptance remain open. Tests execute
+authored source; the portable release still uses its original compiled core.

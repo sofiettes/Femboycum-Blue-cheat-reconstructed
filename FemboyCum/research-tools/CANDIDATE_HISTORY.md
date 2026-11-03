@@ -30,10 +30,11 @@ It owns the actual GP/ESP/FS0 state, source argument and frame bytes, CALL
 words, POPs and plain RET paths. The three tick constants are live checked
 loads, including the original binary32 factor `3A83126F`.
 
-The linked public entry has its own 1,294-check suite. The encompassing native
-History and EntryTest integration remains unfinished; their established
-ordinary APIs and the historical 557-row preparation projection remain
-unchanged.
+The linked public Time entry has its own 1,294-check suite. The complete
+[native EntryTest controller](CANDIDATE_ENTRY_TEST.md) now calls this graph and
+all five native State processing sites. The encompassing native History
+integration remains unfinished; the established ordinary APIs and historical
+557-row preparation projection remain unchanged.
 
 ## Search, publication and correction
 
@@ -99,7 +100,7 @@ reverse/ring selection, both correction paths, all five matrix banks, seed
 layers, live argument and actor mutations, exceptional math and failure
 prefixes. They execute authored source only.
 
-Runtime acquisition, native History/EntryTest composition, cold/opaque
+Runtime acquisition, enclosing native History composition, cold/opaque
 alternatives, native faults/unwind, complete FP status and cross-CRT identity
 remain unfinished. The new Time entry closes its selected GP/stack/FS0 paths;
 the ordinary history projections above retain their separate frame contracts. These components do not establish the complete

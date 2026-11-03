@@ -11,8 +11,11 @@ shared frame and return paths. Its transitive generator now uses the
 entry-aware angle route, including six actual CRT contexts and four live
 constant reads. The complete 780-row State constructor now also owns its
 native frame, actual calls, virtual FS0 and return path, with 331 dedicated
-checks. Native History and EntryTest integration and Worker adoption remain
-unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
+checks. The complete [native EntryTest controller](CANDIDATE_ENTRY_TEST.md)
+now owns 652 selected nodes and 19 CALL sites, with all five real State
+processor paths and the real Time/query/resource graph. Its 10,799-check suite
+keeps actual GP/ESP/FS0, arguments and return paths. Native History integration
+and Worker adoption remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 
 The playable release still uses the original precompiled native core. There is
@@ -146,9 +149,9 @@ The [entry collector and filters](CANDIDATE_ENTRY_COLLECTION.md) implement
 14 bodies, including real pointer growth, window retries, geometry/flag choices
 and ownership. The connected [history cluster](CANDIDATE_HISTORY.md) implements
 reverse/ring selection, state publication, preparation and direct matrix/angle
-dependencies. The [entry-test controller](CANDIDATE_ENTRY_TEST.md) now has tested
-operative source with all five matrix-bank paths, connected to the recovered
-[state and client correction math](CANDIDATE_ENTRY_STATE.md). Explicit baseline
+dependencies. The [entry-test controller](CANDIDATE_ENTRY_TEST.md) now also has
+its complete native entry with all five matrix-bank paths, connected to the
+recovered [state and client correction math](CANDIDATE_ENTRY_STATE.md). Explicit baseline
 history, collection and constructor routes share these real implementations.
 Live query/CRT/engine bindings and enclosing native integration remain explicit
 dependencies; these components do not close the complete resolver or firing

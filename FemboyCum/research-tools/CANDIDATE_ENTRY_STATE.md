@@ -86,12 +86,15 @@ four diagnostic routes, both engine outcomes, raw NaN/subnormal/negative-zero
 bits, directional write-only and short storage, output/argument/frame aliases,
 changed actual GP/ESP/FS0, saved cells, return cells and failure prefixes.
 The actual History caller's returned SIMD/conditions are dead before fresh
-source definitions. Native History and EntryTest adoption remain unfinished.
+source definitions. The complete [native EntryTest controller](CANDIDATE_ENTRY_TEST.md)
+now calls the real processor at all five bank sites. Enclosing native History
+adoption remains unfinished.
 
 ## Recovered behavior
 
-State construction initializes the accessed 48-byte prefix while preserving
-bytes 1 through 3. Time selection, cached properties, actual engine calls and
+The constructor's own field stores initialize the accessed 48-byte prefix and
+leave bytes 1 through 3 untouched; frame, save or output aliases can still
+change them. Time selection, cached properties, actual engine calls and
 later actor reads retain their native order. The surviving engine operand at
 `0x41B664BC` requires the actual resolved `VEngineClient014` token; effective
 PEB inputs represent successful wrapper setup.
