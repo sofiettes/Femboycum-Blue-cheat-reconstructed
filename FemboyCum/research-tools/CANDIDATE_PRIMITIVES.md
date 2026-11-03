@@ -17,6 +17,43 @@ for 512 matched rows. Installed IDA Pro 9.4 corroborated both against the
 October 22 inputs. The bodies and accessed bank constants have no direct
 overlap with the package's startup writes.
 
+## Complete native entries
+
+`candidate_primitive_bank_native.cpp` adds explicit complete-entry routes
+alongside the existing body projections:
+
+| Entry | Native body | Return cleanup |
+| --- | --- | --- |
+| `build_candidate_primitive_bank_with_abi_ordinary` | `0x41343D00`, 481 rows | four POPs, RET 16 |
+| `grow_candidate_primitive_storage_with_abi_ordinary` | `0x41342820`, 99 rows | four POPs, RET 8 |
+| `write_candidate_primitive_column_with_abi_ordinary` | `0x41575440`, 10 rows | plain RET |
+
+Each route validates its issued call and physical entry ESP before the first
+callee effect. The bank owns its four saved registers and 0x94-byte frame;
+growth owns its four saves and fresh reads of the actual request cell. No typed
+argument overlay or caller-provided replacement frame is installed.
+
+Only the four actual CRT calls remain external. They receive the common lazy
+primitive-entry context after source argument stores and CALL. Current returned
+GP/ESP data drives publication, later scratch access, POPs and RET. An allocator's
+actual integer return is installed only after normal opaque completion. Other
+unused returned words remain unqueried. Terminal error CALLs retain their real
+return-word write before raising an unsupported boundary.
+
+Directional writes need no old destination bytes. Stack/object aliases share
+the same storage, including prologue-created descriptors, a CALL word replacing
+a source end, output changing saved registers, and publication corrupting the
+helper's own RET. The column helper alternates each actual load/store. Its
+returned XMM0 is dead in the bank: `0x413442EC` fully overwrites it before the
+first following read. No incoming or opaque returned SIMD/condition value is
+needed by the proved data-flow paths.
+
+The native suite passes **5,876 checks**. The unchanged body/growth suites retain
+6,612 and 3,311 checks with shared numerical oracles. Actual runtime acquisition,
+full FP control/status/traps, terminal runtime bodies and native unwinding remain
+outside acceptance. The final-preparation parent has not yet adopted these
+native entries.
+
 ## Growth, copying and publication
 
 Growth uses an 80-byte stride and the native modulo-32 count calculation:
@@ -106,10 +143,14 @@ growth, descriptor/frame/output aliases, sequential column writes, wrapping
 counts, lazy reads and partial actual-call failures. Compiled project inputs
 are pinned before and after the isolated builds. Tests execute authored source.
 
+The ordinary body projections require their supplied post-prologue frames;
+CPU prologue and control-stack bytes remain outside those projections. The
+complete native entries above own those effects.
+
 The FP domain is SSE2 nearest/even with masked exceptions, gradual underflow
 and no reassociation or contraction. Complete FP status/NaN-payload identity,
-CPU prologue/control-stack bytes, allocator/CRT bodies, faults, SEH/unwind and
-live native input acquisition remain outside these components.
+allocator/CRT bodies, faults, SEH/unwind and live native input acquisition
+remain outside both routes.
 
 The worker's later candidate-preparation call at `0x41478530` still has an
 explicit external callee contract. Its defaults are not yet connected to this

@@ -1,5 +1,46 @@
 # Prepared-copy validation
 
+## Native preparation dependencies, 2026-11-03
+
+The selected strict MSVC x86 run passes **51/51 CTests**, totaling
+**348,510 authored checks**. The new complete-entry suites contribute:
+
+| Suite | Checks |
+| --- | ---: |
+| `research.candidate_primitive_bank_native` | 5,876 |
+| `research.candidate_native_leaf` | 233 |
+| `research.point_scale_native` | 511 |
+
+The shared call-state suite increases from 103 to **127 checks**. All other
+preceding suite counts remain unchanged. These are authored checks, not a
+percentage of reconstructed gameplay.
+
+The bank owns all 481 selected rows, its 99-row growth body and ten-row column
+helper. Its actual allocate/fill/copy/free calls use the shared checked storage,
+current returned registers and physical stack, including real POPs and RETs.
+The new 84-row helper module contains suppression, the fast gate, geometry and
+the float classifier. The generator calls that same classifier implementation.
+The shared primitive-entry context captures lazy register metadata without
+requiring a generator dependency.
+
+The complete 64-row initialized scale entry now owns the aligned frame,
+virtual FS0, three TLS-array load sites, raw scalar spill and plain RET.
+Its auxiliary FLD/caller-FSTP32 data remains distinct from native EAX. Installed
+IDA Pro 9.4 corroborates these selected bodies and their caller/constant inputs.
+Fixtures cover changed returned registers and ESP, saved-register/return-cell
+aliases, write-only outputs, missing inputs and exact failure prefixes.
+
+The final-preparation parent and its complete native State processor, Worker adoption,
+actual runtime acquisition, full FP control/status/traps and native unwinding
+remain unfinished. The excluded exponent table still prevents a standalone
+full core/DLL build. The portable release continues to use its original
+compiled core; these checks execute authored component source only.
+
+See [bank and growth](research-tools/CANDIDATE_PRIMITIVES.md),
+[native helpers](research-tools/CANDIDATE_NATIVE_LEAVES.md),
+[shared call data](research-tools/CANDIDATE_NATIVE_ABI.md) and
+[scale](research-tools/POINT_CALCULATION.md).
+
 ## Native generator and history lookup, 2026-11-03
 
 The clean staged-source archive passes **48/48 selected strict MSVC x86

@@ -112,7 +112,18 @@ count reads and the later lazy flag/shared-value comparison. Its suite passes
 Zero actor state selects the scale property directly. Otherwise nullable
 metadata pointers and metadata kind `+9C==1` select that property; other defined
 paths return 1. Its observed FLD DWORD/FSTP DWORD return quiets signaling NaNs.
-The 75-check fixture includes authored x87 return probes.
+The 75-check body fixture includes authored x87 return probes.
+
+`point_scale_fstp32_with_abi_ordinary` adds the complete selected native entry.
+It derives its aligned stack frame from the physical issued call, saves/restores
+all four source registers and virtual FS0, and acquires each reached FS:[2C]
+TLS-array word independently. The raw MOVSS spill precedes signaling-NaN
+quieting at FLD. Native EAX retains the restored chain-head DWORD; the C++ return
+is auxiliary observed caller-FSTP32 data. The 511-check native suite covers all
+16 stack alignments, signed epochs, nullable metadata, frame/CALL aliases and
+directional failure prefixes. Its FP projection requires an available x87 slot
+and masked nearest/even gradual arithmetic; full status/traps, cold initializers,
+unwind and other ST0 consumers remain outside acceptance.
 
 ## Remaining work
 

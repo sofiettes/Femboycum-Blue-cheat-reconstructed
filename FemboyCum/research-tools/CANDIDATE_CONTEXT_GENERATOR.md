@@ -30,6 +30,10 @@ restore old values. Changed EBP controls dynamic epilogues, and closed RETs
 check the actual consumed return cell. Throws retain completed memory effects
 and poison uncertain call state without invented unwind handling.
 
+The 37-row native classifier now lives in `candidate_native_leaf.cpp`; the
+generator calls that shared complete entry through the common primitive-entry
+context. Its source behavior and existing classifier fixtures are unchanged.
+
 The 197,829-check body suite and 207-check native suite remain separate. Native
 fixtures cover both movement-angle branches, analytic motion, real resource
 and TLS work, classifier/fmod, aligned growth, changed returned ESP/EBX/ESI,

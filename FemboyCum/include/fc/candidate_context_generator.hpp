@@ -19,29 +19,8 @@ public:
 // substitute a history, movement, collision-policy or ownership result.
 class CandidateContextGeneratorNativeDispatch;
 
-// Invocation-local incoming CPU data for a named actual primitive. Metadata is
-// captured after its source CALL store; no register or stack argument is read
-// merely to marshal this C++ view. Do not retain it after the primitive returns.
-class CandidateContextGeneratorPrimitiveEntry final {
-public:
-    const CandidateNativePrimitiveCallContext& native() const noexcept;
-    const CandidateNativeDeferredWord& reg(CandidateNativeRegister) const;
-    std::span<const std::uint8_t> stack_bytes(std::uint32_t token,
-        std::uint32_t count) const;
-    CandidateContextGeneratorPrimitiveEntry(
-        const CandidateContextGeneratorPrimitiveEntry&) = delete;
-    CandidateContextGeneratorPrimitiveEntry& operator=(
-        const CandidateContextGeneratorPrimitiveEntry&) = delete;
-    CandidateContextGeneratorPrimitiveEntry(CandidateContextGeneratorPrimitiveEntry&&) = delete;
-    CandidateContextGeneratorPrimitiveEntry& operator=(CandidateContextGeneratorPrimitiveEntry&&) = delete;
-private:
-    friend class CandidateContextGeneratorNativeDispatch;
-    CandidateContextGeneratorPrimitiveEntry(const CandidateNativeCallBoundary&,
-        CandidateNativeAbiState&);
-    CandidateNativePrimitiveCallContext native_;
-    CandidateNativeAbiState& abi_;
-    CandidateNativeDeferredWord eax_,ebx_,ecx_,edx_,esi_,edi_,ebp_,esp_;
-};
+// Shared invocation-local immutable GP metadata and checked live storage.
+using CandidateContextGeneratorPrimitiveEntry = CandidateNativePrimitiveEntry;
 
 class CandidateContextGeneratorCalls {
 public:

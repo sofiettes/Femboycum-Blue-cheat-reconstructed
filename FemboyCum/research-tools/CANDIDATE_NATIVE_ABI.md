@@ -2,8 +2,8 @@
 
 The reconstruction uses one coherent raw storage view and one invocation state
 for joined source calls. The state owns known x86 stack writes and acquires
-unknown call effects when source first consumes them. Native backend acquisition
-and the complete generator, history and Worker connections remain in progress.
+unknown call effects when source first consumes them. The native generator and history lookup share this state. Runtime acquisition
+and the enclosing final-preparation and Worker connections remain in progress.
 
 ## Closed source and actual native boundaries
 
@@ -24,6 +24,15 @@ Actual backends use the context's storage for aliased reads and writes. The
 checked storage rejects legacy allocation, copy and disposal routes that could
 bypass that context. Each named backend remains an explicit actual dependency;
 this layer supplies no replacement movement, tracing or math-policy result.
+
+## Shared primitive entry
+
+`CandidateNativePrimitiveEntry` validates the issued call before capturing
+immutable lazy metadata for all eight GP registers. Its storage and stack
+accessors retain the current checked alias view, including nested calls.
+Constructing or copying entry metadata acquires no unknown GP values. Poisoned
+and expired invocation guards apply before access. The generator entry type and
+the bank call context use this same class.
 
 ## Captured phases and live registers
 
@@ -101,12 +110,12 @@ EAX. Subsequent stores use the actual returned ESP; EBP remains the live angle
 pointer, and output registers can redirect stores into saved cells.
 
 The closed helper's plain RET is checked after the actual four POPs. Its known
-movement callers remove their 16 argument bytes separately. Generator, history and
-Worker adoption of this source route remains in progress.
+movement callers remove their 16 argument bytes separately. The native generator and history lookup use this source route. The enclosing
+Worker connection remains unfinished.
 
 ## Validation scope
 
-The call-state suite passes 73 checks, the native angle entry 343 and State 353.
+The call-state suite passes 127 checks, the native angle entry 343 and State 353.
 Authored x86 tests cover current bytes above the return cell, write-only unknown
 ranges, overlapping input materialization, copied register snapshots, nested
 return order, actual ESP, virtual FS0, expired invocations and failure prefixes.

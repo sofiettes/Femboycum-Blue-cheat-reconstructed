@@ -54,7 +54,10 @@ The baseline worker also defaults to recovered history preparation, state
 construction and matrix processing with live argument and stack bindings.
 [Primitive-bank construction and storage growth](FemboyCum/research-tools/CANDIDATE_PRIMITIVES.md)
 now have tested source, including their matrix/shape policy and real allocation,
-fill, copy and disposal sequence.
+fill, copy and disposal sequence. Their complete native entries now own real
+stack frames, returned registers, POPs and RETs. The [native helper cluster](FemboyCum/research-tools/CANDIDATE_NATIVE_LEAVES.md)
+adds the complete suppression, fast-gate, geometry and shared classifier entries.
+The scale entry also owns its initialized TLS/cache reads and native frame.
 [Early candidate preparation and settings](FemboyCum/research-tools/CANDIDATE_PREPARATION.md)
 now call the recovered history, state and primitive-bank components directly
 and retain the native damage, override and sample-count policy. Their worker
@@ -62,6 +65,8 @@ default connections and the final candidate-preparation parent remain unfinished
 The [shared native call data](FemboyCum/research-tools/CANDIDATE_NATIVE_ABI.md)
 tracks current stack bytes, captured call phases and deferred register values.
 Partial register writes retain unknown preserved bits until they are consumed.
+The shared primitive-entry context now supplies lazy call metadata to the
+generator, bank and helper bindings.
 The [context-table and history-index helpers](FemboyCum/research-tools/CANDIDATE_CONTEXT_NATIVE.md)
 also have complete native stack and register routes with tested return paths.
 The [native generator](FemboyCum/research-tools/CANDIDATE_CONTEXT_GENERATOR.md)

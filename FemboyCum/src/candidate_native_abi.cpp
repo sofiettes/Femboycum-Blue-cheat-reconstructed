@@ -337,4 +337,32 @@ U CandidateNativeAbiState::exception_chain_head() {
 void CandidateNativeAbiState::define_exception_chain_head(U value) {
     auto& core = impl_->core; core.alive(); core.fs_known = value; core.fs_phase.reset();
 }
+CandidateNativePrimitiveEntry::CandidateNativePrimitiveEntry(const Call& call,
+    CandidateNativeAbiState& abi)
+    : native_(abi.primitive_context(call)), abi_(abi),
+      eax_(abi.reg(Register::Eax)), ebx_(abi.reg(Register::Ebx)),
+      ecx_(abi.reg(Register::Ecx)), edx_(abi.reg(Register::Edx)),
+      esi_(abi.reg(Register::Esi)), edi_(abi.reg(Register::Edi)),
+      ebp_(abi.reg(Register::Ebp)), esp_(abi.reg(Register::Esp)) {}
+void CandidateNativePrimitiveEntry::require_live() const {
+    // The held word validates owner lifetime and poison without acquiring ESP.
+    // This check precedes every use of abi_ or its captured storage reference.
+    (void)esp_.read_masked(0);
+}
+const CandidateNativePrimitiveCallContext& CandidateNativePrimitiveEntry::native() const {
+    require_live(); return native_;
+}
+const CandidateNativeDeferredWord& CandidateNativePrimitiveEntry::reg(Register reg) const {
+    require_live();
+    switch (reg) {
+    case Register::Eax: return eax_; case Register::Ebx: return ebx_;
+    case Register::Ecx: return ecx_; case Register::Edx: return edx_;
+    case Register::Esi: return esi_; case Register::Edi: return edi_;
+    case Register::Ebp: return ebp_; case Register::Esp: return esp_;
+    }
+    throw UnsupportedCandidateNativeAbiPath("primitive entry requested an invalid GP register");
+}
+std::span<const std::uint8_t> CandidateNativePrimitiveEntry::stack_bytes(U token,U count) const {
+    require_live(); return abi_.read_stack_bytes(token,count);
+}
 } // namespace fc

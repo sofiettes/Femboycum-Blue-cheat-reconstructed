@@ -1,5 +1,12 @@
 # October 22 combat reconstruction frontier
 
+The native preparation dependencies now include the complete 481/99/10-row
+bank/growth/column graph, an 84-row native helper cluster and the initialized 64-row
+scale entry. Their shared call state and source return paths have authored
+fixtures. The final-preparation parent, its native State processor and Worker adoption
+remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
+[helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
+
 The playable release still uses the original precompiled native core. There is
 no complete reconstructed opponent resolver, ragebot, or integrated anti-aim
 system. Existing anti-aim math/state models and record-cleanup slices are

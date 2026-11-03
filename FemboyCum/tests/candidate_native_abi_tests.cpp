@@ -99,6 +99,9 @@ std::array<std::uint8_t,4> encoded(U word) {
 U read_word(fc::CandidateStorageEffects& storage,U token) {
     const auto bytes=storage.read_bytes(token,4);U value;std::memcpy(&value,bytes.data(),4);return value;
 }
+U decoded(std::span<const std::uint8_t> bytes) {
+    U value;std::memcpy(&value,bytes.data(),sizeof(value));return value;
+}
 void put_word(fc::CandidateStorageEffects& storage,U token,U word) {const auto bytes=encoded(word);storage.write_bytes(token,bytes);}
 fc::CandidateNativeStackBounds narrow() {return {0x1000,0x2000,"authored complete CPU-stack-address contract"};}
 
@@ -404,6 +407,72 @@ void partial_lifetime_poison_and_owner_guards() {
     unsupported([&]{first.reg(Register::Eax).write_masked(0xFF,3);});
     check(input.registers.empty(),"expired or poisoned partial words never reach actual input provider");
 }
+void immutable_primitive_entry_words_and_live_storage() {
+    Backing backing;Inputs input;fc::CandidateNativeAbiState state(backing,narrow(),input,43);
+    state.define_register(Register::Esp,0x1800);
+    const auto previous=state.begin_call(0x4146B5C2,3);
+    input.capture(previous.phase,backing,0x1800);state.complete_opaque_call(previous);
+    state.reg(Register::Eax).write_masked(0xFF,0x77);
+    const auto call=state.begin_call(0x413432CC,5);
+    const auto gp_before=input.registers.size();
+    fc::CandidateNativePrimitiveEntry entry(call,state);
+    check(input.registers.size()==gp_before,"primitive entry captures metadata without acquiring incoming words");
+    check(entry.native().call.phase==call.phase && &entry.native().storage==&state.storage(),
+        "primitive entry keeps the exact source CALL and checked shared storage");
+    check(entry.reg(Register::Esp).read()==0x17FC&&entry.reg(Register::Eax).read_masked(0xFF)==0x77,
+        "entry ESP includes actual CALL push and partial EAX keeps known source byte");
+    state.reg(Register::Eax)=0x12345678;state.reg(Register::Ebx)=0x87654321;
+    check(entry.reg(Register::Eax).read_masked(0xFF)==0x77&&input.registers.size()==gp_before,
+        "later mutable source assignments cannot alter captured entry bits");
+    check(entry.reg(Register::Eax).read()==0xEAEAE077&&entry.reg(Register::Ebx).read()==0xABAB0011,
+        "captured high EAX and BX retain immutable previous return-phase metadata");
+    check(input.registers.size()==gp_before+2&&input.registers[gp_before].first==previous.phase,
+        "only actually consumed pending entry words acquire their original phase");
+    check(decoded(entry.stack_bytes(call.entry_esp,4))==call.return_eip,"primitive sees its real stored CALL word");
+    put_word(entry.native().storage,0x1500,0x11223344);
+    check(read_word(state.storage(),0x1500)==0x11223344,"entry writes preserve the same live alias backing");
+    unsupported([&]{(void)entry.stack_bytes(0x5000,4);});
+    unsupported([&]{(void)entry.reg(static_cast<Register>(99));});
+}
+void primitive_entry_nested_calls_and_missing_words() {
+    Backing backing;Inputs input;fc::CandidateNativeAbiState state(backing,narrow(),input,45);
+    state.define_register(Register::Esp,0x1800);state.define_register(Register::Ecx,0xAABBCCDD);
+    const auto outer=state.begin_call(0x4146B5C2,3);
+    fc::CandidateNativePrimitiveEntry entry(outer,state);
+    const auto inner=state.begin_call(0x413432CC,5);
+    check(entry.native().call.phase==outer.phase&&entry.reg(Register::Ecx).read()==0xAABBCCDD,
+        "outer immutable entry remains usable during a nested issued primitive");
+    backing.put(0x1500,0x55667788);input.capture(inner.phase,backing,0x17FC);state.complete_opaque_call(inner);
+    check(decoded(entry.stack_bytes(0x1500,4))==0x55667788&&input.reads.back().phase==inner.phase,
+        "entry storage is live after nested return rather than an obsolete memory snapshot");
+    check(entry.reg(Register::Ecx).read()==0xAABBCCDD,"nested completion does not replace incoming GP entry metadata");
+    unsupported([&]{(void)entry.reg(Register::Edx).read();});
+    check(input.registers.empty(),"unbound entry word has no zero seed or later phase fallback");
+    // Do not retain an entry after its actual primitive returns. These snapshots
+    // deliberately remain within the still-issued outer primitive's scope.
+}
+void primitive_entry_rejected_identity_expiry_and_poison() {
+    Backing backing;Inputs input;
+    fc::CandidateNativeAbiState state(backing,narrow(),input,47);
+    state.define_register(Register::Esp,0x1800);const auto call=state.begin_call(0x413432CC,5);
+    auto forged=call;forged.phase.ordinal+=1;
+    const auto writes=backing.directional_writes.size();
+    unsupported([&]{fc::CandidateNativePrimitiveEntry bad(forged,state);});
+    check(input.registers.empty()&&backing.directional_writes.size()==writes,"forged primitive entry fails before data acquisition or storage effects");
+    fc::CandidateNativePrimitiveEntry live(call,state);state.fail_opaque_call(call);
+    unsupported([&]{(void)live.native();});
+    unsupported([&]{(void)live.reg(Register::Esp);});
+    unsupported([&]{(void)live.stack_bytes(0x1800,0);});
+    std::unique_ptr<fc::CandidateNativePrimitiveEntry> expired;
+    {
+        fc::CandidateNativeAbiState owned(backing,narrow(),input,49);owned.define_register(Register::Esp,0x1800);
+        const auto current=owned.begin_call(0x413432CC,5);expired=std::make_unique<fc::CandidateNativePrimitiveEntry>(current,owned);
+    }
+    unsupported([&]{(void)expired->native();});
+    unsupported([&]{(void)expired->reg(Register::Eax);});
+    unsupported([&]{(void)expired->stack_bytes(0x1800,0);});
+    check(input.registers.empty(),"expired entry guards precede dangling ABI or checked-storage use");
+}
 } // namespace
 int main() {
     static_assert(sizeof(void*)==4,"authored x86 ABI tests");
@@ -414,6 +483,8 @@ int main() {
         nested_completion_order_and_retained_phase();
         partial_unbound_and_known_source_words();typed_al_and_deferred_high_snapshot();
         partial_phase_changes_and_full_overwrites();partial_lifetime_poison_and_owner_guards();
+        immutable_primitive_entry_words_and_live_storage();primitive_entry_nested_calls_and_missing_words();
+        primitive_entry_rejected_identity_expiry_and_poison();
         std::cout<<"candidate native ABI: "<<checks<<" checks passed\n";return 0;
     } catch(const std::exception& error) {std::cerr<<"after "<<checks<<": "<<error.what()<<'\n';return 1;}
 }

@@ -1,4 +1,5 @@
 #include "fc/candidate_context_generator.hpp"
+#include "fc/candidate_native_leaf.hpp"
 #include <array>
 #include <bit>
 #include <cstring>
@@ -6,23 +7,6 @@
 #include <limits>
 
 namespace fc {
-CandidateContextGeneratorPrimitiveEntry::CandidateContextGeneratorPrimitiveEntry(
-    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& abi)
-    :native_(abi.primitive_context(call)),abi_(abi),
-    eax_(abi.reg(CandidateNativeRegister::Eax)),ebx_(abi.reg(CandidateNativeRegister::Ebx)),
-    ecx_(abi.reg(CandidateNativeRegister::Ecx)),edx_(abi.reg(CandidateNativeRegister::Edx)),
-    esi_(abi.reg(CandidateNativeRegister::Esi)),edi_(abi.reg(CandidateNativeRegister::Edi)),
-    ebp_(abi.reg(CandidateNativeRegister::Ebp)),esp_(abi.reg(CandidateNativeRegister::Esp)){}
-const CandidateNativePrimitiveCallContext& CandidateContextGeneratorPrimitiveEntry::native() const noexcept{return native_;}
-const CandidateNativeDeferredWord& CandidateContextGeneratorPrimitiveEntry::reg(CandidateNativeRegister r) const{
-    switch(r){
-    case CandidateNativeRegister::Eax:return eax_;case CandidateNativeRegister::Ebx:return ebx_;
-    case CandidateNativeRegister::Ecx:return ecx_;case CandidateNativeRegister::Edx:return edx_;
-    case CandidateNativeRegister::Esi:return esi_;case CandidateNativeRegister::Edi:return edi_;
-    case CandidateNativeRegister::Ebp:return ebp_;case CandidateNativeRegister::Esp:return esp_;
-    }throw UnsupportedCandidateContextGeneratorPath("invalid native primitive register");
-}
-std::span<const std::uint8_t> CandidateContextGeneratorPrimitiveEntry::stack_bytes(std::uint32_t p,std::uint32_t n)const{return abi_.read_stack_bytes(p,n);}
 class CandidateContextGeneratorNativeDispatch final {
 public:
     static CandidateContextGeneratorPrimitiveEntry entry(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& abi){return CandidateContextGeneratorPrimitiveEntry(call,abi);}
@@ -116,7 +100,6 @@ void movement_native(const Boundary&,U,Abi&,Common&,Components&,Operands&);
 void trace_native(const Boundary&,U,Abi&,Common&,Components&,Operands&);
 void handle_native(const Boundary&,U,Abi&,Common&,Components&,Operands&);
 void resource_native(const Boundary&,U,Abi&,Common&,Components&,Operands&);
-void classify_native(const Boundary&,U,Abi&,Common&,Components&,Operands&);
 void grow_native(const Boundary& call,U parent_origin,Abi& abi,Common& common,Components& components,Operands& operands) {
     (void)parent_origin;(void)common;(void)components;(void)operands;
     (void)abi.primitive_context(call);Memory m(abi);
@@ -2891,14 +2874,14 @@ label_413433B4:;
     m.stack_put(esp+0x20,low(xmm0)); //4134342A
     eax=(esp+0x20); //41343430
     m.stack_put(esp,eax.read()); //41343434
-    {const auto nested=abi.begin_call(0x41343437u,5u);classify_native(nested,frame.stack_base,abi,common,components,operands);} //41343437
+    {const auto nested=abi.begin_call(0x41343437u,5u);candidate_context_float_classification_with_abi_ordinary(nested,abi);} //41343437
     xmm0=m.stack_s(esp+0x14); //4134343C
     flags=sub_flags((eax.read_masked(0xFFFFu)>>0),2u,16); //41343442
     if(flags.zero)goto label_41343466; //41343446
     m.stack_put(esp+0x20,low(xmm0)); //41343448
     eax=(esp+0x20); //4134344E
     m.stack_put(esp,eax.read()); //41343452
-    {const auto nested=abi.begin_call(0x41343455u,5u);classify_native(nested,frame.stack_base,abi,common,components,operands);} //41343455
+    {const auto nested=abi.begin_call(0x41343455u,5u);candidate_context_float_classification_with_abi_ordinary(nested,abi);} //41343455
     xmm1=m.stack_s(esp+0x14); //4134345A
     flags=sub_flags((eax.read_masked(0xFFFFu)>>0),1u,16); //41343460
     if(!flags.zero)goto label_41343469; //41343464
@@ -3147,14 +3130,14 @@ label_413437D0:;
     m.stack_put(esp+0x24,low(xmm0)); //41343898
     eax=(esp+0x24); //4134389E
     m.stack_put(esp,eax.read()); //413438A2
-    {const auto nested=abi.begin_call(0x413438A5u,5u);classify_native(nested,frame.stack_base,abi,common,components,operands);} //413438A5
+    {const auto nested=abi.begin_call(0x413438A5u,5u);candidate_context_float_classification_with_abi_ordinary(nested,abi);} //413438A5
     xmm0=m.stack_s(esp+0x10); //413438AA
     flags=sub_flags((eax.read_masked(0xFFFFu)>>0),2u,16); //413438B0
     if(flags.zero)goto label_413438D4; //413438B4
     m.stack_put(esp+0x24,low(xmm0)); //413438B6
     eax=(esp+0x24); //413438BC
     m.stack_put(esp,eax.read()); //413438C0
-    {const auto nested=abi.begin_call(0x413438C3u,5u);classify_native(nested,frame.stack_base,abi,common,components,operands);} //413438C3
+    {const auto nested=abi.begin_call(0x413438C3u,5u);candidate_context_float_classification_with_abi_ordinary(nested,abi);} //413438C3
     xmm1=m.stack_s(esp+0x10); //413438C8
     flags=sub_flags((eax.read_masked(0xFFFFu)>>0),1u,16); //413438CE
     if(!flags.zero)goto label_413438D7; //413438D2
@@ -3193,72 +3176,7 @@ label_4134394B:;
     ebp=abi.pop_word(); //41343951
     abi.return_from_closed(call.return_eip,4u);return; //41343952
 }
-void classify_native(const Boundary& call,U parent_origin,Abi& abi,Common& common,Components& components,Operands& operands) {
-    (void)parent_origin;(void)common;(void)components;(void)operands;
-    (void)abi.primitive_context(call);Memory m(abi);
-    if(abi.reg(Register::Esp).read()!=call.entry_esp)throw UnsupportedCandidateContextGeneratorPath("native entry ESP differs from CALL boundary");
-    [[maybe_unused]] auto& eax=abi.reg(Register::Eax);
-    [[maybe_unused]] auto& ebx=abi.reg(Register::Ebx);
-    [[maybe_unused]] auto& ecx=abi.reg(Register::Ecx);
-    [[maybe_unused]] auto& edx=abi.reg(Register::Edx);
-    [[maybe_unused]] auto& esi=abi.reg(Register::Esi);
-    [[maybe_unused]] auto& edi=abi.reg(Register::Edi);
-    [[maybe_unused]] auto& esp=abi.reg(Register::Esp);
-    [[maybe_unused]] auto& ebp=abi.reg(Register::Ebp);
-    [[maybe_unused]] const auto frame=Frame{};
-    [[maybe_unused]] U epoch{};
-    [[maybe_unused]] U returned32{};
-    [[maybe_unused]] U captured_resource_table{};
-    [[maybe_unused]] F xmm0{};
-    [[maybe_unused]] F xmm1{};
-    [[maybe_unused]] F xmm2{};
-    [[maybe_unused]] F xmm3{};
-    [[maybe_unused]] F xmm4{};
-    [[maybe_unused]] F xmm5{};
-    [[maybe_unused]] F xmm6{};
-    [[maybe_unused]] F xmm7{};
-    [[maybe_unused]] Flags flags{};
-    edi=edi; //42026D1B
-    abi.push_word(ebp.read()); //42026D1D
-    ebp=esp; //42026D1E
-    ecx=m.stack_word(ebp+8); //42026D20
-    abi.push_word(esi.read()); //42026D23
-    esi=0x7f80u; //42026D24
-    eax=m.half(ecx+2); //42026D29
-    edx=eax; //42026D2D
-    {const U left=edx.read(),right=esi.read();const U result=left&right;flags=test_flags(result,32);edx=result;} //42026D2F
-    flags=sub_flags((edx.read_masked(0xFFFFu)>>0),(esi.read_masked(0xFFFFu)>>0),16); //42026D31
-    esi=abi.pop_word(); //42026D34
-    if(!flags.zero)goto label_42026D4B; //42026D35
-    flags=test_flags(((eax.read_masked(0x7Fu)>>0)&127u),8); //42026D37
-    if(!flags.zero)goto label_42026D46; //42026D39
-    flags=sub_flags(m.half(ecx),0u,16); //42026D3B
-    if(!flags.zero)goto label_42026D46; //42026D3F
-    {flags=test_flags(0u,32);eax=0u;} //42026D41
-    {const U left=eax.read();const bool carry=flags.carry;flags=add_flags(left,1u,32);flags.carry=carry;eax=left+1u;} //42026D43
-    ebp=abi.pop_word(); //42026D44
-    abi.return_from_closed(call.return_eip,0u);return; //42026D45
-label_42026D46:;
-    abi.push_word(2u); //42026D46
-    eax=abi.pop_word(); //42026D48
-    ebp=abi.pop_word(); //42026D49
-    abi.return_from_closed(call.return_eip,0u);return; //42026D4A
-label_42026D4B:;
-    flags=test_flags((eax.read_masked(0xFFFF7FFFu)&4294934527u),32); //42026D4B
-    if(!flags.zero)goto label_42026D5C; //42026D50
-    flags=sub_flags(m.half(ecx),0u,16); //42026D52
-    if(!flags.zero)goto label_42026D5C; //42026D56
-    {flags=test_flags(0u,32);eax=0u;} //42026D58
-    ebp=abi.pop_word(); //42026D5A
-    abi.return_from_closed(call.return_eip,0u);return; //42026D5B
-label_42026D5C:;
-    {flags=test_flags(0u,32);eax=0u;} //42026D5C
-    flags=test_flags((edx.read_masked(0xFFFFu)>>0)&(edx.read_masked(0xFFFFu)>>0),16); //42026D5E
-    eax.write_masked(0xFFu,(U(!flags.zero))<<0); //42026D61
-    {const U left=eax.read(),right=2u;const U result=left-right;flags=sub_flags(left,right,32);eax=result;} //42026D64
-    ebp=abi.pop_word(); //42026D67
-    abi.return_from_closed(call.return_eip,0u);return; //42026D68
-}
+
 
 } // namespace
 void generate_candidate_context_history_with_abi_ordinary(const Boundary& call,U parent_origin,Abi& abi,Common& common,Components& components,Operands& operands){generate_native(call,parent_origin,abi,common,components,operands);}

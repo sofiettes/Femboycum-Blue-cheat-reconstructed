@@ -112,6 +112,30 @@ struct CandidateNativePrimitiveCallContext {
     CandidateStorageEffects& storage;
 };
 
+// Invocation-local entry data for one named actual primitive. Construct only
+// after its source begin_call. Incoming GP metadata is immutable; stack/object
+// storage stays live through the checked shared view. No argument/GP read is
+// performed merely to marshal the C++ entry. Do not retain it after the named
+// primitive returns. Nested calls may use the same ABI while this entry lives.
+class CandidateNativePrimitiveEntry final {
+public:
+    CandidateNativePrimitiveEntry(const CandidateNativeCallBoundary&,
+        CandidateNativeAbiState&);
+    const CandidateNativePrimitiveCallContext& native() const;
+    const CandidateNativeDeferredWord& reg(CandidateNativeRegister) const;
+    std::span<const std::uint8_t> stack_bytes(std::uint32_t token,
+        std::uint32_t count) const;
+    CandidateNativePrimitiveEntry(const CandidateNativePrimitiveEntry&) = delete;
+    CandidateNativePrimitiveEntry& operator=(const CandidateNativePrimitiveEntry&) = delete;
+    CandidateNativePrimitiveEntry(CandidateNativePrimitiveEntry&&) = delete;
+    CandidateNativePrimitiveEntry& operator=(CandidateNativePrimitiveEntry&&) = delete;
+private:
+    void require_live() const;
+    CandidateNativePrimitiveCallContext native_;
+    CandidateNativeAbiState& abi_;
+    CandidateNativeDeferredWord eax_,ebx_,ecx_,edx_,esi_,edi_,ebp_,esp_;
+};
+
 class CandidateNativeAbiState final {
 public:
     CandidateNativeAbiState(CandidateStorageEffects& backing,

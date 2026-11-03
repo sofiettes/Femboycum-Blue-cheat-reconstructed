@@ -135,6 +135,9 @@ set(FC_ORDINARY_COMPONENTS
   candidate_context_history_native
   candidate_context_generator
   candidate_context_lookup_native
+  candidate_primitive_bank_native
+  candidate_native_leaf
+  point_scale_native
 )
 foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)
@@ -170,8 +173,12 @@ target_link_libraries(fc_candidate_builder PUBLIC fc_candidate_constructor fc_ca
 target_link_libraries(fc_candidate_preparation PUBLIC fc_candidate_history fc_point_scale fc_candidate_primitive_bank)
 target_link_libraries(fc_candidate_context_history_native PUBLIC fc_candidate_native_abi)
 target_sources(fc_candidate_context_generator PRIVATE src/candidate_context_generator_native.cpp)
-target_link_libraries(fc_candidate_context_generator PUBLIC fc_candidate_entry_state)
+target_link_libraries(fc_candidate_context_generator PUBLIC fc_candidate_entry_state fc_candidate_native_leaf)
 target_link_libraries(fc_candidate_context_lookup_native PUBLIC fc_candidate_context_generator)
+
+target_link_libraries(fc_candidate_primitive_bank_native PUBLIC fc_candidate_native_abi)
+target_link_libraries(fc_candidate_native_leaf PUBLIC fc_candidate_native_abi)
+target_link_libraries(fc_point_scale_native PUBLIC fc_candidate_native_abi fc_point_scale)
 add_library(fc_voice_message STATIC src/voice_message.cpp)
 target_include_directories(fc_voice_message PUBLIC include)
 if(MSVC)
@@ -354,6 +361,7 @@ if(BUILD_TESTING)
   endforeach()
   # Keep this authored test name clear of Windows installer-name heuristics.
   set_target_properties(fc_candidate_dispatch_tests PROPERTIES OUTPUT_NAME fc_candidate_jobs_tests)
+  target_link_libraries(fc_candidate_primitive_bank_native_tests PRIVATE fc_candidate_primitive_bank)
   target_link_libraries(fc_point_calculator_tests PRIVATE fc_point_pose_count fc_point_scalar fc_point_scalar_transform fc_point_policy_adjust fc_point_scale fc_point_calculation_gates fc_candidate_result)
   target_link_libraries(fc_target_feedback_collection_tests PRIVATE fc_target_feedback_compact)
   target_link_libraries(fc_target_feedback_reader_tests PRIVATE fc_target_feedback_collection)
