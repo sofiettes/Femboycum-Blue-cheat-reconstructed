@@ -1,5 +1,29 @@
 # Prepared-copy validation
 
+## Native context and index entries, 2026-11-03
+
+The clean staged-source archive passes **44/44 selected strict MSVC x86
+CTests**, totaling **143,053 authored checks**. The new
+`research.candidate_context_history_native` suite contributes **220**; all
+preceding suite counts remain unchanged.
+
+The context-table and history-index helpers now own their full selected native
+entry and return paths through the shared ABI state. Arguments come from actual
+stack cells. Slow-path comparison and arithmetic use returned EDI and ESI;
+cookie loads, POPs and RET follow actual physical ESP. The four-row cookie
+comparator is closed source, with its fresh global read after the CALL store.
+
+The focused build uses three fresh source files, five matching project headers,
+no project libraries and six system libraries. All 151 consumed inputs match
+their before/after snapshots. Root source review and an exact-artifact rerun
+pass all 220 checks, and all 73 selected original context/index/cookie rows
+match the existing IDA receipts and unchanged core bytes. The immutable Git
+archive independently rebuilds and tests the public source.
+
+The larger lookup, generator and Worker connections remain unfinished. These
+checks execute authored source and do not establish live gameplay acceptance.
+See [native context and index](research-tools/CANDIDATE_CONTEXT_NATIVE.md).
+
 ## Partial native registers, 2026-11-03
 
 The clean staged-source archive passes **43/43 selected strict MSVC x86
