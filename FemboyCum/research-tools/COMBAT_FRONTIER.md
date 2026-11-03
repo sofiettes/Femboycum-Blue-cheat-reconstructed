@@ -21,8 +21,13 @@ through 592 selected nodes and 19 CALL sites. Its 3,970 checks retain physical
 argument pairs, current GP/ESP/FS0, POPs and residual saved-FS0 EAX. The
 [type-object getter](CANDIDATE_ELIGIBILITY.md#native-type-object-entry) also has
 a native entry for its 31 selected rows, with 544 checks for its stack, TLS and
-return behavior. Complete
-native Worker/first-preparation/Settings adoption remains unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
+return behavior. The complete [native first preparation and selector](CANDIDATE_PREPARATION.md#complete-native-first-preparation-and-selector)
+now own their 307/71 rows, eight CALL sites, current GP/ESP/FS0 and real child
+graph. Their two suites add 10,513 checks, bringing the selected strict x86
+checkpoint to 62 suites / 379,446 checks with all 60 earlier counts unchanged.
+This reuses previously recovered algorithms; complete native Worker adoption,
+Settings/runtime math, full FP state and runtime/gameplay acceptance remain
+unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 
 The playable release still uses the original precompiled native core. There is

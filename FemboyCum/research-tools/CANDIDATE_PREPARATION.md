@@ -19,6 +19,93 @@ Installed IDA Pro 9.4 corroborated both selector tables and the four binary32
 settings constants as well. Cold initialization and the first preparation's
 opaque invalid-index successor remain outside the supported ordinary domain.
 
+## Complete native first preparation and selector
+
+`fc_candidate_primitive_preparation_native` provides the complete selected
+native entries alongside the unchanged ordinary routes:
+
+| Entry | Native source API | Selected rows |
+| --- | --- | ---: |
+| `4148BCF0` | `prepare_candidate_primitive_banks_with_abi_baseline_ordinary` | 307 |
+| `413F89C0` | `select_candidate_preparation_matrix_bank_with_abi_baseline_ordinary` | 71 |
+
+Each receives an already-issued CALL and the shared ABI/storage/dependency
+state. Source owns all 378 rows and eight CALL sites, entry validation, actual
+saves and argument bytes, current returned registers, stack operations and
+returns. Every reached PUSH consumes a full DWORD; there is no entry-wide GP
+prefetch or unknown physical save. The entries use the real recovered children
+and introduce no whole-preparation, selector, History, State or bank result
+binding. Existing primitive interfaces and vtables remain unchanged.
+
+### First-entry frame and real children
+
+The first entry owns its aligned `0xE0`-byte frame, installed virtual FS0 and
+dynamic BP/SI/physical-ESP roles. Its actual Scale call returns auxiliary
+FSTP32 data independently of native EAX. The caller stores those raw bits using
+the current returned SI. Both initialized epoch checks use actual per-load TLS
+words and checked globals. The warm/cold metadata branches retain every
+literal diagnostic-buffer operation and four actual formatter arguments.
+Six aligned diagnostic reads follow their actual copied/spilled/reloaded
+pointer tokens; they do not reconstruct a pristine frame address.
+
+The C0/C4 input pair is a full physical eight-byte read after only C4's low byte
+is cleared. The real History call owns its full EntryTest/Time/constructor/
+State/client graph. Later source uses actual returned DI/BX/SI/BP and ESP
+through the selector and bank loops. The real bank/growth/column graph supplies
+the records and ownership effects. Changes to its actual saved register cells
+can alter the parent's next loop index or destination. Cleanup loads EAX from
+the current frame's saved FS0 cell, restores virtual FS0, selects the current
+BP POP frame and performs four POPs and plain RET. That EAX is residual saved
+data rather than a Boolean result.
+
+### Selector pairs, tables and return
+
+The selector owns three saves and its `0x14`-byte frame, with no BP
+frame. It clears only one byte of its independent 8/C scratch pair before the
+full eight-byte copy to the real History call. The following SUB8 uses actual
+returned ESP. The next real suppression call captures its table/target before
+the CALL-word store; its AL is independent of the later SETE/AND AH policy.
+Option selection compares the full DWORD with one.
+
+Both jump tables at `42074878` and `42074888` are fresh checked DWORD reads
+indexed by current DI. Dispatch uses the loaded target, permitting all eight
+covered case starts and rejecting an outside target after the actual read.
+No constant table or literal selector switch substitutes for these effects.
+The cookie CALL uses a narrow same-TU export of the existing generator helper,
+with the same issued boundary and current entry ESP. Its fresh global read
+follows the CALL return-word write. Existing generator helper/caller bytes
+remain unchanged. Selector completion sets EAX from current SI before three
+actual POPs and RET8; BP and FS0 remain the actual current child state.
+
+### Native fixtures and scope
+
+The new suites pass **6,452 first-entry checks** and **4,061 selector checks**.
+Across 18 fixture families they run 52 and 215 actual linked public entries.
+Separate renamed-source runs repeat those cases and trace all 378 rows;
+their entries, hooks and objects are excluded from production archives.
+Coverage supplements the public behavioral oracles.
+
+Fixtures use representative flag combinations, every policy branch and all
+eight table case starts, complete option words, independent physical pairs,
+missing saved GP at the reached PUSH, dynamic formatter/primitive returns,
+saved-cell and return aliases, live table/cookie changes and exact directional
+or partial failure prefixes. Real joined paths cover History's true and false
+routes and all five real EntryTest/State client adjustments. Independent
+20-DWORD output checks cover actual matrix/reference/scale inputs, two bank
+records, growth/copy/disposal, and legal saved-register aliases that change the
+next selector pair or loop destination.
+
+Build `fc_candidate_primitive_preparation_native_tests` and
+`fc_candidate_preparation_selector_native_tests`; run
+`research.candidate_primitive_preparation_native` and
+`research.candidate_preparation_selector_native`. The complete matching strict
+x86 checkpoint passes **62 suites / 379,446 checks**, with all preceding 60
+counts unchanged. This closes native administration and real-child composition
+for two already recovered algorithms. Complete native Worker adoption,
+Settings/runtime math, runtime inputs, unselected cold successors, full FP
+control/status/traps, fault/unwind delivery and gameplay remain unfinished.
+
+
 ## Native final preparation
 
 The complete `prepare_candidate_worker_final_with_abi_ordinary` entry covers
@@ -53,11 +140,12 @@ and real false/full-History path. The historical 557-row ordinary projection
 and the earlier preparation/settings APIs below remain separate. See
 [History source and scope](CANDIDATE_HISTORY.md#complete-native-entry-preparation).
 
-Complete native Worker/first-preparation/Settings adoption remains unfinished.
+The native first entry and selector above now call this History entry.
+Complete native Worker adoption and Settings/runtime math remain unfinished.
 This entry is not a replacement for the remaining runtime math, input,
 floating-point environment or full core/gameplay work.
 
-## Settings and primitive production
+## Existing ordinary settings and primitive production
 
 Settings keeps the signed and wrapping arithmetic, optional override policy,
 three index guards and distinct epoch/spill orders. Candidate fields
@@ -100,7 +188,7 @@ its offset/property interfaces acquire data, while source owns the saved-word
 reads, POP order and ordinary return check. Incoming FS-head data is the first
 preparation's installed logical head. Native host FS installation is excluded.
 
-## Shared stack and actual inputs
+## Existing ordinary shared-stack contract
 
 All object, global, argument and frame ranges use coherent raw token bindings.
 Nested calls share their physical stack and actual argument cells. Known CALL
@@ -133,7 +221,7 @@ bytes, allocator/CRT internals, faults, SEH and unwind remain outside this
 projection. Runtime operand providers and warm property/TLS inputs remain
 required; see [wrapper baseline](WRAPPER_BASELINE.md).
 
-## Validation and remaining work
+## Earlier ordinary validation and remaining work
 
 The strict MSVC x86 suites pass **3,567 settings checks**, **6,786 preparation
 checks** and **107 Scale checks**. Compiler dependency reports identify the complete consumed project

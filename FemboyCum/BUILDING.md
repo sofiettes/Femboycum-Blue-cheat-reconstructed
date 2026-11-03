@@ -27,6 +27,25 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native first-preparation and selector targets
+
+Both entries build through `fc_candidate_primitive_preparation_native` without
+the excluded exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_primitive_preparation_native_tests fc_candidate_preparation_selector_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_(primitive_preparation|preparation_selector)_native$'
+```
+
+The current strict MSVC x86 checkpoint passes 62 suites and 379,446 authored
+checks. The native first entry contributes 6,452 and the selector 4,061; all
+60 preceding suite counts remain unchanged. Their 307/71 selected rows use the
+real Scale, History/EntryTest/State and primitive-bank entries with shared
+actual stack and register state. Existing ordinary preparation/settings suites
+remain separate. Complete native Worker adoption, Settings/runtime math and
+the full core/DLL build remain unfinished. See
+[native first preparation and selector](research-tools/CANDIDATE_PREPARATION.md#complete-native-first-preparation-and-selector).
+
 ## Native type-object entry target
 
 The type getter builds independently of the excluded exponent table:
@@ -36,7 +55,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_type_native$'
 ```
 
-The current strict MSVC x86 checkpoint passes 60 suites and 368,933 authored
+The preceding type-entry checkpoint passed 60 suites and 368,933 authored
 checks. The new suite contributes 544; all 59 earlier counts remain unchanged.
 `fc_candidate_type_native` owns the getter's 31 selected rows, actual stack
 saves, FS0/TLS operations and plain return. The existing eligibility APIs and
@@ -59,8 +78,9 @@ History contributes 3,970, with all 58 prior suite counts unchanged. Its separat
 `fc_candidate_history_native` library owns 592 selected nodes and all 19 CALL
 sites at `413F3AC0`, using the real accepted EntryTest, Time/query/resource,
 constructor, State/client and context/Gen entries. The historical ordinary
-History suite remains separate at 12,365 checks. Native Worker/first/Settings
-adoption, live inputs and the full core/DLL build remain unfinished. See
+History suite remains separate at 12,365 checks. The separate native first
+and selector targets now call this graph. Complete native Worker adoption,
+Settings/runtime math, live inputs and the full core/DLL build remain unfinished. See
 [History source and scope](research-tools/CANDIDATE_HISTORY.md).
 
 ## Complete native EntryTest target

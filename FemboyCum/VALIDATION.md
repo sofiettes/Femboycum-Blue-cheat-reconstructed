@@ -1,8 +1,70 @@
 # Prepared-copy validation
 
+## Complete native first preparation and selector, 2026-11-03
+
+The current strict MSVC x86 checkpoint passes **62/62 CTests** and **379,446
+authored checks**. The native first-preparation suite contributes **6,452**
+and the native selector **4,061**, adding **10,513** checks. All 60 preceding
+suite counts remain unchanged, including the ordinary preparation/settings,
+native History, EntryTest, State, Time, bank and type-entry suites.
+
+The new source owns all **307 first-entry rows** at `4148BCF0` and **71 selector
+rows** at `413F89C0`, including their **eight CALL sites**. It adds native
+entry/frame/return ownership around previously recovered algorithms and calls
+the real Scale, History, EntryTest, Time, constructor, State/client, suppression
+and bank/growth/column source. These are overlapping reused dependencies, not
+additional unique algorithm recovery.
+
+Both entries validate the issued CALL and physical ESP before their own
+effects. Each reached register PUSH acquires its full DWORD; unused incoming
+registers are not prefetched. Actual current GP, physical ESP and virtual FS0
+remain live through child calls. The **219 semantic CPU-stack operands** include
+six derived diagnostic reads; all **18 aligned memory sites** retain their
+actual source addresses. Full physical eight-byte argument/scratch pairs are
+read after only the specified low-byte store. No typed argument, child-result
+callback or post-prologue frame seed supplies the remaining bytes.
+
+The first entry keeps Scale's auxiliary FSTP32 bits separate from native EAX,
+then uses actual returned frame/loop registers through the real selector and
+bank calls. Its cleanup loads residual saved-FS0 EAX, restores FS0, performs
+four actual POPs and plain RET. The selector keeps suppression AL independent
+of the later AH condition, compares the full option DWORD with one, and reads
+both live jump tables. Each loaded target must be one of the eight covered
+case starts. Its narrow cookie export consumes the same issued CALL and exact
+existing generator helper, with no extra CALL or copied policy. Selector
+completion defines EAX from current SI before three POPs and RET8.
+
+Across **18 fixture families**, first preparation runs **52 linked public
+entries** and selector **215**. Separate supplementary runs of **52** and
+**215** renamed entries cover all 378 source rows. Production trace hooks are
+no-ops, and renamed entries/trace objects are absent from production archives.
+Behavioral fixtures cover representative flag combinations and every policy
+branch/case target, full option words, independent input pairs, changed current
+GP/ESP/FS0, captured targets, live table mutations, late cookie reads, immutable
+primitive metadata, directional/partial writes and reached failure prefixes.
+Real joined cases exercise both History results and all five EntryTest/State
+client paths. Independent scalar output checks cover real bank records,
+growth/copy/disposal and saved-register aliases that change later loop inputs.
+
+The fresh matching closure uses **126 I386 translation units**, **53 project
+archives**, **70 project headers** and **392 actual pre/post inputs**. All
+**57 production archive payloads** match fresh objects, with no old project
+libraries. All **62 directly relinked PE32 executables** retain their expected
+counts. Compiler, linker and the six actually selected runtime/system libraries
+are pinned with the consumed inputs. The publication bundle keeps every
+compiled project input byte-identical; subsequent changes are UTF-8 docs only.
+
+Complete native Worker adoption, Settings/runtime math, runtime acquisition,
+unselected cold successors, full FP control/status/traps, native fault/unwind
+delivery and core/gameplay acceptance remain unfinished. The tests execute
+authored source, and the portable release still uses its original compiled
+core. The excluded exponent table continues to block the standalone full
+core/DLL build. See [first preparation and selector](research-tools/CANDIDATE_PREPARATION.md).
+
+
 ## Native type-object entry, 2026-11-03
 
-The current strict MSVC x86 checkpoint passes **60/60 CTests** and **368,933
+The preceding type-entry checkpoint passed **60/60 CTests** and **368,933
 authored checks**. The new native type suite contributes **544**, with all 59
 earlier suite counts unchanged. The focused native/ABI/eligibility run also
 passes **2,173 checks**: 544 native, 127 ABI and 1,502 eligibility checks.
@@ -73,7 +135,7 @@ publication copy keeps every compiled project input byte-identical; its
 additional changes are UTF-8 documentation.
 
 These checks cover selected source/data behavior with authored actual primitive
-bindings. Native Worker/first/Settings adoption, runtime acquisition, cold
+bindings. Complete native Worker adoption, Settings/runtime math, runtime acquisition, cold
 successors, full FP control/status/traps, native faults/unwind and gameplay
 acceptance remain unfinished. The portable release still uses its original
 compiled core, and the excluded exponent table blocks a standalone full

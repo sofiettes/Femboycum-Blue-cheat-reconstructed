@@ -2,8 +2,10 @@
 
 The reconstruction uses one coherent raw storage view and one invocation state
 for joined source calls. The state owns known x86 stack writes and acquires
-unknown call effects when source first consumes them. The native generator and history lookup share this state. Runtime acquisition
-and the enclosing final-preparation and Worker connections remain in progress.
+unknown call effects when source first consumes them. The native generator,
+history lookup, State, History, first preparation, selector and final-preparation
+entries share this state. Runtime acquisition and complete native Worker
+adoption remain in progress.
 
 ## Closed source and actual native boundaries
 
@@ -12,6 +14,13 @@ The caller captures an indirect target after preceding argument pushes and
 before that return write. Closed helpers then own their actual prologue stores,
 register assignments, stack operations, POP order and return checks. A dynamic
 EBP or ESP remains live; an epilogue cannot reuse its original frame address.
+
+A reached register PUSH consumes the full DWORD through `push_word(uint32_t)`.
+Missing saved-register bits fail at that PUSH, after earlier completed effects.
+This is distinct from eagerly acquiring all incoming registers at entry.
+Each POP reads the actual four bytes at current physical ESP; unavailable
+physical saves are not deferred or invented.
+
 
 An unclosed native primitive receives its issued call context and the checked
 storage. Its normal return establishes the reached continuation. The state then

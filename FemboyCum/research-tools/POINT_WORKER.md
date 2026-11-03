@@ -10,6 +10,18 @@ The input is one candidate, the reference XYZ, raw timing, incoming worker
 scratch and providers for the native inputs and calls. It is a per-candidate
 calculation. Overall target selection and firing remain separate work.
 
+## Native preparation dependencies
+
+Separate complete [native first-preparation and selector entries](CANDIDATE_PREPARATION.md#complete-native-first-preparation-and-selector)
+now own their 307/71 selected rows, actual CALL/frame/return effects and real
+Scale/History/State/bank graph. They preserve current returned GP, physical ESP,
+virtual FS0 and full physical scratch pairs. The final-preparation parent,
+History and type getter likewise have separate native source entries. These
+components do not supply a complete native `414A5530` Worker. Its current
+ordinary default routes below remain separate; native Settings/runtime math,
+remaining helpers and full Worker adoption are unfinished.
+
+
 ## Calculation and publication
 
 The explicit `calculate_candidate_worker_baseline_ordinary` entry point uses

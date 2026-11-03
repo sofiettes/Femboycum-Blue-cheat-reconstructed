@@ -85,7 +85,9 @@ Build the native suite with `fc_candidate_entry_test_native_tests` and run
 59 strict MSVC x86 suites and 368,389 checks, with all 58 previous counts
 unchanged. The complete [native History entry](CANDIDATE_HISTORY.md#complete-native-entry-preparation)
 now calls this controller directly and tests its real true/false source paths.
-Native Worker/first/Settings adoption remains unfinished.
+The separate [native first preparation and selector](CANDIDATE_PREPARATION.md#complete-native-first-preparation-and-selector)
+now call the real History/EntryTest graph. Complete native Worker adoption and
+Settings/runtime math remain unfinished.
 Runtime acquisition, unselected cold successors, full FP control/status/traps,
 native faults/unwind and gameplay acceptance remain open. Tests execute
 authored source; the portable release still uses its original compiled core.

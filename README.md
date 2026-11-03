@@ -60,8 +60,9 @@ adds the complete suppression, fast-gate, geometry and shared classifier entries
 The scale entry also owns its initialized TLS/cache reads and native frame.
 [Early candidate preparation and settings](FemboyCum/research-tools/CANDIDATE_PREPARATION.md)
 now call the recovered history, state and primitive-bank components directly
-and retain the native damage, override and sample-count policy. Their Worker
-default connections remain unfinished.
+and retain the native damage, override and sample-count policy. The first
+preparation and matrix selector also have complete selected native entries;
+their Worker default connections and the native Settings entry remain unfinished.
 The [shared native call data](FemboyCum/research-tools/CANDIDATE_NATIVE_ABI.md)
 tracks current stack bytes, captured call phases and deferred register values.
 Partial register writes retain unknown preserved bits until they are consumed.
@@ -91,8 +92,11 @@ Time, context/index/lookup, generator and client correction graph. The complete
 [native History entry preparation](FemboyCum/research-tools/CANDIDATE_HISTORY.md#complete-native-entry-preparation)
 now owns its 592 selected nodes, 19 CALL sites, current register/stack state and
 return path. Its 3,970-check suite joins the real EntryTest, Time, constructor
-and all five State/client paths. Worker adoption, including complete native
-first-preparation and Settings entries, remains unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
+and all five State/client paths. The complete [native first preparation and matrix selector](FemboyCum/research-tools/CANDIDATE_PREPARATION.md#complete-native-first-preparation-and-selector)
+now own their 307/71 selected rows and eight CALL sites, using the real Scale,
+History and primitive-bank graph. Their two suites add 10,513 checks while
+retaining the earlier ordinary algorithms. Complete native Worker adoption
+and Settings/runtime math remain unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
 now connects the bank, scale, leaf and State entries and owns its stack probe,
 current registers, shared frame and return paths. Worker adoption remains in progress.
 The [type-object getter](FemboyCum/research-tools/CANDIDATE_ELIGIBILITY.md#native-type-object-entry)
