@@ -286,6 +286,46 @@ void real_processor_client_tail(){
         "missing signature leaves preceding ordinary translations, no client success fallback");
 }
 
+void directional_angle_storage(){
+    struct Storage final:fc::CandidateStorageEffects{
+        Case& source;unsigned reads{},writes{};
+        explicit Storage(Case& value):source(value){}
+        std::span<std::uint8_t> bind_bytes(U,U)override{throw std::runtime_error("angle source bypassed directional storage");}
+        std::span<const std::uint8_t> read_bytes(U token,U count)override{
+            ++reads;
+            if(std::uint64_t(token)<std::uint64_t(Case::out)+0x2Cu&&std::uint64_t(token)+count>Case::out)
+                throw std::runtime_error("angle source read write-only output bytes");
+            return source.bind_bytes(token,count);
+        }
+        void write_bytes(U token,std::span<const std::uint8_t> captured)override{
+            const auto target=source.bind_bytes(token,static_cast<U>(captured.size()));
+            std::memmove(target.data(),captured.data(),captured.size());++writes;
+        }
+        U allocate_41da7b7c(U)override{throw std::runtime_error("unexpected angle allocator");}
+        void copy_4200c9a0(U,U,U)override{throw std::runtime_error("unexpected angle copy");}
+        void dispose_41da7be5(U,U)override{throw std::runtime_error("unexpected angle disposal");}
+        void dispose_aligned_41da7bf3(U,U,U)override{throw std::runtime_error("unexpected angle aligned disposal");}
+    };
+    const Frame frame{0x9001004u,0};
+    Case c;c.xyz(Case::actor+0x200,0,0,0);Storage storage(c);
+    fc::candidate_entry_angle_vectors_ordinary(Case::actor+0x200,Case::out,Case::out+0x10,Case::out+0x20,frame,storage,c);
+    const std::array<float,9> expected{1,0,0,0,-1,0,0,0,1};
+    for(U output=0;output<3;++output)for(U lane=0;lane<3;++lane)
+        check(number(c.get(Case::out+output*0x10u+lane*4u))==expected[output*3u+lane],
+            "directional source writes the analytic angle basis without reading unknown output bytes");
+    check(storage.reads>0&&storage.writes>0&&c.trig_calls.size()==6,
+        "real angle policy uses directional storage across all six actual CRT calls");
+    Case failed;failed.xyz(Case::actor+0x200,0,0,0);Storage partial(failed);
+    failed.on_trig=[&]{if(failed.trig_calls.size()==3)throw Failure{};};
+    const auto original=failed.snapshot(Case::out,0x30);bool caught=false;
+    try{fc::candidate_entry_angle_vectors_ordinary(Case::actor+0x200,Case::out,Case::out+0x10,Case::out+0x20,frame,partial,failed);}
+    catch(const Failure&){caught=true;}
+    check(caught&&failed.trig_calls.size()==3&&failed.snapshot(Case::out,0x30)==original&&
+        failed.get(frame.stack_base+0x18)==bits(0)&&failed.get(frame.stack_base+0x1C)==bits(1)&&
+        failed.get(frame.stack_base+8)==0xC7C7C7C7u,
+        "directional writes retain the two completed CRT results and leave unreached output after actual failure");
+}
+
 void analytic_client_grid(){
     const auto rotate=[](std::array<float,3> v,U permutation){std::array<float,3> out{};for(U n=0;n<3;++n)out[(n+permutation)%3u]=v[n];return out;};
     for(U permutation=0;permutation<3;++permutation)for(float scale:{0.25f,1.0f,4.0f})for(float reach:{1.0f,1.5f}){
@@ -344,7 +384,7 @@ void floating_boundaries_and_actual_throws(){
 }
 int main(){try{
     check(std::fegetround()==FE_TONEAREST,"nearest/even required");check((_mm_getcsr()&0xFFC0u)==0x1F80u,"masked exceptions/gradual underflow required");
-    state_fields_and_baseline();analytic_matrix_corrections();angle_vectors_and_captured_targets();client_chain_math();
+    state_fields_and_baseline();analytic_matrix_corrections();angle_vectors_and_captured_targets();directional_angle_storage();client_chain_math();
     state_diagnostics_and_failure_prefixes();real_processor_client_tail();analytic_client_grid();
     floating_boundaries_and_actual_throws();
     std::cout<<"candidate entry state: "<<checks<<" checks passed\n";return 0;

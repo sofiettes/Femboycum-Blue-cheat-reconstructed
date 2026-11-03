@@ -5,6 +5,10 @@
 
 namespace fc {
 
+class CandidateNativeAbiState;
+struct CandidateNativeCallBoundary;
+struct CandidateNativePrimitiveCallContext;
+
 class UnsupportedCandidateEntryStatePath final : public std::runtime_error {
 public:
     explicit UnsupportedCandidateEntryStatePath(const char* reason);
@@ -27,6 +31,17 @@ public:
     // Exact historical ST0->FSTP32 result bits for the widened binary32 angle.
     virtual std::uint32_t sin_420338d0_binary32(double angle) = 0;
     virtual std::uint32_t cos_42030390_binary32(double angle) = 0;
+    // Explicit actual CRT routes for joined ABI source. Backends use the
+    // context's checked aliases; the legacy methods are not a fallback.
+    // Returned DWORDs represent historical ST0->FSTP32 bits, not native EAX.
+    virtual std::uint32_t sin_420338d0_binary32_with_abi(double,
+        const CandidateNativePrimitiveCallContext&) {
+        throw std::runtime_error("missing actual ABI-aware sine call");
+    }
+    virtual std::uint32_t cos_42030390_binary32_with_abi(double,
+        const CandidateNativePrimitiveCallContext&) {
+        throw std::runtime_error("missing actual ABI-aware cosine call");
+    }
 };
 
 // Native client functions keep an original-stack argument base in EBX,
@@ -71,6 +86,17 @@ std::uint32_t process_candidate_entry_matrices_return_bits_ordinary(
 void candidate_entry_angle_vectors_ordinary(std::uint32_t angles,
     std::uint32_t output0, std::uint32_t output1, std::uint32_t output2,
     CandidateCollectionCallFrame frame, CandidateStorageEffects& storage,
+    CandidateEntryStateEffects& extras);
+
+// Complete joined105-row41574070 entry from an issued source CALL. The caller
+// owns its four actual argument stores and begin_call; this entry owns its
+// prologue, shared arithmetic, six explicit actual CRT calls and actual POP/RET.
+// Pure frame acquisition occurs after the known prologue writes. Incoming EBP
+// is saved from ABI state; no formal EBP frame or typed argument overlay is
+// invented. Current ESP stays independent of the later EBP angle pointer.
+void candidate_entry_angle_vectors_with_abi_ordinary(
+    const CandidateNativeCallBoundary& call, std::uint32_t parent_stack_origin,
+    CandidateNativeAbiState& abi, CandidateEntryCollectionEffects& common,
     CandidateEntryStateEffects& extras);
 
 // Complete source-bound client graph:107E7560(147),107E7780(487),

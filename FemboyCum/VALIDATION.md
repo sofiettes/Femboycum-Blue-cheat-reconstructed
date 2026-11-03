@@ -1,5 +1,42 @@
 # Prepared-copy validation
 
+## Shared call state and native angle entry, 2026-11-03
+
+The clean staged-source archive passes **43/43 selected strict MSVC x86
+CTests**, totaling **142,803 authored checks**. The new call-state suite
+contributes **73**, the native angle-entry suite **343**, and State now has
+**353**. All other preceding component counts are unchanged.
+
+The shared state preserves source-owned CALL/PUSH/POP/RET effects and acquires
+actual returned stack, general-register and virtual FS0 data at consumption.
+Opaque calls invalidate the complete supplied CPU-stack envelope, including
+the original return cell and arguments above it. Directional storage separates
+loads from completed captured-byte writes, so output stores need no old data.
+All affected project libraries are rebuilt from source after the virtual
+storage interface change.
+
+The real 105-row angle helper now has a complete ABI entry. Its 94 arithmetic
+rows are shared with the existing body projection; the new route owns the
+five prologue and six epilogue rows. Actual argument cells remain shared, frame
+acquisition follows the known saves, and all six CRT calls receive their issued
+contexts. Each later spill and the final POPs use current physical ESP. The
+helper uses plain RET; its callers remove the 16 argument bytes separately.
+
+Independent review rechecks all 105 original instruction bytes. Connected
+fixtures cover shifted ESP, changed angle/output pointers, output aliases to
+saved registers and RET, missing frame/argument/data inputs, and actual failure
+prefixes. A nonzero rotation also matches an independent double matrix within
+2e-6 and produces bit-identical output through both source routes. The call-state
+fixtures separately check nested completion order, retained phase snapshots,
+expired invocations and blocked unchecked storage effects.
+
+The isolated angle build compiles ten source files and produces eight fresh
+libraries. Its 38 consumed source, header, configuration and tool inputs match
+their before/after snapshots, including twelve project headers. These authored
+results do not establish full FP/status behavior, native backend acquisition,
+generator/history/Worker adoption or game acceptance. The playable release still
+uses the original compiled core. See [shared call data](research-tools/CANDIDATE_NATIVE_ABI.md).
+
 ## Scale stack effects in candidate preparation, 2026-11-03
 
 The clean staged-source archive passes **41/41 selected strict MSVC x86

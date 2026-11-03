@@ -1,0 +1,112 @@
+# Shared native call data
+
+The reconstruction uses one coherent raw storage view and one invocation state
+for joined source calls. The state owns known x86 stack writes and acquires
+unknown call effects when source first consumes them. Native backend acquisition
+and the complete generator, history and Worker connections remain in progress.
+
+## Closed source and actual native boundaries
+
+`begin_call` writes the corroborated return address at physical ESP minus four.
+The caller captures an indirect target after preceding argument pushes and
+before that return write. Closed helpers then own their actual prologue stores,
+register assignments, stack operations, POP order and return checks. A dynamic
+EBP or ESP remains live; an epilogue cannot reuse its original frame address.
+
+An unclosed native primitive receives its issued call context and the checked
+storage. Its normal return establishes the reached continuation. The state then
+requires actual returned data rather than assuming the original return cell or
+calling-convention register preservation. A failed primitive retains earlier
+memory effects and makes that uncertain invocation unusable until a new boundary
+is acquired.
+
+Actual backends use the context's storage for aliased reads and writes. The
+checked storage rejects legacy allocation, copy and disposal routes that could
+bypass that context. Each named backend remains an explicit actual dependency;
+this layer supplies no replacement movement, tracing or math-policy result.
+
+## Captured phases and live registers
+
+Each call has an invocation identity and a monotonically issued ordinal. Data
+queries name that exact normal-return snapshot, including when a nested call
+with a larger ordinal finishes before its outer call. They never refer to a
+later host register or current stack image.
+
+All eight general registers are supported. Returned words remain deferred until
+an instruction consumes them. A source assignment cancels its own pending input;
+a MOV or retained value copy preserves the original phase without querying it.
+Copied values share the exact captured acquisition. They cannot dereference a
+destroyed invocation: subsequent operations fail through an expiry guard.
+
+ESP is actual phase data too. Source pushes, argument cleanup and dynamic
+epilogues use that physical value. Virtual FS:[0] is acquired lazily, updated by
+known source installations/restorations and reacquired after an unclosed call.
+Host FS is untouched.
+
+## Byte knowledge and directional access
+
+The supplied envelope covers every reached CPU-stack address, including dynamic
+redirects. It can cover the entire 32-bit address space. A smaller envelope needs
+an actual coverage contract; a guessed frame extent is insufficient. Explicit
+stack accesses check that coverage when consumed.
+
+An unclosed call invalidates the entire envelope, including bytes above its
+original return cell. For example, runtime math can rewrite its argument there.
+Object and descriptor pointers that alias this region consume the same current
+bytes. Ordinary storage outside the proved envelope retains its live backing.
+
+Loads request only the maximal unknown runs needed by that instruction. Each
+actual input must have the exact extent and is captured before materialization.
+Completed source writes override older snapshots. Missing or short input fails
+at that load and preserves earlier completed effects.
+
+`read_bytes` and `write_bytes` separate loads from completed stores of captured
+bytes. A write-only destination needs no old contents. Both checked reads and
+writes honor the backing's directional overrides. The State memory wrapper uses
+this interface for its scalar, pair and vector operations; angle fixtures can
+therefore reject all reads of output storage while still producing the basis.
+
+Legacy mutable `bind_bytes` on checked storage means read-and-bind. Joined source
+writers must use the directional setter and reacquire views across actual calls.
+Keeping a raw span or unchecked backing reference across those boundaries would
+lose the required phase and alias behavior.
+
+Rebuild affected source components together. The added virtual storage methods
+change internal vtable layouts; earlier prebuilt component libraries cannot be
+mixed with the new headers.
+
+## Angle-vector source entry
+
+`candidate_entry_angle_vectors_with_abi_ordinary` implements the complete
+105-row helper at `0x41574070`. Its 94 arithmetic rows share one implementation
+with the existing body projection. The ABI route owns four register saves,
+the reservation of `0x78` stack bytes, all six actual CRT boundaries and the real
+POP/RET sequence. Frame acquisition happens after the known prologue writes;
+the four arguments are read from their actual cells without an overlay.
+
+Each math argument comes from the XMM value already stored by source. There is
+no added caller-side stack read before CALL. The actual backend can read its
+argument through the issued context after the return word is present. Returned
+DWORDs represent historical x87-to-FSTP32 bits and never substitute for native
+EAX. Subsequent stores use the actual returned ESP; EBP remains the live angle
+pointer, and output registers can redirect stores into saved cells.
+
+The closed helper's plain RET is checked after the actual four POPs. Its known
+movement callers remove their 16 argument bytes separately. Generator, history and
+Worker adoption of this source route remains in progress.
+
+## Validation scope
+
+The call-state suite passes 73 checks, the native angle entry 343 and State 353.
+Authored x86 tests cover current bytes above the return cell, write-only unknown
+ranges, overlapping input materialization, copied register snapshots, nested
+return order, actual ESP, virtual FS0, expired invocations and failure prefixes.
+The State suite also runs the real angle arithmetic through directional storage
+and retains completed scratch writes when the third actual CRT call fails.
+Native fixtures cover changed stack/pointer registers and stores into saved
+registers or RET. A nonzero finite rotation matches an independent matrix and
+the existing route's output bits.
+
+This component models call data. Full FP/status behavior, native backends,
+SEH/unwind and complete in-game acceptance remain separate unfinished work.
+The playable release continues to use the original compiled core.

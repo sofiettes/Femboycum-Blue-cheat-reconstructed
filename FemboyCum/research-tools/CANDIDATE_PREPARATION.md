@@ -29,9 +29,12 @@ argument reloads `BP-20` after both the first CRT call and candidate `+64` store
 
 Each math product rounds in binary32 before widening to binary64. The two
 `math_42030090_binary32` invocations supply their own historical ST0-to-FSTP32
-bits, followed by native CVTTSS2SI conversion. The mapped finite operation is
-ceiling. Runtime dispatch, FP control/status, exceptional operands and the
-larger CRT reporting paths remain actual runtime contracts.
+bits, followed by native CVTTSS2SI conversion. Finite arguments follow ceiling
+in the stated gradual-underflow domain. The native dispatch gate also admits
+DAZ, so its full control state cannot be replaced by a universal host-ceil rule.
+Actual CRT bindings must also retain operative argument-cell writes; equal
+numeric returns alone can leave a later aliased settings read wrong. Recovering
+the full runtime memory/FP behavior and reporting paths remains ongoing work.
 
 Both settings CRT calls publish their native return word at the shared outgoing
 stack cell before invoking the backend. An altered return leaves the supported

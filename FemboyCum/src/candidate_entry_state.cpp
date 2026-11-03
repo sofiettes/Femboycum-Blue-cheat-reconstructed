@@ -1,4 +1,5 @@
 #include "fc/candidate_entry_state.hpp"
+#include "fc/candidate_native_abi.hpp"
 #include <array>
 #include <bit>
 #include <cstring>
@@ -56,19 +57,27 @@ class Memory {
 public:
     CandidateStorageEffects& storage;
     explicit Memory(CandidateStorageEffects& value):storage(value){}
-    std::span<std::uint8_t> bytes(U address,U count) {
-        auto out=storage.bind_bytes(address,count);
+    std::span<const std::uint8_t> bytes(U address,U count) {
+        auto out=storage.read_bytes(address,count);
         if(out.size()!=count)throw UnsupportedCandidateEntryStatePath("state binding has the wrong extent");
         return out;
     }
     U word(U address) {const auto in=bytes(address,4);return U(in[0])|U(in[1])<<8|U(in[2])<<16|U(in[3])<<24;}
     std::uint8_t byte(U address) {return bytes(address,1)[0];}
-    void put(U address,U value) {const auto out=bytes(address,4);for(unsigned i=0;i<4;++i)out[i]=static_cast<std::uint8_t>(value>>(i*8));}
-    void put_byte(U address,std::uint8_t value) {bytes(address,1)[0]=value;}
-    void put64(U address,std::uint64_t value) {const auto out=bytes(address,8);std::memcpy(out.data(),&value,8);}
+    void put(U address,U value) {
+        std::array<std::uint8_t,4> captured{};
+        for(unsigned i=0;i<4;++i)captured[i]=static_cast<std::uint8_t>(value>>(i*8));
+        storage.write_bytes(address,captured);
+    }
+    void put_byte(U address,std::uint8_t value) {const std::array<std::uint8_t,1> captured{value};storage.write_bytes(address,captured);}
+    void put64(U address,std::uint64_t value) {
+        std::array<std::uint8_t,8> captured{};std::memcpy(captured.data(),&value,8);
+        storage.write_bytes(address,captured);
+    }
     void putf(U address,F value,bool aligned=false) {
         if(aligned&&(address&15u))throw UnsupportedCandidateEntryStatePath("unaligned state vector store token");
-        const auto out=bytes(address,16);std::memcpy(out.data(),&value,16);
+        std::array<std::uint8_t,16> captured{};std::memcpy(captured.data(),&value,16);
+        storage.write_bytes(address,captured);
     }
     F s(U address) {return scalar(word(address));}
     F p(U address) {const auto in=bytes(address,8);std::uint64_t value;std::memcpy(&value,in.data(),8);return wide(value);}
@@ -865,81 +874,126 @@ label_107E776A:;
     eax&=0xFFFFFF00u; //107E776B
     return eax; //107E7774
 }
-void angle_vectors(U angles,U output0,U output1,U output2,Frame frame,Memory& m,Extras& extras) {
-    [[maybe_unused]] U eax{};
-    [[maybe_unused]] U ebx{};
-    [[maybe_unused]] U ecx{};
-    [[maybe_unused]] U edx{};
-    [[maybe_unused]] U esi{};
-    [[maybe_unused]] U edi{};
-    [[maybe_unused]] U esp=frame.stack_base;
-    [[maybe_unused]] U ebp=frame.frame_pointer;
-    [[maybe_unused]] U returned32{};
-    [[maybe_unused]] F xmm0{},xmm1{},xmm2{},xmm3{},xmm4{},xmm5{},xmm6{},xmm7{},compared_left{},compared_right{};
-    [[maybe_unused]] bool compared_double=false;
-    m.put(esp+0x8C,angles);m.put(esp+0x90,output0);m.put(esp+0x94,output1);m.put(esp+0x98,output2);
-    esi=m.word(esp+0x98); //41574077
-    edi=m.word(esp+0x94); //4157407E
-    ebx=m.word(esp+0x90); //41574085
-    ebp=m.word(esp+0x8c); //4157408C
+enum class AngleMath { Sin, Cos };
+class AngleMemoryView {
+    Memory& memory_;
+    CandidateNativeAbiState* abi_;
+    std::span<const std::uint8_t> stack_bytes(U token,U count) {
+        return abi_?abi_->read_stack_bytes(token,count):memory_.bytes(token,count);
+    }
+public:
+    explicit AngleMemoryView(Memory& memory,CandidateNativeAbiState* abi=nullptr)
+        :memory_(memory),abi_(abi){}
+    U stack_word(U token) {
+        const auto value=stack_bytes(token,4);
+        return U(value[0])|U(value[1])<<8|U(value[2])<<16|U(value[3])<<24;
+    }
+    F stack_s(U token){return scalar(stack_word(token));}
+    F stack_p(U token) {
+        const auto value=stack_bytes(token,8);std::uint64_t bits;
+        std::memcpy(&bits,value.data(),8);return wide(bits);
+    }
+    F stack_f(U token,bool aligned=false) {
+        if(aligned&&(token&15u))throw UnsupportedCandidateEntryStatePath("unaligned angle stack vector load");
+        const auto value=stack_bytes(token,16);F bits;std::memcpy(&bits,value.data(),16);return bits;
+    }
+    void stack_put(U token,U value) {
+        if(!abi_){memory_.put(token,value);return;}
+        std::array<std::uint8_t,4> captured{};
+        for(unsigned i=0;i<4;++i)captured[i]=static_cast<std::uint8_t>(value>>(i*8));
+        abi_->write_stack_bytes(token,captured);
+    }
+    void stack_put64(U token,std::uint64_t value) {
+        if(!abi_){memory_.put64(token,value);return;}
+        std::array<std::uint8_t,8> captured{};std::memcpy(captured.data(),&value,8);
+        abi_->write_stack_bytes(token,captured);
+    }
+    void stack_putf(U token,F value,bool aligned=false) {
+        if(!abi_){memory_.putf(token,value,aligned);return;}
+        if(aligned&&(token&15u))throw UnsupportedCandidateEntryStatePath("unaligned angle stack vector store");
+        std::array<std::uint8_t,16> captured{};std::memcpy(captured.data(),&value,16);
+        abi_->write_stack_bytes(token,captured);
+    }
+    F s(U token){return memory_.s(token);}
+    void put(U token,U value){memory_.put(token,value);}
+    void put64(U token,std::uint64_t value){memory_.put64(token,value);}
+};
+struct LocalAngleRegisters {U esp,ebp,ebx{},edi{},esi{};};
+struct NativeAngleRegisters {
+    CandidateNativeDeferredWord& esp;
+    CandidateNativeDeferredWord& ebp;
+    CandidateNativeDeferredWord& ebx;
+    CandidateNativeDeferredWord& edi;
+    CandidateNativeDeferredWord& esi;
+};
+template<class Registers,class Math>
+void angle_vector_arithmetic(Registers& registers,AngleMemoryView& m,Math&& math) {
+    auto& esp=registers.esp;auto& ebp=registers.ebp;auto& ebx=registers.ebx;
+    auto& edi=registers.edi;auto& esi=registers.esi;
+    U returned32{};
+    F xmm0{},xmm1{},xmm2{},xmm3{},xmm4{},xmm5{},xmm6{},xmm7{};
+    esi=m.stack_word(esp+0x98); //41574077
+    edi=m.stack_word(esp+0x94); //4157407E
+    ebx=m.stack_word(esp+0x90); //41574085
+    ebp=m.stack_word(esp+0x8c); //4157408C
     xmm0=m.s(ebp); //41574093
     xmm0=_mm_mul_ss(xmm0,constant_s(0x4206d040u)); //41574098
     xmm0=_mm_castpd_ps(_mm_cvtss_sd(_mm_castps_pd(xmm0),xmm0)); //415740A0
-    m.put64(esp+0x20,low64(xmm0)); //415740A4
-    m.put64(esp,low64(xmm0)); //415740AA
-    returned32=extras.sin_420338d0_binary32(std::bit_cast<double>(low64(m.p(esp)))); //415740AF
-    m.put(esp+0x18,returned32); //415740B4
-    xmm0=m.s(esp+0x18); //415740B8
-    m.putf(esp+0x68,xmm0,false); //415740BE
-    xmm0=m.p(esp+0x20); //415740C3
-    m.put64(esp,low64(xmm0)); //415740C9
-    returned32=extras.cos_42030390_binary32(std::bit_cast<double>(low64(m.p(esp)))); //415740CE
-    m.put(esp+0x1c,returned32); //415740D3
-    xmm0=m.s(esp+0x1c); //415740D7
-    m.putf(esp+0x38,xmm0,false); //415740DD
+    m.stack_put64(esp+0x20,low64(xmm0)); //415740A4
+    m.stack_put64(esp,low64(xmm0)); //415740AA
+    returned32=math(AngleMath::Sin,0x415740AFu,std::bit_cast<double>(low64(xmm0))); //415740AF
+    m.stack_put(esp+0x18,returned32); //415740B4
+    xmm0=m.stack_s(esp+0x18); //415740B8
+    m.stack_putf(esp+0x68,xmm0,false); //415740BE
+    xmm0=m.stack_p(esp+0x20); //415740C3
+    m.stack_put64(esp,low64(xmm0)); //415740C9
+    returned32=math(AngleMath::Cos,0x415740CEu,std::bit_cast<double>(low64(xmm0))); //415740CE
+    m.stack_put(esp+0x1c,returned32); //415740D3
+    xmm0=m.stack_s(esp+0x1c); //415740D7
+    m.stack_putf(esp+0x38,xmm0,false); //415740DD
     xmm0=m.s(ebp+4); //415740E2
     xmm0=_mm_mul_ss(xmm0,constant_s(0x4206d040u)); //415740E7
     xmm0=_mm_castpd_ps(_mm_cvtss_sd(_mm_castps_pd(xmm0),xmm0)); //415740EF
-    m.put64(esp+0x20,low64(xmm0)); //415740F3
-    m.put64(esp,low64(xmm0)); //415740F9
-    returned32=extras.sin_420338d0_binary32(std::bit_cast<double>(low64(m.p(esp)))); //415740FE
-    m.put(esp+8,returned32); //41574103
-    xmm0=m.s(esp+8); //41574107
-    m.putf(esp+0x58,xmm0,false); //4157410D
-    xmm0=m.p(esp+0x20); //41574112
-    m.put64(esp,low64(xmm0)); //41574118
-    returned32=extras.cos_42030390_binary32(std::bit_cast<double>(low64(m.p(esp)))); //4157411D
-    m.put(esp+0xc,returned32); //41574122
-    xmm0=m.s(esp+0xc); //41574126
-    m.putf(esp+0x48,xmm0,false); //4157412C
+    m.stack_put64(esp+0x20,low64(xmm0)); //415740F3
+    m.stack_put64(esp,low64(xmm0)); //415740F9
+    returned32=math(AngleMath::Sin,0x415740FEu,std::bit_cast<double>(low64(xmm0))); //415740FE
+    m.stack_put(esp+8,returned32); //41574103
+    xmm0=m.stack_s(esp+8); //41574107
+    m.stack_putf(esp+0x58,xmm0,false); //4157410D
+    xmm0=m.stack_p(esp+0x20); //41574112
+    m.stack_put64(esp,low64(xmm0)); //41574118
+    returned32=math(AngleMath::Cos,0x4157411Du,std::bit_cast<double>(low64(xmm0))); //4157411D
+    m.stack_put(esp+0xc,returned32); //41574122
+    xmm0=m.stack_s(esp+0xc); //41574126
+    m.stack_putf(esp+0x48,xmm0,false); //4157412C
     xmm0=constant_s(0x4206d040u); //41574131
     xmm0=_mm_mul_ss(xmm0,m.s(ebp+8)); //41574139
     xmm0=_mm_castpd_ps(_mm_cvtss_sd(_mm_castps_pd(xmm0),xmm0)); //4157413E
-    m.put64(esp+0x30,low64(xmm0)); //41574142
-    m.put64(esp,low64(xmm0)); //41574148
-    returned32=extras.sin_420338d0_binary32(std::bit_cast<double>(low64(m.p(esp)))); //4157414D
-    m.put(esp+0x10,returned32); //41574152
-    xmm0=m.s(esp+0x10); //41574156
-    m.putf(esp+0x20,xmm0,false); //4157415C
-    xmm0=m.p(esp+0x30); //41574161
-    m.put64(esp,low64(xmm0)); //41574167
-    returned32=extras.cos_42030390_binary32(std::bit_cast<double>(low64(m.p(esp)))); //4157416C
-    m.put(esp+0x14,returned32); //41574171
-    xmm0=m.s(esp+0x14); //41574175
-    xmm7=m.f(esp+0x48); //4157417B
+    m.stack_put64(esp+0x30,low64(xmm0)); //41574142
+    m.stack_put64(esp,low64(xmm0)); //41574148
+    returned32=math(AngleMath::Sin,0x4157414Du,std::bit_cast<double>(low64(xmm0))); //4157414D
+    m.stack_put(esp+0x10,returned32); //41574152
+    xmm0=m.stack_s(esp+0x10); //41574156
+    m.stack_putf(esp+0x20,xmm0,false); //4157415C
+    xmm0=m.stack_p(esp+0x30); //41574161
+    m.stack_put64(esp,low64(xmm0)); //41574167
+    returned32=math(AngleMath::Cos,0x4157416Cu,std::bit_cast<double>(low64(xmm0))); //4157416C
+    m.stack_put(esp+0x14,returned32); //41574171
+    xmm0=m.stack_s(esp+0x14); //41574175
+    xmm7=m.stack_f(esp+0x48); //4157417B
     xmm1=xmm7; //41574180
-    xmm5=m.f(esp+0x58); //41574183
+    xmm5=m.stack_f(esp+0x58); //41574183
     xmm1=_mm_unpacklo_ps(xmm1,xmm5); //41574188
-    xmm2=m.f(esp+0x38); //4157418B
+    xmm2=m.stack_f(esp+0x38); //4157418B
     xmm2=_mm_unpacklo_ps(xmm2,xmm2); //41574190
     xmm2=_mm_mul_ps(xmm2,xmm1); //41574193
     m.put64(ebx,low64(xmm2)); //41574196
     xmm2=constant(0x4205a560u); //41574199
-    xmm6=m.f(esp+0x68); //415741A0
+    xmm6=m.stack_f(esp+0x68); //415741A0
     xmm1=xmm6; //415741A5
     xmm1=_mm_xor_ps(xmm1,xmm2); //415741A8
     m.put(ebx+8,low(xmm1)); //415741AB
-    xmm1=m.f(esp+0x20); //415741B0
+    xmm1=m.stack_f(esp+0x20); //415741B0
     xmm2=_mm_xor_ps(xmm2,xmm1); //415741B5
     xmm1=xmm0; //415741B8
     xmm1=_mm_mul_ss(xmm1,xmm6); //415741BB
@@ -956,12 +1010,12 @@ void angle_vectors(U angles,U output0,U output1,U output2,Frame frame,Memory& m,
     xmm3=_mm_mul_ss(xmm3,xmm7); //415741E3
     xmm6=_mm_sub_ss(xmm6,xmm3); //415741E7
     m.put(edi+4,low(xmm6)); //415741EB
-    xmm5=m.f(esp+0x38); //415741F0
+    xmm5=m.stack_f(esp+0x38); //415741F0
     xmm2=_mm_mul_ss(xmm2,xmm5); //415741F5
     m.put(edi+8,low(xmm2)); //415741F9
     xmm2=xmm1; //415741FE
     xmm2=_mm_mul_ss(xmm2,xmm7); //41574201
-    xmm6=m.f(esp+0x20); //41574205
+    xmm6=m.stack_f(esp+0x20); //41574205
     xmm3=xmm6; //4157420A
     xmm3=_mm_mul_ss(xmm3,xmm4); //4157420D
     xmm3=_mm_add_ss(xmm3,xmm2); //41574211
@@ -972,8 +1026,55 @@ void angle_vectors(U angles,U output0,U output1,U output2,Frame frame,Memory& m,
     m.put(esi+4,low(xmm1)); //41574225
     xmm0=_mm_mul_ss(xmm0,xmm5); //4157422A
     m.put(esi+8,low(xmm0)); //4157422E
-    esp+=0x78u; //41574233
-    return; //4157423A
+}
+void angle_vectors(U angles,U output0,U output1,U output2,Frame frame,Memory& m,Extras& extras) {
+    LocalAngleRegisters registers{frame.stack_base,frame.frame_pointer};
+    m.put(registers.esp+0x8C,angles);m.put(registers.esp+0x90,output0);
+    m.put(registers.esp+0x94,output1);m.put(registers.esp+0x98,output2);
+    AngleMemoryView memory(m);
+    angle_vector_arithmetic(registers,memory,[&](AngleMath operation,U,double argument){
+        return operation==AngleMath::Sin?extras.sin_420338d0_binary32(argument):extras.cos_42030390_binary32(argument);
+    });
+    registers.esp+=0x78u; //41574233; existing body-policy API has no native POP/RET projection.
+}
+U angle_math_with_abi(AngleMath operation,U site,double argument,
+    CandidateNativeAbiState& abi,Extras& extras) {
+    const auto call=abi.begin_call(site,5);
+    try {
+        const auto context=abi.primitive_context(call);
+        const U result=operation==AngleMath::Sin?
+            extras.sin_420338d0_binary32_with_abi(argument,context):
+            extras.cos_42030390_binary32_with_abi(argument,context);
+        abi.complete_opaque_call(call);
+        return result; // x87 ST0->FSTP32 representation; not a native EAX assignment.
+    } catch(...) {abi.fail_opaque_call(call);throw;}
+}
+void angle_vectors_with_abi(const CandidateNativeCallBoundary& call,U parent_stack_origin,
+    CandidateNativeAbiState& abi,Common& common,Extras& extras) {
+    using Register=CandidateNativeRegister;
+    (void)abi.primitive_context(call); // Validate the current issued source CALL.
+    if(abi.reg(Register::Esp).read()!=call.entry_esp)
+        throw UnsupportedCandidateEntryStatePath("angle entry does not share its actual CALL stack");
+    abi.push_word(abi.reg(Register::Ebp).read()); //41574070
+    abi.push_word(abi.reg(Register::Ebx).read()); //41574071
+    abi.push_word(abi.reg(Register::Edi).read()); //41574072
+    abi.push_word(abi.reg(Register::Esi).read()); //41574073
+    abi.reg(Register::Esp)-=0x78u; //41574074
+    const auto frame=common.frame_for_call(0x41574070u,call.instruction,parent_stack_origin);
+    if(frame.stack_base!=abi.reg(Register::Esp).read()||frame.stack_base+0x8Cu!=call.pre_call_esp)
+        throw UnsupportedCandidateEntryStatePath("angle frame does not share its actual argument cells");
+    Memory ordinary_memory(abi.storage());AngleMemoryView memory(ordinary_memory,&abi);
+    NativeAngleRegisters registers{abi.reg(Register::Esp),abi.reg(Register::Ebp),
+        abi.reg(Register::Ebx),abi.reg(Register::Edi),abi.reg(Register::Esi)};
+    angle_vector_arithmetic(registers,memory,[&](AngleMath operation,U site,double argument){
+        return angle_math_with_abi(operation,site,argument,abi,extras);
+    });
+    abi.reg(Register::Esp)+=0x78u; //41574233
+    abi.reg(Register::Esi)=abi.pop_word(); //41574236
+    abi.reg(Register::Edi)=abi.pop_word(); //41574237
+    abi.reg(Register::Ebx)=abi.pop_word(); //41574238
+    abi.reg(Register::Ebp)=abi.pop_word(); //41574239
+    abi.return_from_closed(call.return_eip,0); //4157423A, plain RET; caller owns ADD ESP,10.
 }
 U state_diagnostic0(Frame frame,Memory& m,Common& common) {
     [[maybe_unused]] U eax{};
@@ -2375,6 +2476,10 @@ std::uint32_t process_candidate_entry_matrices_return_bits_ordinary(U actor,U ma
 void candidate_entry_angle_vectors_ordinary(U angles,U output0,U output1,U output2,Frame frame,
     CandidateStorageEffects& storage,Extras& extras) {
     Memory memory(storage);angle_vectors(angles,output0,output1,output2,frame,memory,extras);
+}
+void candidate_entry_angle_vectors_with_abi_ordinary(const CandidateNativeCallBoundary& call,
+    U parent_stack_origin,CandidateNativeAbiState& abi,Common& common,Extras& extras) {
+    angle_vectors_with_abi(call,parent_stack_origin,abi,common,extras);
 }
 std::uint32_t adjust_candidate_entry_chain_return_bits_ordinary(U index0,U index1,U index2,U target,U matrices,
     ClientFrame frame,CandidateStorageEffects& storage,Common& common) {

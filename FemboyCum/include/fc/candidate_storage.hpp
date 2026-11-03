@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <cstring>
+#include <limits>
 #include <span>
 #include <stdexcept>
 
@@ -23,6 +25,27 @@ public:
     // retain raw tokens/loaded values, not views, across those actual calls.
     virtual std::span<std::uint8_t> bind_bytes(std::uint32_t token,
         std::uint32_t byte_count) = 0;
+    // Directional loads and completed writes of already captured bytes.
+    // Zero extent consumes no backing/input. Write-only stores do not read
+    // previous destination bytes. Inline defaults add no project link input.
+    virtual std::span<const std::uint8_t> read_bytes(std::uint32_t token,
+        std::uint32_t byte_count) {
+        if (byte_count == 0) return {};
+        const auto bytes = bind_bytes(token, byte_count);
+        if (bytes.size() != byte_count)
+            throw std::runtime_error("storage read binding has the wrong extent");
+        return bytes;
+    }
+    virtual void write_bytes(std::uint32_t token,
+        std::span<const std::uint8_t> captured_bytes) {
+        if (captured_bytes.empty()) return;
+        if (captured_bytes.size() > std::numeric_limits<std::uint32_t>::max())
+            throw std::runtime_error("storage write extent exceeds a native DWORD");
+        const auto bytes = bind_bytes(token, static_cast<std::uint32_t>(captured_bytes.size()));
+        if (bytes.size() != captured_bytes.size())
+            throw std::runtime_error("storage write binding has the wrong extent");
+        std::memmove(bytes.data(), captured_bytes.data(), bytes.size());
+    }
     virtual std::uint32_t allocate_41da7b7c(std::uint32_t bytes) = 0;
     virtual void copy_4200c9a0(std::uint32_t destination, std::uint32_t source,
         std::uint32_t bytes) = 0;

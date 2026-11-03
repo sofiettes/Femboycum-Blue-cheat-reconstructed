@@ -131,6 +131,7 @@ set(FC_ORDINARY_COMPONENTS
   candidate_builder
   candidate_settings
   candidate_preparation
+  candidate_native_abi
 )
 foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)
@@ -161,7 +162,7 @@ target_link_libraries(fc_candidate_constructor PUBLIC fc_candidate_storage fc_ca
 target_link_libraries(fc_candidate_entry_collection PUBLIC fc_candidate_population fc_target_selection_helpers fc_candidate_history)
 target_link_libraries(fc_candidate_history PUBLIC fc_candidate_entry_collection fc_candidate_entry_test fc_candidate_entry_state)
 target_link_libraries(fc_candidate_entry_test PUBLIC fc_candidate_history fc_candidate_entry_state)
-target_link_libraries(fc_candidate_entry_state PUBLIC fc_candidate_entry_collection)
+target_link_libraries(fc_candidate_entry_state PUBLIC fc_candidate_entry_collection fc_candidate_native_abi)
 target_link_libraries(fc_candidate_builder PUBLIC fc_candidate_constructor fc_candidate_dispatch fc_candidate_eligibility fc_candidate_entry_collection)
 target_link_libraries(fc_candidate_preparation PUBLIC fc_candidate_history fc_point_scale fc_candidate_primitive_bank)
 add_library(fc_voice_message STATIC src/voice_message.cpp)
@@ -320,6 +321,15 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME research.${component} COMMAND fc_${component}_tests)
   endforeach()
+  add_executable(fc_candidate_entry_angle_abi_tests tests/candidate_entry_angle_abi_tests.cpp)
+  target_link_libraries(fc_candidate_entry_angle_abi_tests PRIVATE fc_candidate_entry_state)
+  if(MSVC)
+    target_compile_options(fc_candidate_entry_angle_abi_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict)
+    if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+      target_compile_options(fc_candidate_entry_angle_abi_tests PRIVATE /arch:SSE2)
+    endif()
+  endif()
+  add_test(NAME research.candidate_entry_angle_abi COMMAND fc_candidate_entry_angle_abi_tests)
   # Keep this authored test name clear of Windows installer-name heuristics.
   set_target_properties(fc_candidate_dispatch_tests PROPERTIES OUTPUT_NAME fc_candidate_jobs_tests)
   target_link_libraries(fc_point_calculator_tests PRIVATE fc_point_pose_count fc_point_scalar fc_point_scalar_transform fc_point_policy_adjust fc_point_scale fc_point_calculation_gates fc_candidate_result)

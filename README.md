@@ -59,6 +59,10 @@ fill, copy and disposal sequence.
 now call the recovered history, state and primitive-bank components directly
 and retain the native damage, override and sample-count policy. Their worker
 default connections and the final candidate-preparation parent remain unfinished.
+The [shared native call data](FemboyCum/research-tools/CANDIDATE_NATIVE_ABI.md)
+tracks current stack bytes, captured call phases and deferred register values.
+The real angle helper has an explicit ABI route; generator, history and Worker
+adoption remains in progress.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.
