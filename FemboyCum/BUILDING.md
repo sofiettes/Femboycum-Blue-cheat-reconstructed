@@ -27,6 +27,33 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native Settings and shared math targets
+
+These four suites build independently of the excluded exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_settings_native_tests fc_runtime_math_native_tests fc_candidate_native_fp_state_tests fc_native_scalar_sse_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_settings_native|runtime_math_native|candidate_native_fp_state|native_scalar_sse)$'
+```
+
+The matching strict MSVC x86 checkpoint passes **66 suites / 381,920 authored
+checks**, keeping all 62 preceding counts unchanged:
+
+| Suite | Checks |
+| --- | ---: |
+| Native Settings | 1,217 |
+| Runtime math source | 278 |
+| Shared FP state | 374 |
+| Scalar SSE extension | 605 |
+
+The Settings library owns its full 221-row selected body and invokes the real
+217-row math source. `runtime_math_fixture_fp.cpp` is a test-only instruction
+backend, compiled into test executables and excluded from production archives.
+A runtime must still supply matching FP, reporter and native input bindings.
+This checkpoint does not build or replace the complete playable core. See
+[Settings](research-tools/CANDIDATE_PREPARATION.md#complete-native-settings) and
+[runtime math and FP scope](research-tools/NATIVE_RUNTIME_MATH.md).
+
 ## Native first-preparation and selector targets
 
 Both entries build through `fc_candidate_primitive_preparation_native` without
@@ -37,13 +64,13 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_(primitive_preparation|preparation_selector)_native$'
 ```
 
-The current strict MSVC x86 checkpoint passes 62 suites and 379,446 authored
+The preceding first/selector checkpoint passed 62 suites and 379,446 authored
 checks. The native first entry contributes 6,452 and the selector 4,061; all
 60 preceding suite counts remain unchanged. Their 307/71 selected rows use the
 real Scale, History/EntryTest/State and primitive-bank entries with shared
 actual stack and register state. Existing ordinary preparation/settings suites
-remain separate. Complete native Worker adoption, Settings/runtime math and
-the full core/DLL build remain unfinished. See
+remain separate. Complete native Worker adoption, remaining runtime math
+bindings and the full core/DLL build remain unfinished. See
 [native first preparation and selector](research-tools/CANDIDATE_PREPARATION.md#complete-native-first-preparation-and-selector).
 
 ## Native type-object entry target
@@ -80,7 +107,7 @@ sites at `413F3AC0`, using the real accepted EntryTest, Time/query/resource,
 constructor, State/client and context/Gen entries. The historical ordinary
 History suite remains separate at 12,365 checks. The separate native first
 and selector targets now call this graph. Complete native Worker adoption,
-Settings/runtime math, live inputs and the full core/DLL build remain unfinished. See
+remaining Settings/runtime math bindings, live inputs and the full core/DLL build remain unfinished. See
 [History source and scope](research-tools/CANDIDATE_HISTORY.md).
 
 ## Complete native EntryTest target

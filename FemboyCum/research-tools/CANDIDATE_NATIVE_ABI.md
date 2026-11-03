@@ -3,9 +3,35 @@
 The reconstruction uses one coherent raw storage view and one invocation state
 for joined source calls. The state owns known x86 stack writes and acquires
 unknown call effects when source first consumes them. The native generator,
-history lookup, State, History, first preparation, selector and final-preparation
-entries share this state. Runtime acquisition and complete native Worker
+history lookup, State, History, first preparation, selector, Settings and
+final-preparation entries share this state. Runtime acquisition and complete native Worker
 adoption remain in progress.
+
+## Instruction FP state and Settings calls
+
+The native Settings entry shares explicit FP and condition state with the real
+217-row runtime-math source. Source owns instruction order, operand capture,
+memory writes, stack changes and current GP consumers. The instruction backend
+supplies one reached operation, its architectural result/status delta and any
+delivered exception; it does not supply a completed Settings or math-policy
+result. Captured x87 raw80 data is separate from native EAX.
+
+The four appended scalar operations are CVTSI2SS, MULSS, CVTSS2SD and CVTTSS2SI.
+Only consumed low operands are required. Untouched XMM upper lanes keep their
+deferred metadata, and a normal CVTTSS2SI must produce a full GP DWORD. A
+delivered exception records its specified status before leaving normal source
+flow. Broad unmasked FP/environment and native exception delivery remain open.
+
+Named math reporters coordinate the same CPU, FP and condition state. The
+three Settings terminal calls register the joint guard before constructing
+their checked primitive entries; there is no successful terminal completion.
+Failed or abandoned calls preserve completed memory/CALL effects and poison
+the joint invocation instead of fabricating returned state.
+
+The 374 FP-state and 605 scalar checks are separate from Settings' 1,217 and
+math's 278. `runtime_math_fixture_fp.cpp` is compiled only into test executables,
+not production archives or a complete runtime backend. Existing ABI/data
+interfaces and vtables remain unchanged. See [math source and scope](NATIVE_RUNTIME_MATH.md).
 
 ## Closed source and actual native boundaries
 

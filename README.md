@@ -62,7 +62,7 @@ The scale entry also owns its initialized TLS/cache reads and native frame.
 now call the recovered history, state and primitive-bank components directly
 and retain the native damage, override and sample-count policy. The first
 preparation and matrix selector also have complete selected native entries;
-their Worker default connections and the native Settings entry remain unfinished.
+their Worker default connections remain unfinished.
 The [shared native call data](FemboyCum/research-tools/CANDIDATE_NATIVE_ABI.md)
 tracks current stack bytes, captured call phases and deferred register values.
 Partial register writes retain unknown preserved bits until they are consumed.
@@ -95,8 +95,13 @@ return path. Its 3,970-check suite joins the real EntryTest, Time, constructor
 and all five State/client paths. The complete [native first preparation and matrix selector](FemboyCum/research-tools/CANDIDATE_PREPARATION.md#complete-native-first-preparation-and-selector)
 now own their 307/71 selected rows and eight CALL sites, using the real Scale,
 History and primitive-bank graph. Their two suites add 10,513 checks while
-retaining the earlier ordinary algorithms. Complete native Worker adoption
-and Settings/runtime math remain unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
+retaining the earlier ordinary algorithms. The complete
+[native Settings entry](FemboyCum/research-tools/CANDIDATE_PREPARATION.md#complete-native-settings)
+now owns its 221 selected rows and both real runtime-math calls, including
+argument-memory changes that affect later policy reads. Its 1,217-check suite
+runs with the [shared FP state and recovered math source](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md).
+The matching checkpoint passes 66 suites and 381,920 checks. Complete native
+Worker adoption, runtime FP/reporting bindings and gameplay remain unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
 now connects the bank, scale, leaf and State entries and owns its stack probe,
 current registers, shared frame and return paths. Worker adoption remains in progress.
 The [type-object getter](FemboyCum/research-tools/CANDIDATE_ELIGIBILITY.md#native-type-object-entry)

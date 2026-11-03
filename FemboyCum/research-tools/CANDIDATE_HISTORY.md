@@ -77,8 +77,7 @@ Build `fc_candidate_history_native_tests` and run
 `research.candidate_history_native`. The complete strict x86 checkpoint passes
 **59 suites / 368,389 checks**, with all 58 earlier counts unchanged. The native
 Worker is still unfinished. The separate [native first preparation and selector](CANDIDATE_PREPARATION.md#complete-native-first-preparation-and-selector)
-now call this History graph with actual shared stack and registers. Native
-Settings/runtime math, runtime inputs,
+now call this History graph with actual shared stack and registers. Remaining Settings/runtime math bindings, runtime inputs,
 cold paths, full FP status/control/traps, native fault/unwind delivery and
 gameplay acceptance remain outside these tests. The ordinary updater/selector
 and the historical projections below keep their separate frame contracts.

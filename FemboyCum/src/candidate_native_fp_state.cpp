@@ -1,0 +1,528 @@
+#include "fc/candidate_native_fp.hpp"
+#include <algorithm>
+#include <limits>
+#include <utility>
+#include <vector>
+
+namespace fc {
+namespace {
+using U = std::uint32_t;
+using W = std::uint64_t;
+using Key = CandidateNativeFpFieldKey;
+using Field = CandidateNativeFpField;
+using Phase = CandidateNativeCallPhase;
+using Call = CandidateNativeCallBoundary;
+using Bytes = CandidateNativeFpBytes;
+using Op = CandidateNativeFpOpcode;
+using Completion = CandidateNativeFpCompletion;
+using Writeback = CandidateNativeFpWriteback;
+using Destination = CandidateNativeFpResultDestination;
+constexpr U flags = 0x8D5;
+constexpr U cleared_ucomisd_flags = 0x890;
+constexpr std::size_t field_count = 25;
+struct Guard {
+    W invocation;
+    W generation = 0;
+    bool poisoned = false;
+};
+[[noreturn]] void unsupported(const char* why) { throw UnsupportedCandidateNativeAbiPath(why); }
+void alive(const Guard& guard) {
+    if (guard.poisoned) unsupported("FP/condition invocation is poisoned");
+}
+std::shared_ptr<Guard> live(const std::weak_ptr<Guard>& weak) {
+    auto guard = weak.lock();
+    if (!guard) unsupported("FP/condition view belongs to an expired invocation");
+    alive(*guard); return guard;
+}
+void can_advance(const Guard& guard) {
+    alive(guard);
+    if (guard.generation == std::numeric_limits<W>::max()) unsupported("FP/condition generation exhausted");
+}
+std::size_t field_index(Key key) {
+    switch (key.field) {
+    case Field::X87ControlWord: if (key.index == 0) return 0; break;
+    case Field::X87StatusWord: if (key.index == 0) return 1; break;
+    case Field::X87TagWord: if (key.index == 0) return 2; break;
+    case Field::X87PhysicalRegister: if (key.index < 8) return 3 + key.index; break;
+    case Field::XmmRegister: if (key.index < 8) return 11 + key.index; break;
+    case Field::Mxcsr: if (key.index == 0) return 19; break;
+    case Field::X87Opcode: if (key.index == 0) return 20; break;
+    case Field::X87InstructionPointer: if (key.index == 0) return 21; break;
+    case Field::X87InstructionSelector: if (key.index == 0) return 22; break;
+    case Field::X87DataPointer: if (key.index == 0) return 23; break;
+    case Field::X87DataSelector: if (key.index == 0) return 24; break;
+    }
+    unsupported("invalid FP field or physical register index");
+}
+Key field_key(std::size_t index) {
+    if (index < 3) return {static_cast<Field>(index), 0};
+    if (index < 11) return {Field::X87PhysicalRegister, static_cast<std::uint8_t>(index - 3)};
+    if (index < 19) return {Field::XmmRegister, static_cast<std::uint8_t>(index - 11)};
+    switch (index) {
+    case 19: return {Field::Mxcsr, 0};
+    case 20: return {Field::X87Opcode, 0};
+    case 21: return {Field::X87InstructionPointer, 0};
+    case 22: return {Field::X87InstructionSelector, 0};
+    case 23: return {Field::X87DataPointer, 0};
+    case 24: return {Field::X87DataSelector, 0};
+    default: unsupported("invalid FP field slot");
+    }
+}
+U field_width(Key key) {
+    (void)field_index(key);
+    switch (key.field) {
+    case Field::X87PhysicalRegister: return 10;
+    case Field::XmmRegister: return 16;
+    case Field::Mxcsr: case Field::X87InstructionPointer: case Field::X87DataPointer: return 4;
+    default: return 2;
+    }
+}
+void range(Key key, U offset, U count) {
+    const auto width = field_width(key);
+    if (offset > width || count > width - offset) unsupported("FP field run has the wrong extent");
+}
+bool environment(Key key) {
+    (void)field_index(key);
+    return key.field == Field::X87Opcode || key.field == Field::X87InstructionPointer ||
+        key.field == Field::X87InstructionSelector || key.field == Field::X87DataPointer ||
+        key.field == Field::X87DataSelector;
+}
+struct Pending {
+    CandidateNativeFpInputs* inputs;
+    std::weak_ptr<Guard> guard;
+    Key field;
+    std::optional<Phase> phase;
+    mutable std::array<std::optional<std::uint8_t>, 16> cache{};
+    void acquire(U offset, U count) const {
+        const auto owner = live(guard);
+        const auto captured = phase ? inputs->bytes_after_call(*phase, field, offset, count) :
+            inputs->bytes_at_entry(field, offset, count);
+        if (captured.size() != count) unsupported("actual FP input has the wrong extent");
+        for (U i = 0; i < count; ++i) cache[offset + i] = captured[i];
+    }
+};
+struct Cell {
+    std::optional<std::uint8_t> known;
+    std::shared_ptr<Pending> pending;
+    U offset = 0;
+};
+using Fields = std::array<std::array<Cell, 16>, field_count>;
+static_assert(noexcept(std::declval<Fields&>().swap(std::declval<Fields&>())));
+Fields deferred_fields(CandidateNativeFpInputs& inputs, const std::shared_ptr<Guard>& guard,
+    std::optional<Phase> phase) {
+    Fields fields{};
+    for (std::size_t index = 0; index < field_count; ++index) {
+        const auto key = field_key(index);
+        auto pending = std::make_shared<Pending>();
+        pending->inputs = &inputs; pending->guard = guard; pending->field = key; pending->phase = phase;
+        for (U byte = 0; byte < field_width(key); ++byte) fields[index][byte] = {{}, pending, byte};
+    }
+    return fields;
+}
+Bytes read_fields(const Fields& fields, const std::weak_ptr<Guard>& weak, Key key, U offset, U count) {
+    const auto guard = live(weak); range(key, offset, count);
+    Bytes result{}; result.size = static_cast<std::uint8_t>(count);
+    const auto& field = fields[field_index(key)];
+    for (U i = 0; i < count;) {
+        const auto& cell = field[offset + i];
+        if (cell.known) { result.bytes[i++] = *cell.known; continue; }
+        if (!cell.pending) unsupported("FP environment output has no actual execution mapping");
+        if (!cell.pending->cache[cell.offset]) {
+            U run = 1;
+            while (i + run < count) {
+                const auto& next = field[offset + i + run];
+                if (next.known || next.pending != cell.pending || next.offset != cell.offset + run ||
+                    next.pending->cache[next.offset]) break;
+                ++run;
+            }
+            cell.pending->acquire(cell.offset, run);
+        }
+        result.bytes[i++] = *cell.pending->cache[cell.offset];
+    }
+    return result;
+}
+void assign(Fields& fields, Key key, U offset, std::span<const std::uint8_t> bytes) noexcept {
+    auto& field = fields[field_index(key)];
+    for (std::size_t i = 0; i < bytes.size(); ++i) field[offset + i] = {bytes[i], {}, 0};
+}
+bool same_call(const Call& a, const Call& b) {
+    return a.phase == b.phase && a.instruction == b.instruction && a.return_eip == b.return_eip &&
+        a.pre_call_esp == b.pre_call_esp && a.entry_esp == b.entry_esp;
+}
+void validate_call(const Guard& guard, const std::vector<Call>& calls, const Call& call) {
+    can_advance(guard);
+    if (calls.empty() || !same_call(calls.back(), call)) unsupported("FP/condition call is not the current issued call");
+}
+void begin_call(Guard& guard, std::vector<Call>& calls, W& last_issued, const Call& call) {
+    can_advance(guard);
+    if (call.phase.invocation != guard.invocation || call.phase.ordinal == 0 ||
+        call.phase.ordinal <= last_issued || call.entry_esp != call.pre_call_esp - 4)
+        unsupported("FP/condition call has a foreign or repeated issued identity");
+    calls.push_back(call); last_issued = call.phase.ordinal; ++guard.generation;
+}
+void validate_conditions(CandidateNativeConditionWrites writes) {
+    if (((writes.known_mask | writes.undefined_mask) & ~flags) != 0 ||
+        (writes.known_mask & writes.undefined_mask) != 0)
+        unsupported("invalid native condition write masks");
+}
+class Snapshot final : public CandidateNativeFpReadView {
+    Fields fields_;
+    std::weak_ptr<Guard> guard_;
+public:
+    Snapshot(const Fields& fields, const std::shared_ptr<Guard>& guard) : fields_(fields), guard_(guard) {}
+    Bytes read_field(Key key, U offset, U count) const override { return read_fields(fields_, guard_, key, offset, count); }
+};
+struct ExpectedOutput { Destination destination; U width; };
+ExpectedOutput expected_output(Op opcode) {
+    switch (opcode) {
+    case Op::Stmxcsr: return {Destination::MemoryOperand, 4};
+    case Op::Fnstcw: return {Destination::MemoryOperand, 2};
+    case Op::FnstswAx: return {Destination::LowAx, 2};
+    case Op::Fst64: case Op::Fstp64: return {Destination::MemoryOperand, 8};
+    case Op::Fstp32: return {Destination::MemoryOperand, 4};
+    case Op::Cvttss2si: return {Destination::FullGp32, 4};
+    case Op::Cvtsi2ss: case Op::Mulss: case Op::Cvtss2sd: return {Destination::None, 0};
+    case Op::Wait: case Op::Fldcw: case Op::Fld64: case Op::Frndint: case Op::FxchSt:
+    case Op::FaddSt: case Op::FucomSt: case Op::FstpSt: case Op::Addsd: case Op::CmpNlePd:
+    case Op::Ucomisd: return {Destination::None, 0};
+    }
+    unsupported("unknown native FP opcode");
+}
+void validate_instruction(const CandidateNativeFpInstruction& instruction) {
+    (void)expected_output(instruction.opcode);
+    if (instruction.xmm_destination >= 8 || instruction.xmm_source >= 8 || instruction.logical_st_index >= 8 ||
+        instruction.captured_operand.size > 16) unsupported("invalid FP instruction register or operand extent");
+    U memory_width = 0;
+    bool xmm_allowed = false;
+    switch (instruction.opcode) {
+    case Op::Fldcw: memory_width = 2; break;
+    case Op::Fld64: memory_width = 8; break;
+    case Op::Addsd: case Op::Ucomisd: memory_width = 8; xmm_allowed = true; break;
+    case Op::CmpNlePd: memory_width = 16; xmm_allowed = true; break;
+    case Op::Mulss: case Op::Cvtss2sd: case Op::Cvttss2si:
+        memory_width = 4; xmm_allowed = true; break;
+    default: break;
+    }
+    switch (instruction.operand_kind) {
+    case CandidateNativeFpOperandKind::None:
+        if (memory_width != 0 || instruction.captured_operand.size != 0) unsupported("native FP instruction lacks its captured operand");
+        break;
+    case CandidateNativeFpOperandKind::XmmRegister:
+        if (!xmm_allowed || instruction.captured_operand.size != 0) unsupported("native FP instruction has an invalid XMM operand");
+        break;
+    case CandidateNativeFpOperandKind::CapturedMemory:
+        if (memory_width == 0 || instruction.captured_operand.size != memory_width) unsupported("native FP captured memory operand has the wrong extent");
+        break;
+    case CandidateNativeFpOperandKind::CapturedSigned32:
+        if (instruction.opcode != Op::Cvtsi2ss || instruction.captured_operand.size != 4)
+            unsupported("native CVTSI2SS requires captured signed32 bytes");
+        break;
+    default: unsupported("invalid FP operand kind");
+    }
+    if (instruction.opcode == Op::Cvtsi2ss && instruction.operand_kind != CandidateNativeFpOperandKind::CapturedSigned32)
+        unsupported("native CVTSI2SS omitted its signed32 operand");
+}
+void validate_effects(const CandidateNativeFpInstruction& instruction, const CandidateNativeFpInstructionEffects& effects) {
+    if (effects.completion != Completion::Advanced && effects.completion != Completion::ExceptionDelivered)
+        unsupported("FP backend omitted its instruction completion");
+    if (effects.write_count > effects.writes.size() || effects.unbound_environment_count > effects.unbound_environment_fields.size())
+        unsupported("FP backend exceeded its field delta bounds");
+    std::array<std::array<bool, 16>, field_count> touched{};
+    for (std::size_t i = 0; i < effects.write_count; ++i) {
+        const auto& write = effects.writes[i];
+        if (write.captured.size == 0 || write.captured.size > 16) unsupported("FP backend supplied an empty or oversized field write");
+        range(write.field, write.offset, write.captured.size);
+        if (effects.completion == Completion::ExceptionDelivered && !environment(write.field) &&
+            write.field.field != Field::X87StatusWord && write.field.field != Field::Mxcsr)
+            unsupported("delivered FP exception exposed a normal numeric destination");
+        auto& bytes = touched[field_index(write.field)];
+        for (U byte = write.offset; byte < write.offset + write.captured.size; ++byte) {
+            if (bytes[byte]) unsupported("FP backend field writes overlap");
+            bytes[byte] = true;
+        }
+    }
+    for (std::size_t i = 0; i < effects.unbound_environment_count; ++i) {
+        const auto key = effects.unbound_environment_fields[i];
+        if (!environment(key)) unsupported("FP backend tried to unbind a numeric/status output");
+        auto& bytes = touched[field_index(key)];
+        for (U byte = 0; byte < field_width(key); ++byte) {
+            if (bytes[byte]) unsupported("FP backend environment outputs overlap");
+            bytes[byte] = true;
+        }
+    }
+    validate_conditions(effects.conditions);
+    if (instruction.opcode != Op::Ucomisd && (effects.conditions.known_mask | effects.conditions.undefined_mask) != 0)
+        unsupported("FP opcode unexpectedly changes native integer conditions");
+    if (instruction.opcode == Op::Ucomisd && effects.completion == Completion::Advanced &&
+        (effects.conditions.known_mask != flags || effects.conditions.undefined_mask != 0 ||
+            (effects.conditions.value & cleared_ucomisd_flags) != 0))
+        unsupported("UCOMISD backend omitted its six defined condition effects");
+    if (effects.result.size > 16) unsupported("FP backend supplied an oversized result");
+    const bool scalar = instruction.opcode == Op::Cvtsi2ss || instruction.opcode == Op::Mulss ||
+        instruction.opcode == Op::Cvtss2sd || instruction.opcode == Op::Cvttss2si;
+    if (scalar) {
+        if (effects.unbound_environment_count != 0 || effects.detected_x87_causes || effects.pending_x87_causes_after)
+            unsupported("scalar SSE unexpectedly changes x87 environment");
+        unsigned mxcsr_writes = 0, destination_writes = 0;
+        const U width = instruction.opcode == Op::Cvtss2sd ? 8u : 4u;
+        for (std::size_t i = 0; i < effects.write_count; ++i) {
+            const auto& w = effects.writes[i];
+            if (w.field == Key{Field::Mxcsr, 0} && w.offset == 0 && w.captured.size == 4) ++mxcsr_writes;
+            else if (effects.completion == Completion::Advanced && instruction.opcode != Op::Cvttss2si &&
+                w.field == Key{Field::XmmRegister, instruction.xmm_destination} && w.offset == 0 && w.captured.size == width)
+                ++destination_writes;
+            else unsupported("scalar SSE delta overwrites unrelated state or preserved lanes");
+        }
+        const unsigned expected_xmm = effects.completion == Completion::Advanced && instruction.opcode != Op::Cvttss2si ? 1u : 0u;
+        if (mxcsr_writes != 1 || destination_writes != expected_xmm)
+            unsupported("scalar SSE omitted exact MXCSR or scalar destination delta");
+        if (instruction.opcode == Op::Cvttss2si && effects.completion == Completion::Advanced &&
+            (effects.writeback != Writeback::Produced || effects.result_destination != Destination::FullGp32 || effects.result.size != 4))
+            unsupported("advanced CVTTSS2SI requires produced FullGp32 exact4 result");
+        if (instruction.opcode != Op::Cvttss2si && effects.completion == Completion::Advanced && effects.writeback != Writeback::None)
+            unsupported("scalar XMM result is a field delta, not external writeback");
+    }
+    const auto expected = expected_output(instruction.opcode);
+    if (effects.completion == Completion::ExceptionDelivered) {
+        if (!effects.delivery || effects.writeback != Writeback::None || effects.result_destination != Destination::None || effects.result.size != 0)
+            unsupported("delivered FP exception exposed normal writeback or omitted delivery");
+        if (effects.delivery->delivery_origin.evidence_instruction != instruction.origin.evidence_instruction)
+            unsupported("FP delivery belongs to a different source instruction");
+    } else {
+        if (effects.delivery) unsupported("advanced FP instruction falsely reports delivered exception");
+        switch (effects.writeback) {
+        case Writeback::Produced:
+            if (expected.width == 0 || effects.result_destination != expected.destination || effects.result.size != expected.width)
+                unsupported("FP produced output has the wrong destination or width");
+            break;
+        case Writeback::Suppressed:
+            if (effects.result.size != 0 || (effects.result_destination != Destination::None && effects.result_destination != expected.destination))
+                unsupported("suppressed FP output contains a fabricated result");
+            break;
+        case Writeback::None:
+            if (expected.width != 0 || effects.result.size != 0 || effects.result_destination != Destination::None)
+                unsupported("FP opcode omitted its external result without suppression");
+            break;
+        default: unsupported("invalid FP writeback outcome");
+        }
+    }
+}
+} // namespace
+
+struct CandidateNativeFpState::Impl {
+    CandidateNativeFpInputs& inputs;
+    std::shared_ptr<Guard> guard;
+    Fields fields;
+    std::vector<Call> calls;
+    W last_issued = 0;
+    Impl(CandidateNativeFpInputs& i, W invocation) : inputs(i), guard(std::make_shared<Guard>(Guard{invocation})),
+        fields(deferred_fields(inputs, guard, {})) {}
+};
+struct CandidateNativeConditionState::Impl {
+    std::shared_ptr<Guard> guard;
+    U known = 0;
+    U value = 0;
+    std::vector<Call> calls;
+    W last_issued = 0;
+    explicit Impl(W invocation) : guard(std::make_shared<Guard>(Guard{invocation})) {}
+};
+struct CandidateNativePreparedFpInstruction::Impl {
+    std::weak_ptr<Guard> fp;
+    std::weak_ptr<Guard> conditions;
+    W fp_generation;
+    W condition_generation;
+    Fields staged;
+    CandidateNativeFpInstructionEffects effects;
+    bool committed = false;
+    void validate() const {
+        const auto f = live(fp); const auto c = live(conditions);
+        if (committed || f->generation != fp_generation || c->generation != condition_generation)
+            unsupported("prepared FP instruction is stale or already committed");
+    }
+};
+CandidateNativePreparedFpInstruction::CandidateNativePreparedFpInstruction(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
+CandidateNativePreparedFpInstruction::~CandidateNativePreparedFpInstruction() = default;
+CandidateNativePreparedFpInstruction::CandidateNativePreparedFpInstruction(CandidateNativePreparedFpInstruction&&) noexcept = default;
+CandidateNativePreparedFpInstruction& CandidateNativePreparedFpInstruction::operator=(CandidateNativePreparedFpInstruction&&) noexcept = default;
+CandidateNativeFpCompletion CandidateNativePreparedFpInstruction::completion() const {
+    if (!impl_) unsupported("consumed a moved prepared FP instruction"); impl_->validate(); return impl_->effects.completion;
+}
+CandidateNativeFpWriteback CandidateNativePreparedFpInstruction::writeback() const {
+    if (!impl_) unsupported("consumed a moved prepared FP instruction"); impl_->validate(); return impl_->effects.writeback;
+}
+CandidateNativeFpResultDestination CandidateNativePreparedFpInstruction::result_destination() const {
+    if (!impl_) unsupported("consumed a moved prepared FP instruction"); impl_->validate(); return impl_->effects.result_destination;
+}
+Bytes CandidateNativePreparedFpInstruction::result_bytes() const {
+    if (!impl_) unsupported("consumed a moved prepared FP instruction"); impl_->validate(); return impl_->effects.result;
+}
+CandidateNativeConditionWrites CandidateNativePreparedFpInstruction::condition_writes() const {
+    if (!impl_) unsupported("consumed a moved prepared FP instruction"); impl_->validate(); return impl_->effects.conditions;
+}
+const std::optional<CandidateNativeFpDelivery>& CandidateNativePreparedFpInstruction::delivery() const {
+    if (!impl_) unsupported("consumed a moved prepared FP instruction"); impl_->validate(); return impl_->effects.delivery;
+}
+CandidateNativeFpState::CandidateNativeFpState(CandidateNativeFpInputs& inputs, W invocation) : impl_(std::make_unique<Impl>(inputs, invocation)) {}
+CandidateNativeFpState::~CandidateNativeFpState() = default;
+Bytes CandidateNativeFpState::read_field(Key key, U offset, U count) const { return read_fields(impl_->fields, impl_->guard, key, offset, count); }
+void CandidateNativeFpState::write_field(Key key, U offset, std::span<const std::uint8_t> bytes) {
+    can_advance(*impl_->guard);
+    if (bytes.size() > 16) unsupported("source FP write has oversized extent");
+    range(key, offset, static_cast<U>(bytes.size()));
+    if (bytes.empty()) return;
+    assign(impl_->fields, key, offset, bytes); ++impl_->guard->generation;
+}
+void CandidateNativeFpState::copy_field(Key destination, U destination_offset, Key source, U source_offset, U count) {
+    can_advance(*impl_->guard); range(destination, destination_offset, count); range(source, source_offset, count);
+    if (count == 0) return;
+    std::array<Cell, 16> captured{};
+    for (U i = 0; i < count; ++i) captured[i] = impl_->fields[field_index(source)][source_offset + i];
+    for (U i = 0; i < count; ++i) impl_->fields[field_index(destination)][destination_offset + i] = captured[i];
+    ++impl_->guard->generation;
+}
+void CandidateNativeFpState::unbind_environment_field(Key key) {
+    can_advance(*impl_->guard);
+    if (!environment(key)) unsupported("source tried to unbind numeric/status FP data");
+    impl_->fields[field_index(key)] = {}; ++impl_->guard->generation;
+}
+std::unique_ptr<CandidateNativeFpReadView> CandidateNativeFpState::snapshot_view() const {
+    alive(*impl_->guard); return std::make_unique<Snapshot>(impl_->fields, impl_->guard);
+}
+CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction(
+    const CandidateNativeFpInstruction& instruction, CandidateNativeFpInstructionBackend& backend,
+    CandidateNativeConditionState& conditions) {
+    can_advance(*impl_->guard); can_advance(*conditions.impl_->guard);
+    if (impl_->guard->invocation != conditions.impl_->guard->invocation) unsupported("FP preparation crosses condition invocation");
+    validate_instruction(instruction);
+    auto prepared = std::make_unique<CandidateNativePreparedFpInstruction::Impl>();
+    prepared->fp = impl_->guard; prepared->conditions = conditions.impl_->guard;
+    prepared->fp_generation = impl_->guard->generation; prepared->condition_generation = conditions.impl_->guard->generation;
+    prepared->effects = backend.prepare_instruction(instruction, *this);
+    prepared->validate(); validate_effects(instruction, prepared->effects);
+    prepared->staged = impl_->fields;
+    for (std::size_t i = 0; i < prepared->effects.write_count; ++i) {
+        const auto& write = prepared->effects.writes[i];
+        assign(prepared->staged, write.field, write.offset, {write.captured.bytes.data(), write.captured.size});
+    }
+    for (std::size_t i = 0; i < prepared->effects.unbound_environment_count; ++i)
+        prepared->staged[field_index(prepared->effects.unbound_environment_fields[i])] = {};
+    return CandidateNativePreparedFpInstruction(std::move(prepared));
+}
+void CandidateNativeFpState::commit_instruction(CandidateNativePreparedFpInstruction& prepared,
+    CandidateNativeConditionState& conditions) {
+    if (!prepared.impl_) unsupported("committed a moved prepared FP instruction");
+    auto& ticket = *prepared.impl_; ticket.validate();
+    if (ticket.fp.lock() != impl_->guard || ticket.conditions.lock() != conditions.impl_->guard)
+        unsupported("prepared FP instruction belongs to a foreign state");
+    can_advance(*impl_->guard); can_advance(*conditions.impl_->guard);
+    // All validation/allocation precedes this point. Fixed cells and integral
+    // condition updates apply together without allocation or callbacks.
+    impl_->fields.swap(ticket.staged);
+    const auto writes = ticket.effects.conditions;
+    conditions.impl_->known = (conditions.impl_->known & ~writes.undefined_mask) | writes.known_mask;
+    conditions.impl_->value = (conditions.impl_->value & ~writes.known_mask) | (writes.value & writes.known_mask);
+    ++impl_->guard->generation; ++conditions.impl_->guard->generation; ticket.committed = true;
+}
+void CandidateNativeFpState::begin_opaque_call(const Call& call) { begin_call(*impl_->guard, impl_->calls, impl_->last_issued, call); }
+void CandidateNativeFpState::validate_opaque_call(const Call& call) const { validate_call(*impl_->guard, impl_->calls, call); }
+void CandidateNativeFpState::complete_opaque_call(const Call& call) {
+    validate_opaque_call(call);
+    auto fields = deferred_fields(impl_->inputs, impl_->guard, call.phase);
+    impl_->fields.swap(fields); impl_->calls.pop_back(); ++impl_->guard->generation;
+}
+void CandidateNativeFpState::fail_opaque_call(const Call&) noexcept { impl_->guard->poisoned = true; }
+
+CandidateNativeConditionState::CandidateNativeConditionState(W invocation) : impl_(std::make_unique<Impl>(invocation)) {}
+CandidateNativeConditionState::~CandidateNativeConditionState() = default;
+void CandidateNativeConditionState::apply(CandidateNativeConditionWrites writes) {
+    can_advance(*impl_->guard); validate_conditions(writes);
+    if ((writes.known_mask | writes.undefined_mask) == 0) return;
+    impl_->known = (impl_->known & ~writes.undefined_mask) | writes.known_mask;
+    impl_->value = (impl_->value & ~writes.known_mask) | (writes.value & writes.known_mask);
+    ++impl_->guard->generation;
+}
+U CandidateNativeConditionState::read(U required) const {
+    alive(*impl_->guard);
+    if ((required & ~flags) != 0 || (required & ~impl_->known) != 0) unsupported("native condition consumer requires undefined input");
+    return impl_->value & required;
+}
+void CandidateNativeConditionState::begin_opaque_call(const Call& call) { begin_call(*impl_->guard, impl_->calls, impl_->last_issued, call); }
+void CandidateNativeConditionState::validate_opaque_call(const Call& call) const { validate_call(*impl_->guard, impl_->calls, call); }
+void CandidateNativeConditionState::complete_opaque_call_validated(const Call&) noexcept {
+    impl_->known = 0; impl_->value = 0; impl_->calls.pop_back(); ++impl_->guard->generation;
+}
+void CandidateNativeConditionState::fail_opaque_call(const Call&) noexcept { impl_->guard->poisoned = true; }
+
+namespace {
+class GpSnapshot final : public CandidateNativeGpReadView {
+public:
+    std::array<std::unique_ptr<CandidateNativeDeferredWord>, 8> words;
+    U read_register(CandidateNativeRegister reg) const override {
+        const auto index = static_cast<std::size_t>(reg);
+        if (index >= words.size()) unsupported("invalid retained reporter GP register");
+        return words[index]->read();
+    }
+    // Self-assignment checks the existing weak CPU lifetime without acquiring
+    // a native register value or allocating a new snapshot.
+    bool cpu_live() noexcept {
+        try { *words[0] = *words[0]; return true; } catch (...) { return false; }
+    }
+};
+} // namespace
+struct CandidateNativeOpaqueFpCall::Impl {
+    Call call;
+    CandidateNativeAbiState* cpu;
+    CandidateNativeFpState* fp;
+    CandidateNativeConditionState* conditions;
+    std::weak_ptr<Guard> fp_guard;
+    std::weak_ptr<Guard> condition_guard;
+    GpSnapshot gp;
+    std::unique_ptr<CandidateNativeFpReadView> fp_view;
+    std::unique_ptr<CandidateNativeMathReporterContext> context;
+    bool active = false;
+};
+CandidateNativeOpaqueFpCall::CandidateNativeOpaqueFpCall(const Call& call, CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp, CandidateNativeConditionState& conditions) {
+    try {
+        impl_ = std::make_unique<Impl>();
+        impl_->call = call; impl_->cpu = &cpu; impl_->fp = &fp; impl_->conditions = &conditions;
+        impl_->fp_guard = fp.impl_->guard; impl_->condition_guard = conditions.impl_->guard;
+        const auto native = cpu.primitive_context(call);
+        fp.begin_opaque_call(call); conditions.begin_opaque_call(call);
+        for (std::size_t i = 0; i < impl_->gp.words.size(); ++i)
+            impl_->gp.words[i] = std::make_unique<CandidateNativeDeferredWord>(cpu.reg(static_cast<CandidateNativeRegister>(i)));
+        impl_->fp_view = fp.snapshot_view();
+        impl_->context = std::make_unique<CandidateNativeMathReporterContext>(CandidateNativeMathReporterContext{native, impl_->gp, *impl_->fp_view});
+        impl_->active = true;
+    } catch (...) {
+        cpu.fail_opaque_call(call); fp.fail_opaque_call(call); conditions.fail_opaque_call(call); throw;
+    }
+}
+CandidateNativeOpaqueFpCall::~CandidateNativeOpaqueFpCall() { fail(); }
+const CandidateNativeMathReporterContext& CandidateNativeOpaqueFpCall::context() const {
+    if (!impl_ || !impl_->active) unsupported("reporter context is no longer active");
+    const auto f = live(impl_->fp_guard); const auto c = live(impl_->condition_guard);
+    if (!impl_->gp.cpu_live()) unsupported("opaque FP call CPU invocation expired or failed");
+    (void)impl_->cpu->primitive_context(impl_->call); return *impl_->context;
+}
+void CandidateNativeOpaqueFpCall::complete() {
+    if (!impl_ || !impl_->active) unsupported("opaque FP call already completed or failed");
+    try {
+        const auto f = live(impl_->fp_guard); const auto c = live(impl_->condition_guard);
+        if (!impl_->gp.cpu_live()) unsupported("opaque FP call CPU invocation expired or failed");
+        (void)impl_->cpu->primitive_context(impl_->call);
+        impl_->fp->validate_opaque_call(impl_->call); impl_->conditions->validate_opaque_call(impl_->call);
+        impl_->cpu->complete_opaque_call(impl_->call);
+        impl_->fp->complete_opaque_call(impl_->call);
+        impl_->conditions->complete_opaque_call_validated(impl_->call);
+        impl_->active = false;
+    } catch (...) { fail(); throw; }
+}
+void CandidateNativeOpaqueFpCall::fail() noexcept {
+    if (!impl_ || !impl_->active) return;
+    impl_->active = false;
+    if (impl_->gp.cpu_live()) impl_->cpu->fail_opaque_call(impl_->call);
+    if (const auto fp = impl_->fp_guard.lock()) impl_->fp->fail_opaque_call(impl_->call);
+    if (const auto conditions = impl_->condition_guard.lock()) impl_->conditions->fail_opaque_call(impl_->call);
+}
+} // namespace fc

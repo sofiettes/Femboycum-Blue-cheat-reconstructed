@@ -1,8 +1,67 @@
 # Prepared-copy validation
 
+## Native Settings, runtime math and FP state, 2026-11-03
+
+The matching strict MSVC x86 checkpoint passes **66/66 CTests** and **381,920
+authored checks**. All 62 preceding suite counts remain unchanged.
+
+| Suite | Checks | Scope |
+| --- | ---: | --- |
+| `research.candidate_settings_native` | 1,217 | All 221 selected Settings rows |
+| `research.runtime_math_native` | 278 | Real 217-row math source; 208 rows reached dynamically |
+| `research.candidate_native_fp_state` | 374 | Shared FP/condition state and instruction contracts |
+| `research.native_scalar_sse` | 605 | Four added scalar SSE instruction contracts |
+
+Settings now owns its actual register saves, physical frame, virtual FS0,
+per-occurrence TLS reads, two outgoing eight-byte arguments, both issued math
+CALLs and current returned state. The real math source can rewrite those
+argument cells. Its x87 result is narrowed by the actual raw80-to-FSTP32 step;
+it never substitutes for native EAX. Settings completes through current-ESP
+ADD3C, four physical POPs and plain RET. All three terminal index-error calls
+retain their actual CALL/store prefix and coordinate CPU, FP and conditions
+without a successful return path.
+
+The 1,217 Settings checks run **105 linked public entries** and **105 separate
+supplementary trace entries**, reaching all 221 selected rows. They cover both
+math calls, current returned GP/ESP/FS0, alias order, partial failures and all
+three fast argument-rewrite routes. In the coupled cases a real first reporter
+changes the parent's saved frame, a real second math rewrite changes a later
+Settings word read, and the final policy byte changes with it. Equal numeric
+results without those memory writes do not satisfy these cases.
+
+The FP extension adds `CVTSI2SS`, `MULSS`, `CVTSS2SD` and `CVTTSS2SI` without
+changing the preceding opcode values or existing interfaces. Untouched XMM
+upper lanes remain deferred; the new scalar tests accept unbound unused lanes.
+A normal CVTTSS2SI result must supply a produced full DWORD. Delivered SSE
+exceptions commit their specified status and leave the normal result flow.
+
+The fresh prepared-copy gate uses **137 I386 compilation instances**, covering
+**134 distinct C++ inputs**, **74 project headers**, **56 project archives**
+and **413 actual pre/post inputs**, including **209 distinct project inputs**.
+All **60 production archive payloads** match fresh objects, and all **66 direct
+PE32 relinks/runs** retain their expected counts. Compiler, linker and all six
+selected runtime/system libraries are included in the input records. Repeated
+compilation covers the preparation trace access source in two targets and the
+FP fixture backend in three test targets. Renamed Settings/first/selector access
+copies are excluded from production archives. The explicit RuntimeMath address
+trace API remains available; the ordinary math entry uses its null-trace route.
+
+`runtime_math_fixture_fp.cpp` is test-only. It supplies authored masked,
+gradual-underflow instruction probes; it is not linked into production
+archives and does not provide a full runtime backend. The math suite reaches
+208 of 217 source rows. Nine code8 error-dispatch rows remain unvisited.
+General unmasked FP behavior, complete environment/status/trap mapping,
+reporter algorithms, native OS/fault/unwind delivery and live input acquisition
+remain unfinished. Complete native Worker adoption and the resolver, ragebot,
+anti-aim and gameplay paths remain unfinished too. Tests execute authored
+source only; the portable release still uses the original compiled core, and
+the excluded exponent table still blocks a standalone full reconstructed DLL.
+See [Settings](research-tools/CANDIDATE_PREPARATION.md#complete-native-settings)
+and [runtime math](research-tools/NATIVE_RUNTIME_MATH.md).
+
 ## Complete native first preparation and selector, 2026-11-03
 
-The current strict MSVC x86 checkpoint passes **62/62 CTests** and **379,446
+The preceding first/selector checkpoint passed **62/62 CTests** and **379,446
 authored checks**. The native first-preparation suite contributes **6,452**
 and the native selector **4,061**, adding **10,513** checks. All 60 preceding
 suite counts remain unchanged, including the ordinary preparation/settings,
@@ -54,7 +113,7 @@ counts. Compiler, linker and the six actually selected runtime/system libraries
 are pinned with the consumed inputs. The publication bundle keeps every
 compiled project input byte-identical; subsequent changes are UTF-8 docs only.
 
-Complete native Worker adoption, Settings/runtime math, runtime acquisition,
+Complete native Worker adoption, remaining runtime math bindings, runtime acquisition,
 unselected cold successors, full FP control/status/traps, native fault/unwind
 delivery and core/gameplay acceptance remain unfinished. The tests execute
 authored source, and the portable release still uses its original compiled
@@ -135,7 +194,7 @@ publication copy keeps every compiled project input byte-identical; its
 additional changes are UTF-8 documentation.
 
 These checks cover selected source/data behavior with authored actual primitive
-bindings. Complete native Worker adoption, Settings/runtime math, runtime acquisition, cold
+bindings. Complete native Worker adoption, remaining runtime math bindings, runtime acquisition, cold
 successors, full FP control/status/traps, native faults/unwind and gameplay
 acceptance remain unfinished. The portable release still uses its original
 compiled core, and the excluded exponent table blocks a standalone full

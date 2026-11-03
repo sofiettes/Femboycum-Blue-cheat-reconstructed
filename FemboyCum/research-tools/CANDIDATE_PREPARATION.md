@@ -19,6 +19,46 @@ Installed IDA Pro 9.4 corroborated both selector tables and the four binary32
 settings constants as well. Cold initialization and the first preparation's
 opaque invalid-index successor remain outside the supported ordinary domain.
 
+## Complete native Settings
+
+`fc_candidate_settings_native` provides
+`prepare_candidate_settings_with_abi_baseline_ordinary` for all **221 selected
+rows** at `4149DFE0`. It receives the issued CALL, shared ABI, FP and condition
+state, instruction backend, named math reporters, existing State TLS data and
+a failure-only terminal binding. The earlier ordinary settings API is
+unchanged, and the Worker has not adopted this native entry yet.
+
+Source owns all four reached register saves, its physical frame and FS0 stores,
+both initialized epoch checks and each actual FS2C acquisition. Reads follow
+their source occurrence; there is no entry-wide GP/frame snapshot. The real
+`42030090` math body is called twice after its own eight-byte argument write.
+Returned GP, physical ESP, FS0, FP data and conditions remain current. Each
+x87 result passes through the actual raw80 FSTP32 and scalar-to-integer step,
+independently of residual EAX.
+
+The math source retains its above-return argument reads and writes. All three
+fast rewrite routes are exercised through Settings, including saved-frame
+aliases where a changed argument word affects a later policy read and final
+CB byte. A host ceiling callback or equal numeric result cannot replace these
+source-owned writes. The second argument also reloads its source cell after
+the first real math call and candidate publication.
+
+The three explicit index-error CALLs use the shared CPU/FP/condition guard
+before their checked primitive entry. A throw, abandoned call or unexpected
+normal return poisons the joint state and retains the completed source prefix;
+none completes as a successful terminal call. Normal cleanup restores FS0 from
+the current saved cell, retains its actual EAX value, then performs current-ESP
+ADD3C, four physical POPs and plain RET. No frame repair or Boolean return is
+inserted.
+
+The native Settings suite passes **1,217 checks**, with 105 actual linked public
+entries and 105 separate supplementary trace runs covering all 221 rows.
+The matching checkpoint passes **66 suites / 381,920 checks** with all 62 earlier
+counts unchanged. The shared math/FP/scalar suites contribute 278/374/605.
+The fixture instruction backend is test-only and absent from production
+archives. General FP/reporting/OS bindings, full native Worker integration and
+gameplay remain open. See [runtime math and FP scope](NATIVE_RUNTIME_MATH.md).
+
 ## Complete native first preparation and selector
 
 `fc_candidate_primitive_preparation_native` provides the complete selected
@@ -102,7 +142,7 @@ Build `fc_candidate_primitive_preparation_native_tests` and
 x86 checkpoint passes **62 suites / 379,446 checks**, with all preceding 60
 counts unchanged. This closes native administration and real-child composition
 for two already recovered algorithms. Complete native Worker adoption,
-Settings/runtime math, runtime inputs, unselected cold successors, full FP
+remaining runtime math bindings, runtime inputs, unselected cold successors, full FP
 control/status/traps, fault/unwind delivery and gameplay remain unfinished.
 
 
@@ -141,7 +181,7 @@ and the earlier preparation/settings APIs below remain separate. See
 [History source and scope](CANDIDATE_HISTORY.md#complete-native-entry-preparation).
 
 The native first entry and selector above now call this History entry.
-Complete native Worker adoption and Settings/runtime math remain unfinished.
+Complete native Worker adoption and remaining runtime math bindings remain unfinished.
 This entry is not a replacement for the remaining runtime math, input,
 floating-point environment or full core/gameplay work.
 

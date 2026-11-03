@@ -25,9 +25,14 @@ return behavior. The complete [native first preparation and selector](CANDIDATE_
 now own their 307/71 rows, eight CALL sites, current GP/ESP/FS0 and real child
 graph. Their two suites add 10,513 checks, bringing the selected strict x86
 checkpoint to 62 suites / 379,446 checks with all 60 earlier counts unchanged.
-This reuses previously recovered algorithms; complete native Worker adoption,
-Settings/runtime math, full FP state and runtime/gameplay acceptance remain
-unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
+The complete [native Settings entry](CANDIDATE_PREPARATION.md#complete-native-settings)
+now owns all 221 selected rows and both real runtime-math calls. Its 1,217 checks
+include all three actual argument-rewrite routes changing later policy reads.
+The [shared FP state and 217-row math source](NATIVE_RUNTIME_MATH.md) add separate
+374/605/278-check suites. The matching checkpoint now passes 66 suites and
+381,920 checks, retaining all 62 earlier counts. This advances native source
+ownership around recovered policy; complete Worker adoption, general FP/runtime
+bindings and runtime/gameplay acceptance remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 
 The playable release still uses the original precompiled native core. There is

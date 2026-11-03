@@ -17,9 +17,13 @@ now own their 307/71 selected rows, actual CALL/frame/return effects and real
 Scale/History/State/bank graph. They preserve current returned GP, physical ESP,
 virtual FS0 and full physical scratch pairs. The final-preparation parent,
 History and type getter likewise have separate native source entries. These
-components do not supply a complete native `414A5530` Worker. Its current
-ordinary default routes below remain separate; native Settings/runtime math,
-remaining helpers and full Worker adoption are unfinished.
+components do not supply a complete native `414A5530` Worker. The complete
+[native Settings entry](CANDIDATE_PREPARATION.md#complete-native-settings) now
+owns its 221 selected rows and both real 217-row math calls, with 1,217 Settings
+checks. Argument-memory rewrites, current returned state and its actual cleanup
+are source-owned. Its runtime instruction/reporting bindings remain explicit.
+The ordinary default routes below remain separate; remaining helpers, full
+native Worker adoption and gameplay are unfinished.
 
 
 ## Calculation and publication
