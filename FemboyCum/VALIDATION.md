@@ -1,8 +1,39 @@
 # Prepared-copy validation
 
+## Native type-object entry, 2026-11-03
+
+The current strict MSVC x86 checkpoint passes **60/60 CTests** and **368,933
+authored checks**. The new native type suite contributes **544**, with all 59
+earlier suite counts unchanged. The focused native/ABI/eligibility run also
+passes **2,173 checks**: 544 native, 127 ABI and 1,502 eligibility checks.
+
+`candidate_type_object_with_abi_baseline_ordinary` owns all **31 selected rows /
+104 bytes** at `41B70940`. It preserves the four register saves, physical local
+writes, actual saved FS0, per-occurrence FS2C word, checked TLS lookup and signed
+epoch comparison. The returned EAX is the wrapping `(incoming ECX | 1) + offset`
+after source FS0 restoration and before four POPs and plain RET. Offset zero
+and a wrapped zero result remain valid; no property fallback is inserted.
+
+Six fixture groups run **52 public entries** and **52 separate supplementary
+trace entries**, reaching all 31 selected nodes. They cover signed and wrapping
+values, missing saved registers at their actual PUSH, missing/short inputs,
+partial stores, saved-word/RET failures, write-only destinations and coherent
+aliases between source stack writes and later globals. The production library
+contains the public source entry and excludes the renamed trace entry. The
+existing TLS-word interface is reused without a new vtable or typed epoch
+callback. Existing ordinary eligibility/relation/updater source is unchanged.
+
+The rejected cold successor remains explicit at its reached JG. Returned
+integer conditions are not exposed by this GP ABI; the selected Worker caller
+immediately defines them with `CMP byte[EAX],2`. This helper has no SIMD/x87
+instructions. Full native Worker, runtime acquisition, cold initialization,
+native faults/unwind and core/gameplay acceptance remain unfinished. The
+portable release continues to use the original compiled core. See
+[type getter source and scope](research-tools/CANDIDATE_ELIGIBILITY.md#native-type-object-entry).
+
 ## Complete native History entry preparation, 2026-11-03
 
-The selected strict MSVC x86 regression passes **59/59 CTests** and **368,389
+The preceding History checkpoint passed **59/59 CTests** and **368,389
 authored checks**. Native History contributes **3,970**; all 58 preceding suite
 counts remain unchanged, including ordinary History **12,365**, native
 EntryTest **10,799**, native Time **1,294**, native State **972**, and the

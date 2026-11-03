@@ -18,7 +18,10 @@ keeps actual GP/ESP/FS0, arguments and return paths. The complete
 [native History entry preparation](CANDIDATE_HISTORY.md#complete-native-entry-preparation)
 now joins the real EntryTest, Time, constructor and all five State/client paths
 through 592 selected nodes and 19 CALL sites. Its 3,970 checks retain physical
-argument pairs, current GP/ESP/FS0, POPs and residual saved-FS0 EAX. Complete
+argument pairs, current GP/ESP/FS0, POPs and residual saved-FS0 EAX. The
+[type-object getter](CANDIDATE_ELIGIBILITY.md#native-type-object-entry) also has
+a native entry for its 31 selected rows, with 544 checks for its stack, TLS and
+return behavior. Complete
 native Worker/first-preparation/Settings adoption remains unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 

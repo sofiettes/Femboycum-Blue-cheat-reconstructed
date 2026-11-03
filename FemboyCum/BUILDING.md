@@ -27,6 +27,23 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native type-object entry target
+
+The type getter builds independently of the excluded exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_type_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_type_native$'
+```
+
+The current strict MSVC x86 checkpoint passes 60 suites and 368,933 authored
+checks. The new suite contributes 544; all 59 earlier counts remain unchanged.
+`fc_candidate_type_native` owns the getter's 31 selected rows, actual stack
+saves, FS0/TLS operations and plain return. The existing eligibility APIs and
+1,502-check suite are unchanged. Cold initialization, the remaining native
+Worker and the full reconstructed core remain unfinished. See
+[type getter source and scope](research-tools/CANDIDATE_ELIGIBILITY.md#native-type-object-entry).
+
 ## Complete native History entry target
 
 The selected History entry and its real children build without the excluded
@@ -37,7 +54,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_history_native$'
 ```
 
-The strict MSVC x86 checkpoint passes 59 suites and 368,389 authored checks.
+The preceding History checkpoint passed 59 suites and 368,389 authored checks.
 History contributes 3,970, with all 58 prior suite counts unchanged. Its separate
 `fc_candidate_history_native` library owns 592 selected nodes and all 19 CALL
 sites at `413F3AC0`, using the real accepted EntryTest, Time/query/resource,

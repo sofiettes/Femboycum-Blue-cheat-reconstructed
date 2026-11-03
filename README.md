@@ -95,6 +95,10 @@ and all five State/client paths. Worker adoption, including complete native
 first-preparation and Settings entries, remains unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
 now connects the bank, scale, leaf and State entries and owns its stack probe,
 current registers, shared frame and return paths. Worker adoption remains in progress.
+The [type-object getter](FemboyCum/research-tools/CANDIDATE_ELIGIBILITY.md#native-type-object-entry)
+also has a native entry for its 31 selected rows, with 544 checks covering its
+stack, TLS lookup and return behavior.
+
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

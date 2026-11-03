@@ -12,6 +12,22 @@ typed native effects.
 | `0x41B70940` | Type-object token getter | 31 |
 | `0x413F8AB0` | History-record update and trailing copy | 252 |
 
+## Native type-object entry
+
+The separate `fc_candidate_type_native` library provides
+`candidate_type_object_with_abi_baseline_ordinary` for the getter's complete
+31-row selected initialized entry. It owns the four saves, physical frame,
+saved FS0, actual TLS-array/block/epoch reads, GP clobbers and plain RET.
+The existing per-instruction TLS-word interface is reused; no typed epoch
+getter or whole-helper result binding replaces those source operations.
+
+The 544-check native suite includes signed epoch boundaries, wrapping pointers,
+offset zero, exact failed PUSH/POP/RET prefixes, partial writes and stack/global
+aliases. Saved FS0 is restored before EAX receives the type token. The cold
+initializer remains outside the selected path, and native Worker adoption,
+fault/unwind delivery and gameplay remain unfinished. Build
+`fc_candidate_type_native_tests` and run `research.candidate_type_native`.
+
 ## Gates and return values
 
 Eligibility preserves the virtual-call order, live index/limit reads, signed
@@ -73,7 +89,7 @@ views, saved/fresh resource reads, all cache families, interleaved aliases,
 write-to-cache aliases, zero/wrapped trailing-copy counts and partial failures.
 Tests execute authored source only.
 
-Live virtual/property/cache acquisition, cold initialization, native stack ABI,
-fault/SEH/unwind and the enclosing builder/constructor/collector/firing pipeline
+Native entries for eligibility, relation and updater, live virtual/property/cache
+acquisition, cold initialization, fault/SEH/unwind and the enclosing firing pipeline
 remain unfinished. The portable release continues to use the original compiled
 core.
