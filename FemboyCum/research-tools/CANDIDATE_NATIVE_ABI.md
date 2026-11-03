@@ -113,6 +113,19 @@ The closed helper's plain RET is checked after the actual four POPs. Its known
 movement callers remove their 16 argument bytes separately. The native generator and history lookup use this source route. The enclosing
 Worker connection remains unfinished.
 
+## Complete State graph
+
+The native matrix processor and its transitive client correction graph now
+share this invocation state, including the entry-aware angle route. Closed
+source owns register saves, alignment, virtual FS0, dynamic stack operations and
+returns. Every fixed-address constant operand uses checked live storage at its
+actual width. Explicit primitive-entry sine/cosine bindings replace no policy
+or matrix result, and a missing binding fails at its reached call.
+
+The dedicated native State suite has 972 checks. The ordinary State suite (353 checks) and
+established angle ABI suite (343 checks) remain separate compatibility fixtures. Full
+FP/status/traps, cold initializers, unwind and runtime acquisition remain open.
+
 ## Validation scope
 
 The call-state suite passes 127 checks, the native angle entry 343 and State 353.

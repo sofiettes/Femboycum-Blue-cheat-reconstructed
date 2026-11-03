@@ -20,6 +20,48 @@ The body total is 2,320. A separate lane audit checks every consumed or stored
 SIMD lane, including values retained across the small math helpers and poisoned
 by external calls.
 
+## Complete native processor and client graph
+
+`candidate_entry_state_native.cpp` implements the explicit native route
+`process_candidate_entry_matrices_with_abi_ordinary`. Its selected closure is
+1,530 source-owned rows: processor 667, angle 105, client adjustment 147,
+solver 487, basis 107, two small helpers 14 and the three-row index boundary.
+The source calls the shared ten-row suppression entry, giving 1,540 rows in the
+connected selected graph. The 780-row state constructor remains the existing
+ordinary route; it is not part of this new native entry.
+
+Each closed entry validates the issued call and physical ESP before its first
+effect. The source owns its real prologues, alignment and saved words, nested
+CALLs, virtual FS0, current GP/ESP, POPs and native RET cleanup. Arguments and
+redirected stack/object aliases use one checked storage view. Actual external
+calls consume lazy primitive-entry data and require exact returned values when
+later source uses them; no calling-convention preservation is supplied.
+
+`candidate_entry_angle_vectors_with_native_entry_ordinary` owns the complete
+105-row entry using the explicit entry-aware sine/cosine methods. Missing
+bindings fail at the actual call with completed source writes retained. The
+previous context-only ABI route remains available separately.
+
+All 48 fixed-address constant operands now read actual live checked storage at
+the instruction's width and alignment. Production has no constant fallback
+table. Core and preferred-address client inputs stay distinct; the latter name
+the corroborated historical client source, not an assumed current host module.
+Only the fixture seeds those known test bytes.
+
+The dedicated native suite passes **972 checks**, alongside unchanged State
+**353** and angle ABI **343**. It exercises the actual public processor and
+angle entries, plus exact internal client bodies through a test-only translation
+unit. That translation unit renames the two public exports before including the
+same source; no production test-access methods or replacement policy are added.
+Fixtures cover native register/stack effects, source aliases, exact live
+constants, missing bindings and retained failure prefixes.
+
+The supported numeric domain remains strict SSE2 nearest/even, masked exceptions
+and gradual underflow. Complete FP control/status/traps, native SEH/unwind,
+cold runtime bodies, actual runtime acquisition, the final-preparation parent
+and Worker adoption remain unfinished. This does not establish a source-built
+core, complete resolver or gameplay acceptance.
+
 ## Recovered behavior
 
 State construction initializes the accessed 48-byte prefix while preserving
@@ -41,7 +83,7 @@ functions' original argument base remain separate required inputs.
 
 ## Validation and integration
 
-The strict MSVC x86 suite passes **342 authored checks**. Independent review
+The strict MSVC x86 suite passes **353 authored checks**. Independent review
 covers the complete source, fixtures and native joins. Numeric cases include
 analytic chain grids, segment lengths, endpoints, binary64 thresholds,
 unordered values, signed zero and both real processor-to-client paths. Other
@@ -53,7 +95,7 @@ bank sites. [Baseline history preparation](CANDIDATE_HISTORY.md) calls the real
 state constructor and processor through that same storage and required inputs.
 These connections retain the enclosing source decisions.
 
-Live engine/CRT bindings, native ABI/SEH/unwind, cold initialization, complete
+Live engine/CRT bindings, complete native SEH/unwind, cold initialization, complete
 floating-point status/payload parity and full core/gameplay acceptance remain
 unfinished. Tests execute authored source; the portable release still uses its
 original compiled core.

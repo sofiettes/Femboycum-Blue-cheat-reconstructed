@@ -27,6 +27,19 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Complete native State target
+
+The matrix processor and client correction graph use the existing State library
+and the shared native helper dependency. Build the dedicated suite with:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_entry_state_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_entry_state_native$'
+```
+
+The selected regression now contains 52 suites and 349,482 authored checks.
+The full core/DLL exclusion above remains unchanged.
+
 ## Native preparation dependency targets
 
 The complete bank/growth/column, native helper and scale entry suites build
@@ -37,8 +50,8 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_primitive_bank_native|candidate_native_leaf|point_scale_native|candidate_native_abi)$'
 ```
 
-The current selected regression run contains 51 suites and 348,510 authored
-checks. This component closure does not require the excluded exponent table;
+The preceding native preparation dependency checkpoint contains 51 suites and
+348,510 authored checks. This component closure does not require the excluded exponent table;
 `fc_core` and the full DLL remain blocked as described above.
 
 ## Build the existing independent targets

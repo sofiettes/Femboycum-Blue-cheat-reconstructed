@@ -1,5 +1,39 @@
 # Prepared-copy validation
 
+## Complete native matrix State graph, 2026-11-03
+
+The selected strict MSVC x86 run passes **52/52 CTests**, totaling
+**349,482 authored checks**. The new native State suite contributes **972**;
+all preceding 51 suite counts are unchanged, including State **353** and
+angle ABI **343**.
+
+The dedicated native source owns the 667-row matrix processor, its 105-row
+angle entry and the complete client adjustment/solver/basis/small-helper graph:
+**1,530 owned selected rows**, plus the shared ten-row suppression helper.
+Installed IDA Pro 9.4 corroborates these bodies and their selected call joins.
+The source owns actual entry saves, aligned frames, GP/ESP and virtual FS0,
+28 CALL sites, return cells, POP order and RET cleanup. No argument overlay,
+whole-matrix callback or calling-convention register fallback is used.
+
+All **48 fixed-address memory operands** consume actual checked live bytes.
+Their seeds occur only in authored fixtures. Source loads preserve each
+instruction's width and alignment, including aliases, missing input and write
+ordering. The old State body and established angle ABI route remain separate.
+The new angle route uses explicit entry-aware CRT bindings whose missing
+implementations fail at the reached call.
+
+Tests exercise the real complete processor and angle exports. A separate test
+access translation unit includes the unchanged source with only its two public
+exports renamed, allowing exact anonymous client helpers to be tested without
+adding production API hooks. It does not replace the linked public processor.
+The complete source and every component library are compiled fresh together.
+
+Final preparation and Worker adoption, runtime acquisition, cold initializers,
+full FP control/status/traps and native unwinding remain unfinished. The
+excluded exponent table still blocks a standalone full core/DLL build. These
+fixtures execute authored source; the portable release retains its original
+compiled core. See [State and client correction](research-tools/CANDIDATE_ENTRY_STATE.md).
+
 ## Native preparation dependencies, 2026-11-03
 
 The selected strict MSVC x86 run passes **51/51 CTests**, totaling

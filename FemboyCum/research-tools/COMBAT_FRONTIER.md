@@ -3,8 +3,9 @@
 The native preparation dependencies now include the complete 481/99/10-row
 bank/growth/column graph, an 84-row native helper cluster and the initialized 64-row
 scale entry. Their shared call state and source return paths have authored
-fixtures. The final-preparation parent, its native State processor and Worker adoption
-remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
+fixtures. The complete native State processor and client correction graph now
+also own their selected register, stack, live-constant and return paths.
+The final-preparation parent and Worker adoption remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 
 The playable release still uses the original precompiled native core. There is

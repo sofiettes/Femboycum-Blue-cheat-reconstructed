@@ -72,8 +72,9 @@ also have complete native stack and register routes with tested return paths.
 The [native generator](FemboyCum/research-tools/CANDIDATE_CONTEXT_GENERATOR.md)
 now owns its real growth, classification, movement, trace and resource helpers,
 including the native angle route. The [history lookup](FemboyCum/research-tools/CANDIDATE_CONTEXT_LOOKUP.md)
-calls that generator directly with shared register and stack data. The enclosing
-final preparation and Worker connections remain in progress.
+calls that generator directly with shared register and stack data. The complete native [State matrix processor and client correction graph](FemboyCum/research-tools/CANDIDATE_ENTRY_STATE.md)
+now owns its actual saved registers, aligned stack, live constants and return
+paths. Final preparation and Worker adoption remain in progress.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

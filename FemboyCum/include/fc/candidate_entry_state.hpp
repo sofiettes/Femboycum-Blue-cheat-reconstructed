@@ -8,6 +8,8 @@ namespace fc {
 class CandidateNativeAbiState;
 struct CandidateNativeCallBoundary;
 struct CandidateNativePrimitiveCallContext;
+class CandidateNativePrimitiveEntry;
+class CandidateNativeLeafEffects;
 
 class UnsupportedCandidateEntryStatePath final : public std::runtime_error {
 public:
@@ -19,6 +21,24 @@ public:
 // or successful-processing fallback is inferred when a binding is missing.
 class CandidateEntryStateEffects : public WrapperInstructionOperands {
 public:
+    // Explicit actual primitive routes for the complete native State entry.
+    // New entry-aware calls never forward to legacy typed/context-only routes.
+    virtual std::uint32_t actor_index_virtual28_from_target_with_native_entry(
+        const CandidateNativePrimitiveEntry&, std::uint32_t, std::uint32_t) {
+        throw std::runtime_error("missing native-entry actor-index call");
+    }
+    virtual void format_41bc0660_with_native_entry(const CandidateNativePrimitiveEntry&) {
+        throw std::runtime_error("missing native-entry State formatter call");
+    }
+    virtual std::uint32_t sin_420338d0_binary32_with_native_entry(const CandidateNativePrimitiveEntry&) {
+        throw std::runtime_error("missing native-entry sine call");
+    }
+    virtual std::uint32_t cos_42030390_binary32_with_native_entry(const CandidateNativePrimitiveEntry&) {
+        throw std::runtime_error("missing native-entry cosine call");
+    }
+    virtual void index_error_41da8d0d_with_native_entry(const CandidateNativePrimitiveEntry&) {
+        throw std::runtime_error("missing native-entry index error call");
+    }
     // Actual target/table loaded by the caller. The processor loads its index
     // target before its following frame store; a backend must invoke that same
     // target rather than re-derive it from an actor that a store may change.
@@ -119,4 +139,28 @@ std::uint32_t adjust_candidate_entry_chain_return_bits_ordinary(
 // compilation are required. Actual CRT/engine/format providers, native ABI,
 // SEH/fault/unwind, full FP-status/NaN-payload parity and complete game/core
 // integration remain outside this source projection.
+
+// Actual per-occurrence FS:[2C] source data; subsequent pointer MOVs/CMP remain
+// in the native body. No logical epoch or current-host TLS fallback.
+class CandidateEntryStateNativeData {
+public:
+    virtual ~CandidateEntryStateNativeData() = default;
+    virtual std::uint32_t tls_array_word_for_fs2c_load(std::uint32_t instruction) = 0;
+};
+
+// Complete native667-row processor and its recovered transitive source graph.
+// The caller owns only actual argument stores and its issued CALL. This entry
+// owns all source saves/alignment/FS0 data, nested calls, POPs and RET0C.
+void process_candidate_entry_matrices_with_abi_ordinary(
+    const CandidateNativeCallBoundary&, std::uint32_t parent_stack_origin,
+    CandidateNativeAbiState&, CandidateEntryCollectionEffects&,
+    CandidateEntryStateEffects&, CandidateNativeLeafEffects&,
+    CandidateEntryStateNativeData&);
+
+// Complete105-row native angle route using only the explicit entry-aware CRT
+// methods above. The established context-only ABI route remains separate.
+void candidate_entry_angle_vectors_with_native_entry_ordinary(
+    const CandidateNativeCallBoundary&, std::uint32_t parent_stack_origin,
+    CandidateNativeAbiState&, CandidateEntryCollectionEffects&,
+    CandidateEntryStateEffects&);
 } // namespace fc
