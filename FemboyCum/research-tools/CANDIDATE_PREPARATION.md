@@ -42,6 +42,21 @@ routes. Worker default adoption, runtime input acquisition, selected cold paths,
 full FP control/status/traps and native faults/unwind remain unfinished. See
 [native final preparation](CANDIDATE_FINAL_PREPARATION.md) for the complete scope.
 
+## Native History entry preparation
+
+The complete selected native History entry now owns 592 nodes and 19 CALL sites
+at `413F3AC0`, with real EntryTest, Time, constructor and State/client children.
+It consumes the full physical F0/F4 and B8/BC pairs, keeps the source low-byte
+stores and current GP/ESP/FS0, and returns residual saved-FS0 EAX after four
+POPs and RET8. Its 3,970 checks include both the real EntryTest-true early return
+and real false/full-History path. The historical 557-row ordinary projection
+and the earlier preparation/settings APIs below remain separate. See
+[History source and scope](CANDIDATE_HISTORY.md#complete-native-entry-preparation).
+
+Complete native Worker/first-preparation/Settings adoption remains unfinished.
+This entry is not a replacement for the remaining runtime math, input,
+floating-point environment or full core/gameplay work.
+
 ## Settings and primitive production
 
 Settings keeps the signed and wrapping arithmetic, optional override policy,

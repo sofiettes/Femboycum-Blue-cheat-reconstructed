@@ -87,10 +87,14 @@ current registers, live constants and return paths, with a dedicated 1,294-check
 suite. The complete [native EntryTest controller](FemboyCum/research-tools/CANDIDATE_ENTRY_TEST.md)
 now owns all 652 selected nodes, its actual native frame and return paths, and
 all five real State processing calls. Its 10,799-check suite uses the real
-Time, context/index/lookup, generator and client correction graph. Native
-History integration and Worker adoption remain unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
-now connects these complete entries and owns its stack probe, current registers,
-shared frame and return paths. Worker adoption remains in progress.
+Time, context/index/lookup, generator and client correction graph. The complete
+[native History entry preparation](FemboyCum/research-tools/CANDIDATE_HISTORY.md#complete-native-entry-preparation)
+now owns its 592 selected nodes, 19 CALL sites, current register/stack state and
+return path. Its 3,970-check suite joins the real EntryTest, Time, constructor
+and all five State/client paths. Worker adoption, including complete native
+first-preparation and Settings entries, remains unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
+now connects the bank, scale, leaf and State entries and owns its stack probe,
+current registers, shared frame and return paths. Worker adoption remains in progress.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

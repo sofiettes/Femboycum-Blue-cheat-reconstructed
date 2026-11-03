@@ -1,5 +1,54 @@
 # Prepared-copy validation
 
+## Complete native History entry preparation, 2026-11-03
+
+The selected strict MSVC x86 regression passes **59/59 CTests** and **368,389
+authored checks**. Native History contributes **3,970**; all 58 preceding suite
+counts remain unchanged, including ordinary History **12,365**, native
+EntryTest **10,799**, native Time **1,294**, native State **972**, and the
+constructor argument regressions **136**.
+
+`prepare_candidate_history_entry_with_abi_baseline_ordinary` owns the full
+**592-node selected native entry** at `413F3AC0`, all **19 CALL sites**, actual
+prefix/stack saves, virtual FS0, current returned GP/ESP, four POPs and RET8.
+The earlier **557-row ordinary body projection** remains a separate scope.
+The native view expands successful wrapper replacements into effective NOP
+nodes and restores the branch at `413F3D2F`: the `79A719` store and live CMP
+remain before the wrapper's forced jump. These counts are not added together.
+
+The nested EntryTest call copies the full physical F0/F4 pair after only F4's
+low byte is cleared. F0 and the remaining F4 bytes are actual required data,
+independent of the parent's argument pair. The constructor call similarly
+copies all eight B8/BC bytes after the source time store and only BC's low-byte
+one store. Missing or short input fails at its actual read, retaining the
+completed prefix. No typed argument or logical seed overlay supplies the rest.
+
+History calls the real accepted EntryTest, Time/query/resource, constructor,
+State/client, context and generator source. The public-entry suite runs **63
+invocations** across **19 fixture families**; another **63 supplementary trace
+invocations** cover all 592 selected nodes. Real EntryTest-true cases complete
+all five State/client chains and exit through History cleanup. The separate
+null-entity EntryTest-false case continues through full History. Source tests
+AL alone and then defines full EAX from the actual saved FS0 cell. The return
+value is residual saved-FS0 data, not a Boolean. A deliberately missing unused
+last-CRT EAX input does not become an added child-return requirement.
+
+The fresh closure uses **118 I386 translation units**, **51 project archives**,
+**66 project headers** and **385 actual pre/post inputs**. All 55 production
+archive payloads match fresh objects, and both History and EntryTest trace
+copies are absent from production archives. All 59 directly linked PE32
+executables pass with the six actually observed CRT/system libraries. The
+publication copy keeps every compiled project input byte-identical; its
+additional changes are UTF-8 documentation.
+
+These checks cover selected source/data behavior with authored actual primitive
+bindings. Native Worker/first/Settings adoption, runtime acquisition, cold
+successors, full FP control/status/traps, native faults/unwind and gameplay
+acceptance remain unfinished. The portable release still uses its original
+compiled core, and the excluded exponent table blocks a standalone full
+core/DLL build. See [History source and scope](research-tools/CANDIDATE_HISTORY.md).
+
+
 ## Complete native EntryTest controller, 2026-11-03
 
 The selected strict MSVC x86 regression passes **58/58 CTests** and **364,419
@@ -42,9 +91,9 @@ All 58 independently relinked PE32 executables retain their expected counts.
 The publication bundle preserves those exact compiled inputs; its further
 changes are documentation only.
 
-Native History integration, Worker adoption, runtime acquisition, unselected
-cold paths, complete FP control/status/traps and native unwind remain
-unfinished. These fixtures execute authored source only. The portable release
+This58-suite checkpoint preceded the native History entry described above.
+Worker adoption, runtime acquisition, unselected cold paths, complete FP
+control/status/traps and native unwind remain unfinished. These fixtures execute authored source only. The portable release
 still uses its original compiled core, and the excluded exponent table blocks
 a standalone full core/DLL build. See
 [EntryTest source and scope](research-tools/CANDIDATE_ENTRY_TEST.md).
@@ -107,7 +156,8 @@ All six fixed scalar-load sites read live checked bytes. The baseline factor
 is raw `3A83126F`; a unit factor is an explicit fixture mutation.
 
 All selected components and dependencies are built fresh together. Native
-History and EntryTest integration, runtime acquisition, cold successors,
+History and EntryTest integration were still pending at this 56-suite checkpoint.
+Runtime acquisition, cold successors,
 full FP status/traps and unwind remain unfinished. The portable release still
 uses its original compiled core; the excluded exponent table continues to
 block a standalone full core/DLL build. See

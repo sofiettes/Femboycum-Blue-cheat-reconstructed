@@ -20,6 +20,67 @@ share the recovered population window controller.
 | `0x414F2D80` | Initialized time getter | 41 |
 | `0x41B8AD90` | Suppression getter | 10 |
 
+## Complete native entry preparation
+
+`fc_candidate_history_native` provides
+`prepare_candidate_history_entry_with_abi_baseline_ordinary` for the complete
+selected native entry at `413F3AC0`. It receives the issued CALL and shared ABI
+state, with the real EntryTest, Time, constructor, State/client, context/index,
+lookup and generator dependencies. There is no successful whole-controller
+result binding.
+
+The **592-node native view** expands the successful wrapper's replaced bytes
+into effective NOP nodes and restores the source branch at `413F3D2F`. The
+historic **557-row ordinary projection** in the table above retains its own
+scope; these are overlapping views, not additive recovery totals. Source keeps
+the `C0=79A719` store at 3D23 and live CMP at 3D29 before the wrapper's forced JMP
+at 3D2F, plus all shared-page reads and the actual runtime operand at 413F3DDE.
+
+Source validates entry identity and physical ESP before effects, then owns the
+saves, alignment, physical frame, virtual FS0 and every one of its19 CALL sites.
+Calls retain immutable incoming GP metadata and coherent checked storage.
+Later source consumes actual current SI, BP, DI and physical ESP independently;
+it does not restore an initial frame or infer preserved registers from a host
+calling convention.
+
+The F0/F4 MOVQ copies eight physical bytes after only F4's low byte is cleared.
+F0 is required actual data independent of the parent's value argument, and the
+other F4 bytes remain inputs. The B8/BC pair is likewise read in full after the
+source stores its time DWORD and sets only BC's low byte to one. Missing or
+short bytes fail at the actual read after the completed source prefix. No
+typed arguments, zero-filled seed layers or frame-provider writes replace
+those physical inputs.
+
+The nested EntryTest result is consumed as AL alone. A nonzero result jumps
+directly to cleanup, whose first instruction loads full EAX from
+`[currentSI+100]`, restores FS0, chooses the current-BP POP frame and performs
+four POPs and RET8. History therefore returns residual saved-FS0 EAX rather
+than a Boolean. The real false result instead continues into the History
+preparation body and reaches the same source cleanup.
+
+The native suite passes **3,970 checks** in **19 fixture families**, with **63
+actual public entries** and **63 separate supplementary trace entries** covering
+all 592 nodes. Real EntryTest-true cases reach all five State/client correction
+chains before History's early return. The real null-entity EntryTest-false path
+continues through full History. The true-client case leaves unused last-CRT
+EAX unavailable and still completes with source-defined saved-FS0 EAX.
+
+Other fixtures cover full input pairs, wrapper/PEB/runtime reads, count and bank
+domains, actual target/PUSH/CALL ordering, current returned GP/ESP/FS0 and saved
+cells, format/TLS paths, directional and partial writes, wrong or short RET,
+primitive failures and exact retained prefixes. Diagnostic backing injections
+are explicit live-token stress; they are not ordinary coherent-source defect
+claims. The renamed trace entry is absent from production archives and does
+not replace the separately linked public-entry checks.
+
+Build `fc_candidate_history_native_tests` and run
+`research.candidate_history_native`. The complete strict x86 checkpoint passes
+**59 suites / 368,389 checks**, with all 58 earlier counts unchanged. The native
+Worker and its first/Settings entries are still unfinished. Runtime inputs,
+cold paths, full FP status/control/traps, native fault/unwind delivery and
+gameplay acceptance remain outside these tests. The ordinary updater/selector
+and the historical projections below keep their separate frame contracts.
+
 ## Complete native Time entry
 
 The table above records the existing ordinary body projections. The separate
@@ -32,9 +93,9 @@ loads, including the original binary32 factor `3A83126F`.
 
 The linked public Time entry has its own 1,294-check suite. The complete
 [native EntryTest controller](CANDIDATE_ENTRY_TEST.md) now calls this graph and
-all five native State processing sites. The encompassing native History
-integration remains unfinished; the established ordinary APIs and historical
-557-row preparation projection remain unchanged.
+all five native State processing sites. The native History entry described
+above now calls those same real entries. The established ordinary APIs and
+historical 557-row preparation projection remain unchanged.
 
 ## Search, publication and correction
 
@@ -100,7 +161,7 @@ reverse/ring selection, both correction paths, all five matrix banks, seed
 layers, live argument and actor mutations, exceptional math and failure
 prefixes. They execute authored source only.
 
-Runtime acquisition, enclosing native History composition, cold/opaque
+Runtime acquisition, native Worker adoption, cold/opaque
 alternatives, native faults/unwind, complete FP status and cross-CRT identity
 remain unfinished. The new Time entry closes its selected GP/stack/FS0 paths;
 the ordinary history projections above retain their separate frame contracts. These components do not establish the complete

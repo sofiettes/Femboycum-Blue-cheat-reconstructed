@@ -18,8 +18,9 @@ actor-resource and cookie source with the native generator.
 Installed IDA Pro 9.4 corroborates the four Time bodies and their closed call
 joins against the unchanged loaded image. The complete
 [native EntryTest controller](CANDIDATE_ENTRY_TEST.md) now calls this Time graph.
-The ordinary history APIs remain available separately; enclosing native History
-integration remains open.
+The ordinary history APIs remain available separately; the complete selected
+[native History entry](CANDIDATE_HISTORY.md#complete-native-entry-preparation)
+now also calls this graph. Native Worker integration remains open.
 
 ## Entry and runtime bindings
 

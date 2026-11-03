@@ -82,8 +82,10 @@ native entry does not change those historical interfaces or their frame scope.
 
 Build the native suite with `fc_candidate_entry_test_native_tests` and run
 `research.candidate_entry_test_native`. The complete matching checkpoint has
-58 strict MSVC x86 suites and 364,419 checks, with all 57 previous counts
-unchanged. Native History integration and Worker adoption remain unfinished.
+59 strict MSVC x86 suites and 368,389 checks, with all 58 previous counts
+unchanged. The complete [native History entry](CANDIDATE_HISTORY.md#complete-native-entry-preparation)
+now calls this controller directly and tests its real true/false source paths.
+Native Worker/first/Settings adoption remains unfinished.
 Runtime acquisition, unselected cold successors, full FP control/status/traps,
 native faults/unwind and gameplay acceptance remain open. Tests execute
 authored source; the portable release still uses its original compiled core.

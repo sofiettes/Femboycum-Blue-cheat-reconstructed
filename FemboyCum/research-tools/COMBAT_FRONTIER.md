@@ -14,8 +14,12 @@ native frame, actual calls, virtual FS0 and return path, with 331 dedicated
 checks. The complete [native EntryTest controller](CANDIDATE_ENTRY_TEST.md)
 now owns 652 selected nodes and 19 CALL sites, with all five real State
 processor paths and the real Time/query/resource graph. Its 10,799-check suite
-keeps actual GP/ESP/FS0, arguments and return paths. Native History integration
-and Worker adoption remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
+keeps actual GP/ESP/FS0, arguments and return paths. The complete
+[native History entry preparation](CANDIDATE_HISTORY.md#complete-native-entry-preparation)
+now joins the real EntryTest, Time, constructor and all five State/client paths
+through 592 selected nodes and 19 CALL sites. Its 3,970 checks retain physical
+argument pairs, current GP/ESP/FS0, POPs and residual saved-FS0 EAX. Complete
+native Worker/first-preparation/Settings adoption remains unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 
 The playable release still uses the original precompiled native core. There is
