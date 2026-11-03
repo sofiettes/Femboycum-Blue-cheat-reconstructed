@@ -64,8 +64,11 @@ tracks current stack bytes, captured call phases and deferred register values.
 Partial register writes retain unknown preserved bits until they are consumed.
 The [context-table and history-index helpers](FemboyCum/research-tools/CANDIDATE_CONTEXT_NATIVE.md)
 also have complete native stack and register routes with tested return paths.
-The real angle helper has an explicit ABI route; generator, history and Worker
-adoption remains in progress.
+The [native generator](FemboyCum/research-tools/CANDIDATE_CONTEXT_GENERATOR.md)
+now owns its real growth, classification, movement, trace and resource helpers,
+including the native angle route. The [history lookup](FemboyCum/research-tools/CANDIDATE_CONTEXT_LOOKUP.md)
+calls that generator directly with shared register and stack data. The enclosing
+final preparation and Worker connections remain in progress.
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the
 original compiled core.

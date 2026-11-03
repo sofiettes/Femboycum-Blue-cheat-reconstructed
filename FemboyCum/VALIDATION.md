@@ -1,5 +1,46 @@
 # Prepared-copy validation
 
+## Native generator and history lookup, 2026-11-03
+
+The clean staged-source archive passes **48/48 selected strict MSVC x86
+CTests**, totaling **341,866 authored checks**. Four new suites contribute:
+
+| Suite | Checks |
+| --- | ---: |
+| `research.candidate_context_generator` | 197,829 |
+| `research.candidate_context_generator_native` | 207 |
+| `research.candidate_context_lookup_native` | 581 |
+| `research.candidate_context_lookup_generator_native` | 196 |
+
+All preceding 44 suite counts remain unchanged. The large body count includes
+an exhaustive raw classifier fixture and is not a percentage of core recovery.
+
+The native generator owns all seven selected helper bodies and calls the real
+native angle entry. The lookup calls that generator directly, with shared
+actual argument, save, return and object storage. Source acquires returned GP,
+ESP and virtual FS0 data at consumption. Entry validation precedes all callee
+effects, partial-register writes retain unknown bits, and count32 rotates make
+no eager register query.
+
+The private publication copy passes all four complete suites plus State353,
+Angle343 and ABI103 from 18 fresh translation units and ten fresh libraries.
+Its 189 consumed inputs match pre/post hashes, including 35 project inputs;
+six system libraries are observed in direct linker output. Shared fixture
+headers retain the original test bodies and drivers. Lookup's missing dependency
+case now reaches the real generator prefix before a missing pure frame input;
+no rejecting generator symbol or successful whole-policy substitute is linked.
+
+Independent source/fixture reviews and exact-artifact reruns cover both native
+branch-alias counterexamples, returned ESP/GP changes, dynamic EBP epilogues,
+distinct RET failures, real growth/disposal, classifier/fmod and analytic motion.
+The immutable Git archive separately rebuilds all 48 selected suites.
+
+The enclosing final-preparation and Worker connections, full FP control/status/
+trap behavior, native unwind and actual runtime acquisition remain unfinished.
+No original core/game code executes, and the playable release still uses its
+original compiled core. See [generator](research-tools/CANDIDATE_CONTEXT_GENERATOR.md)
+and [lookup](research-tools/CANDIDATE_CONTEXT_LOOKUP.md).
+
 ## Native context and index entries, 2026-11-03
 
 The clean staged-source archive passes **44/44 selected strict MSVC x86
@@ -15,7 +56,7 @@ comparator is closed source, with its fresh global read after the CALL store.
 
 The focused build uses three fresh source files, five matching project headers,
 no project libraries and six system libraries. All 151 consumed inputs match
-their before/after snapshots. Root source review and an exact-artifact rerun
+their before/after snapshots. Source review and an exact-artifact rerun
 pass all 220 checks, and all 73 selected original context/index/cookie rows
 match the existing IDA receipts and unchanged core bytes. The immutable Git
 archive independently rebuilds and tests the public source.

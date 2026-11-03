@@ -133,6 +133,8 @@ set(FC_ORDINARY_COMPONENTS
   candidate_preparation
   candidate_native_abi
   candidate_context_history_native
+  candidate_context_generator
+  candidate_context_lookup_native
 )
 foreach(component IN LISTS FC_ORDINARY_COMPONENTS)
   add_library(fc_${component} STATIC src/${component}.cpp)
@@ -167,6 +169,9 @@ target_link_libraries(fc_candidate_entry_state PUBLIC fc_candidate_entry_collect
 target_link_libraries(fc_candidate_builder PUBLIC fc_candidate_constructor fc_candidate_dispatch fc_candidate_eligibility fc_candidate_entry_collection)
 target_link_libraries(fc_candidate_preparation PUBLIC fc_candidate_history fc_point_scale fc_candidate_primitive_bank)
 target_link_libraries(fc_candidate_context_history_native PUBLIC fc_candidate_native_abi)
+target_sources(fc_candidate_context_generator PRIVATE src/candidate_context_generator_native.cpp)
+target_link_libraries(fc_candidate_context_generator PUBLIC fc_candidate_entry_state)
+target_link_libraries(fc_candidate_context_lookup_native PUBLIC fc_candidate_context_generator)
 add_library(fc_voice_message STATIC src/voice_message.cpp)
 target_include_directories(fc_voice_message PUBLIC include)
 if(MSVC)
@@ -332,6 +337,21 @@ if(BUILD_TESTING)
     endif()
   endif()
   add_test(NAME research.candidate_entry_angle_abi COMMAND fc_candidate_entry_angle_abi_tests)
+  foreach(component IN ITEMS candidate_context_generator_native candidate_context_lookup_generator_native)
+    # Short internal names keep x86 compiler output paths within Windows limits.
+    string(REPLACE "candidate_context_" "ctx_" short_component "${component}")
+    set(test_target fc_${short_component}_tests)
+    add_executable(${test_target} tests/${component}_tests.cpp)
+    add_custom_target(fc_${component}_tests DEPENDS ${test_target})
+    target_link_libraries(${test_target} PRIVATE fc_candidate_context_lookup_native)
+    if(MSVC)
+      target_compile_options(${test_target} PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict)
+      if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+        target_compile_options(${test_target} PRIVATE /arch:SSE2)
+      endif()
+    endif()
+    add_test(NAME research.${component} COMMAND ${test_target})
+  endforeach()
   # Keep this authored test name clear of Windows installer-name heuristics.
   set_target_properties(fc_candidate_dispatch_tests PROPERTIES OUTPUT_NAME fc_candidate_jobs_tests)
   target_link_libraries(fc_point_calculator_tests PRIVATE fc_point_pose_count fc_point_scalar fc_point_scalar_transform fc_point_policy_adjust fc_point_scale fc_point_calculation_gates fc_candidate_result)
