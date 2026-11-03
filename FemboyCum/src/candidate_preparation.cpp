@@ -248,6 +248,31 @@ void normal_return(Memory& m, U token, U expected) {
     if (m.word(token) != expected)
         throw UnsupportedCandidatePreparationPath("preparation child return leaves its proved ordinary continuation");
 }
+U scale_with_stack(U actor, U physical_stack, U incoming_head,
+    Registers& registers, Memory& m, PointScaleEffects& scale) {
+    const U bp = physical_stack - 8u;
+    m.put(physical_stack - 4u, 0x4148BD61u);
+    m.put(bp, registers.bp);
+    m.put(physical_stack - 0xCu, registers.bx);
+    m.put(physical_stack - 0x10u, registers.di);
+    m.put(physical_stack - 0x14u, registers.si);
+    const U q = ((physical_stack - 0x14u) & 0xFFFFFFF0u) - 0xD0u;
+    m.put(q + 0xB8u, bp);
+    m.put(q + 0xBCu, q);
+    m.put(q + 0xC8u, 0xFFFFFFFFu);
+    m.put(q + 0xC4u, 0x41401180u);
+    m.put(q + 0xC0u, incoming_head);
+    const U raw = point_scale_load_bits_ordinary(actor, scale);
+    (void)m.word(q + 0xC0u); // Actual saved FS head is read before the raw spill.
+    m.put(q + 0x8Cu, raw);
+    const U result = point_scale_fstp32_bits_ordinary(m.word(q + 0x8Cu));
+    registers.si = m.word(physical_stack - 0x14u);
+    registers.di = m.word(physical_stack - 0x10u);
+    registers.bx = m.word(physical_stack - 0xCu);
+    registers.bp = m.word(bp);
+    normal_return(m, physical_stack - 4u, 0x4148BD61u);
+    return result;
+}
 void prepare_history(U entry, U parent_stack, U call_stack, U site,
     U return_address, std::uint64_t arguments, Registers& registers, Memory& m,
     CandidateStorageEffects& storage, CandidateHistoryEffects& history,
@@ -350,34 +375,35 @@ void prepare_candidate_primitive_banks_baseline_ordinary(U candidate,
         throw UnsupportedCandidatePreparationPath("preparation candidate index enters opaque successor");
     const auto held_candidate = m.word(s + 0x28u);
     const auto actor = m.word(held_candidate);
-    m.put(s - 4u, 0x4148BD61u);
-    const auto scale_bits = point_scale_return_bits_ordinary(actor, scale);
-    normal_return(m, s - 4u, 0x4148BD61u);
-    m.put(s + 0x8Cu, scale_bits);
-    m.put(s + 0x88u, m.word(s + 0x8Cu));
-    const auto entry = m.word(held_candidate + 4u);
-    m.put(s + 0xB8u, m.word(entry + 8u));
-    m.put_pair(s + 0xB0u, m.pair(entry));
+    Registers registers{frame.frame_pointer, index, held_candidate, s};
+    const auto scale_bits = scale_with_stack(actor, s, s + 0xD0u, registers, m, scale);
+    const auto after_scale_base = registers.si;
+    m.put(after_scale_base + 0x8Cu, scale_bits);
+    m.put(after_scale_base + 0x88u, m.word(after_scale_base + 0x8Cu));
+    const auto entry = m.word(registers.di + 4u);
+    m.put(after_scale_base + 0xB8u, m.word(entry + 8u));
+    m.put_pair(after_scale_base + 0xB0u, m.pair(entry));
     require_epoch(m, history, 0x424B03A8u);
     if (m.word(0x424F4AE8u) == 0) {
-        metadata_arguments(s, m);
-        m.put(s - 4u, s + 0x90u);
-        m.put(s - 8u, s + 0x60u);
-        m.put(s - 0xCu, s + 0x30u);
-        m.put(s - 0x10u, s + 0x50u);
+        metadata_arguments(after_scale_base, m);
+        m.put(s - 4u, after_scale_base + 0x90u);
+        m.put(s - 8u, after_scale_base + 0x60u);
+        m.put(s - 0xCu, after_scale_base + 0x30u);
+        m.put(s - 0x10u, after_scale_base + 0x50u);
         m.put(s - 0x14u, 0x4148C0D5u);
-        history.format_41bc0660(s + 0x50u, s + 0x30u, s + 0x60u, s + 0x90u);
+        history.format_41bc0660(after_scale_base + 0x50u, after_scale_base + 0x30u,
+            after_scale_base + 0x60u, after_scale_base + 0x90u);
         normal_return(m, s - 0x14u, 0x4148C0D5u);
     }
     require_epoch(m, history, 0x424F46DCu);
-    m.put(s + 0x84u, 0x424B34F0u + index * 72u);
-    const auto preparation_candidate = m.word(s + 0x28u);
+    m.put(after_scale_base + 0x84u, 0x424B34F0u + registers.bx * 72u);
+    const auto preparation_candidate = m.word(after_scale_base + 0x28u);
     const auto preparation_entry = m.word(preparation_candidate + 4u);
-    m.put_byte(s + 0xC4u, 0);
-    m.put(s + 0xD8u, 0xFFFFFFFFu);
-    const auto arguments = m.pair(s + 0xC0u);
+    m.put_byte(after_scale_base + 0xC4u, 0);
+    m.put(after_scale_base + 0xD8u, 0xFFFFFFFFu);
+    const auto arguments = m.pair(after_scale_base + 0xC0u);
     m.put_pair(s - 8u, arguments);
-    Registers registers{frame.frame_pointer, index, preparation_candidate, s};
+    registers.di = preparation_candidate;
     prepare_history(preparation_entry, s, s - 8u, 0x4148C130u, 0x4148C135u,
         arguments, registers, m, storage, history, baseline);
     registers.bx = registers.di + 0xF8u;

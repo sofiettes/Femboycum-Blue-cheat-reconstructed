@@ -36,11 +36,14 @@ struct Fixture final : fc::CandidatePrimitiveStorageEffects, fc::CandidateHistor
     static constexpr U actor_table = 0x01800000, suppression = 0x01900000, suppression_table = 0x01910000;
     static constexpr U initial_cookie = 0x1234ABCD, initial_head = 0xC0FFEE11;
     static constexpr U selector_s = s - 0x2C;
+    static constexpr U scale_s = s - 0xF0;
     std::vector<Block> blocks;
     std::vector<Binding> bindings;
     std::vector<std::array<U, 3>> frames, copies, fills, frees;
     std::vector<std::array<U, 2>> allocations, history_arguments;
     std::vector<std::array<U, 5>> banks;
+    std::vector<std::array<U, 10>> scale_prefixes;
+    std::vector<U> scale_addresses;
     std::vector<U> operand_cells;
     std::function<void(Fixture&, U)> on_integer;
     std::function<void(Fixture&)> on_format;
@@ -49,6 +52,9 @@ struct Fixture final : fc::CandidatePrimitiveStorageEffects, fc::CandidateHistor
     std::array<std::uint8_t, 8> current_abi{0x89, 0xC7, 0xC0, 0x7F, 0x55, 0xCC, 0xBB, 0xAA};
     std::vector<std::array<U, 3>> current_inputs;
     std::optional<U> missing_token, short_token;
+    std::optional<U> scale_missing_address, fail_binding_token;
+    U fail_binding_visit{}, matching_binding_visits{};
+    bool fail_binding_short{};
     U integer_value{}, integer_calls{}, formats{}, scale_reads{}, epochs{}, heads{};
     U lookups{}, process_calls{}, engine_calls{}, trig{}, queries{}, conversions{};
     U fail_frame_site{}, fail_operand{}, fail_process{}, fail_trig{};
@@ -150,6 +156,10 @@ struct Fixture final : fc::CandidatePrimitiveStorageEffects, fc::CandidateHistor
     bool consumed(U token) const { return std::any_of(bindings.begin(), bindings.end(), [=](const auto& b) { return b.token == token; }); }
     std::span<std::uint8_t> bind_bytes(U token, U count) override {
         bindings.push_back({token, count});
+        if (fail_binding_token && token == *fail_binding_token && ++matching_binding_visits == fail_binding_visit) {
+            if (!fail_binding_short) throw Missing{};
+            return raw(token, count).first(count - 1u);
+        }
         if (missing_token && token == *missing_token) throw Missing{};
         auto bytes = raw(token, count);
         return short_token && token == *short_token && count != 0 ? bytes.first(count - 1u) : bytes;
@@ -269,8 +279,15 @@ struct Fixture final : fc::CandidatePrimitiveStorageEffects, fc::CandidateHistor
     U metadata_offset() override { return 0x100; }
     U scale_offset() override { return scale_property_offset; }
     U read_word(U object, U offset) override {
-        check(word(s - 4) == 0x4148BD61, "scale CALL return word is current during actual property acquisition");
-        ++scale_reads; return word(object + offset);
+        scale_prefixes.push_back({word(s - 4), word(s - 8), word(s - 0xC), word(s - 0x10), word(s - 0x14),
+            word(scale_s + 0xB8), word(scale_s + 0xBC), word(scale_s + 0xC8), word(scale_s + 0xC4), word(scale_s + 0xC0)});
+        check(scale_prefixes.back() == std::array<U, 10>{0x4148BD61, s + 0xF0, 3, candidate, s,
+            s - 8, scale_s, 0xFFFFFFFF, 0x41401180, s + 0xD0},
+            "closed Scale CALL/prologue/SEH data stores precede every actual property read");
+        const U token = object + offset;
+        scale_addresses.push_back(token); ++scale_reads;
+        if (scale_missing_address && token == *scale_missing_address) throw Missing{};
+        return word(token);
     }
     U exception_chain_head() override {
         ++heads;
@@ -596,6 +613,83 @@ void final_direct_call_words() {
         changed.word(Fixture::s + 0x84) == 0xA5A5A5A5 && changed.word(Fixture::s - 0x14) == 0,
         "changed formatter return preserves actual mutation and stops before second epoch/source-table work");
 }
+void closed_scale_frame_and_raw_spill() {
+    Fixture saved_si;
+    saved_si.scale_property_offset = Fixture::s - 0x14u - Fixture::actor;
+    saved_si.put(Fixture::s - 0x14u, 0x7FA12345);
+    saved_si.fail_frame_site = 0x4148C130;
+    missing([&] { saved_si.run(); });
+    check(saved_si.scale_addresses.back() == Fixture::s - 0x14u &&
+        saved_si.word(Fixture::s + 0x8C) == Fixture::s && saved_si.word(Fixture::s + 0x88) == Fixture::s,
+        "Scale property alias reads its actual source-owned saved ESI rather than the old incoming seed");
+    check(saved_si.heads == 1 && saved_si.word(Fixture::scale_s + 0xC0) == Fixture::s + 0xD0 &&
+        saved_si.word(Fixture::s + 0xD0) == Fixture::initial_head,
+        "closed Scale saves the first frame's logical installed head without a fabricated extra head acquisition");
+
+    constexpr std::array<std::array<U, 2>, 8> goldens{{
+        {0x7FA12345, 0x7FE12345}, {0xFFA12345, 0xFFE12345},
+        {0x7FC54321, 0x7FC54321}, {0, 0}, {0x80000000, 0x80000000},
+        {0x7F800000, 0x7F800000}, {0xFF800000, 0xFF800000}, {0x40000000, 0x40000000}}};
+    for (const auto& golden : goldens) {
+        Fixture f; f.put(Fixture::actor + 0x380, golden[0]); f.put(Fixture::s - 4, 0xDEADBEEF);
+        f.fail_frame_site = 0x4148C130; missing([&] { f.run(); });
+        check(f.word(Fixture::scale_s + 0x8C) == golden[0] &&
+            f.word(Fixture::s + 0x8C) == golden[1] && f.word(Fixture::s + 0x88) == golden[1],
+            "raw MOVSS spill and narrowed outer FSTP32 retain their independent IEEE byte goldens");
+        check(f.scale_reads == 2 && f.scale_prefixes.size() == 2 && f.heads == 1 && f.banks.empty(),
+            "real raw Scale policy uses actual properties with a source-owned prefix and no whole-getter callback");
+        std::vector<std::size_t> scratch, head;
+        for (std::size_t i = 0; i < f.bindings.size(); ++i) {
+            const auto& access = f.bindings[i];
+            if (access.token == Fixture::scale_s + 0x8C) scratch.push_back(i);
+            if (access.token == Fixture::scale_s + 0xC0) head.push_back(i);
+        }
+        check(scratch.size() == 2 && head.size() == 2 && head[1] + 1 == scratch[0] && scratch[0] + 1 == scratch[1],
+            "native saved-head read precedes raw scratch store and fresh FLD scratch load");
+        constexpr std::array<U, 6> after_load{Fixture::s - 0x14, Fixture::s - 0x10,
+            Fixture::s - 0xC, Fixture::s - 8, Fixture::s - 4, Fixture::s + 0x8C};
+        for (std::size_t i = 0; i < after_load.size(); ++i)
+            check(f.bindings[scratch[1] + 1 + i].token == after_load[i] &&
+                f.bindings[scratch[1] + 1 + i].count == 4,
+                "actual Scale POPSI/DI/BX/BP and RET reads precede the caller's outer FSTP32 write");
+    }
+}
+void closed_scale_binding_failures() {
+    struct FailureSite { U token, visit; bool properties, raw_spill; };
+    constexpr std::array<FailureSite, 18> sites{{
+        {Fixture::s - 4, 1, false, false}, {Fixture::s - 8, 1, false, false},
+        {Fixture::s - 0xC, 1, false, false}, {Fixture::s - 0x10, 1, false, false},
+        {Fixture::s - 0x14, 1, false, false}, {Fixture::scale_s + 0xB8, 1, false, false},
+        {Fixture::scale_s + 0xBC, 1, false, false}, {Fixture::scale_s + 0xC8, 1, false, false},
+        {Fixture::scale_s + 0xC4, 1, false, false}, {Fixture::scale_s + 0xC0, 1, false, false},
+        {Fixture::scale_s + 0xC0, 2, true, false}, {Fixture::scale_s + 0x8C, 1, true, false},
+        {Fixture::scale_s + 0x8C, 2, true, true}, {Fixture::s - 0x14, 2, true, true},
+        {Fixture::s - 0x10, 2, true, true}, {Fixture::s - 0xC, 2, true, true},
+        {Fixture::s - 8, 2, true, true}, {Fixture::s - 4, 2, true, true}}};
+    for (const auto& site : sites) for (bool short_extent : {false, true}) {
+        Fixture f; f.fail_binding_token = site.token; f.fail_binding_visit = site.visit;
+        f.fail_binding_short = short_extent;
+        if (short_extent) unsupported([&] { f.run(); });
+        else missing([&] { f.run(); });
+        check(f.bindings.back().token == site.token && f.bindings.back().count == 4 &&
+            f.matching_binding_visits == site.visit,
+            "missing/short Scale binding fails at its exact native store/load/POP/RET consumption");
+        check(f.scale_reads == (site.properties ? 2u : 0u) && f.frames.empty() && f.allocations.empty() &&
+            f.word(Fixture::s + 0x8C) == 0xA5A5A5A5 && f.word(Fixture::s + 0x88) == 0xA5A5A5A5,
+            "incomplete Scale prefix or return cannot publish an outer FSTP32 or reach History/primitive work");
+        check(f.word(Fixture::scale_s + 0x8C) == (site.raw_spill ? bits(1) : 0xA5A5A5A5),
+            "a completed raw Scale spill survives later missing input while an unreached spill retains its seed");
+    }
+    for (U address : {Fixture::actor + 0x104, Fixture::actor + 0x380}) {
+        Fixture f; f.scale_missing_address = address; missing([&] { f.run(); });
+        check(f.scale_addresses.back() == address && !f.scale_prefixes.empty() &&
+            f.word(Fixture::s - 0x14) == Fixture::s && f.word(Fixture::scale_s + 0xC0) == Fixture::s + 0xD0,
+            "missing actual Scale property retains the completed source-owned prologue and logical head");
+        check(f.word(Fixture::scale_s + 0x8C) == 0xA5A5A5A5 &&
+            f.word(Fixture::s + 0x8C) == 0xA5A5A5A5 && f.frames.empty(),
+            "property input failure precedes raw FLD scratch and caller result publication");
+    }
+}
 } // namespace
 
 int main() {
@@ -608,6 +702,8 @@ int main() {
         reached_nested_failure_prefixes();
         cookie_call_and_suppression_target_aliases();
         final_direct_call_words();
+        closed_scale_frame_and_raw_spill();
+        closed_scale_binding_failures();
         std::cout << "candidate preparation: " << checks << " checks passed\n";
         return 0;
     } catch (const std::exception& e) {

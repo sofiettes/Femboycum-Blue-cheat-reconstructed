@@ -1,18 +1,16 @@
 #include "fc/point_scale.hpp"
 
 namespace fc {
-namespace {
-std::uint32_t load_store_float(std::uint32_t value) noexcept {
+std::uint32_t point_scale_fstp32_bits_ordinary(std::uint32_t value) noexcept {
     if ((value & 0x7F800000u) == 0x7F800000u && (value & 0x007FFFFFu) != 0)
         return value | 0x00400000u;
     return value;
-}
 }
 
 UnsupportedPointScalePath::UnsupportedPointScalePath(const char* reason)
     : std::runtime_error(reason) {}
 
-std::uint32_t point_scale_return_bits_ordinary(PointScalarToken actor,
+std::uint32_t point_scale_load_bits_ordinary(PointScalarToken actor,
     PointScaleEffects& effects) {
     const auto state_offset = effects.state_offset();
     if (effects.read_word(actor, state_offset) != 0) {
@@ -26,7 +24,12 @@ std::uint32_t point_scale_return_bits_ordinary(PointScalarToken actor,
             return 0x3F800000u;
     }
     const auto scale_offset = effects.scale_offset();
-    return load_store_float(effects.read_word(actor, scale_offset));
+    return effects.read_word(actor, scale_offset);
+}
+
+std::uint32_t point_scale_return_bits_ordinary(PointScalarToken actor,
+    PointScaleEffects& effects) {
+    return point_scale_fstp32_bits_ordinary(point_scale_load_bits_ordinary(actor, effects));
 }
 
 } // namespace fc

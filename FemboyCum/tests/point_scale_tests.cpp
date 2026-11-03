@@ -86,6 +86,11 @@ void return_bits_and_failures() {
     for (const auto& [value, expected] : values) {
         Effects effects; effects.words[{actor,0xA0}] = value;
         check(fc::point_scale_return_bits_ordinary(actor,effects) == expected, "fixed scale-return bit fixtures");
+        Effects raw; raw.words[{actor,0xA0}] = value;
+        check(fc::point_scale_load_bits_ordinary(actor,raw) == value,
+            "native MOVSS selection retains original bits before the raw local spill");
+        check(fc::point_scale_fstp32_bits_ordinary(value) == expected,
+            "return conversion occurs after raw local data remains observable");
 #if defined(_MSC_VER) && defined(_M_IX86)
         check(expected == authored_fld_fstp(value),
             "value matches authored masked-nearest FLD DWORD FSTP DWORD");

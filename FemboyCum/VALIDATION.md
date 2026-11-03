@@ -1,5 +1,31 @@
 # Prepared-copy validation
 
+## Scale stack effects in candidate preparation, 2026-11-03
+
+The clean staged-source archive passes **41/41 selected strict MSVC x86
+CTests**, totaling **142,376 authored checks**. Preparation now contributes
+**6,786** and the Scale suite **107**. All other component counts are unchanged.
+
+The joined Scale call now writes its real saved registers and exception-frame
+data before reading actor properties. A reached property alias to saved ESI
+therefore sees the native frame token. Its local MOVSS spill retains raw
+signaling-NaN bits; the later FLD/caller FSTP32 produces the quieted return.
+Source reads the saved head, spill, POP cells and RET cell in native order,
+and preserves restored register values in subsequent preparation work.
+
+The initialized Scale body has 64 byte-rechecked ordinary instructions and no
+native CALL. Eight previously corroborated caller instructions establish the
+return narrowing. New connected fixtures check the concrete saved-word alias,
+raw and returned IEEE values, and missing/short bindings at the actual stores,
+head read, spill, POPs and return. The fresh preparation build compiles Scale
+directly and excludes the earlier Scale library; the standalone Scale build
+also compiles directly from source.
+
+The earlier 6,435-check preparation result is retained as a historical data-policy
+checkpoint with this joined Scale gap identified. Neither these component tests
+nor the selected archive establish complete native ABI, Worker default or game
+acceptance. See [candidate-preparation scope](research-tools/CANDIDATE_PREPARATION.md).
+
 ## Early candidate preparation and settings, 2026-11-03
 
 The clean staged-source archive passes **41/41 selected strict MSVC x86

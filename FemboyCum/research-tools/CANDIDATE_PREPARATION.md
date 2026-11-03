@@ -51,6 +51,14 @@ fresh flags. It preserves both native tables, selector fallback and exact full
 DWORD option equality with 1. Primitive production calls real growth and column
 writing, as described in [candidate primitives](CANDIDATE_PRIMITIVES.md).
 
+The Scale getter also shares its actual stack saves and meaningful exception
+frame data. A property can alias the saved ESI word, so its load must follow
+those writes. Its raw MOVSS spill remains observable before FLD and the caller's
+FSTP32 quiet a signaling NaN. The initialized 64-row getter has no native CALL;
+its offset/property interfaces acquire data, while source owns the saved-word
+reads, POP order and ordinary return check. Incoming FS-head data is the first
+preparation's installed logical head. Native host FS installation is excluded.
+
 ## Shared stack and actual inputs
 
 All object, global, argument and frame ranges use coherent raw token bindings.
@@ -86,8 +94,8 @@ required; see [wrapper baseline](WRAPPER_BASELINE.md).
 
 ## Validation and remaining work
 
-The strict MSVC x86 suites pass **3,567 settings checks** and **6,435 preparation
-checks**. Compiler dependency reports identify the complete consumed project
+The strict MSVC x86 suites pass **3,567 settings checks**, **6,786 preparation
+checks** and **107 Scale checks**. Compiler dependency reports identify the complete consumed project
 header sets, and exact source/header/library inputs are checked before and after
 the isolated builds. These component results do not claim a full archive or
 gameplay acceptance result.
@@ -101,7 +109,8 @@ dependencies through the named interfaces.
 
 Other cases cover both formatter states, all relevant flag/selector/option
 combinations, actual unknown input bytes, signed and wrapping boundaries,
-restored-register aliases, captured targets, cookie/return-cell aliases and
+restored-register aliases, captured targets, Scale saved-register/property
+aliases, raw signaling-NaN spill bytes, cookie/return-cell aliases and
 partial failures. A separate newly authored x86 probe confirms indirect CALL
 target-read ordering and the effect of a preceding PUSH.
 
