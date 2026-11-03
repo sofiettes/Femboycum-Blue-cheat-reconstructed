@@ -1,3 +1,4 @@
+#include "fc/candidate_native_queries.hpp"
 #include "fc/candidate_context_generator.hpp"
 #include "fc/candidate_native_leaf.hpp"
 #include <array>
@@ -3179,5 +3180,7 @@ label_4134394B:;
 
 
 } // namespace
+void query_candidate_entity_handle_with_abi_baseline_ordinary(const Boundary& call,U parent,Abi& abi,Common& common,Components& components,Operands& operands){handle_native(call,parent,abi,common,components,operands);}
+void query_candidate_actor_resource_with_abi_baseline_ordinary(const Boundary& call,U parent,Abi& abi,Common& common,Components& components,Operands& operands){resource_native(call,parent,abi,common,components,operands);}
 void generate_candidate_context_history_with_abi_ordinary(const Boundary& call,U parent_origin,Abi& abi,Common& common,Components& components,Operands& operands){generate_native(call,parent_origin,abi,common,components,operands);}
 } // namespace fc

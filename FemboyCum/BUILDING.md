@@ -27,6 +27,24 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native Time target
+
+The complete selected Time graph builds through its own independent library:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_history_time_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_history_time_native$'
+```
+
+The selected strict MSVC x86 regression contains 56 suites and 353,484 authored
+checks. The new Time suite contributes 1,294; all preceding 55 counts remain
+unchanged. Its getter, settings controller, resource predicate and tick helper
+call the recovered query/resource entries and cookie comparator directly.
+The numeric fixtures use the original live factor `3A83126F`, with masked SSE2
+exceptions and gradual underflow. Runtime acquisition, cold initializers,
+full FP state/traps and unwind remain unfinished. See
+[native Time](research-tools/CANDIDATE_HISTORY_TIME_NATIVE.md).
+
 ## Native State constructor target
 
 The complete 780-row State constructor builds in the existing State library:
@@ -37,8 +55,8 @@ ctest --test-dir build/independent -C Release --output-on-failure -R '^research\
 ```
 
 Its dedicated suite contributes 331 checks. The selected strict MSVC x86
-regression now contains 55 suites and 352,190 authored checks; the preceding
-54 suite counts remain unchanged. The constructor owns actual argument reads,
+constructor checkpoint contains 55 suites and 352,190 authored checks; its
+preceding 54 suite counts remain unchanged. The constructor owns actual argument reads,
 aligned stack, virtual FS0, four formatter calls, the engine AL result and
 RET12. See [State construction](research-tools/CANDIDATE_ENTRY_STATE.md).
 

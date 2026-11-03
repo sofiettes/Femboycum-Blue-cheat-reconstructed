@@ -20,6 +20,21 @@ share the recovered population window controller.
 | `0x414F2D80` | Initialized time getter | 41 |
 | `0x41B8AD90` | Suppression getter | 10 |
 
+## Complete native Time entry
+
+The table above records the existing ordinary body projections. The separate
+[native Time graph](CANDIDATE_HISTORY_TIME_NATIVE.md) now implements the complete
+selected getter, settings controller, resource predicate and tick helper:
+317 rows, or 486 with the real query/resource entries and cookie comparator.
+It owns the actual GP/ESP/FS0 state, source argument and frame bytes, CALL
+words, POPs and plain RET paths. The three tick constants are live checked
+loads, including the original binary32 factor `3A83126F`.
+
+The linked public entry has its own 1,294-check suite. The encompassing native
+History and EntryTest integration remains unfinished; their established
+ordinary APIs and the historical 557-row preparation projection remain
+unchanged.
+
 ## Search, publication and correction
 
 The updater retains the reverse-history and ring searches, exact distance and
@@ -84,8 +99,9 @@ reverse/ring selection, both correction paths, all five matrix banks, seed
 layers, live argument and actor mutations, exceptional math and failure
 prefixes. They execute authored source only.
 
-Runtime acquisition and the larger test/state/process bodies, cold/opaque
-alternatives, native ABI/fault/SEH/unwind, complete FP status and cross-CRT
-identity remain unfinished. These components do not establish the complete
+Runtime acquisition, native History/EntryTest composition, cold/opaque
+alternatives, native faults/unwind, complete FP status and cross-CRT identity
+remain unfinished. The new Time entry closes its selected GP/stack/FS0 paths;
+the ordinary history projections above retain their separate frame contracts. These components do not establish the complete
 resolver, ragebot or anti-aim. The portable release still uses the original
 compiled native core.

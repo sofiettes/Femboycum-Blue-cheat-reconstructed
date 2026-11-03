@@ -1,5 +1,43 @@
 # Prepared-copy validation
 
+## Complete native Time graph, 2026-11-03
+
+The selected strict MSVC x86 regression passes **56/56 CTests** and
+**353,484 authored checks**. The new Time suite contributes **1,294**; all
+preceding 55 suite counts remain unchanged.
+
+The native source owns all **317 selected rows** across the `414F2D80` getter,
+`414F2A50` settings controller, `414F2760` resource predicate and `414E20F0`
+tick helper. Two forwarding exports reuse the existing complete query and
+resource bodies, including their cookie comparator, for **486 selected rows**
+in the connected source graph. Existing State headers, primitive vtables and
+generator helper algorithms are unchanged.
+
+Tests invoke the actual linked public Time entry **57 times**, with **39
+successful completions** and **18 required failures**. Separate source-access
+fixtures execute the exact anonymous helpers and a renamed Time entry for
+supplementary row coverage. Their trace reaches all **317 rows**; its hook,
+renamed entry and test objects are absent from every production archive.
+Those coverage rows are not 317 independent correctness checks.
+
+The actual engine virtual30 call exposes captured table/target and immutable
+incoming register metadata. Its FSTP32 result is separate from EAX. Tests cover
+both engine paths, current GP/stack/FS0, spill/target aliases, dynamic POP/RET,
+phase failures, the unread reserved DWORD, real query/resource/cookie effects
+and missing or short 1/2/4-byte reads. Numeric oracles cover signed counter
+remainders, wrapping arithmetic, signed CMOV boundaries, NaN and signed-zero
+inputs, CVTT indefinite results and original-factor rounding boundaries.
+All six fixed scalar-load sites read live checked bytes. The baseline factor
+is raw `3A83126F`; a unit factor is an explicit fixture mutation.
+
+All selected components and dependencies are built fresh together. Native
+History and EntryTest integration, runtime acquisition, cold successors,
+full FP status/traps and unwind remain unfinished. The portable release still
+uses its original compiled core; the excluded exponent table continues to
+block a standalone full core/DLL build. See
+[native Time](research-tools/CANDIDATE_HISTORY_TIME_NATIVE.md).
+
+
 ## Complete native State constructor, 2026-11-03
 
 The selected strict MSVC x86 regression passes **55/55 CTests** and

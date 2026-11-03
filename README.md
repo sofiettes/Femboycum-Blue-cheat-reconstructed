@@ -79,8 +79,11 @@ calls that generator directly with shared register and stack data. The complete 
 now owns its actual saved registers, aligned stack, live constants and return
 paths. The complete 780-row State constructor now also owns its native saves,
 aligned frame, actual engine/formatter calls, virtual FS0 and RET12, with a
-dedicated 331-check suite. Native History and EntryTest integration remain
-unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
+dedicated 331-check suite. The complete [native Time graph](FemboyCum/research-tools/CANDIDATE_HISTORY_TIME_NATIVE.md)
+now connects the time getter, settings controller, resource predicate and tick
+calculation to the real query/resource helpers. It owns its native stack,
+current registers, live constants and return paths, with a dedicated 1,294-check
+suite. Native History and EntryTest integration remain unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
 now connects these complete entries and owns its stack probe, current registers,
 shared frame and return paths. Worker adoption remains in progress.
 The complete ragebot, resolver, anti-aim and native input

@@ -75,3 +75,13 @@ This establishes the selected data dependencies, not full FP control, status
 or trap parity. The native final-preparation parent now connects this graph.
 Native unwind, actual runtime acquisition, selected cold successors, Worker
 connections and a complete source-built core remain unfinished. No original core or game code executes in these fixtures.
+
+## Shared native query exports
+
+`fc/candidate_native_queries.hpp` exposes the existing complete entity-handle
+and actor-resource entries through two forwarding functions. The
+[native Time graph](CANDIDATE_HISTORY_TIME_NATIVE.md) calls these same source
+bodies, with the actual caller's pre-CALL ESP supplied only to the existing
+late frame checks. The generator algorithms and primitive interfaces are
+unchanged. These exports keep the original checked operands, native frames,
+captured engine calls, cookie/FS0 handling and POP/RET behavior.
