@@ -100,13 +100,19 @@ retaining the earlier ordinary algorithms. The complete
 now owns its 221 selected rows and both real runtime-math calls, including
 argument-memory changes that affect later policy reads. Its 1,217-check suite
 runs with the [shared FP state and recovered math source](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md).
-The matching checkpoint passes 66 suites and 381,920 checks. Complete native
+The Settings checkpoint passed 66 suites and 381,920 checks. Complete native
 Worker adoption, runtime FP/reporting bindings and gameplay remain unfinished. The [native final-preparation parent](FemboyCum/research-tools/CANDIDATE_FINAL_PREPARATION.md)
 now connects the bank, scale, leaf and State entries and owns its stack probe,
 current registers, shared frame and return paths. Worker adoption remains in progress.
 The [type-object getter](FemboyCum/research-tools/CANDIDATE_ELIGIBILITY.md#native-type-object-entry)
 also has a native entry for its 31 selected rows, with 544 checks covering its
 stack, TLS lookup and return behavior.
+The [Worker condition and member getter](FemboyCum/research-tools/CANDIDATE_NATIVE_LEAVES.md#worker-condition-and-member-getter)
+now also own their complete 26/2-row native entries, actual checked reads,
+partial/full register results and plain returns. Their 1,708-check suite brings
+the matching source checkpoint to 67 suites and 383,628 checks, with all 66
+earlier counts unchanged. The enclosing native Worker remains unfinished.
+
 
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the

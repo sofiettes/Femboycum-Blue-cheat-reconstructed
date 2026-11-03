@@ -1,5 +1,64 @@
 # Native candidate helpers
 
+## Worker condition and member getter
+
+`fc_candidate_worker_leaves_native` adds two separate complete native entries:
+
+| Entry | Address | Rows / bytes | Source result |
+| --- | --- | ---: | --- |
+| `candidate_worker_condition_with_abi_ordinary` | `414F2240` | 26 / 111 | Actual EAX/ECX/EDX, including partial AL |
+| `candidate_actor_member_with_abi_ordinary` | `41B70930` | 2 / 7 | Full DWORD from actual ECX+`0x9960` in EAX |
+
+Both void APIs receive only an already-issued CALL and shared ABI state. They
+validate that call and physical ESP, own every reached 1/4-byte checked read
+and plain RET, and introduce no typed arguments/results, frame overlay,
+whole-helper binding or new primitive/vtable. No child call, stack frame,
+register save, FS0 access or SIMD/x87 operation occurs in either body.
+Unwritten registers and FP state are left alone. Every reached RET consumes
+the actual four-byte return word and cleans zero argument bytes.
+
+The condition loads its profile from live `424F639C`. Each CMP-byte/SBB pair
+chooses one of two source offsets using unsigned carry: selector zero chooses
+C7C or B8C, while every nonzero byte chooses C7D or B8D. These are source
+instructions and actual address reads, not logical selector inputs. The second
+actor/index/array group is freshly read when reached; its byte index is fully
+zero-extended and its DWORD comparison requires exactly two.
+
+Early true completion changes AL alone, retaining incoming high 24 EAX bits
+without acquiring them. Later SETE changes AL on the freshly loaded actor
+pointer. A false low byte can therefore leave nonzero full EAX. The other false
+paths execute full XOR zero. ECX and EDX retain their actual source-defined
+profile/offset/index values. The getter performs its full unaligned-capable
+DWORD load at wrapping `ECX+0x9960` and never inserts a null or property fallback.
+Object pointers can alias the actual CALL word and share its current bytes.
+
+The selected Worker calls return to TEST AL at `414A72F3` and TEST EAX at
+`414A8066`. Those immediate consumers replace arithmetic conditions before the
+next branch, so this bounded join needs no returned-condition API. Broader
+EFLAGS, native fault/unwind and arbitrary-caller parity remain outside the
+contract. The ordinary Worker's existing effects interfaces are unchanged;
+these helpers do not complete its native adoption.
+
+The new suite passes **1,708 checks** across **13 fixture families**. It invokes
+the linked public exports 153 times, including precise failure cases. A
+separate 153-invocation renamed-source run covers all 28 rows, with trace names
+and objects excluded from production archives. Fixtures distinguish early
+partial EAX, late pointer high bits and full XOR; cover every direct-read
+failure prefix, both selector sites and maximum unsigned index, actual
+read occurrences, wrapping/unaligned addresses, CALL-word aliases, current
+return bytes and all four RET sites. The exact incoming-phase cases use an
+authored named primitive return, never a completed leaf/controller result.
+
+Build `fc_candidate_worker_leaves_native_tests`; run
+`research.candidate_worker_leaves_native`. The matching checkpoint passes
+**67 suites / 383,628 checks**, retaining all 66 earlier counts. Full Worker,
+remaining helpers/runtime bindings, full FP/flags/traps, native faults/unwind
+and gameplay remain unfinished. The following 84-row cluster keeps its
+separate existing source and 233-check suite.
+
+## Existing suppression, gate, geometry and classifier cluster
+
+
 `candidate_native_leaf.cpp` owns four complete selected x86 source entries:
 
 | Entry | Address | Installed IDA rows |
@@ -25,5 +84,6 @@ The 233-check suite covers complete entry/return behavior, argument and saved
 cell aliases, changed actual returned state, missing upper-register bits,
 poisoned calls and failure prefixes. Installed IDA Pro 9.4
 corroborates the complete 84-row cluster. FP control/status/trap behavior and
-actual runtime acquisition remain separate requirements. These helpers do not
-complete final preparation, the resolver or gameplay integration.
+actual runtime acquisition remain separate requirements. The native
+final-preparation parent now calls these entries; complete Worker, resolver and
+gameplay integration remain unfinished.

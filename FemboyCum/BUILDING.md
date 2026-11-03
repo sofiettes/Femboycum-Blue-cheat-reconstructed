@@ -27,6 +27,25 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native Worker condition and member-getter target
+
+These two complete small entries build through their separate library without
+the excluded exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_worker_leaves_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_worker_leaves_native$'
+```
+
+The matching strict MSVC x86 checkpoint passes **67 suites / 383,628 authored
+checks**. The new suite contributes **1,708**; all preceding 66 counts remain
+unchanged. The shared-ABI suite's 127 checks are already part of that baseline.
+`fc_candidate_worker_leaves_native` owns the 26-row condition at `414F2240` and
+two-row member getter at `41B70930`, with actual shared GP/stack return data.
+Existing ordinary Worker interfaces remain unchanged. Complete native Worker
+adoption, runtime bindings and the full core/DLL build remain unfinished. See
+[source and return scope](research-tools/CANDIDATE_NATIVE_LEAVES.md#worker-condition-and-member-getter).
+
 ## Native Settings and shared math targets
 
 These four suites build independently of the excluded exponent table:
@@ -36,7 +55,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_settings_native|runtime_math_native|candidate_native_fp_state|native_scalar_sse)$'
 ```
 
-The matching strict MSVC x86 checkpoint passes **66 suites / 381,920 authored
+The preceding Settings checkpoint passed **66 suites / 381,920 authored
 checks**, keeping all 62 preceding counts unchanged:
 
 | Suite | Checks |

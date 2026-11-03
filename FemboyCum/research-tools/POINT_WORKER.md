@@ -22,8 +22,12 @@ components do not supply a complete native `414A5530` Worker. The complete
 owns its 221 selected rows and both real 217-row math calls, with 1,217 Settings
 checks. Argument-memory rewrites, current returned state and its actual cleanup
 are source-owned. Its runtime instruction/reporting bindings remain explicit.
-The ordinary default routes below remain separate; remaining helpers, full
-native Worker adoption and gameplay are unfinished.
+The separate [condition and member-getter entries](CANDIDATE_NATIVE_LEAVES.md#worker-condition-and-member-getter)
+now own all 26/2 selected rows, with a 1,708-check suite. Their known native
+callers consume AL and full EAX respectively; current source high bits and
+return words remain observable. The ordinary default routes below keep their
+existing effects interfaces. Remaining helpers, complete native Worker adoption
+and gameplay are unfinished.
 
 
 ## Calculation and publication

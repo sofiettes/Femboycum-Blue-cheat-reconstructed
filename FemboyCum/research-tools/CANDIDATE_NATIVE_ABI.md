@@ -91,6 +91,15 @@ Unbound preserved bits stay unavailable. After an actual AL-returning call,
 normal opaque completion comes first, followed by the known AL assignment.
 A subsequent TEST AL therefore needs no otherwise unused high EAX input.
 
+The [Worker condition and member getter](CANDIDATE_NATIVE_LEAVES.md#worker-condition-and-member-getter)
+provide two further complete source examples. The condition's early MOV AL,1
+preserves actual incoming high bits; its late SETE retains fresh actor-pointer
+high bits, while XOR defines full zero. The getter overwrites full EAX from
+checked current memory. Their immediate known callers consume AL and full EAX
+respectively and replace arithmetic flags before branching. No general
+returned-EFLAGS contract or calling-convention register fallback is added.
+
+
 ESP is actual phase data too. Source pushes, argument cleanup and dynamic
 epilogues use that physical value. Virtual FS:[0] is acquired lazily, updated by
 known source installations/restorations and reacquired after an unclosed call.

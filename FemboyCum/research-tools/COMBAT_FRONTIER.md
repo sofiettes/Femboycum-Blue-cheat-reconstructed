@@ -30,8 +30,12 @@ now owns all 221 selected rows and both real runtime-math calls. Its 1,217 check
 include all three actual argument-rewrite routes changing later policy reads.
 The [shared FP state and 217-row math source](NATIVE_RUNTIME_MATH.md) add separate
 374/605/278-check suites. The matching checkpoint now passes 66 suites and
-381,920 checks, retaining all 62 earlier counts. This advances native source
-ownership around recovered policy; complete Worker adoption, general FP/runtime
+381,920 checks, retaining all 62 earlier counts. The separate [Worker condition
+and member getter](CANDIDATE_NATIVE_LEAVES.md#worker-condition-and-member-getter)
+now own their complete 26/2-row native bodies, checked reads, partial/full GP
+results and plain returns. Their 1,708 checks bring the current matching
+checkpoint to 67 suites / 383,628 checks, retaining all 66 earlier counts.
+Complete Worker adoption, remaining helper algorithms, general FP/runtime
 bindings and runtime/gameplay acceptance remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 

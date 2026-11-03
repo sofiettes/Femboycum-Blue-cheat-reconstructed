@@ -1,8 +1,65 @@
 # Prepared-copy validation
 
+## Native Worker condition and member getter, 2026-11-03
+
+The matching strict MSVC x86 source checkpoint passes **67/67 CTests** and
+**383,628 authored checks**. The new helper suite contributes **1,708**; all
+66 preceding suite counts remain unchanged. The baseline already includes the
+shared ABI's 127 checks, which are not counted a second time.
+
+The separate native library owns all **26 rows / 111 bytes** at `414F2240` and
+**two rows / seven bytes** at `41B70930`. Source retains all **13 explicit
+checked reads** and **four plain-RET sites**, with no child CALL, saved-register
+frame, FS0 operation, SIMD/x87 instruction or new primitive/vtable. Each entry
+validates its issued call and physical ESP before its own effects, reads actual
+current memory and returns through the real CPU-stack word without argument
+cleanup. The two selected Worker CALLs remain five bytes each.
+
+The condition keeps both unsigned byte-CMP/SBB selections and fresh actor/index/
+table reads. Early true completion writes AL=1 while preserving incoming EAX
+high bits lazily. The late SETE keeps high bits from the freshly loaded actor
+token; false AL may coexist with nonzero full EAX. Its XOR exits instead define
+full EAX zero. The member getter reads full DWORD `[actualECX+0x9960]`, using
+wrapping address arithmetic without a null/property fallback. The actual Worker
+continuations TEST AL and TEST full EAX respectively, replacing arithmetic
+conditions before their next branch. General EFLAGS-return parity is not claimed.
+
+Across **13 fixture families**, the corpus runs **153 linked-public entry
+invocations** covering success and failure. Another **153 supplementary
+renamed-source invocations** reach all 28 rows. The public behavior checks are
+separate from row coverage. Production tracing is a no-op, and both renamed
+helper entries are defined only in the test-access object. Cases cover every
+direct read's missing/short prefix, full/partial deferred GP demand, exact fresh
+read order, raw and wrapping getter addresses, actual CALL-word aliases, object
+reads outside the stack envelope, all four RET failure prefixes and the known
+caller masks. No successful whole-helper result binding supplies either body.
+
+The complete matching copy uses **140 fresh I386 compilation instances** from
+**137 distinct C++ inputs**, **76 project headers**, **57 project archives**
+and **422 actual pre/post inputs**. All **214 consumed project inputs**,
+including CMake, are preserved byte-for-byte in the publication copy. All
+**61 production archive payloads** match fresh objects; there are no old project
+libraries. All **67 directly relinked PE32 executables** retain their expected
+counts with the six actually selected runtime/system libraries. Renamed test
+entries and the numeric fixture backend are absent from production archives;
+the intentional RuntimeMath diagnostic trace API remains available.
+
+The recorded build and runs occurred in the isolated matching copy. Exact
+source-input equality binds that result set to publication; this does not claim
+a second compilation or rerun from another folder. Documentation changes do
+not alter a compiled input.
+
+Complete native Worker adoption, remaining helper algorithms and runtime input
+acquisition, general FP/condition state and traps, native fault/unwind delivery
+and resolver/ragebot/anti-aim/gameplay acceptance remain unfinished. These tests
+execute authored source only. The portable release still uses its original
+compiled core, and the excluded exponent table still blocks the standalone
+full reconstructed DLL. See [helper source and scope](research-tools/CANDIDATE_NATIVE_LEAVES.md#worker-condition-and-member-getter).
+
+
 ## Native Settings, runtime math and FP state, 2026-11-03
 
-The matching strict MSVC x86 checkpoint passes **66/66 CTests** and **381,920
+The preceding Settings checkpoint passed **66/66 CTests** and **381,920
 authored checks**. All 62 preceding suite counts remain unchanged.
 
 | Suite | Checks | Scope |
