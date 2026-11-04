@@ -1,5 +1,54 @@
 # Prepared-copy validation
 
+## Native resource getter, 2026-11-04
+
+The complete resource source at `41B6C670` owns **53 selected effective rows**,
+including both cold initialization and warm returns. Its corrected focused
+suite passes **3,071 authored checks** across **13 fixture families**:
+**157 public-entry cases** and **160 supplementary trace entries**. The trace
+union covers all 53 rows; it is separate from public behavior assertions.
+
+The wrapper's runtime operand at `41B6C6B6` is the matched client-pattern
+address plus four. Source performs the first real DWORD dereference at
+`41B6C6DE`, stores the cached pointer, calls the actual footer and reloads that
+cache before the second dereference at `41B6C697`. Neither dereference is
+replaced by a resource-result callback.
+
+Fixtures cover signed TLS epoch comparisons, both warm returns, header skip,
+changed cache/pointee data, the overwritten saved-EAX slot returned by POP ECX,
+current returned ESP, exact call identities and shared opaque phases. Every
+reached short DWORD/stack word and each 0..3-byte source-store prefix is checked.
+Distinct pre-store bytes make all seven partial-store sites discriminating;
+the footer cases use valid redirected physical frames. Literal final-condition
+oracles distinguish TEST of the cached pointer from TEST of the loaded result.
+
+The two void CRT boundaries retain immutable CPU-entry/FP views and joint
+CPU/FP/condition coordination. The resource itself reads no FP field or FS0;
+unused returned registers and metadata remain deferred until actual demand.
+Renamed trace entries and fixtures are excluded from production archives.
+
+The corrected focused record passed **four suites / 5,940 checks**, including
+the unchanged 127/374/2,368-check compatibility suites. It uses a historical
+public70-based source copy and is not a combined 73-suite acceptance record.
+The preceding image checkpoint passed **72 suites / 2,084,601 checks**.
+The fresh strict MSVC x86 run passed all **73 selected CTests / 2,087,672
+checks** and all 73 directly linked test executables. Every earlier suite
+count, the nine baseline coverage/event outputs and query coverage remain
+unchanged; resource coverage matches the corrected focused record.
+
+The run used 155 fresh translation units, 59 project archives, 84 project
+headers and 494 preserved consumed inputs. All five existing Large-image hex
+corpora remained actual test inputs, with unchanged decoded bytes and no new
+hardware probes. The five source/test additions bring the native boundary to
+**720 files** and the repository source tree to **1,025**.
+
+The earlier initialized 16-row projection keeps its separate scope. This
+component does not implement either CRT body, full armor/adjustment or native
+Feedback/prescreen integration. Live bindings, native faults/SEH/unwind and
+runtime/gameplay acceptance remain open. The portable 1.1.5 release continues
+to use the original compiled core. See [source scope](research-tools/TARGET_FEEDBACK.md#native-resource-getter)
+and [build commands](BUILDING.md#native-resource-getter-target).
+
 ## 108-byte x87 images, 2026-11-04
 
 The image-state suite contributes **12,452 authored checks** and the concrete

@@ -53,6 +53,12 @@ The separate [108-byte x87 image component](NATIVE_RUNTIME_MATH.md#108-byte-x87-
 serializes/restores the full image through shared FP state under an explicit
 observed-AMD/proven-normal-source profile. Its two suites add 1,692,962 checks,
 giving **72 suites / 2,084,601 checks**.
+The separate [native resource getter](TARGET_FEEDBACK.md#native-resource-getter)
+now owns its full 53-row cold and warm body, including two real dereferences,
+actual CRT boundaries and current stack/register return behavior. Its corrected
+3,071-check suite brings the matching checkpoint to **73 suites /
+2,087,672 checks**, with all 72 earlier counts unchanged. This leaves both
+CRT algorithms, live bindings and the enclosing armor/adjustment entries open.
 Complete Feedback, prescreen and Worker adoption, remaining helper algorithms, general FP/runtime
 bindings and runtime/gameplay acceptance remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).

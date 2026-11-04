@@ -1,5 +1,20 @@
 # Native candidate helpers
 
+## Complete native resource getter
+
+The separate [resource entry at `41B6C670`](TARGET_FEEDBACK.md#native-resource-getter)
+now has complete cold and warm 53-row source. It preserves signed TLS epoch
+tests, the reached runtime operand, two actual dereferences, both void CRT
+calls, current stack/register effects and plain RET. The existing initialized
+16-row route and its interfaces remain unchanged.
+
+Its corrected suite passes **3,071 checks** across 13 fixture families, with
+157 public entries and 160 supplementary trace entries covering all 53 rows.
+The trace copy is test-only. The focused record retains its historical
+public70 basis. The matching full checkpoint passes **73 suites / 2,087,672
+checks**, with all 72 earlier counts unchanged. The two
+CRT algorithms, live bindings and complete armor/adjustment remain unfinished.
+
 ## Worker condition and member getter
 
 `fc_candidate_worker_leaves_native` adds two separate complete native entries:

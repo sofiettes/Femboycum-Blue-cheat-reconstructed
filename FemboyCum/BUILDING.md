@@ -27,6 +27,31 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native resource-getter target
+
+The complete resource getter builds independently of the excluded exponent
+table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_resource_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_resource_native$'
+```
+
+The target resolves to `fc_r53_tests`. Production library
+`fc_candidate_resource_native` contains the complete cold and warm source;
+the fixture and renamed trace copy remain outside production archives. The
+resource body adds no numeric FP instruction or hardware adapter.
+
+The matching strict MSVC x86 checkpoint passes **73 suites / 2,087,672
+checks**. The resource suite contributes **3,071**; all 72 preceding counts,
+the nine baseline coverage/event outputs and query coverage remain unchanged.
+Five added source and test files extend the native boundary from 715 to **720
+files**, and the repository source tree from 1,020 to **1,025**.
+
+Both actual CRT algorithms and live TLS/runtime-operand acquisition remain
+external bindings. See [resource source](research-tools/TARGET_FEEDBACK.md#native-resource-getter)
+and [validation status](VALIDATION.md#native-resource-getter-2026-11-04).
+
 ## 108-byte x87 image targets
 
 The complete protected-mode 32-bit FNSAVE/FRSTOR image component builds through

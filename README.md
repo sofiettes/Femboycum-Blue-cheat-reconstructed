@@ -138,6 +138,14 @@ source join, with genuine virtual origin and reserved-bit inputs. Complete
 native Feedback, prescreen, remaining math, Worker adoption, general unmasked
 FP and runtime/gameplay integration remain unfinished.
 
+The separate [native resource getter](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-resource-getter)
+now owns its complete 53-row cold and warm source, with the actual runtime
+operand, two real dereferences, CRT calls and current stack/register returns.
+Its corrected suite contributes **3,071 checks**. Added to the published
+72-suite checkpoint, the matching source total is **73 suites / 2,087,672
+checks**, with all earlier counts unchanged. Actual CRT algorithms, live
+bindings and complete armor/adjustment remain unfinished.
+
 
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the

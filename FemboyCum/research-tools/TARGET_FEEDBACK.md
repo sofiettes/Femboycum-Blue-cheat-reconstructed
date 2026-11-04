@@ -164,6 +164,52 @@ This query source does not complete the native Feedback83 or prescreen entry,
 the remaining math graph, Worker integration or runtime/gameplay acceptance. See [build commands](../BUILDING.md#native-feedback-query-target)
 and [validation](../VALIDATION.md#native-feedback-query-2026-11-04).
 
+## Native resource getter
+
+`candidate_resource_native.cpp` owns all **53 selected effective rows** at
+`41B6C670`, including cold initialization and both warm returns. This is a
+separate native entry from the earlier initialized 16-row projection. The
+successful wrapper setup supplies a runtime operand at `41B6C6B6`: the matched
+client-pattern address plus four, which identifies the embedded DWORD operand
+bytes rather than their value.
+
+Source acquires that word only when the initializer reaches `41B6C6B5`.
+The first real dereference at `41B6C6DE` obtains a pointer and stores it in the
+cache. After the footer, source reloads the cache and dereferences its current
+value at `41B6C697`. Footer mutations and live aliases therefore affect the
+result; no typed resource or initialization-result callback supplies it.
+
+The entry retains the signed TLS epoch comparison, actual PUSH/CALL stores,
+current returned ESP cleanup, live scratch words, POP ECX and plain RET.
+On the cold path, the runtime operand overwrites the slot originally created
+by PUSH EAX, so POP ECX consumes that slot's actual current word. Final flags
+remain those of TEST on the cached pointer, even when the loaded EAX is zero
+or negative. Surviving effective-zero rotates preserve optional register and
+condition metadata without acquiring it.
+
+`CandidateResourceCrtNativeEffects` exposes only the two actual void CRT
+boundaries at `41DA7C6A` and `41DA7CE4`. Joint coordination supplies immutable
+CPU-entry and FP views and retains current returned GP/ESP/stack/FS0 and FP
+phases. Header entry ECX is the TLS block; footer entry ECX remains the actual
+header-returned metadata. The source itself has no FP instruction or FS0 read.
+Pure per-load TLS and runtime-operand bindings are separate from these opaque
+algorithms, and missing consumed data has no raw-literal or zero fallback.
+
+The corrected **3,071-check** suite exercises 13 fixture families through 157
+public entries and 160 supplementary trace entries. The latter cover all 53
+rows and remain outside production archives. Distinct partial-store sentinels,
+short reads, physical aliases, redirected cleanup flags, immutable phases,
+forged/stale calls and joint failure poisoning retain precise source prefixes.
+Its public70-based focused record is not a current combined-baseline result.
+
+The matching strict x86 source checkpoint passes **73 suites / 2,087,672
+checks**. All 72 preceding suite counts, nine baseline coverage/event outputs
+and query coverage remain unchanged. Actual CRT
+implementations, live bindings, full armor/adjustment, Feedback/prescreen and
+native fault/unwind/runtime/gameplay acceptance remain unfinished. See
+[build commands](../BUILDING.md#native-resource-getter-target) and
+[validation status](../VALIDATION.md#native-resource-getter-2026-11-04).
+
 ## Evidence scope
 
 Installed IDA Pro 9.4 corroborated three separate checkpoints from the pinned

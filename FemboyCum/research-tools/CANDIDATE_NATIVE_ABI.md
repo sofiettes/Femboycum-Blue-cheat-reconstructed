@@ -70,6 +70,27 @@ The two virtual algorithms, runtime acquisition and complete native Feedback/
 prescreen integration remain explicit boundaries. This query adds no numerical
 FP instruction or dependency on UCOMISS.
 
+## Native resource getter
+
+The separate [53-row resource getter](TARGET_FEEDBACK.md#native-resource-getter)
+owns both cold initialization and warm returns. Its two void CRT boundaries
+use the same joint CPU/FP/condition guard and immutable entry views as the
+query. Actual returned ESP controls cleanup and later stack accesses; footer
+entry ECX retains the header-returned metadata. The source's scratch store can
+overwrite its saved-EAX slot, and POP ECX reads the actual current bytes.
+
+The matched-pattern-plus-four runtime operand is consumed only at its reached
+MOV. Two real dereferences remain separated by the cache store and actual
+footer. TLS acquisition is pure per-load data, not an epoch-result callback.
+The resource has no FP instruction or direct FS0 access; optional GP, FP and
+FS0 state remains lazy. Named CRT bindings and later source consumers use the
+exact phase when they genuinely need it. Existing interfaces and vtables,
+including the earlier initialized resource route, remain unchanged.
+
+The resource suite contributes 3,071 checks; the matching strict x86
+checkpoint passes **73 suites / 2,087,672 checks**. Both actual CRT algorithms, live runtime bindings and
+native fault/unwind behavior remain outside this source component.
+
 ## Closed source and actual native boundaries
 
 `begin_call` writes the corroborated return address at physical ESP minus four.
