@@ -1,5 +1,21 @@
 # Native candidate helpers
 
+## Complete native property lookup
+
+The [property lookup](TARGET_FEEDBACK.md#native-property-lookup) owns its
+31-row outer entry at `41B89800` and the complete 61-row recursive child at
+`41B89240`. It retains leaf and nested priorities, 8/44-byte equality loops,
+optional output, real reloads, physical GP/stack state, both CALL sites,
+outer RET12, child plain RET, integer flags and wrapped-to-zero continuation.
+The recursive algorithm is source-owned and leaves FP and FS0 untouched.
+
+Its corrected suite contributes **213,174 checks**, with separate public
+behavior and supplementary coverage of all 92 rows. The null-output nested
+hit is checked with the optional pointer genuinely unavailable. Adding the
+component to the published 73-suite checkpoint gives **74 suites / 2,300,846
+checks**. Actual collection population, live engine bindings and complete
+armor/adjustment remain unfinished.
+
 ## Complete native resource getter
 
 The separate [resource entry at `41B6C670`](TARGET_FEEDBACK.md#native-resource-getter)

@@ -70,6 +70,25 @@ The two virtual algorithms, runtime acquisition and complete native Feedback/
 prescreen integration remain explicit boundaries. This query adds no numerical
 FP instruction or dependency on UCOMISS.
 
+## Native property lookup
+
+The [31-row outer property lookup and 61-row recursive child](TARGET_FEEDBACK.md#native-property-lookup)
+share current CPU and condition state. Both real CALL sites enter the owned
+child body with physical argument pushes and issued return words. Each entry
+owns four GP saves, current ESP, POP order and return checks; caller ADD12,
+outer RET12 and child plain RET retain their distinct source effects.
+
+Repeated pointer loads and current physical parent-argument reloads preserve
+output aliases. Integer conditions and wrapping offsets remain live through
+zero-result continuation. The two `void` APIs derive EAX and output storage
+directly without an opaque result algorithm or FP backend. FP and FS0 remain
+untouched, while optional output and unreached vector data stay lazy.
+
+The corrected property suite contributes **213,174 checks**. Together with
+the published **73 suites / 2,087,672 checks**, the component total is
+**74 suites / 2,300,846 checks**. Collection population and live engine
+bindings remain outside these two entries.
+
 ## Native resource getter
 
 The separate [53-row resource getter](TARGET_FEEDBACK.md#native-resource-getter)

@@ -27,6 +27,30 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native property-lookup target
+
+The complete selected outer lookup and recursive child build independently
+of the excluded exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_property_lookup_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_property_lookup_native$'
+```
+
+Production library `fc_candidate_property_lookup_native` contains both native
+entries. The behavior fixture and renamed trace copy are test-only and remain
+outside production archives. The source adds no FP instruction or numeric
+adapter; its recursive calls enter the owned child body directly.
+
+The corrected property suite contributes **213,174 checks**. Adding it to the
+published **73 suites / 2,087,672 checks** gives **74 suites / 2,300,846
+checks**. Five new native source/test files extend the source boundary from
+720 to **725 files**, and the repository tree from 1,025 to **1,030**.
+
+Collection population and live engine bindings remain separate work. See
+[property source](research-tools/TARGET_FEEDBACK.md#native-property-lookup)
+and [validation](VALIDATION.md#native-property-lookup-2026-11-04).
+
 ## Native resource-getter target
 
 The complete resource getter builds independently of the excluded exponent

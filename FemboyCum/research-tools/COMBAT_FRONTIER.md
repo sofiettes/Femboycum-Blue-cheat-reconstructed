@@ -59,6 +59,13 @@ actual CRT boundaries and current stack/register return behavior. Its corrected
 3,071-check suite brings the matching checkpoint to **73 suites /
 2,087,672 checks**, with all 72 earlier counts unchanged. This leaves both
 CRT algorithms, live bindings and the enclosing armor/adjustment entries open.
+The [native property lookup](TARGET_FEEDBACK.md#native-property-lookup) now
+owns its 31-row outer entry and entire 61-row recursive child. Its real
+8/44-byte equality loops, optional output/reloads, physical GP/ESP, CALLs,
+RET12/plain RET, integer flags and wrapped-to-zero continuation have
+**213,174 corrected checks**. Adding this component to the published
+73-suite checkpoint gives **74 suites / 2,300,846 checks**. Actual collection
+population, live engine bindings and full armor/adjustment remain open.
 Complete Feedback, prescreen and Worker adoption, remaining helper algorithms, general FP/runtime
 bindings and runtime/gameplay acceptance remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).

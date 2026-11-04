@@ -146,6 +146,14 @@ Its corrected suite contributes **3,071 checks**. Added to the published
 checks**, with all earlier counts unchanged. Actual CRT algorithms, live
 bindings and complete armor/adjustment remain unfinished.
 
+The separate [native property lookup](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-property-lookup)
+owns its 31-row outer entry and complete 61-row recursive child, including
+actual output memory, native stack/register returns and source search
+priority. Its corrected suite contributes **213,174 checks**. Added to the
+published 73-suite checkpoint, the component total is **74 suites /
+2,300,846 checks**. Actual collection population, live engine bindings and
+complete armor/adjustment remain unfinished.
+
 
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the

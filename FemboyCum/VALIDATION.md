@@ -1,5 +1,55 @@
 # Prepared-copy validation
 
+## Native property lookup, 2026-11-04
+
+The native property lookup owns **31 outer rows** at `41B89800` and the entire
+**61-row recursive child** at `41B89240`. The corrected suite passes
+**213,174 authored checks**; supplementary trace coverage reaches exactly all
+92 selected rows and remains separate from public-entry assertions.
+
+The fixtures retain 8-byte leaf and 44-byte record strides, equality-only
+end tests, leaf/direct-nested/recursive priority, optional output stores,
+repeated pointer loads and current physical parent-argument reloads. They
+also check actual GP saves, both issued CALL sites, caller ADD12, outer RET12,
+child plain RET, condition flags, aliases and wrapped-to-zero continuation.
+Short DWORD reads, 0..3-byte store prefixes, poisoned or forged calls and
+deep checked-stack failures preserve their actual completed prefixes.
+
+The initial focused record passed **213,153 property checks**. A fixture-only
+correction added the nested direct-hit case with null output and all four
+bytes of the optional pointer genuinely unavailable. Both the public child
+and renamed trace return `0x120`, leave final flags zero, and skip the pointer
+read and output store. Trace follows `41B892B3 -> 41B892B5 -> 41B892BC`,
+excluding the optional `41B892B7` and `41B892BA` operations. Production, header,
+CMake, trace source and test access bytes stayed unchanged by the correction.
+
+The corrected focused record passed **three suites / 213,675 checks**,
+including the unchanged ABI 127 and FP-state 374 checks, plus three directly
+linked PE32 executables. It used seven fresh strict I386 translation units,
+three fresh project archives, five project headers and 171 preserved consumed
+inputs. Both focused records retain their historical public70 source basis.
+
+The preceding resource checkpoint passed **73 suites / 2,087,672 checks**.
+The fresh strict MSVC x86 run passed all **74 selected CTests / 2,300,846
+checks** and all 74 directly linked test executables. Every earlier suite
+count, the nine baseline coverage/event outputs, query coverage and resource
+coverage remain unchanged. Property coverage and the null-output edge proof
+match the corrected focused record.
+
+The run used 158 fresh translation units, 60 project archives, 86 project
+headers and 501 preserved consumed inputs. All five Large-image hex corpora
+remained actual CLI test inputs with unchanged decoded bytes; no hardware
+probe was repeated. Five native files bring the boundary to **725** and the
+repository source tree to **1,030**.
+
+Both native APIs derive EAX and output bytes from checked storage and shared
+CPU/condition state. They use no opaque lookup algorithm, FP backend, typed
+result callback or host property map. Actual collection population, live
+engine bindings, complete armor/adjustment and the full native core remain
+unfinished. The portable 1.1.5 release still uses the original compiled core.
+See [source scope](research-tools/TARGET_FEEDBACK.md#native-property-lookup)
+and [build commands](BUILDING.md#native-property-lookup-target).
+
 ## Native resource getter, 2026-11-04
 
 The complete resource source at `41B6C670` owns **53 selected effective rows**,

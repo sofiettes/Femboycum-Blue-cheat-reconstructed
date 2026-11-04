@@ -210,6 +210,65 @@ native fault/unwind/runtime/gameplay acceptance remain unfinished. See
 [build commands](../BUILDING.md#native-resource-getter-target) and
 [validation status](../VALIDATION.md#native-resource-getter-2026-11-04).
 
+## Native property lookup
+
+[`candidate_property_lookup_native.cpp`](../src/candidate_property_lookup_native.cpp)
+owns both complete selected entries through
+[`candidate_property_lookup_native.hpp`](../include/fc/candidate_property_lookup_native.hpp):
+
+| Native entry | Address | Selected rows | Return |
+| --- | --- | ---: | --- |
+| `lookup_property_41b89800_with_abi_ordinary` | `41B89800` | 31 | EAX and actual RET12 |
+| `lookup_property_child_41b89240_with_abi_ordinary` | `41B89240` | 61 | EAX and actual plain RET |
+
+The outer entry walks 44-byte records and calls the child on matching record
+keys. The child searches 8-byte leaf entries first, then 44-byte nested
+records. A direct nested-key match precedes recursion into that record.
+Both vector loops use the source's equality-only end comparisons.
+The outer CALL at `41B89831` and recursive
+CALL at `41B89288` enter the same owned child source with actual pushed
+arguments and issued return words.
+
+Optional output and offset calculation retain their original read order.
+A nonnull leaf output performs its pointer load and store before the later
+pointer reload used for the leaf offset. An exact pointer-cell output alias
+is idempotent; a partial unaligned overlap can change the later load. Direct
+nested and recursive returns reload the parent record from the current
+physical argument slot, so output aliases can change the subsequent offset.
+The source retains 32-bit wrapping arithmetic and the first nonzero-result
+priority. A zero or wrapped-to-zero child result continues the caller's
+search while completed output stores remain visible.
+
+Each entry owns its four physical GP saves, current ESP, argument reads,
+POPs and checked return word. Callers perform the real ADD12; the outer owns
+RET12 and the recursive child owns plain RET. Conditions come from the
+reached CMP, TEST, XOR and ADD instructions, including undefined AF where
+required. Saved-register, parent-argument, output and return-cell aliases
+therefore retain their actual storage effects.
+
+The two `void` native APIs consume only the issued call boundary, shared CPU
+and condition state. EAX and optional output bytes come from checked storage;
+there is no opaque lookup algorithm, FP backend, typed lookup result or host
+property map. The source leaves FP and FS0 untouched. Empty outer lookup
+skips unused formal arguments, and leaf priority skips unreached nested data;
+the four incoming saved GP values are still consumed by their actual PUSHes.
+
+The corrected suite contributes **213,174 checks** and supplementary coverage
+of all 92 rows. It includes a direct nested hit with null output and
+`[nested+4]` genuinely unavailable: both public and renamed trace entries
+return `0x120`, retain literal final flags zero, and skip the optional pointer
+read/store. The trace takes `41B892B3 -> 41B892B5 -> 41B892BC`. The renamed
+source and behavior fixtures remain outside production archives. Both the
+initial focused record and fixture-only correction retain their public70
+basis; their production and API source is identical.
+
+Added to the published **73 suites / 2,087,672 checks**, this component gives
+**74 suites / 2,300,846 checks**. Actual collection population and live engine
+bindings remain open, along with complete armor/adjustment, Feedback/prescreen,
+native core and runtime/gameplay acceptance. See
+[build commands](../BUILDING.md#native-property-lookup-target) and
+[validation](../VALIDATION.md#native-property-lookup-2026-11-04).
+
 ## Evidence scope
 
 Installed IDA Pro 9.4 corroborated three separate checkpoints from the pinned
