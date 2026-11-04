@@ -97,8 +97,11 @@ FP binding, complete control/status/trap/environment mapping, general unmasked
 behavior, reporter algorithms or native OS/fault/SEH/unwind delivery.
 
 The Settings checkpoint passed **66 suites / 381,920 checks** with all 62
-preceding counts unchanged. The matching checkpoint now passes **68 suites /
-384,826 checks**, preserving the Worker helper suite and all 67 preceding counts. [Build commands](../BUILDING.md#native-settings-and-shared-math-targets)
+preceding counts unchanged. The UCOMISS checkpoint passed **68 suites / 384,826
+checks**, preserving the Worker helper suite and all 67 preceding counts. The
+current [native query checkpoint](TARGET_FEEDBACK.md#native-feedback-query) passes
+**69 suites / 389,271 checks**, retaining all 68 earlier counts without adding a
+numerical FP instruction. [Build commands](../BUILDING.md#native-settings-and-shared-math-targets)
 and [validation scope](../VALIDATION.md#native-settings-runtime-math-and-fp-state-2026-11-03)
 cover the independent targets. The full Worker, live runtime inputs, resolver,
 ragebot, anti-aim and gameplay acceptance remain unfinished. The portable

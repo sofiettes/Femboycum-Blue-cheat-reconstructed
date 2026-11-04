@@ -3,8 +3,8 @@
 The reconstruction uses one coherent raw storage view and one invocation state
 for joined source calls. The state owns known x86 stack writes and acquires
 unknown call effects when source first consumes them. The native generator,
-history lookup, State, History, first preparation, selector, Settings and
-final-preparation entries share this state. Runtime acquisition and complete native Worker
+history lookup, State, History, first preparation, selector, Settings,
+final-preparation and native feedback-query entries share this state. Runtime acquisition and complete native Worker
 adoption remain in progress.
 
 ## Instruction FP state and Settings calls
@@ -51,6 +51,24 @@ test-only and uses masked supported MXCSR configurations. Protocol delivery
 fixtures do not establish general unmasked numeric or native OS fault/unwind
 parity. The complete Feedback entry and runtime backend remain unfinished. See
 [FP instruction scope](NATIVE_RUNTIME_MATH.md#register-ucomiss).
+
+## Native feedback query
+
+The [74-row native query](TARGET_FEEDBACK.md#native-feedback-query) retains two
+void captured-target sidecars for its actual virtual algorithms. The first
+`table+0x28` target is captured after receiver adjustment and before its CALL
+word; the second `table+0x20` target is captured after both argument PUSHes and
+before its CALL word. Joint coordination supplies immutable actual CPU-entry
+and FP views and keeps returned GP/ESP/FS0 available from that exact call phase.
+
+Output bytes are actual checked shared-storage writes, including partial and
+aliased effects. No typed output record, initialized scratch, query-byte result
+or inferred callee cleanup substitutes for those effects. The same issued CALL
+enters the existing cookie source, followed by actual late POPs and RET4. Its
+4,445-check suite separates public behavior from supplementary row coverage.
+The two virtual algorithms, runtime acquisition and complete native Feedback/
+prescreen integration remain explicit boundaries. This query adds no numerical
+FP instruction or dependency on UCOMISS.
 
 ## Closed source and actual native boundaries
 

@@ -106,8 +106,8 @@ unfinished.
 
 ## Candidate feedback stage
 
-`candidate_feedback.cpp` adds the complete 83-row `0x414AB5D0` stage and 34-row
-`0x413F8870` compact cache wrapper. The actual query byte is captured before
+`candidate_feedback.cpp` adds the complete ordinary 83-row `0x414AB5D0` stage
+and 34-row `0x413F8870` compact cache wrapper. The actual query byte is captured before
 initial `+E0/+DC/+E4` clears. The kind-3/kind-2 prescreens keep their fresh flag,
 threshold and signed conversion reads. Qualification updates candidate `+19`
 and the referenced entry's `+B0` bit `0x400` before any query-byte bypass.
@@ -117,8 +117,46 @@ raw `+E0`, selection `+DC` and freshly read reason `+E4` in native order. The
 reference pointer token is an explicit input binding; no host pointer is
 truncated to supply it. Its 4,396-check suite includes the real collector/reader
 chain: qualification changes bit `0x400` and changes selected value/reason from
-`17/6` to preserved `9/5`. The actual query/prescreen and other native input
-providers remain explicit dependencies.
+`17/6` to preserved `9/5`. The ordinary stage's query-byte, prescreen and other
+native inputs remain explicit. The separate native query administration below
+now has source; its two virtual algorithms, runtime acquisition and complete
+native prescreen remain external dependencies.
+
+## Native feedback query
+
+`candidate_feedback_query_native.cpp` owns the 74 selected wrapper rows at
+`41B72A10`. Source retains actual ECX and the entry stack argument, full EDI/ESI
+saves, local/global/cookie words, the reached PEB read boundary, ordered sum
+guard, runtime operand at `41B72A98`, physical POPs and RET4. Guard-mismatch
+successors reject after their completed prefix. This query is separate from
+the ordinary candidate-stage policy above.
+
+`CandidateFeedbackQueryNativeEffects` exposes only two void captured-target
+virtual algorithms. The first `table+0x28` target is captured after the receiver
+ADD and before its CALL-word write. The second `table+0x20` target is read after
+both actual argument PUSHes and before its CALL word. Both receive immutable
+actual CPU-entry and FP views through joint call coordination. Output is real
+checked shared memory, while returned GP/ESP/FS0 and aliased argument, target,
+save and return cells stay live. There is no typed output record, initialized
+output buffer, query-byte return or inferred callee cleanup. The same issued
+CALL enters the existing cookie source before the physical epilogue; the
+reached final ADD defines all six arithmetic conditions.
+
+`research.candidate_feedback_query_native` passes **4,445 checks** across 13
+fixture families: 177 public-entry cases and 177 supplementary trace entries.
+The supplementary run reaches all 74 rows; public behavior assertions remain
+separate from that coverage claim. Cases cover target/argument/CALL-word aliases,
+partial physical output and source writes, live returned frames/registers,
+precise failure prefixes, issued identities, alignment and wrapping addresses.
+The renamed trace copy is excluded from production archives. All preceding
+68 suite counts and nine selected coverage/event files remain unchanged; the
+matching strict x86 checkpoint passes **69 suites / 389,271 checks**.
+
+The two virtual algorithms and runtime acquisition remain explicit boundaries.
+This source does not complete the native Feedback83 or prescreen entry, the
+remaining math/large FP environment operations, Worker integration or runtime/
+gameplay acceptance. See [build commands](../BUILDING.md#native-feedback-query-target)
+and [validation](../VALIDATION.md#native-feedback-query-2026-11-04).
 
 ## Evidence scope
 

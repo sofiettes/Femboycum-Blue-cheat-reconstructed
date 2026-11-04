@@ -36,11 +36,16 @@ now own their complete 26/2-row native bodies, checked reads, partial/full GP
 results and plain returns. Their 1,708 checks brought the Worker checkpoint to
 67 suites / 383,628 checks, retaining all 66 earlier counts. The shared FP state
 now also owns the [register UCOMISS contract](NATIVE_RUNTIME_MATH.md#register-ucomiss).
-Its 1,198-check suite brings the matching checkpoint to **68 suites / 384,826
-checks**, with all 67 earlier counts unchanged. Its two actual Feedback compare
+Its 1,198-check suite brought the preceding checkpoint to **68 suites /
+384,826 checks**, with all 67 earlier counts unchanged. Its two actual Feedback compare
 suffix fixtures cover their JB/conversion/signed-CMP consumers; they do not
 complete the Feedback entry or its prescreen dependency.
-Complete Feedback and Worker adoption, remaining helper algorithms, general FP/runtime
+The [native feedback query](TARGET_FEEDBACK.md#native-feedback-query) now owns
+all 74 selected wrapper rows, actual output memory, virtual-target timing,
+same-issued cookie and RET4. Its 4,445-check suite brings the matching checkpoint
+to **69 suites / 389,271 checks**, preserving all 68 earlier counts. Its two
+virtual algorithms and runtime acquisition remain explicit boundaries.
+Complete Feedback, prescreen and Worker adoption, remaining helper algorithms, general FP/runtime
 bindings and runtime/gameplay acceptance remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 

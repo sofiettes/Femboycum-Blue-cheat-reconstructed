@@ -1,9 +1,68 @@
 # Prepared-copy validation
 
+## Native feedback query, 2026-11-04
+
+The matching strict MSVC x86 source checkpoint passes **69/69 CTests** and
+**389,271 authored checks**. `research.candidate_feedback_query_native`
+contributes **4,445**; all 68 preceding suite counts and nine selected
+coverage/event files remain unchanged from the 384,826-check baseline.
+
+`candidate_feedback_query_native.cpp` owns the 74 selected query-wrapper rows at
+`41B72A10`. Source retains actual ECX and the entry stack argument, full EDI/ESI
+saves, live local/global/cookie words, the reached PEB read boundary, ordered
+sum guard and runtime operand at `41B72A98`. Guard-mismatch successors reject
+after their completed prefix. Effective-zero rotates acquire no GP or condition
+inputs; reached nonzero rotates retain their defined and undefined flag scope.
+
+Only the two actual virtual algorithms remain behind void captured-target
+sidecars. The first target at `table+0x28` is captured after receiver adjustment
+and before the CALL word. The second at `table+0x20` is captured after both
+argument PUSHes and before its CALL word. Joint coordination supplies immutable
+actual CPU-entry and FP views, then keeps returned GP/ESP/FS0 and actual checked
+output memory live. No initialized output buffer, typed output record, query-byte
+result or inferred callee cleanup supplies the wrapper. The same issued cookie
+CALL enters the existing cookie source before physical POPs and RET4.
+
+The 13 fixture families execute **177 public-entry cases** and **177 supplementary
+trace entries**. Supplementary coverage reaches all **74 rows** separately from
+public behavior checks. Cases include first/second target aliases at their real
+capture phases, partial output/source writes, changed physical frames and save
+cells, missing/short reads, wrong return/cookie words, failed call coordination,
+alignment, 32-bit wrap and forged invocation identities. The query coverage file
+is additional to the nine preserved baseline files and matches the reviewed
+focused query coverage byte-for-byte.
+
+The fresh gate completed configuration, strict x86 compilation/linking and one
+actual full69 CTest invocation. Independent direct links then produced **69
+passing PE32/I386 executables** with the same per-suite counts. The tested copy
+contains **146 fresh I386 compilation instances** from
+**142 distinct C++ paths**, **79 project
+headers**, **58 fresh project archives** and
+**62 archive payloads** reconciled to fresh objects.
+All **472 consumed pre/post inputs** are preserved, including
+**222 project inputs**. The direct links use the six actually
+selected runtime/system libraries. Renamed test entries and both numeric fixture
+backends are absent from production archives; the existing RuntimeMath diagnostic
+trace API remains available.
+
+The five reviewed query files are byte-exact additions to the preceding
+published source, and CMake retains the complete68 prefix followed only by the
+query library/test block. The earlier focused query run retains its original
+66-suite baseline identity; it is not relabelled as this full69 gate. These new
+results come from the isolated tested copy. The publication copy preserves its
+compiled inputs; later documentation edits do not imply another compile or run.
+
+The query adds no numerical FP instruction or UCOMISS dependency. Its two virtual
+algorithms and runtime acquisition remain explicit boundaries. Complete native
+Feedback83, prescreen185, remaining math and large FP environment transfers,
+general unmasked numeric/fault/unwind behavior, Worker integration and runtime/
+core/gameplay acceptance remain unfinished. The original core and game were not
+executed. See [query source scope](research-tools/TARGET_FEEDBACK.md#native-feedback-query).
+
 ## Register UCOMISS and compare suffix fixtures, 2026-11-04
 
-The matching strict MSVC x86 source checkpoint passes **68 suites / 384,826
-authored checks**. `research.native_ucomiss` contributes **1,198**; all 67
+The preceding strict MSVC x86 UCOMISS source checkpoint passed **68 suites /
+384,826 authored checks**. `research.native_ucomiss` contributes **1,198**; all 67
 preceding suite counts and the nine selected coverage/event files remain
 unchanged from the 383,628-check baseline.
 

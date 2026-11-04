@@ -51,9 +51,10 @@ authored named primitive return, never a completed leaf/controller result.
 
 Build `fc_candidate_worker_leaves_native_tests`; run
 `research.candidate_worker_leaves_native`. The Worker checkpoint passed
-**67 suites / 383,628 checks**, retaining all 66 earlier counts. The current
-[UCOMISS checkpoint](NATIVE_RUNTIME_MATH.md#register-ucomiss) passes **68 suites /
-384,826 checks**, retaining this helper suite's count. Full Worker,
+**67 suites / 383,628 checks**, retaining all 66 earlier counts. The preceding
+[UCOMISS checkpoint](NATIVE_RUNTIME_MATH.md#register-ucomiss) passed **68 suites /
+384,826 checks**. The current [native query checkpoint](TARGET_FEEDBACK.md#native-feedback-query)
+passes **69 suites / 389,271 checks**, retaining this helper suite's count. Full Worker,
 remaining helpers/runtime bindings, full FP/flags/traps, native faults/unwind
 and gameplay remain unfinished. The following 84-row cluster keeps its
 separate existing source and 233-check suite.

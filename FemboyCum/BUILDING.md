@@ -27,6 +27,31 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native feedback-query target
+
+The selected native query wrapper builds independently of the excluded exponent
+table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_feedback_query_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_feedback_query_native$'
+```
+
+The matching strict MSVC x86 checkpoint passes **69 suites / 389,271 authored
+checks**. The query contributes **4,445**; all preceding 68 counts and nine
+selected coverage/event files remain unchanged. Its 13 fixture families run
+177 public-entry cases and 177 supplementary trace entries; the latter provide
+74-row coverage. `fc_candidate_feedback_query_native` contains only the public
+query source. The build target above resolves to `fc_q74_tests`; its renamed
+trace copy and fixture sources are excluded from production archives.
+
+The query retains two actual captured-target void virtual algorithms and the
+existing same-issued-call cookie entry. Actual output bytes live in checked
+shared storage. The virtual algorithms, runtime acquisition, complete native
+Feedback/prescreen and fault/unwind delivery remain explicit dependencies. See
+[source scope](research-tools/TARGET_FEEDBACK.md#native-feedback-query) and
+[validation](VALIDATION.md#native-feedback-query-2026-11-04).
+
 ## Native UCOMISS target
 
 The register-compare suite builds independently of the excluded exponent table:
@@ -36,8 +61,8 @@ cmake --build build/independent --config Release --parallel 3 --target fc_native
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.native_ucomiss$'
 ```
 
-The matching strict MSVC x86 checkpoint passes **68 suites / 384,826 authored
-checks**. UCOMISS contributes **1,198**; all preceding 67 counts remain unchanged.
+The preceding strict MSVC x86 UCOMISS checkpoint passed **68 suites / 384,826
+authored checks**. UCOMISS contributes **1,198**; all preceding 67 counts remain unchanged.
 The new test target compiles `ucomiss_fixture_fp.cpp` and the existing runtime-math
 fixture backend into the executable; both remain outside production archives.
 Coverage includes the register-form condition/status contract and the two

@@ -113,9 +113,16 @@ partial/full register results and plain returns. Their 1,708-check suite passed
 with the preceding 67-suite / 383,628-check checkpoint. The shared FP state now
 also accepts [register UCOMISS](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#register-ucomiss),
 with 1,198 checks for the instruction contract and two selected Feedback compare
-suffixes. The matching source checkpoint now passes 68 suites and 384,826 checks,
-retaining all 67 earlier counts. The enclosing native Feedback and Worker,
-general unmasked FP behavior and runtime bindings remain unfinished.
+suffixes. That preceding checkpoint passed 68 suites and 384,826 checks,
+retaining all 67 earlier counts.
+The [native feedback query](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-feedback-query)
+now owns all 74 selected wrapper rows at `41B72A10`, including its physical
+output memory, actual virtual-call timing, cookie and RET4. Its 4,445-check
+suite brings the matching source checkpoint to **69 suites / 389,271 checks**,
+with all 68 earlier counts unchanged. The two virtual algorithms and runtime
+acquisition remain explicit dependencies. Complete native Feedback, prescreen,
+Worker adoption, general unmasked FP and runtime/gameplay integration remain
+unfinished.
 
 
 The complete ragebot, resolver, anti-aim and native input
