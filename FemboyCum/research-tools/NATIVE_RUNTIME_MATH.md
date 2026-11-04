@@ -66,6 +66,71 @@ bindings remain open. The 217-row math body and its earlier scalar semantics
 are unchanged. See [build commands](../BUILDING.md#native-ucomiss-target) and
 [validation](../VALIDATION.md#register-ucomiss-and-compare-suffix-fixtures-2026-11-04).
 
+## Memory UCOMISS
+
+The same opcode 21 also accepts an owned captured four-byte memory operand.
+The register-form branch and its existing tests stay unchanged. The memory
+validator reads only the current four-byte MXCSR and the left XMM low 32 bits,
+then requires the exact sticky/control update and all six comparison flags. It writes no XMM
+result and acquires no unused source register, upper lane, x87 or GP field.
+
+One retained lazy snapshot spans backend and validator acquisition. Both live
+generations are checked after each stage before staging. The 2,780,723-check
+suite includes six actual-adapter or validator-only callbacks that replace
+the exact consumed field or mutate only conditions; genuine callback writes
+survive while the stale comparison publishes no result.
+
+The test-only adapter executes one genuine UCOMISS m32, captures flags
+immediately and restores host FX state. All supported masked RC/DAZ/FTZ
+settings and all 64 sticky sets cover signed zeros, finite values, infinities,
+subnormals and QNaN/SNaN combinations in both operand orders. A pure zero-mask FFBF fallback
+test leaves the recorded host capability mask intact.
+
+The source components retain `4148ECC8`/JBE, `4148ED08`/JB and
+`4148ED7A`/JB. Their right operands are captured from reached checked memory;
+the last uses wrapping current ECX+DC after the real MOV ECX/MOVSS prefix.
+Scalar four-byte reads need no 16-byte alignment. Short 0..3-byte captures and
+borrowed-memory changes before/after capture preserve the actual prefix.
+The complete worker preparation entry remains unfinished. Unmasked
+delivery remains synthetic. See [build commands](../BUILDING.md#native-adjustment-and-fp-targets).
+
+## Packed MULPS
+
+`Mulps` appends opcode 28, retaining values 0 through 27, the 16-byte payload,
+twelve-write delta and existing backend vtable. One packed operation consumes
+four lanes and aggregates exception causes. Normal completion commits the
+full 128-bit destination with MXCSR. It supplies no integer-condition, x87 or environment
+delta. Captured 16-byte memory, distinct-register and same-register forms each
+use one actual packed instruction.
+
+The 201,655-check suite covers all supported masked RC/DAZ/FTZ settings, all 64
+old sticky sets, literal raw128 results, lane isolation, mixed exceptions and
+complete destination writes. Callbacks replace the consumed XMM field, either
+all 16 bytes or one byte, across all three adapter branches. The retained
+snapshot finishes the operation before the live ticket rejects.
+
+Covered NaN operand-order oracles follow Intel SDM revision 093 legacy-SSE
+rules. The adapter checks genuine CPU features and the supported MXCSR mask.
+Payload-selection agreement is qualified to that profile and the recorded
+x86 host. Synthetic unmasked effects check delivery shape only. The adapter
+remains outside production archives. The complete worker preparation and
+reference adjustment entries remain unfinished.
+
+## Input lifetime
+
+Three internal `read_fields` refinements retain a local `Pending` owner and byte
+offset across input callbacks, check poison for either view and reject live
+FP-state mutation before following changed cells. Snapshot calls retain their
+original byte ownership and phase, including after earlier completed writes.
+A snapshot-backed prepared operation still rejects changed FP or condition
+generations after backend and validator reads before staging.
+
+The 11,232-check suite covers all 25 field keys and 1,737 cases across entry and
+genuine returned phases, full/every-byte/other-field replacement, cached and
+sparse reads, provider exceptions, short returns, recursion and issued-call
+poison. It executes no numeric hardware instruction. The public API, vtables,
+217-row math body and 108-byte image API retain their contracts.
+
 ## Five scalar SSE operations
 
 ADDSS, SUBSS, SQRTSS, DIVSS and CMPSS predicate 01 append ordinary opcode
@@ -88,8 +153,9 @@ Selected fixtures retain the actual prescreen distance sequence from
 `4147946E` through `4147949A` and its later captured ADDSS at `414794C3`, plus
 the adjustment SUBSS/DIVSS/SUBSS/CMPSS sequence at `4137113F`, `41371159`,
 `41371162` and `41371166`. These cover all eleven new scalar sites with
-reached operands and unchanged MULSS behavior. They do not reconstruct the
-complete prescreen185 or adjustment402 entries. The adapter remains outside
+reached operands and unchanged MULSS behavior. The complete native adjustment
+now composes these instructions in its [owned entry](RAY_TRACE_TRANSFORMS.md#native-adjustment-entry);
+the complete prescreen185 entry remains unfinished. The adapter remains outside
 production archives, and no whole-helper numerical callback is supplied.
 
 Added to the 69-suite / 389,271-check native-query checkpoint, the suite totals
@@ -116,8 +182,9 @@ detection remains distinct from a newly set sticky bit.
 
 The **1,051,554-check** suite includes sparse/current-phase inputs, malformed
 effects, generation reentrancy and the MOVSS-store/fresh-FLD-read corridors at
-`4137118C`, `41479522` and `4148C799`. These are component fixtures; full native
-adjustment402, prescreen185 and secondary99 algorithms remain unfinished.
+`4137118C`, `41479522` and `4148C799`. These remain component fixtures. The
+complete native adjustment now owns its reached FLD32 return; native
+prescreen185 and secondary99 entries remain unfinished.
 
 Unmasked invalid suppression, unmasked denormal push and prior delivery are
 synthetic protocol tests. The adapter establishes no general unmasked,
@@ -201,6 +268,10 @@ available in the math library.
 | Register UCOMISS | 1,198 | Register compare contract and two Feedback suffixes |
 | Five scalar SSE operations | 2,368 | Instruction contracts and selected prescreen/adjustment corridors |
 | Ordinary FLD32 | 1,051,554 | Captured memory4, raw80/status/tags, masked priority and component corridors |
+| Native adjustment | 593,070 | Complete selected 402 frame, calls and raw80 return |
+| Packed MULPS | 201,655 | Four-lane effects, mixed exceptions and qualified NaN order |
+| Memory UCOMISS | 2,780,723 | Exact flags/status, three memory sites and callback rejection |
+| FP input lifetime | 11,232 | All 25 keys, 1,737 cases and retained/live ownership |
 | 108-byte image state | 12,452 | Shared ticket, memory-prefix and generation contracts |
 | 108-byte image backend | 1,680,510 | Complete image serialization/restoration and authored corpora |
 
@@ -224,7 +295,9 @@ numerical FP instruction. The five scalar operations brought the scalar
 checkpoint to **70 suites / 391,639 checks**. The two 108-byte image suites add
 1,692,962 checks, giving **72 suites / 2,084,601 checks**. [Build commands](../BUILDING.md#native-settings-and-shared-math-targets)
 and [validation scope](../VALIDATION.md#native-settings-runtime-math-and-fp-state-2026-11-03)
-cover the independent targets. The full Worker, live runtime inputs, resolver,
+cover the independent targets. The current combined checkpoint is recorded
+in [validation](../VALIDATION.md#native-adjustment-and-shared-fp-state).
+The full native Worker, live runtime inputs, resolver,
 ragebot, anti-aim and gameplay acceptance remain unfinished. The portable
 release still uses the original compiled core; the excluded exponent table
 continues to block a standalone full reconstructed DLL.

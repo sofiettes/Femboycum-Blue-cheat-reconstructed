@@ -27,6 +27,27 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native adjustment and FP targets
+
+These four suites build independently of the excluded exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_point_scalar_adjustment_native_tests fc_native_mulps_tests fc_native_ucomiss_memory_tests fc_native_fp_input_lifetime_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(point_scalar_adjustment_native|native_mulps|native_ucomiss_memory|native_fp_input_lifetime)$'
+```
+
+`fc_point_scalar_adjustment_native` owns the complete selected cold and warm
+entry and calls the existing armor, resource and property source directly.
+The shared FP library owns packed MULPS28, memory-form UCOMISS21 and the input
+ownership correction. Numeric adapters and trace copies stay test-only.
+
+The combined checkpoint covers **80 selected tests / 8,075,041 checks**.
+The component builds leave the full `fc_core` DLL blocked by its missing
+table. Portable 1.1.5 continues to use the original precompiled core.
+See [adjustment scope](research-tools/RAY_TRACE_TRANSFORMS.md#native-adjustment-entry),
+[FP contracts](research-tools/NATIVE_RUNTIME_MATH.md#packed-mulps) and
+[validation](VALIDATION.md#native-adjustment-and-shared-fp-state).
+
 ## Native armor target
 
 The selected cold and warm armor entry builds independently of the excluded
@@ -59,7 +80,9 @@ The opcode validator belongs to `fc_candidate_native_fp_state`. The hardware
 adapter is test-only and stays outside production archives. It supports
 masked empty and occupied targets with documented PC settings, restores host
 context, and reads only the required x87 words. The three MOVSS/FLD corridors
-are component fixtures; their enclosing native algorithms remain unfinished.
+remain component fixtures. The complete native adjustment entry now composes
+the reached FLD32 return; native prescreen and secondary-factor entries remain
+unfinished.
 
 See [instruction scope](research-tools/NATIVE_RUNTIME_MATH.md#ordinary-fld32)
 and [validation](VALIDATION.md#native-armor-and-fld32-2026-11-04).

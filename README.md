@@ -145,13 +145,20 @@ The armor source covers 779 selected cold and warm instructions, including its
 physical stack, FS0 registration, partial AL results and bitwise vector work.
 Engine, CRT and diagnostic formatter bindings remain separate dependencies.
 
-The shared FP state also accepts [FLD m32](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#ordinary-fld32)
-as opcode 27, with masked empty and occupied-stack fixtures. Complete native
-adjustment, prescreen and secondary-factor entries remain unfinished.
+The shared FP state accepts [FLD m32](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#ordinary-fld32)
+as opcode 27. The complete [native adjustment entry](FemboyCum/research-tools/RAY_TRACE_TRANSFORMS.md#native-adjustment-entry)
+now owns all 402 selected cold and warm rows, its physical frame and raw80
+return, with direct armor, resource and property source calls.
 
-The combined source checkpoint passed **76 selected test suites /
-4,488,361 checks**, including the two new components. See the
-[validation record](FemboyCum/VALIDATION.md#native-armor-and-fld32-2026-11-04).
+[Packed MULPS](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#packed-mulps)
+adds opcode 28 for a single four-lane operation. [Memory UCOMISS](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#memory-ucomiss)
+extends the existing opcode 21 with captured four-byte operands and all three
+selected memory comparison sites. Shared input reads also retain their owners
+across callbacks while preserving lazy snapshot phases. Native prescreen,
+secondary-factor and Worker integration remain unfinished.
+
+The combined source checkpoint passed **80 selected test suites /
+8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).
 
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the

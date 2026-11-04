@@ -1,6 +1,63 @@
-# Prepared-copy validation
+# Validation
+
+## Native adjustment and shared FP state
+
+The native `41370D00` adjustment owns all **402 selected cold and warm rows**,
+three offset guards and 23 CALL sites. Five calls enter the real armor,
+resource and recursive property source; the remaining 18 retain their named
+actor, CRT and formatter bindings. Fixtures exercise physical saves and
+returns, current ESP/EBP/ESI, FS0, byte masks, cold tables, zero formatter
+returns and the reached FLD32 raw80 result.
+
+| Added suite | Checks |
+| --- | ---: |
+| `research.point_scalar_adjustment_native` | 593,070 |
+| `research.native_mulps` | 201,655 |
+| `research.native_ucomiss_memory` | 2,780,723 |
+| `research.native_fp_input_lifetime` | 11,232 |
+
+MULPS opcode 28 validates one complete four-lane operation, aggregated
+exceptions and atomic writeback. Its masked fixtures cover all supported
+RC/DAZ/FTZ settings and all 64 sticky-status sets. Covered NaN operand-order
+oracles follow Intel SDM revision 093. The adapter checks genuine CPU features
+and the supported MXCSR mask; observed agreement is limited to that profile
+and the recorded x86 host.
+
+Memory-form UCOMISS retains opcode 21 and the old register contract. One actual
+memory instruction supplies exact MXCSR and six-condition effects. All three
+source components cover reached owned four-byte captures, short reads, wrapping ECX+DC,
+unaligned scalar access and the actual JBE/JB consumers. Six same-field or
+condition-only callbacks check rejection after backend or validator reads.
+
+The input-lifetime suite covers all 25 field keys, widths 2/4/10/16 and
+**1,737 cases**. Live reads reject callback mutation before following replaced
+cells. Immutable snapshots finish reading their retained phase; prepared
+instructions still check both live generations before staging. Provider
+exceptions, short returns, recursive reads and issued-call poison preserve
+their actual effects. Interfaces, vtables, the 217-row math source and 108-byte
+image API retain their contracts.
+
+The four focused records remain based on the published 76-suite source
+checkpoint. The combined strict MSVC x86 checkpoint passed **80 selected CTests / 8,075,041 checks**;
+each selected executable also passed independent linking and execution.
+All 76 preceding suite counts remain unchanged. The source tree contains
+**1,058 files**, including **753 files inside the native source boundary**. It verifies
+33 recovered-data hashes and 225 third-party hashes. Other configured tests
+are outside this selected record.
+
+Native prescreen, secondary factor, worker preparation, reference adjustment
+and policy factor entries remain unfinished. Runtime FP/environment and engine/CRT/
+formatter bindings, native faults/SEH/unwind and gameplay remain open.
+Unmasked delivery cases are synthetic protocol tests. The excluded
+`uniform_random_exp_tables.inc` still blocks a complete reconstructed DLL;
+Portable 1.1.5 uses the original precompiled core. See
+[adjustment source](research-tools/RAY_TRACE_TRANSFORMS.md#native-adjustment-entry),
+[FP scope](research-tools/NATIVE_RUNTIME_MATH.md#packed-mulps) and
+[build commands](BUILDING.md#native-adjustment-and-fp-targets).
 
 ## Native armor and FLD32, 2026-11-04
+
+This is the preceding 76-suite checkpoint.
 
 The armor source at `4136CC20` owns **779 cold and warm rows**, eight offset
 guards and 52 CALL sites: nine default resource/property source joins and

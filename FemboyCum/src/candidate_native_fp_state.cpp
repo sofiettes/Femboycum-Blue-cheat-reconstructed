@@ -123,7 +123,7 @@ Fields deferred_fields(CandidateNativeFpInputs& inputs, const std::shared_ptr<Gu
     }
     return fields;
 }
-Bytes read_fields(const Fields& fields, const std::weak_ptr<Guard>& weak, Key key, U offset, U count) {
+Bytes read_fields(const Fields& fields, const std::weak_ptr<Guard>& weak, Key key, U offset, U count, bool live_state = false) {
     const auto guard = live(weak); range(key, offset, count);
     Bytes result{}; result.size = static_cast<std::uint8_t>(count);
     const auto& field = fields[field_index(key)];
@@ -139,7 +139,14 @@ Bytes read_fields(const Fields& fields, const std::weak_ptr<Guard>& weak, Key ke
                     next.pending->cache[next.offset]) break;
                 ++run;
             }
-            cell.pending->acquire(cell.offset, run);
+            // Retain ownership while an input callback can replace live Cells.
+            const auto pending = cell.pending;
+            const auto input_offset = cell.offset;
+            const auto generation = guard->generation;
+            pending->acquire(input_offset, run);
+            alive(*guard);
+            if (live_state && guard->generation != generation)
+                unsupported("FP input callback changed its state during acquisition");
         }
         result.bytes[i++] = *cell.pending->cache[cell.offset];
     }
@@ -182,6 +189,9 @@ ExpectedOutput expected_output(Op opcode) {
     // FC_FLD32_ADDITIVE_EXPECTED_BEGIN
     case Op::Fld32: return {Destination::None, 0};
     // FC_FLD32_ADDITIVE_EXPECTED_END
+    // FC_MULPS28_ADDITIVE_EXPECTED_BEGIN
+    case Op::Mulps: return {Destination::None, 0};
+    // FC_MULPS28_ADDITIVE_EXPECTED_END
     case Op::Stmxcsr: return {Destination::MemoryOperand, 4};
     case Op::Fnstcw: return {Destination::MemoryOperand, 2};
     case Op::FnstswAx: return {Destination::LowAx, 2};
@@ -201,12 +211,22 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
     (void)expected_output(instruction.opcode);
     if (instruction.xmm_destination >= 8 || instruction.xmm_source >= 8 || instruction.logical_st_index >= 8 ||
         instruction.captured_operand.size > 16) unsupported("invalid FP instruction register or operand extent");
+    // FC_UCOMISS_MEMORY21_REQUEST_BEGIN
+    if (instruction.opcode == Op::Ucomiss && instruction.operand_kind == CandidateNativeFpOperandKind::CapturedMemory) {
+        if (instruction.captured_operand.size != 4 || instruction.xmm_source != 0 || instruction.logical_st_index != 0)
+            unsupported("memory UCOMISS requires captured4 and canonical unused indices");
+        return;
+    }
+    // FC_UCOMISS_MEMORY21_REQUEST_END
     U memory_width = 0;
     bool xmm_allowed = false;
     switch (instruction.opcode) {
     // FC_FLD32_ADDITIVE_OPERAND_BEGIN
     case Op::Fld32: memory_width = 4; break;
     // FC_FLD32_ADDITIVE_OPERAND_END
+    // FC_MULPS28_ADDITIVE_OPERAND_BEGIN
+    case Op::Mulps: memory_width = 16; xmm_allowed = true; break;
+    // FC_MULPS28_ADDITIVE_OPERAND_END
     case Op::Fldcw: memory_width = 2; break;
     case Op::Fld64: memory_width = 8; break;
     case Op::Addsd: case Op::Ucomisd: memory_width = 8; xmm_allowed = true; break;
@@ -239,6 +259,11 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
         instruction.xmm_destination != 0 || instruction.xmm_source != 0 || instruction.logical_st_index != 0))
         unsupported("FLD32 requires captured memory4 and canonical unused indices");
     // FC_FLD32_ADDITIVE_REQUEST_END
+    // FC_MULPS28_ADDITIVE_REQUEST_BEGIN
+    if (instruction.opcode == Op::Mulps && (instruction.logical_st_index != 0 ||
+        (instruction.operand_kind == CandidateNativeFpOperandKind::CapturedMemory && instruction.xmm_source != 0)))
+        unsupported("MULPS requires canonical unused operand indices");
+    // FC_MULPS28_ADDITIVE_REQUEST_END
     if (instruction.opcode == Op::Ucomiss && instruction.operand_kind != CandidateNativeFpOperandKind::XmmRegister)
         unsupported("native UCOMISS requires its actual low32 XMM source");
     if (instruction.opcode == Op::Cvtsi2ss && instruction.operand_kind != CandidateNativeFpOperandKind::CapturedSigned32)
@@ -385,7 +410,13 @@ void validate_effects(const CandidateNativeFpInstruction& instruction, const Can
         }
     }
 }
+// FC_UCOMISS_MEMORY21_VALIDATOR_BEGIN
+#include "candidate_native_ucomiss_memory_validation_detail.hpp"
+// FC_UCOMISS_MEMORY21_VALIDATOR_END
 // FC_FLD32_ADDITIVE_VALIDATOR_BEGIN
+    // FC_MULPS28_ADDITIVE_VALIDATOR_BEGIN
+#include "candidate_native_mulps_validation_detail.hpp"
+    // FC_MULPS28_ADDITIVE_VALIDATOR_END
 #include "candidate_native_fld32_validation_detail.hpp"
 // FC_FLD32_ADDITIVE_VALIDATOR_END
 } // namespace
@@ -445,7 +476,7 @@ const std::optional<CandidateNativeFpDelivery>& CandidateNativePreparedFpInstruc
 }
 CandidateNativeFpState::CandidateNativeFpState(CandidateNativeFpInputs& inputs, W invocation) : impl_(std::make_unique<Impl>(inputs, invocation)) {}
 CandidateNativeFpState::~CandidateNativeFpState() = default;
-Bytes CandidateNativeFpState::read_field(Key key, U offset, U count) const { return read_fields(impl_->fields, impl_->guard, key, offset, count); }
+Bytes CandidateNativeFpState::read_field(Key key, U offset, U count) const { return read_fields(impl_->fields, impl_->guard, key, offset, count, true); }
 void CandidateNativeFpState::write_field(Key key, U offset, std::span<const std::uint8_t> bytes) {
     can_advance(*impl_->guard);
     if (bytes.size() > 16) unsupported("source FP write has oversized extent");
@@ -478,6 +509,33 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     auto prepared = std::make_unique<CandidateNativePreparedFpInstruction::Impl>();
     prepared->fp = impl_->guard; prepared->conditions = conditions.impl_->guard;
     prepared->fp_generation = impl_->guard->generation; prepared->condition_generation = conditions.impl_->guard->generation;
+    // FC_UCOMISS_MEMORY21_PREPARE_BEGIN
+    if (instruction.opcode == Op::Ucomiss && instruction.operand_kind == CandidateNativeFpOperandKind::CapturedMemory) {
+        // Guard identities/generations were captured above, before callbacks.
+        // Existing Snapshot copies Cells/shared Pending owners lazily, so same-
+        // field provider replacement cannot invalidate an active before-read.
+        auto memory_before = snapshot_view();
+        prepared->effects = backend.prepare_instruction(instruction, *memory_before);
+        prepared->validate(); validate_effects(instruction, prepared->effects);
+        validate_ucomiss_memory_effects(instruction, prepared->effects, *memory_before);
+        prepared->validate(); // BOTH states after every validator provider callback
+        prepared->staged = impl_->fields;
+        for (std::size_t n = 0; n < prepared->effects.write_count; ++n) {
+            const auto& write = prepared->effects.writes[n];
+            assign(prepared->staged, write.field, write.offset, {write.captured.bytes.data(), write.captured.size});
+        }
+        return CandidateNativePreparedFpInstruction(std::move(prepared));
+    }
+    // FC_UCOMISS_MEMORY21_PREPARE_END
+    // FC_MULPS28_ADDITIVE_SNAPSHOT_BEGIN
+    std::unique_ptr<CandidateNativeFpReadView> mulps_before;
+    if (instruction.opcode == Op::Mulps) {
+        // Retain Cell/Pending metadata across a provider replacing live fields.
+        // No field is acquired merely to capture this existing lazy snapshot.
+        mulps_before = snapshot_view();
+        prepared->effects = backend.prepare_instruction(instruction, *mulps_before);
+    } else
+    // FC_MULPS28_ADDITIVE_SNAPSHOT_END
     prepared->effects = backend.prepare_instruction(instruction, *this);
     prepared->validate(); validate_effects(instruction, prepared->effects);
     // FC_FLD32_ADDITIVE_PREPARE_BEGIN
@@ -486,6 +544,12 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
         prepared->validate(); // validator provider callbacks may mutate either state
     }
     // FC_FLD32_ADDITIVE_PREPARE_END
+    // FC_MULPS28_ADDITIVE_PREPARE_BEGIN
+    if (instruction.opcode == Op::Mulps) {
+        validate_mulps_effects(instruction, prepared->effects, *mulps_before);
+        prepared->validate(); // both generations after validator input callbacks
+    }
+    // FC_MULPS28_ADDITIVE_PREPARE_END
     prepared->staged = impl_->fields;
     for (std::size_t i = 0; i < prepared->effects.write_count; ++i) {
         const auto& write = prepared->effects.writes[i];

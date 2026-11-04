@@ -103,8 +103,36 @@ Cold initialization keeps the real three-zero shared-table clear and atexit
 registration. Diagnostic formatter returns of zero remain supported. Actual
 CRT, formatter and actor-virtual algorithms require their named bindings;
 the excluded false offset-guard paths and runtime fault/unwind remain open.
-Native adjustment402 at `41370D00`, prescreen185, secondary99 and full Worker
-integration remain separate work. See [validation](../VALIDATION.md#native-armor-and-fld32-2026-11-04).
+Native prescreen185, secondary99 and full Worker integration remain separate
+work. See [validation](../VALIDATION.md#native-armor-and-fld32-2026-11-04).
+
+## Native adjustment entry
+
+`fc_point_scalar_adjustment_native` owns the full selected `41370D00` entry:
+**402 cold and warm rows**, three declared offset guards and 23 CALL sites.
+It keeps the physical argument words, saved cells, current ESP/EBP/ESI, FS0
+registration, condition flags and actual return sequence.
+
+Five default calls enter existing source directly: one armor entry, one
+resource getter and three property lookups. The other 18 sites retain two
+actor virtual calls, one formatter, six CRT headers, six footers and three
+atexit registrations. They are reached named bindings with current physical
+arguments and returned state. Source derives the result through these calls
+and its owned instructions. Cold initialization and zero formatter returns remain covered.
+
+Source byte operations retain the real MOVSS and mask ordering. The final
+FLD32 captures four bytes from the reached current address and returns raw80
+ST0 with its actual tags and status. The caller owns any later conversion of
+that value. Genuine environment mappings remain the binding's responsibility.
+The 593,070-check suite covers aliases, current-frame changes, checked failures,
+prior completed byte prefixes and both defined and undefined flag state.
+Idempotent stores use access/order observations rather than invented sentinels.
+
+The three guard domains remain explicit. Live bindings and native fault/unwind
+behavior are still open. Native prescreen, secondary factor, worker
+preparation, reference adjustment and policy factor entries remain unfinished. See
+[validation](../VALIDATION.md#native-adjustment-and-shared-fp-state) and
+[build commands](../BUILDING.md#native-adjustment-and-fp-targets).
 
 ## Evidence and remaining integration
 

@@ -67,6 +67,9 @@ enum class CandidateNativeFpOpcode {
     // FC_FLD32_ADDITIVE_ENUM_BEGIN
     , Fld32 = 27
     // FC_FLD32_ADDITIVE_ENUM_END
+    // FC_MULPS28_ADDITIVE_ENUM_BEGIN
+    , Mulps = 28
+    // FC_MULPS28_ADDITIVE_ENUM_END
 };
 
 struct CandidateNativeFpInstructionOrigin {
