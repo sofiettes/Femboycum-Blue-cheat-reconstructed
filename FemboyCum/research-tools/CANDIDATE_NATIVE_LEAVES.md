@@ -56,7 +56,10 @@ Build `fc_candidate_worker_leaves_native_tests`; run
 384,826 checks**. The preceding [native query checkpoint](TARGET_FEEDBACK.md#native-feedback-query)
 passed **69 suites / 389,271 checks**, retaining this helper suite's count. The
 [five scalar operations](NATIVE_RUNTIME_MATH.md#five-scalar-sse-operations) add
-2,368 checks for a total of **70 suites / 391,639 checks**. Full Worker,
+2,368 checks for the scalar checkpoint of **70 suites / 391,639 checks**.
+The separate [108-byte x87 image component](NATIVE_RUNTIME_MATH.md#108-byte-x87-images)
+adds 1,692,962 checks, giving **72 suites / 2,084,601 checks** within its explicit
+observed-AMD/source-join profile. This helper suite remains unchanged. Full Worker,
 remaining helpers/runtime bindings, full FP/flags/traps, native faults/unwind
 and gameplay remain unfinished. The following 84-row cluster keeps its
 separate existing source and 233-check suite.

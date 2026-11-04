@@ -27,6 +27,33 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## 108-byte x87 image targets
+
+The complete protected-mode 32-bit FNSAVE/FRSTOR image component builds through
+the existing FP-state library without the excluded exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_native_large_image_state_tests fc_native_large_image_backend_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.native_large_image_(state|backend)$'
+```
+
+The state suite contributes **12,452 checks** and the image-backend suite
+**1,680,510**. Added to the preceding **70 suites / 391,639 checks**, the total
+is **72 suites / 2,084,601 authored checks**. Ten added component, test and
+corpus files bring the native source boundary from 705 to **715 files**.
+
+The serializer/restorer is production source in `fc_candidate_native_fp_state`;
+the two fixture sources remain test-only. The backend test reads five authored
+hex corpora from `tests/fixtures/native_large_image`; CTest supplies that path.
+Corpus replay does not execute the original core or run a new hardware probe.
+
+The backend requires explicit `ObservedAmdProtected32SourceJoin` selection and
+genuine virtual origin/reserved-bit data. It does not supply runtime discovery,
+general preexisting-pending FRSTOR, unmasked numeric or OS fault/unwind
+behavior. Ordinary opcode values 0 through 26 and the 217-row math body remain
+unchanged. See [image contract](research-tools/NATIVE_RUNTIME_MATH.md#108-byte-x87-images)
+and [validation scope](VALIDATION.md#108-byte-x87-images-2026-11-04).
+
 ## Five scalar SSE operations
 
 The scalar instruction suite builds independently of the excluded exponent

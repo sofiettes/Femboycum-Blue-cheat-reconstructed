@@ -1,5 +1,63 @@
 # Prepared-copy validation
 
+## 108-byte x87 images, 2026-11-04
+
+The image-state suite contributes **12,452 authored checks** and the concrete
+image-backend suite **1,680,510**. Together with the preceding 70-suite /
+391,639-check scalar checkpoint, this totals **72 suites / 2,084,601 checks**.
+Ten added component, test and corpus files extend the native source boundary
+from 705 to **715 files**, and the repository source tree from 1,010 to 1,020.
+
+The fresh strict MSVC x86 run passed all **72 CTests / 2,084,601 checks**,
+and all 72 directly linked test executables also passed. Every preceding
+70-suite count, all nine baseline coverage/event outputs and the query
+trace stayed unchanged. The run used 152 fresh translation units, 58
+project archives and 82 project headers. All five hex corpora were
+captured as actual test inputs; corpus replay added no hardware probes.
+
+The component implements complete 108-byte protected-mode 32-bit FNSAVE and
+FRSTOR images: 28 environment bytes and all 80 raw register bytes. It shares
+the existing FP `Fields` and FP/condition `Guard` objects. Prepared operations
+bind both state identities and generations, recheck after backend and field
+validation, and reject stale, moved, foreign or expired tickets. Commit
+validates first, then swaps fixed fields and advances both generations without
+allocation or callbacks. Integer condition knowledge and values remain
+unchanged.
+
+FNSAVE serializes genuine control/status/tag words, all eight physical raw80
+registers and virtual origin fields with TOP/logical mapping. Required reserved
+bits must be supplied, including mask `F8` at environment byte 19; its low
+three bits belong to FOP. There is no pending-state filter or missing-data zero
+fallback. The caller completes the checked 108-byte store before committing
+the eight reset fields. Reset leaves physical raw register contents intact.
+
+FRSTOR consumes an owned actual 108-byte read, restoring sixteen complete
+fields without querying overwritten old state. The explicit
+`ObservedAmdProtected32SourceJoin` profile admits the four source control words
+`007F`, `017F`, `027F` and `037F` and every 16-bit raw status word. It normalizes
+architecturally observed words and recomputes ES/B instead of rejecting their
+incoming bits. Nonempty full tags are classified from raw80 contents; empty
+slots retain their actual register bytes.
+
+Fixtures include a literal complete image, all TOP/tag/raw80 corpus cases and
+direct architectural-word observations. The five preserved authored hex
+corpora are replayed as test inputs. Other cases cover every partial 108-byte
+store prefix and short restore read, missing genuine fields/reserved bits,
+aliases, sparse lanes, invalid effect shapes, allocation/reentrant failures,
+opaque phases and shared-generation invalidation. The focused seven-suite
+record retains its public69 basis; it is not the current combined acceptance
+record. Existing scalar/UCOMISS fixtures, ordinary opcodes 0 through 26 and the
+217-row math body remain unchanged.
+
+This is an explicit observed-AMD image profile at a proven normal source join,
+not original-target or universal Intel parity. Genuine runtime origin/reserved
+bindings, arbitrary preexisting-pending FRSTOR, unmasked numeric and native OS
+fault/SEH/unwind behavior remain outside it. The component does not implement
+the complete prescreen, Feedback, remaining math graph or Worker/runtime
+integration. The portable 1.1.5 release continues to use the original compiled
+core. See [image contract](research-tools/NATIVE_RUNTIME_MATH.md#108-byte-x87-images)
+and [build commands](BUILDING.md#108-byte-x87-image-targets).
+
 ## Five scalar SSE operations, 2026-11-04
 
 `research.native_scalar_five` contributes **2,368 authored checks** for ADDSS,
@@ -8,7 +66,7 @@ checkpoint has 69 suites and 389,271 checks; the combined count is **70 suites /
 391,639 checks**. The three added test files extend the source boundary from
 702 to **705 files**.
 
-The fresh strict MSVC x86 run passed all **70 CTests / 391,639 checks**,
+The preceding scalar strict MSVC x86 run passed all **70 CTests / 391,639 checks**,
 and all 70 directly linked test executables also passed. Every preceding
 69-suite count and all nine baseline coverage/event outputs stayed unchanged.
 The run used 149 fresh translation units, 58 project archives and 80 project

@@ -97,6 +97,59 @@ Added to the 69-suite / 389,271-check native-query checkpoint, the suite totals
 files**. See [build commands](../BUILDING.md#five-scalar-sse-operations) and
 [validation](../VALIDATION.md#five-scalar-sse-operations-2026-11-04).
 
+## 108-byte x87 images
+
+`candidate_native_fp_large_image.hpp` adds a separate prepared-operation API
+for complete protected-mode 32-bit FNSAVE and FRSTOR images. The concrete
+backend serializes or restores all **108 bytes**: a 28-byte environment and
+eight raw80 registers. It uses the existing FP `Fields`, FP/condition `Guard`
+objects and their two generations. Preparation binds both state identities,
+validates after the backend and again after genuine-field validation, then
+stages the complete change. Commit performs its checks before a fixed field
+swap and advances both generations without allocation or callbacks; integer
+condition knowledge and values remain unchanged.
+
+FNSAVE acquires the genuine CW/SW/tag words, all physical raw80 contents and
+virtual instruction/data pointers, selectors and opcode. It maps logical
+image slots through TOP and classifies nonempty full tags from the register
+bits. Reserved environment bits require a genuine binding: bytes 2, 3, 6, 7,
+10, 11, 26 and 27 use mask `FF`, while byte 19 uses only `F8`. The remaining
+three bits of byte 19 are active FOP. Missing fields or reserved-bit knowledge
+fail at use; host state, evidence literals and zeroes do not supply them.
+
+The save has no pending-state filter. It prepares an owned complete image;
+the caller must finish its actual checked 108-byte store before committing
+the eight reset fields. Reset preserves physical raw register contents.
+FRSTOR instead consumes an owned actual 108-byte read, restoring sixteen full
+fields without acquiring any overwritten entry x87 field, XMM lane or MXCSR.
+Empty-register raw data and actual origin fields are retained.
+
+The backend requires explicit `ObservedAmdProtected32SourceJoin` selection.
+For restore, its source-image domain admits CW `007F`, `017F`, `027F` or `037F`
+and **all 65,536 raw SW values**. Architectural CW/SW normalization recomputes
+ES/B; incoming ES/B bits are not grounds for rejection. The source join is the
+proven normal post-save/closed-child path. This is bounded observed-AMD image
+behavior, with genuine virtual environment bindings still required; it is not
+universal Intel, original-target, arbitrary preexisting-pending or native OS
+fault/unwind parity. The observed condition-bit retention does not turn
+architecturally undefined observer effects into a general guarantee.
+
+The two suites contribute **12,452** state checks and **1,680,510** backend
+checks. A literal full image and five authored hex corpora cover raw80/TOP/tag
+mapping and architectural-word observations. Prefix/read, alias, missing-data,
+shape, allocation, opaque and reentrant cases exercise the shared-state and
+memory boundaries. The backend test replays those corpus inputs; it performs
+no new native hardware probe. Fixture sources remain outside production
+archives.
+
+Added to the historical 70-suite / 391,639-check scalar checkpoint, the total
+is **72 suites / 2,084,601 checks**, with a **715-file** native source boundary.
+Ordinary opcode values 0 through 26, their numeric backend/fixtures and the
+217-row math body remain unchanged. This component supplies the two image
+operations, not the complete prescreen or remaining math graph. See
+[build commands](../BUILDING.md#108-byte-x87-image-targets) and
+[validation](../VALIDATION.md#108-byte-x87-images-2026-11-04).
+
 ## Diagnostic address trace
 
 `runtime_math_trace.hpp` deliberately exposes `RuntimeMathSourceTrace` and
@@ -116,6 +169,8 @@ available in the math library.
 | Native Settings | 1,217 | All 221 selected rows, both real math calls |
 | Register UCOMISS | 1,198 | Register compare contract and two Feedback suffixes |
 | Five scalar SSE operations | 2,368 | Instruction contracts and selected prescreen/adjustment corridors |
+| 108-byte image state | 12,452 | Shared ticket, memory-prefix and generation contracts |
+| 108-byte image backend | 1,680,510 | Complete image serialization/restoration and authored corpora |
 
 The nine unvisited code8 error-dispatch rows are `42048A52`, `42048A55`,
 `42048A5B`, `42048A5C`, `42048A5F`, `42048A61`, `42048A65`, `42048A68` and
@@ -133,8 +188,9 @@ preceding counts unchanged. The UCOMISS checkpoint passed **68 suites / 384,826
 checks**, preserving the Worker helper suite and all 67 preceding counts. The
 preceding [native query checkpoint](TARGET_FEEDBACK.md#native-feedback-query) passed
 **69 suites / 389,271 checks**, retaining all 68 earlier counts without adding a
-numerical FP instruction. The five scalar operations add 2,368 checks, giving
-**70 suites / 391,639 checks**. [Build commands](../BUILDING.md#native-settings-and-shared-math-targets)
+numerical FP instruction. The five scalar operations brought the scalar
+checkpoint to **70 suites / 391,639 checks**. The two 108-byte image suites add
+1,692,962 checks, giving **72 suites / 2,084,601 checks**. [Build commands](../BUILDING.md#native-settings-and-shared-math-targets)
 and [validation scope](../VALIDATION.md#native-settings-runtime-math-and-fp-state-2026-11-03)
 cover the independent targets. The full Worker, live runtime inputs, resolver,
 ragebot, anti-aim and gameplay acceptance remain unfinished. The portable

@@ -49,6 +49,10 @@ The [five scalar SSE operations](NATIVE_RUNTIME_MATH.md#five-scalar-sse-operatio
 add 2,368 checks, giving **70 suites / 391,639 checks**. Their selected
 prescreen and adjustment corridors retain actual scalar operands and existing
 MULSS behavior; the numeric adapter is masked and test-only.
+The separate [108-byte x87 image component](NATIVE_RUNTIME_MATH.md#108-byte-x87-images)
+serializes/restores the full image through shared FP state under an explicit
+observed-AMD/proven-normal-source profile. Its two suites add 1,692,962 checks,
+giving **72 suites / 2,084,601 checks**.
 Complete Feedback, prescreen and Worker adoption, remaining helper algorithms, general FP/runtime
 bindings and runtime/gameplay acceptance remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).

@@ -1,4 +1,8 @@
 #include "fc/candidate_native_fp.hpp"
+// FC_LARGE108_ADDITIVE_INCLUDE_BEGIN
+#include "fc/candidate_native_fp_large_image.hpp"
+#include "candidate_native_fp_large_image_detail.hpp"
+// FC_LARGE108_ADDITIVE_INCLUDE_END
 #include <algorithm>
 #include <limits>
 #include <utility>
@@ -589,3 +593,83 @@ void CandidateNativeOpaqueFpCall::fail() noexcept {
     if (const auto conditions = impl_->condition_guard.lock()) impl_->conditions->fail_opaque_call(impl_->call);
 }
 } // namespace fc
+
+// FC_LARGE108_ADDITIVE_STATE_BEGIN
+namespace fc {
+struct CandidateNativeLargeFpPrepared::Impl {
+    std::weak_ptr<Guard> fp;
+    std::weak_ptr<Guard> conditions;
+    W fp_generation = 0;
+    W condition_generation = 0;
+    Fields staged;
+    CandidateNativeLargeFpEffects effects;
+    bool committed = false;
+    void validate() const {
+        const auto f = live(fp); const auto c = live(conditions);
+        if (committed || f->generation != fp_generation || c->generation != condition_generation)
+            unsupported("prepared Large108 instruction is stale or already committed");
+    }
+};
+CandidateNativeLargeFpPrepared::CandidateNativeLargeFpPrepared(std::unique_ptr<Impl> impl) noexcept
+    : impl_(std::move(impl)) {}
+CandidateNativeLargeFpPrepared::~CandidateNativeLargeFpPrepared() = default;
+CandidateNativeLargeFpPrepared::CandidateNativeLargeFpPrepared(CandidateNativeLargeFpPrepared&&) noexcept = default;
+CandidateNativeLargeFpPrepared& CandidateNativeLargeFpPrepared::operator=(CandidateNativeLargeFpPrepared&&) noexcept = default;
+CandidateNativeFpCompletion CandidateNativeLargeFpPrepared::completion() const {
+    if (!impl_) unsupported("consumed a moved Large108 instruction");
+    impl_->validate(); return impl_->effects.completion;
+}
+CandidateNativeFpWriteback CandidateNativeLargeFpPrepared::writeback() const {
+    if (!impl_) unsupported("consumed a moved Large108 instruction");
+    impl_->validate(); return impl_->effects.writeback;
+}
+CandidateNativeFpResultDestination CandidateNativeLargeFpPrepared::result_destination() const {
+    if (!impl_) unsupported("consumed a moved Large108 instruction");
+    impl_->validate(); return impl_->effects.result_destination;
+}
+std::optional<CandidateNativeX87Image108> CandidateNativeLargeFpPrepared::captured_output_bytes() const {
+    if (!impl_) unsupported("consumed a moved Large108 instruction");
+    impl_->validate(); return impl_->effects.memory_output;
+}
+std::optional<CandidateNativeFpDelivery> CandidateNativeLargeFpPrepared::delivery() const {
+    if (!impl_) unsupported("consumed a moved Large108 instruction");
+    impl_->validate(); return impl_->effects.delivery;
+}
+CandidateNativeLargeFpPrepared prepare_native_large_fp_instruction(
+    CandidateNativeFpState& fp, CandidateNativeConditionState& conditions,
+    const CandidateNativeLargeFpInstruction& instruction, CandidateNativeLargeFpInstructionBackend& backend) {
+    can_advance(*fp.impl_->guard); can_advance(*conditions.impl_->guard);
+    if (fp.impl_->guard->invocation != conditions.impl_->guard->invocation)
+        unsupported("Large108 preparation crosses condition invocation");
+    large_fp_detail::validate_instruction(instruction);
+    auto ticket = std::make_unique<CandidateNativeLargeFpPrepared::Impl>();
+    ticket->fp = fp.impl_->guard; ticket->conditions = conditions.impl_->guard;
+    ticket->fp_generation = fp.impl_->guard->generation;
+    ticket->condition_generation = conditions.impl_->guard->generation;
+    ticket->effects = backend.prepare_large_instruction(instruction, fp);
+    ticket->validate();
+    large_fp_detail::validate_effects(instruction, ticket->effects, fp);
+    ticket->validate();
+    ticket->staged = fp.impl_->fields;
+    for (std::size_t i = 0; i < ticket->effects.write_count; ++i) {
+        const auto& write = ticket->effects.writes[i];
+        assign(ticket->staged, write.field, write.offset,
+            {write.captured.bytes.data(), write.captured.size});
+    }
+    return CandidateNativeLargeFpPrepared(std::move(ticket));
+}
+void commit_native_large_fp_instruction(CandidateNativeFpState& fp,
+    CandidateNativeConditionState& conditions, CandidateNativeLargeFpPrepared& prepared) {
+    if (!prepared.impl_) unsupported("committed a moved Large108 instruction");
+    auto& ticket = *prepared.impl_; ticket.validate();
+    if (ticket.fp.lock() != fp.impl_->guard || ticket.conditions.lock() != conditions.impl_->guard)
+        unsupported("prepared Large108 instruction belongs to a foreign state");
+    can_advance(*fp.impl_->guard); can_advance(*conditions.impl_->guard);
+    // All possible failure/allocation/callback work precedes this fixed swap.
+    // Neither image instruction changes integer condition known/value bits.
+    fp.impl_->fields.swap(ticket.staged);
+    ++fp.impl_->guard->generation; ++conditions.impl_->guard->generation;
+    ticket.committed = true;
+}
+} // namespace fc
+// FC_LARGE108_ADDITIVE_STATE_END

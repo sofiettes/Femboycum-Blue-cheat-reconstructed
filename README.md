@@ -127,9 +127,16 @@ ADDSS, SUBSS, SQRTSS, DIVSS and CMPSS predicate 01. Their **2,368-check** suite
 covers the instruction contracts and eleven selected scalar sites in prescreen
 and adjustment fixtures. Added to the preceding checkpoint, this totals
 **70 suites / 391,639 checks**. The numeric adapter remains test-only and
-requires masked supported MXCSR settings. Complete native Feedback, prescreen,
-Worker adoption, general unmasked FP and runtime/gameplay integration remain
-unfinished.
+requires masked supported MXCSR settings.
+
+The [108-byte x87 image component](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#108-byte-x87-images)
+serializes and restores the complete protected-mode image using the existing
+shared FP state. Its two suites contribute **1,692,962 checks**; together with
+the scalar checkpoint, the total is **72 suites / 2,084,601 checks**. The
+processor profile is explicit: observed AMD behavior at the proven normal
+source join, with genuine virtual origin and reserved-bit inputs. Complete
+native Feedback, prescreen, remaining math, Worker adoption, general unmasked
+FP and runtime/gameplay integration remain unfinished.
 
 
 The complete ragebot, resolver, anti-aim and native input

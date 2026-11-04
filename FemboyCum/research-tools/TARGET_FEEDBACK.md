@@ -155,10 +155,13 @@ The later [five scalar operations](NATIVE_RUNTIME_MATH.md#five-scalar-sse-operat
 add 2,368 checks, giving **70 suites / 391,639 checks**. Their selected
 prescreen/adjustment fixtures leave this query wrapper and its boundaries unchanged.
 
+The separate [108-byte x87 image component](NATIVE_RUNTIME_MATH.md#108-byte-x87-images)
+adds 1,692,962 checks, giving **72 suites / 2,084,601 checks** under its explicit
+observed-AMD/proven-normal-source profile. It leaves this query unchanged.
+
 The two virtual algorithms and runtime acquisition remain explicit boundaries.
-This source does not complete the native Feedback83 or prescreen entry, the
-remaining math/large FP environment operations, Worker integration or runtime/
-gameplay acceptance. See [build commands](../BUILDING.md#native-feedback-query-target)
+This query source does not complete the native Feedback83 or prescreen entry,
+the remaining math graph, Worker integration or runtime/gameplay acceptance. See [build commands](../BUILDING.md#native-feedback-query-target)
 and [validation](../VALIDATION.md#native-feedback-query-2026-11-04).
 
 ## Evidence scope

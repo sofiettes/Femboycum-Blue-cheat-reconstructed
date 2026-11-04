@@ -154,6 +154,16 @@ public:
 class CandidateNativeFpState;
 class CandidateNativeConditionState;
 class CandidateNativeOpaqueFpCall;
+// FC_LARGE108_ADDITIVE_FORWARD_BEGIN
+struct CandidateNativeLargeFpInstruction;
+class CandidateNativeLargeFpInstructionBackend;
+class CandidateNativeLargeFpPrepared;
+CandidateNativeLargeFpPrepared prepare_native_large_fp_instruction(
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    const CandidateNativeLargeFpInstruction&, CandidateNativeLargeFpInstructionBackend&);
+void commit_native_large_fp_instruction(CandidateNativeFpState&,
+    CandidateNativeConditionState&, CandidateNativeLargeFpPrepared&);
+// FC_LARGE108_ADDITIVE_FORWARD_END
 class CandidateNativePreparedFpInstruction final {
 public:
     ~CandidateNativePreparedFpInstruction();
@@ -216,6 +226,13 @@ public:
 
 private:
     friend class CandidateNativeOpaqueFpCall;
+    // FC_LARGE108_ADDITIVE_FRIEND_BEGIN
+    friend CandidateNativeLargeFpPrepared prepare_native_large_fp_instruction(
+        CandidateNativeFpState&, CandidateNativeConditionState&,
+        const CandidateNativeLargeFpInstruction&, CandidateNativeLargeFpInstructionBackend&);
+    friend void commit_native_large_fp_instruction(CandidateNativeFpState&,
+        CandidateNativeConditionState&, CandidateNativeLargeFpPrepared&);
+    // FC_LARGE108_ADDITIVE_FRIEND_END
     // Issued call identity/nesting, not increasing completion ordinals.
     void begin_opaque_call(const CandidateNativeCallBoundary& call);
     void validate_opaque_call(const CandidateNativeCallBoundary& call) const;
@@ -265,6 +282,13 @@ public:
 private:
     friend class CandidateNativeFpState;
     friend class CandidateNativeOpaqueFpCall;
+    // FC_LARGE108_ADDITIVE_FRIEND_BEGIN
+    friend CandidateNativeLargeFpPrepared prepare_native_large_fp_instruction(
+        CandidateNativeFpState&, CandidateNativeConditionState&,
+        const CandidateNativeLargeFpInstruction&, CandidateNativeLargeFpInstructionBackend&);
+    friend void commit_native_large_fp_instruction(CandidateNativeFpState&,
+        CandidateNativeConditionState&, CandidateNativeLargeFpPrepared&);
+    // FC_LARGE108_ADDITIVE_FRIEND_END
     void begin_opaque_call(const CandidateNativeCallBoundary& call);
     void validate_opaque_call(const CandidateNativeCallBoundary& call) const;
     void complete_opaque_call_validated(const CandidateNativeCallBoundary& call) noexcept;
