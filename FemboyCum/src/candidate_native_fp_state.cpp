@@ -184,7 +184,7 @@ ExpectedOutput expected_output(Op opcode) {
     case Op::Cvtsi2ss: case Op::Mulss: case Op::Cvtss2sd: return {Destination::None, 0};
     case Op::Wait: case Op::Fldcw: case Op::Fld64: case Op::Frndint: case Op::FxchSt:
     case Op::FaddSt: case Op::FucomSt: case Op::FstpSt: case Op::Addsd: case Op::CmpNlePd:
-    case Op::Ucomisd: return {Destination::None, 0};
+    case Op::Ucomisd: case Op::Ucomiss: return {Destination::None, 0};
     }
     unsupported("unknown native FP opcode");
 }
@@ -199,6 +199,7 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
     case Op::Fld64: memory_width = 8; break;
     case Op::Addsd: case Op::Ucomisd: memory_width = 8; xmm_allowed = true; break;
     case Op::CmpNlePd: memory_width = 16; xmm_allowed = true; break;
+    case Op::Ucomiss: xmm_allowed = true; break;
     case Op::Mulss: case Op::Cvtss2sd: case Op::Cvttss2si:
         memory_width = 4; xmm_allowed = true; break;
     default: break;
@@ -219,6 +220,8 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
         break;
     default: unsupported("invalid FP operand kind");
     }
+    if (instruction.opcode == Op::Ucomiss && instruction.operand_kind != CandidateNativeFpOperandKind::XmmRegister)
+        unsupported("native UCOMISS requires its actual low32 XMM source");
     if (instruction.opcode == Op::Cvtsi2ss && instruction.operand_kind != CandidateNativeFpOperandKind::CapturedSigned32)
         unsupported("native CVTSI2SS omitted its signed32 operand");
 }
@@ -251,13 +254,30 @@ void validate_effects(const CandidateNativeFpInstruction& instruction, const Can
         }
     }
     validate_conditions(effects.conditions);
-    if (instruction.opcode != Op::Ucomisd && (effects.conditions.known_mask | effects.conditions.undefined_mask) != 0)
+    if (instruction.opcode != Op::Ucomisd && instruction.opcode != Op::Ucomiss && (effects.conditions.known_mask | effects.conditions.undefined_mask) != 0)
         unsupported("FP opcode unexpectedly changes native integer conditions");
     if (instruction.opcode == Op::Ucomisd && effects.completion == Completion::Advanced &&
         (effects.conditions.known_mask != flags || effects.conditions.undefined_mask != 0 ||
             (effects.conditions.value & cleared_ucomisd_flags) != 0))
         unsupported("UCOMISD backend omitted its six defined condition effects");
     if (effects.result.size > 16) unsupported("FP backend supplied an oversized result");
+    if (instruction.opcode == Op::Ucomiss) {
+        if (effects.unbound_environment_count != 0 || effects.detected_x87_causes || effects.pending_x87_causes_after)
+            unsupported("UCOMISS unexpectedly changes x87 environment");
+        if (effects.write_count != 1 || effects.writes[0].field != Key{Field::Mxcsr, 0} ||
+            effects.writes[0].offset != 0 || effects.writes[0].captured.size != 4)
+            unsupported("UCOMISS requires exactly one full MXCSR delta and no register destination");
+        if (effects.writeback != Writeback::None || effects.result_destination != Destination::None || effects.result.size != 0)
+            unsupported("UCOMISS has no external numeric result or suppression");
+        if (effects.completion == Completion::Advanced) {
+            const U comparison = effects.conditions.value;
+            if (effects.conditions.known_mask != flags || effects.conditions.undefined_mask != 0 ||
+                (comparison != 0 && comparison != 1 && comparison != 0x40 && comparison != 0x45))
+                unsupported("UCOMISS requires exact six defined comparison conditions");
+        } else if (effects.conditions.known_mask != 0 || effects.conditions.undefined_mask != 0 || effects.conditions.value != 0) {
+            unsupported("delivered UCOMISS must preserve prior integer conditions");
+        }
+    }
     const bool scalar = instruction.opcode == Op::Cvtsi2ss || instruction.opcode == Op::Mulss ||
         instruction.opcode == Op::Cvtss2sd || instruction.opcode == Op::Cvttss2si;
     if (scalar) {

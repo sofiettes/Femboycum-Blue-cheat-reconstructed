@@ -40,6 +40,32 @@ state, preserving actual CALL/argument mutations and failed prefixes. The
 Settings index-error calls use the same failure-only joint guard and cannot
 complete normally. Existing ABI/data interfaces and vtables remain unchanged.
 
+## Register UCOMISS
+
+The shared opcode list appends UCOMISS as value 21 without changing the earlier
+operations, public interfaces or vtables. The supported register-register form
+captures the two reached low 32-bit XMM operands and actual MXCSR. Its normal
+completion accepts only the four exact six-flag compare patterns plus one
+four-byte MXCSR update; it has no XMM, GP or x87 result. Delivered outcomes retain
+prior conditions and require delivery at the matching instruction origin.
+Same-register inputs are acquired once, and untouched upper lanes retain their
+existing deferred metadata.
+
+`ucomiss_fixture_fp.cpp` is a test-only single-instruction hardware adapter. It
+requires masked supported MXCSR settings, executes one compare and restores
+host MXCSR. Its 1,198-check suite covers literal numeric cases, malformed
+effects, sparse and phase-bound inputs, and the two actual Feedback compare
+suffixes at `414AB63F` and `414AB66C`. Those fixtures retain the reached JB,
+CVTTSS2SI and signed CMP/JLE path with current shared EAX and ESI-based reads.
+They do not reconstruct the full Feedback or prescreen entry. The adapter and
+existing runtime-math fixture backend remain outside production archives.
+
+Synthetic exception delivery validates the protocol only. General unmasked
+numeric behavior, native OS fault/SEH/unwind delivery and production runtime
+bindings remain open. The 217-row math body and its earlier scalar semantics
+are unchanged. See [build commands](../BUILDING.md#native-ucomiss-target) and
+[validation](../VALIDATION.md#register-ucomiss-and-compare-suffix-fixtures-2026-11-04).
+
 ## Diagnostic address trace
 
 `runtime_math_trace.hpp` deliberately exposes `RuntimeMathSourceTrace` and
@@ -57,6 +83,7 @@ available in the math library.
 | FP state | 374 | State/result/condition contracts |
 | Scalar SSE extension | 605 | Four scalar operations and sparse lanes |
 | Native Settings | 1,217 | All 221 selected rows, both real math calls |
+| Register UCOMISS | 1,198 | Register compare contract and two Feedback suffixes |
 
 The nine unvisited code8 error-dispatch rows are `42048A52`, `42048A55`,
 `42048A5B`, `42048A5C`, `42048A5F`, `42048A61`, `42048A65`, `42048A68` and
@@ -69,8 +96,9 @@ gradual-underflow numeric fixtures. They do not supply a full production/runtime
 FP binding, complete control/status/trap/environment mapping, general unmasked
 behavior, reporter algorithms or native OS/fault/SEH/unwind delivery.
 
-The matching strict x86 checkpoint passes **66 suites / 381,920 checks** with
-all 62 preceding counts unchanged. [Build commands](../BUILDING.md#native-settings-and-shared-math-targets)
+The Settings checkpoint passed **66 suites / 381,920 checks** with all 62
+preceding counts unchanged. The matching checkpoint now passes **68 suites /
+384,826 checks**, preserving the Worker helper suite and all 67 preceding counts. [Build commands](../BUILDING.md#native-settings-and-shared-math-targets)
 and [validation scope](../VALIDATION.md#native-settings-runtime-math-and-fp-state-2026-11-03)
 cover the independent targets. The full Worker, live runtime inputs, resolver,
 ragebot, anti-aim and gameplay acceptance remain unfinished. The portable

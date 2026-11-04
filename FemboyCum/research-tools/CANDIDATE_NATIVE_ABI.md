@@ -33,6 +33,25 @@ math's 278. `runtime_math_fixture_fp.cpp` is compiled only into test executables
 not production archives or a complete runtime backend. Existing ABI/data
 interfaces and vtables remain unchanged. See [math source and scope](NATIVE_RUNTIME_MATH.md).
 
+## Register UCOMISS
+
+UCOMISS is appended as opcode 21; the earlier opcode values, APIs and vtables
+remain unchanged. This boundary supports the register-register form used by the
+two selected Feedback compare sites. It acquires only both reached low 32-bit
+XMM operands and actual MXCSR, retaining unconsumed upper-lane metadata. A
+normal result publishes the six arithmetic compare flags and one four-byte
+MXCSR update through the joint commit, with no XMM, GP or x87 destination.
+Represented exception delivery preserves prior conditions and validates its
+matching instruction origin.
+
+The 1,198-check UCOMISS suite covers the condition/status contract, sparse and
+same-register demand, captured return phases, retained upper lanes and the
+actual two compare/JB/conversion/signed-CMP suffixes. Its hardware adapter is
+test-only and uses masked supported MXCSR configurations. Protocol delivery
+fixtures do not establish general unmasked numeric or native OS fault/unwind
+parity. The complete Feedback entry and runtime backend remain unfinished. See
+[FP instruction scope](NATIVE_RUNTIME_MATH.md#register-ucomiss).
+
 ## Closed source and actual native boundaries
 
 `begin_call` writes the corroborated return address at physical ESP minus four.

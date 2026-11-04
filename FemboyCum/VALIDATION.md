@@ -1,9 +1,59 @@
 # Prepared-copy validation
 
+## Register UCOMISS and compare suffix fixtures, 2026-11-04
+
+The matching strict MSVC x86 source checkpoint passes **68 suites / 384,826
+authored checks**. `research.native_ucomiss` contributes **1,198**; all 67
+preceding suite counts and the nine selected coverage/event files remain
+unchanged from the 383,628-check baseline.
+
+The shared FP opcode list appends register-form UCOMISS as value 21, retaining
+values 0 through 20 and the existing APIs and vtables. Source consumes only the
+two reached low 32-bit XMM operands and actual MXCSR. A normal completion
+validates one of the four exact six-flag compare patterns and one four-byte
+MXCSR update, without an XMM, GP or x87 result. Represented exception delivery
+retains prior condition knowledge and validates its matching instruction site.
+
+The test-only hardware adapter executes one masked compare and restores host
+MXCSR. The corpus covers signed zero, infinities, quiet/signaling NaNs,
+denormals, supported DAZ/control/sticky-state cases, malformed effects, sparse
+and same-register inputs, opaque return phases and retained upper lanes.
+Two suffix fixtures use the actual `414AB63F` and `414AB66C` compares, their
+JB branches, reached CVTTSS2SI and signed CMP/JLE consumers, with current shared
+EAX and ESI-based reads. These suffixes do not implement the full Feedback
+entry or its prescreen dependency.
+
+The original compile/link phase finished before the interruption. The preserved
+CTest log contains **47 complete passing suites**; a resumed CTest invocation
+ran only the **remaining 21**, all passing. Their 68-suite aggregate is derived
+from those two records and is not an uninterrupted CTest run. A separate direct
+link/run phase produced **68 passing PE32/I386 executables**, each using the
+fresh matching objects and project libraries.
+
+The tested copy has **143 fresh I386 compilation instances** from **139 distinct
+C++ paths**, **77 project headers**, **57 fresh project archives** and **61
+archive payloads** reconciled to fresh objects. All **460 consumed pre/post
+inputs** are preserved, including **217 project inputs**; the direct links use
+the six actually selected runtime/system libraries. Both numeric fixture
+backends and renamed test entries remain outside production archives. The
+existing RuntimeMath diagnostic trace API remains available.
+
+These results come from the isolated tested copy. The publication copy preserves
+the compiled inputs. Source comparisons account for Git line-ending conversion.
+Later documentation edits do not imply another compilation or test run. The original source and all completed compile/test
+artifacts were preserved through continuation.
+
+The existing 217-row math body and earlier scalar semantics are unchanged.
+Synthetic delivery checks validate the protocol, not native unmasked OS fault,
+SEH or unwind parity. General unmasked numeric behavior, complete Feedback and
+Worker adoption, remaining runtime bindings and gameplay acceptance remain
+unfinished. The original core and game were not executed. See
+[shared FP scope](research-tools/NATIVE_RUNTIME_MATH.md#register-ucomiss).
+
 ## Native Worker condition and member getter, 2026-11-03
 
-The matching strict MSVC x86 source checkpoint passes **67/67 CTests** and
-**383,628 authored checks**. The new helper suite contributes **1,708**; all
+The preceding strict MSVC x86 Worker source checkpoint passed **67/67 CTests**
+and **383,628 authored checks**. Its helper suite contributes **1,708**; all
 66 preceding suite counts remain unchanged. The baseline already includes the
 shared ABI's 127 checks, which are not counted a second time.
 
@@ -34,7 +84,7 @@ read order, raw and wrapping getter addresses, actual CALL-word aliases, object
 reads outside the stack envelope, all four RET failure prefixes and the known
 caller masks. No successful whole-helper result binding supplies either body.
 
-The complete matching copy uses **140 fresh I386 compilation instances** from
+That Worker checkpoint used **140 fresh I386 compilation instances** from
 **137 distinct C++ inputs**, **76 project headers**, **57 project archives**
 and **422 actual pre/post inputs**. All **214 consumed project inputs**,
 including CMake, are preserved byte-for-byte in the publication copy. All

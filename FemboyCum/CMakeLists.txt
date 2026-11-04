@@ -628,3 +628,13 @@ if(BUILD_TESTING)
  endif()
  add_test(NAME research.candidate_worker_leaves_native COMMAND fc_worker_leaf_tests)
 endif()
+
+# Test-only UCOMISS instruction probe and both Feedback comparison corridors.
+if(BUILD_TESTING)
+ add_executable(fc_native_ucomiss_tests tests/native_ucomiss_tests.cpp tests/ucomiss_fixture_fp.cpp src/runtime_math_fixture_fp.cpp)
+ target_link_libraries(fc_native_ucomiss_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_ucomiss_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_ucomiss COMMAND fc_native_ucomiss_tests)
+endif()

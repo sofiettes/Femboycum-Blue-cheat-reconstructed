@@ -27,6 +27,25 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native UCOMISS target
+
+The register-compare suite builds independently of the excluded exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_native_ucomiss_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.native_ucomiss$'
+```
+
+The matching strict MSVC x86 checkpoint passes **68 suites / 384,826 authored
+checks**. UCOMISS contributes **1,198**; all preceding 67 counts remain unchanged.
+The new test target compiles `ucomiss_fixture_fp.cpp` and the existing runtime-math
+fixture backend into the executable; both remain outside production archives.
+Coverage includes the register-form condition/status contract and the two
+selected Feedback compare/JB/conversion/CMP suffixes. Complete native Feedback,
+general unmasked numeric behavior and native OS exception delivery remain open.
+See [instruction scope](research-tools/NATIVE_RUNTIME_MATH.md#register-ucomiss)
+and [recorded validation](VALIDATION.md#register-ucomiss-and-compare-suffix-fixtures-2026-11-04).
+
 ## Native Worker condition and member-getter target
 
 These two complete small entries build through their separate library without
@@ -37,8 +56,8 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_worker_leaves_native$'
 ```
 
-The matching strict MSVC x86 checkpoint passes **67 suites / 383,628 authored
-checks**. The new suite contributes **1,708**; all preceding 66 counts remain
+The preceding strict MSVC x86 Worker checkpoint passed **67 suites / 383,628
+authored checks**. Its helper suite contributes **1,708**; all preceding 66 counts remain
 unchanged. The shared-ABI suite's 127 checks are already part of that baseline.
 `fc_candidate_worker_leaves_native` owns the 26-row condition at `414F2240` and
 two-row member getter at `41B70930`, with actual shared GP/stack return data.

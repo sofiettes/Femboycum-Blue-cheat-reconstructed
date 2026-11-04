@@ -109,9 +109,13 @@ also has a native entry for its 31 selected rows, with 544 checks covering its
 stack, TLS lookup and return behavior.
 The [Worker condition and member getter](FemboyCum/research-tools/CANDIDATE_NATIVE_LEAVES.md#worker-condition-and-member-getter)
 now also own their complete 26/2-row native entries, actual checked reads,
-partial/full register results and plain returns. Their 1,708-check suite brings
-the matching source checkpoint to 67 suites and 383,628 checks, with all 66
-earlier counts unchanged. The enclosing native Worker remains unfinished.
+partial/full register results and plain returns. Their 1,708-check suite passed
+with the preceding 67-suite / 383,628-check checkpoint. The shared FP state now
+also accepts [register UCOMISS](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#register-ucomiss),
+with 1,198 checks for the instruction contract and two selected Feedback compare
+suffixes. The matching source checkpoint now passes 68 suites and 384,826 checks,
+retaining all 67 earlier counts. The enclosing native Feedback and Worker,
+general unmasked FP behavior and runtime bindings remain unfinished.
 
 
 The complete ragebot, resolver, anti-aim and native input
