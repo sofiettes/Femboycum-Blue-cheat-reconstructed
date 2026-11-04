@@ -179,6 +179,9 @@ public:
 struct ExpectedOutput { Destination destination; U width; };
 ExpectedOutput expected_output(Op opcode) {
     switch (opcode) {
+    // FC_FLD32_ADDITIVE_EXPECTED_BEGIN
+    case Op::Fld32: return {Destination::None, 0};
+    // FC_FLD32_ADDITIVE_EXPECTED_END
     case Op::Stmxcsr: return {Destination::MemoryOperand, 4};
     case Op::Fnstcw: return {Destination::MemoryOperand, 2};
     case Op::FnstswAx: return {Destination::LowAx, 2};
@@ -201,6 +204,9 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
     U memory_width = 0;
     bool xmm_allowed = false;
     switch (instruction.opcode) {
+    // FC_FLD32_ADDITIVE_OPERAND_BEGIN
+    case Op::Fld32: memory_width = 4; break;
+    // FC_FLD32_ADDITIVE_OPERAND_END
     case Op::Fldcw: memory_width = 2; break;
     case Op::Fld64: memory_width = 8; break;
     case Op::Addsd: case Op::Ucomisd: memory_width = 8; xmm_allowed = true; break;
@@ -228,6 +234,11 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
         break;
     default: unsupported("invalid FP operand kind");
     }
+    // FC_FLD32_ADDITIVE_REQUEST_BEGIN
+    if (instruction.opcode == Op::Fld32 && (instruction.operand_kind != CandidateNativeFpOperandKind::CapturedMemory ||
+        instruction.xmm_destination != 0 || instruction.xmm_source != 0 || instruction.logical_st_index != 0))
+        unsupported("FLD32 requires captured memory4 and canonical unused indices");
+    // FC_FLD32_ADDITIVE_REQUEST_END
     if (instruction.opcode == Op::Ucomiss && instruction.operand_kind != CandidateNativeFpOperandKind::XmmRegister)
         unsupported("native UCOMISS requires its actual low32 XMM source");
     if (instruction.opcode == Op::Cvtsi2ss && instruction.operand_kind != CandidateNativeFpOperandKind::CapturedSigned32)
@@ -374,6 +385,9 @@ void validate_effects(const CandidateNativeFpInstruction& instruction, const Can
         }
     }
 }
+// FC_FLD32_ADDITIVE_VALIDATOR_BEGIN
+#include "candidate_native_fld32_validation_detail.hpp"
+// FC_FLD32_ADDITIVE_VALIDATOR_END
 } // namespace
 
 struct CandidateNativeFpState::Impl {
@@ -466,6 +480,12 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     prepared->fp_generation = impl_->guard->generation; prepared->condition_generation = conditions.impl_->guard->generation;
     prepared->effects = backend.prepare_instruction(instruction, *this);
     prepared->validate(); validate_effects(instruction, prepared->effects);
+    // FC_FLD32_ADDITIVE_PREPARE_BEGIN
+    if (instruction.opcode == Op::Fld32) {
+        validate_fld32_effects(instruction, prepared->effects, *this);
+        prepared->validate(); // validator provider callbacks may mutate either state
+    }
+    // FC_FLD32_ADDITIVE_PREPARE_END
     prepared->staged = impl_->fields;
     for (std::size_t i = 0; i < prepared->effects.write_count; ++i) {
         const auto& write = prepared->effects.writes[i];

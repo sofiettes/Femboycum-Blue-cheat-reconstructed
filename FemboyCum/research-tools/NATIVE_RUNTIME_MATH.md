@@ -89,13 +89,44 @@ Selected fixtures retain the actual prescreen distance sequence from
 the adjustment SUBSS/DIVSS/SUBSS/CMPSS sequence at `4137113F`, `41371159`,
 `41371162` and `41371166`. These cover all eleven new scalar sites with
 reached operands and unchanged MULSS behavior. They do not reconstruct the
-complete prescreen185 or adjustment112 entries. The adapter remains outside
+complete prescreen185 or adjustment402 entries. The adapter remains outside
 production archives, and no whole-helper numerical callback is supplied.
 
 Added to the 69-suite / 389,271-check native-query checkpoint, the suite totals
 **70 suites / 391,639 checks**. The source boundary grows from 702 to **705
 files**. See [build commands](../BUILDING.md#five-scalar-sse-operations) and
 [validation](../VALIDATION.md#five-scalar-sse-operations-2026-11-04).
+
+## Ordinary FLD32
+
+`Fld32` appends ordinary opcode **27** while retaining values 0 through 26,
+the 16-byte payload, twelve-write delta and existing backend vtable. A normal
+load consumes four captured memory bytes and writes the ten-byte raw80 push
+destination with actual TOP, full tags and status. Current CW/SW/TW supply
+the needed numeric state; old target payloads and unrelated fields stay lazy.
+Both FP and condition generations are checked after validator callbacks and
+before staging.
+
+The test-only adapter executes one FLD m32 and restores host context. Its
+masked matrix covers every TOP, empty and all three occupied tag classes,
+PC `00/10/11`, all rounding modes, stack-overflow priority and sticky IE/DE/SF.
+It acquires no old raw80, XMM, MXCSR or environment fields. Normal C1 clearing,
+indefinite results and unchanged other tag bits have literal oracles. Cause
+detection remains distinct from a newly set sticky bit.
+
+The **1,051,554-check** suite includes sparse/current-phase inputs, malformed
+effects, generation reentrancy and the MOVSS-store/fresh-FLD-read corridors at
+`4137118C`, `41479522` and `4148C799`. These are component fixtures; full native
+adjustment402, prescreen185 and secondary99 algorithms remain unfinished.
+
+Unmasked invalid suppression, unmasked denormal push and prior delivery are
+synthetic protocol tests. The adapter establishes no general unmasked,
+preexisting-pending, reserved-PC or OS delivery behavior. Original-runtime
+environment policy is unavailable, so its five environment outcomes remain
+unbound. Genuine mappings must follow the actual binding policy; evidence
+addresses and host FIP/FDP/FOP or selectors are not runtime mappings. See
+[build commands](../BUILDING.md#ordinary-fld32-target) and
+[validation](../VALIDATION.md#native-armor-and-fld32-2026-11-04).
 
 ## 108-byte x87 images
 
@@ -169,6 +200,7 @@ available in the math library.
 | Native Settings | 1,217 | All 221 selected rows, both real math calls |
 | Register UCOMISS | 1,198 | Register compare contract and two Feedback suffixes |
 | Five scalar SSE operations | 2,368 | Instruction contracts and selected prescreen/adjustment corridors |
+| Ordinary FLD32 | 1,051,554 | Captured memory4, raw80/status/tags, masked priority and component corridors |
 | 108-byte image state | 12,452 | Shared ticket, memory-prefix and generation contracts |
 | 108-byte image backend | 1,680,510 | Complete image serialization/restoration and authored corpora |
 

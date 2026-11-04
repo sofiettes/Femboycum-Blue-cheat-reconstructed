@@ -138,22 +138,20 @@ source join, with genuine virtual origin and reserved-bit inputs. Complete
 native Feedback, prescreen, remaining math, Worker adoption, general unmasked
 FP and runtime/gameplay integration remain unfinished.
 
-The separate [native resource getter](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-resource-getter)
-now owns its complete 53-row cold and warm source, with the actual runtime
-operand, two real dereferences, CRT calls and current stack/register returns.
-Its corrected suite contributes **3,071 checks**. Added to the published
-72-suite checkpoint, the matching source total is **73 suites / 2,087,672
-checks**, with all earlier counts unchanged. Actual CRT algorithms, live
-bindings and complete armor/adjustment remain unfinished.
+The [native resource getter](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-resource-getter)
+and [recursive property lookup](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-property-lookup)
+now run directly inside the [native armor entry](FemboyCum/research-tools/RAY_TRACE_TRANSFORMS.md#native-armor-entry).
+The armor source covers 779 selected cold and warm instructions, including its
+physical stack, FS0 registration, partial AL results and bitwise vector work.
+Engine, CRT and diagnostic formatter bindings remain separate dependencies.
 
-The separate [native property lookup](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-property-lookup)
-owns its 31-row outer entry and complete 61-row recursive child, including
-actual output memory, native stack/register returns and source search
-priority. Its corrected suite contributes **213,174 checks**. Added to the
-published 73-suite checkpoint, the component total is **74 suites /
-2,300,846 checks**. Actual collection population, live engine bindings and
-complete armor/adjustment remain unfinished.
+The shared FP state also accepts [FLD m32](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#ordinary-fld32)
+as opcode 27, with masked empty and occupied-stack fixtures. Complete native
+adjustment, prescreen and secondary-factor entries remain unfinished.
 
+The combined source checkpoint passed **76 selected test suites /
+4,488,361 checks**, including the two new components. See the
+[validation record](FemboyCum/VALIDATION.md#native-armor-and-fld32-2026-11-04).
 
 The complete ragebot, resolver, anti-aim and native input
 integration remain unfinished. The portable release continues to use the

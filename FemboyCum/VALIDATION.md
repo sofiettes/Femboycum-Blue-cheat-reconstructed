@@ -1,5 +1,62 @@
 # Prepared-copy validation
 
+## Native armor and FLD32, 2026-11-04
+
+The armor source at `4136CC20` owns **779 cold and warm rows**, eight offset
+guards and 52 CALL sites: nine default resource/property source joins and
+43 named CRT, actor and formatter bindings. Its corrected focused record
+passes **five suites / 1,352,707 checks**, including **1,135,961 armor checks**.
+
+Fixtures retain partial AL, current physical frames and FS0, signed epochs,
+literal MOVAPS/XORPS bytes and cold/zero routes. Complete NUL-terminated
+formatter strings are checked in physical argument order. Eight lookup
+predecessor routes, six cache publications and 24 shared-table clear sites
+have meaningful sentinels. Same-value stores use access/order observations;
+changed-value prefix assertions use distinct pre-store bytes.
+
+Ordinary FLD32 appends opcode 27 through the existing instruction protocol.
+Its focused record passes **four suites / 1,052,333 checks**, including
+**1,051,554 FLD32 checks**. The masked matrix covers empty and occupied
+targets, every TOP and tag class, documented PC settings, all rounding modes,
+exception priority and sticky cause detection. Three MOVSS/FLD corridors
+exercise component memory ordering and prefixes.
+
+Both focused records use the published74 source basis. The preceding full
+checkpoint passed **74 suites / 2,300,846 checks**.
+
+The fresh combined strict MSVC x86 run passed all **76 selected CTests /
+4,488,361 checks** and all 76 independently linked test executables. Every
+preceding suite retained its individual count. The two focused records
+remain separate public74-based runs.
+
+The combined run used 163 fresh I386 translation units, 61 project
+archives, 92 project headers and 522 preserved consumed inputs.
+The public source tree contains 1,041 files, with 736 files inside the native
+source boundary. Test adapters and renamed trace copies remain outside
+production archives.
+
+The nine earlier baseline coverage/event products, query/resource/property
+coverage and property null-output proof remain unchanged. Corrected armor
+coverage, formatter binding and sentinel outputs match the focused record;
+the FLD32 component report also matches its focused record. All five existing
+Large-image hex corpora remained actual CLI inputs with unchanged decoded
+bytes. No old hardware probe was repeated.
+
+The initial driver stopped on a Python path-type error after compilation
+and all 76 CTests had passed. A pinned continuation reused those exact fresh
+artifacts for independent linking, executable runs and remaining audits;
+compilation and CTest were not repeated.
+
+The eight armor guards keep their declared offset domains. FLD32's unmasked
+invalid suppression, denormal push and delivered-pending envelopes are
+synthetic protocol cases; no general unmasked, preexisting-pending,
+reserved-PC or OS behavior is established. Runtime environment mappings,
+engine/CRT/formatter bindings, full native adjustment402, prescreen185,
+secondary99, Worker, ragebot, resolver and anti-aim remain unfinished.
+Portable 1.1.5 still uses the original compiled core. See
+[armor source](research-tools/RAY_TRACE_TRANSFORMS.md#native-armor-entry) and
+[FLD32 scope](research-tools/NATIVE_RUNTIME_MATH.md#ordinary-fld32).
+
 ## Native property lookup, 2026-11-04
 
 The native property lookup owns **31 outer rows** at `41B89800` and the entire

@@ -27,6 +27,43 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native armor target
+
+The selected cold and warm armor entry builds independently of the excluded
+exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_point_scalar_armor_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.point_scalar_armor_native$'
+```
+
+Production library `fc_point_scalar_armor_native` calls the real source-owned
+resource getter and property lookup. The trace copy and fixture bindings stay
+outside production archives. Its MOVAPS/XORPS work uses exact register and
+memory bytes; no numerical FP adapter is needed by this entry.
+
+See [source scope](research-tools/RAY_TRACE_TRANSFORMS.md#native-armor-entry)
+and [validation](VALIDATION.md#native-armor-and-fld32-2026-11-04).
+
+## Ordinary FLD32 target
+
+The single-instruction FLD m32 suite builds independently of the excluded
+exponent table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_native_fld32_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.native_fld32$'
+```
+
+The opcode validator belongs to `fc_candidate_native_fp_state`. The hardware
+adapter is test-only and stays outside production archives. It supports
+masked empty and occupied targets with documented PC settings, restores host
+context, and reads only the required x87 words. The three MOVSS/FLD corridors
+are component fixtures; their enclosing native algorithms remain unfinished.
+
+See [instruction scope](research-tools/NATIVE_RUNTIME_MATH.md#ordinary-fld32)
+and [validation](VALIDATION.md#native-armor-and-fld32-2026-11-04).
+
 ## Native property-lookup target
 
 The complete selected outer lookup and recursive child build independently

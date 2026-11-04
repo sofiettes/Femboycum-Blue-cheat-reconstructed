@@ -74,6 +74,38 @@ calls both real calculations with native `factor*input` order. Its binary32
 return contract includes signaling-NaN quieting, checked with authored x87
 FLD32/FSTP32 fixtures; complete FPU status/payload parity remains unproved.
 
+## Native armor entry
+
+`fc_point_scalar_armor_native` adds the native `4136CC20` entry alongside the
+earlier ordinary transform API. It owns all 779 selected cold and warm rows,
+the aligned frame and FS0 record, current saved cells, eight offset guards,
+source conditions and plain return. MOV/SETcc writes to AL retain EAX's other
+bits; BT retains the source's defined and undefined condition state.
+
+The resource call enters the full 53-row source. All eight property sites enter
+the real outer lookup and recursive child, including null-output cases. These
+calls retain physical arguments, return cells, aliases and current returned
+register state. No complete resource, property or armor-result callback is used.
+
+The 20 MOVAPS and ten XORPS sites work on captured 16-byte values. Reached
+memory alignment is checked before reading the packed memory or XMM0. Loads
+capture memory before overwriting XMM0, XOR captures memory before reading
+XMM0, and stores retain
+their exact completed byte prefixes. They acquire no MXCSR or x87 state.
+
+The corrected fixture compares complete NUL-terminated formatter strings in
+all four physical arguments. It exercises eight lookup predecessor routes,
+six cache-publication sites and 24 shared-table clear sites with distinct
+pre-store bytes. Intrinsically idempotent stores use actual access/order
+observations; unchanged values alone do not establish a written prefix.
+
+Cold initialization keeps the real three-zero shared-table clear and atexit
+registration. Diagnostic formatter returns of zero remain supported. Actual
+CRT, formatter and actor-virtual algorithms require their named bindings;
+the excluded false offset-guard paths and runtime fault/unwind remain open.
+Native adjustment402 at `41370D00`, prescreen185, secondary99 and full Worker
+integration remain separate work. See [validation](../VALIDATION.md#native-armor-and-fld32-2026-11-04).
+
 ## Evidence and remaining integration
 
 Installed IDA Pro 9.4 corroborated 998 ray/caller rows, 561 trace-controller rows,

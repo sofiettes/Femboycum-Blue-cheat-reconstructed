@@ -64,6 +64,9 @@ enum class CandidateNativeFpOpcode {
     Cvtsi2ss, Mulss, Cvtss2sd, Cvttss2si,
     Ucomiss,
     Addss, Subss, Sqrtss, Divss, CmpLtSs
+    // FC_FLD32_ADDITIVE_ENUM_BEGIN
+    , Fld32 = 27
+    // FC_FLD32_ADDITIVE_ENUM_END
 };
 
 struct CandidateNativeFpInstructionOrigin {
