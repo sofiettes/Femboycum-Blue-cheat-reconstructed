@@ -656,3 +656,13 @@ if(BUILD_TESTING)
  endif()
  add_test(NAME research.candidate_feedback_query_native COMMAND fc_q74_tests)
 endif()
+
+# Test-only single-instruction masked scalar22..26 adapter and selected suffixes.
+if(BUILD_TESTING)
+ add_executable(fc_native_scalar_five_tests tests/native_scalar_five_tests.cpp tests/scalar_five_fixture_fp.cpp src/runtime_math_fixture_fp.cpp)
+ target_link_libraries(fc_native_scalar_five_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_scalar_five_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_scalar_five COMMAND fc_native_scalar_five_tests)
+endif()

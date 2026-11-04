@@ -62,7 +62,8 @@ enum class CandidateNativeFpOpcode {
     FxchSt, FaddSt, FucomSt, FstpSt,
     Addsd, CmpNlePd, Ucomisd,
     Cvtsi2ss, Mulss, Cvtss2sd, Cvttss2si,
-    Ucomiss
+    Ucomiss,
+    Addss, Subss, Sqrtss, Divss, CmpLtSs
 };
 
 struct CandidateNativeFpInstructionOrigin {

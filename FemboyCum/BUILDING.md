@@ -27,6 +27,30 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Five scalar SSE operations
+
+The scalar instruction suite builds independently of the excluded exponent
+table:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_native_scalar_five_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.native_scalar_five$'
+```
+
+ADDSS, SUBSS, SQRTSS, DIVSS and CMPSS predicate 01 append ordinary opcode
+values 22 through 26. The suite contributes **2,368 checks**; together with the
+preceding 69-suite / 389,271-check checkpoint, the total is **70 suites /
+391,639 authored checks**. Its three new test files bring the source boundary
+from 702 to **705 files**.
+
+`scalar_five_fixture_fp.cpp` executes one reached instruction with masked,
+host-supported MXCSR and restores host control state. It is compiled only into
+the test executable alongside the existing runtime-math fixture backend.
+Production numeric bindings remain external. The selected scalar corridors
+cover eleven new instruction sites; they do not implement the complete native
+prescreen or adjustment entries. See [instruction scope](research-tools/NATIVE_RUNTIME_MATH.md#five-scalar-sse-operations)
+and [validation](VALIDATION.md#five-scalar-sse-operations-2026-11-04).
+
 ## Native feedback-query target
 
 The selected native query wrapper builds independently of the excluded exponent
@@ -37,8 +61,8 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_feedback_query_native$'
 ```
 
-The matching strict MSVC x86 checkpoint passes **69 suites / 389,271 authored
-checks**. The query contributes **4,445**; all preceding 68 counts and nine
+The preceding native-query strict MSVC x86 checkpoint passed **69 suites /
+389,271 authored checks**. The query contributes **4,445**; all preceding 68 counts and nine
 selected coverage/event files remain unchanged. Its 13 fixture families run
 177 public-entry cases and 177 supplementary trace entries; the latter provide
 74-row coverage. `fc_candidate_feedback_query_native` contains only the public

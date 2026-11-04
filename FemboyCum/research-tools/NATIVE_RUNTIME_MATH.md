@@ -66,6 +66,37 @@ bindings remain open. The 217-row math body and its earlier scalar semantics
 are unchanged. See [build commands](../BUILDING.md#native-ucomiss-target) and
 [validation](../VALIDATION.md#register-ucomiss-and-compare-suffix-fixtures-2026-11-04).
 
+## Five scalar SSE operations
+
+ADDSS, SUBSS, SQRTSS, DIVSS and CMPSS predicate 01 append ordinary opcode
+values 22 through 26. Earlier values, interfaces, vtables and the 217-row math
+body remain unchanged. Source validates captured four-byte memory or low-word
+XMM operands and the operation's exact effect shape. Normal completion changes
+only the destination low 32 bits and MXCSR; preserved upper-lane metadata,
+integer conditions, GP and x87 state remain live. The comparison produces only
+zero or `FFFFFFFF` in the low word. SQRTSS does not consume the prior
+destination low word.
+
+`scalar_five_fixture_fp.cpp` is a test-only single-instruction adapter. It
+requires masked supported MXCSR settings and restores host MXCSR. The
+**2,368-check** suite includes literal numeric/status cases, malformed effects,
+same-register and sparse operands, actual opaque phases and upper-lane
+preservation. Represented immediate SIMD delivery validates the protocol only;
+it does not provide general unmasked numeric or OS fault/unwind parity.
+
+Selected fixtures retain the actual prescreen distance sequence from
+`4147946E` through `4147949A` and its later captured ADDSS at `414794C3`, plus
+the adjustment SUBSS/DIVSS/SUBSS/CMPSS sequence at `4137113F`, `41371159`,
+`41371162` and `41371166`. These cover all eleven new scalar sites with
+reached operands and unchanged MULSS behavior. They do not reconstruct the
+complete prescreen185 or adjustment112 entries. The adapter remains outside
+production archives, and no whole-helper numerical callback is supplied.
+
+Added to the 69-suite / 389,271-check native-query checkpoint, the suite totals
+**70 suites / 391,639 checks**. The source boundary grows from 702 to **705
+files**. See [build commands](../BUILDING.md#five-scalar-sse-operations) and
+[validation](../VALIDATION.md#five-scalar-sse-operations-2026-11-04).
+
 ## Diagnostic address trace
 
 `runtime_math_trace.hpp` deliberately exposes `RuntimeMathSourceTrace` and
@@ -84,6 +115,7 @@ available in the math library.
 | Scalar SSE extension | 605 | Four scalar operations and sparse lanes |
 | Native Settings | 1,217 | All 221 selected rows, both real math calls |
 | Register UCOMISS | 1,198 | Register compare contract and two Feedback suffixes |
+| Five scalar SSE operations | 2,368 | Instruction contracts and selected prescreen/adjustment corridors |
 
 The nine unvisited code8 error-dispatch rows are `42048A52`, `42048A55`,
 `42048A5B`, `42048A5C`, `42048A5F`, `42048A61`, `42048A65`, `42048A68` and
@@ -99,9 +131,10 @@ behavior, reporter algorithms or native OS/fault/SEH/unwind delivery.
 The Settings checkpoint passed **66 suites / 381,920 checks** with all 62
 preceding counts unchanged. The UCOMISS checkpoint passed **68 suites / 384,826
 checks**, preserving the Worker helper suite and all 67 preceding counts. The
-current [native query checkpoint](TARGET_FEEDBACK.md#native-feedback-query) passes
+preceding [native query checkpoint](TARGET_FEEDBACK.md#native-feedback-query) passed
 **69 suites / 389,271 checks**, retaining all 68 earlier counts without adding a
-numerical FP instruction. [Build commands](../BUILDING.md#native-settings-and-shared-math-targets)
+numerical FP instruction. The five scalar operations add 2,368 checks, giving
+**70 suites / 391,639 checks**. [Build commands](../BUILDING.md#native-settings-and-shared-math-targets)
 and [validation scope](../VALIDATION.md#native-settings-runtime-math-and-fp-state-2026-11-03)
 cover the independent targets. The full Worker, live runtime inputs, resolver,
 ragebot, anti-aim and gameplay acceptance remain unfinished. The portable

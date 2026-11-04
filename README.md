@@ -118,9 +118,16 @@ retaining all 67 earlier counts.
 The [native feedback query](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-feedback-query)
 now owns all 74 selected wrapper rows at `41B72A10`, including its physical
 output memory, actual virtual-call timing, cookie and RET4. Its 4,445-check
-suite brings the matching source checkpoint to **69 suites / 389,271 checks**,
+suite passed with the native-query checkpoint of **69 suites / 389,271 checks**,
 with all 68 earlier counts unchanged. The two virtual algorithms and runtime
-acquisition remain explicit dependencies. Complete native Feedback, prescreen,
+acquisition remain explicit dependencies.
+
+The shared FP state also accepts [five scalar SSE operations](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#five-scalar-sse-operations):
+ADDSS, SUBSS, SQRTSS, DIVSS and CMPSS predicate 01. Their **2,368-check** suite
+covers the instruction contracts and eleven selected scalar sites in prescreen
+and adjustment fixtures. Added to the preceding checkpoint, this totals
+**70 suites / 391,639 checks**. The numeric adapter remains test-only and
+requires masked supported MXCSR settings. Complete native Feedback, prescreen,
 Worker adoption, general unmasked FP and runtime/gameplay integration remain
 unfinished.
 

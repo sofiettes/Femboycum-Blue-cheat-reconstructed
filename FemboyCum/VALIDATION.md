@@ -1,8 +1,55 @@
 # Prepared-copy validation
 
+## Five scalar SSE operations, 2026-11-04
+
+`research.native_scalar_five` contributes **2,368 authored checks** for ADDSS,
+SUBSS, SQRTSS, DIVSS and CMPSS predicate 01. The preceding native-query
+checkpoint has 69 suites and 389,271 checks; the combined count is **70 suites /
+391,639 checks**. The three added test files extend the source boundary from
+702 to **705 files**.
+
+The fresh strict MSVC x86 run passed all **70 CTests / 391,639 checks**,
+and all 70 directly linked test executables also passed. Every preceding
+69-suite count and all nine baseline coverage/event outputs stayed unchanged.
+The run used 149 fresh translation units, 58 project archives and 80 project
+headers; the scalar hardware adapter remained outside production archives.
+
+The ordinary opcode list appends values 22 through 26, preserving values 0
+through 21, existing interfaces and vtables. Normal completion requires exactly
+one four-byte MXCSR update and one low-32-bit destination update. Upper XMM
+lanes, integer conditions, GP and x87 state remain unchanged. CMPSS predicate
+01 produces only zero or `FFFFFFFF`. SQRTSS consumes its reached source without
+demanding the previous destination low word.
+
+The test-only hardware adapter requires masked supported MXCSR settings,
+executes one scalar instruction and restores host MXCSR. Literal fixtures cover
+signed zero, infinities, quiet/signaling NaNs, denormals, rounding modes and
+supported DAZ/FTZ settings. Contract fixtures cover malformed requests/effects,
+same-register and sparse inputs, actual opaque-call phases and retained upper
+lanes. Synthetic immediate SIMD-delivery cases validate vector, status, causes
+and instruction origin; they do not establish unmasked numeric or OS delivery
+parity.
+
+Two selected scalar corridors use all eleven new instruction sites from the
+exact October 22 image: the prescreen distance suffix and later captured ADDSS,
+and the adjustment SUBSS/DIVSS/SUBSS/CMPSS sequence. They retain the existing
+MULSS operations and reached literal operands. These fixtures do not own the
+complete prescreen185 or adjustment112 entries. The query wrapper, its two
+virtual algorithms and runtime dependencies retain their preceding scope.
+
+The focused scalar run passed five suites and **4,823 checks**: the new 2,368
+plus the unchanged 278/374/605/1,198 suites. Its receipt remains a focused
+public69-based record. The 217-row math body, existing numeric backend and
+earlier fixture files remain unchanged. Large FP environment transfers,
+production numeric/runtime bindings, general unmasked fault/unwind behavior,
+complete Feedback and Worker integration remain unfinished. The portable
+1.1.5 release continues to use the original compiled core. See
+[source scope](research-tools/NATIVE_RUNTIME_MATH.md#five-scalar-sse-operations)
+and [build commands](BUILDING.md#five-scalar-sse-operations).
+
 ## Native feedback query, 2026-11-04
 
-The matching strict MSVC x86 source checkpoint passes **69/69 CTests** and
+The preceding native-query strict MSVC x86 source checkpoint passed **69/69 CTests** and
 **389,271 authored checks**. `research.candidate_feedback_query_native`
 contributes **4,445**; all 68 preceding suite counts and nine selected
 coverage/event files remain unchanged from the 384,826-check baseline.

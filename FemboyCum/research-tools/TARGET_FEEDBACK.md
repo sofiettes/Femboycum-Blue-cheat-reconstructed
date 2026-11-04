@@ -150,7 +150,10 @@ partial physical output and source writes, live returned frames/registers,
 precise failure prefixes, issued identities, alignment and wrapping addresses.
 The renamed trace copy is excluded from production archives. All preceding
 68 suite counts and nine selected coverage/event files remain unchanged; the
-matching strict x86 checkpoint passes **69 suites / 389,271 checks**.
+native-query strict x86 checkpoint passed **69 suites / 389,271 checks**.
+The later [five scalar operations](NATIVE_RUNTIME_MATH.md#five-scalar-sse-operations)
+add 2,368 checks, giving **70 suites / 391,639 checks**. Their selected
+prescreen/adjustment fixtures leave this query wrapper and its boundaries unchanged.
 
 The two virtual algorithms and runtime acquisition remain explicit boundaries.
 This source does not complete the native Feedback83 or prescreen entry, the

@@ -185,6 +185,8 @@ ExpectedOutput expected_output(Op opcode) {
     case Op::Wait: case Op::Fldcw: case Op::Fld64: case Op::Frndint: case Op::FxchSt:
     case Op::FaddSt: case Op::FucomSt: case Op::FstpSt: case Op::Addsd: case Op::CmpNlePd:
     case Op::Ucomisd: case Op::Ucomiss: return {Destination::None, 0};
+    case Op::Addss: case Op::Subss: case Op::Sqrtss: case Op::Divss: case Op::CmpLtSs:
+        return {Destination::None, 0};
     }
     unsupported("unknown native FP opcode");
 }
@@ -201,6 +203,8 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
     case Op::CmpNlePd: memory_width = 16; xmm_allowed = true; break;
     case Op::Ucomiss: xmm_allowed = true; break;
     case Op::Mulss: case Op::Cvtss2sd: case Op::Cvttss2si:
+        memory_width = 4; xmm_allowed = true; break;
+    case Op::Addss: case Op::Subss: case Op::Sqrtss: case Op::Divss: case Op::CmpLtSs:
         memory_width = 4; xmm_allowed = true; break;
     default: break;
     }
@@ -277,6 +281,45 @@ void validate_effects(const CandidateNativeFpInstruction& instruction, const Can
         } else if (effects.conditions.known_mask != 0 || effects.conditions.undefined_mask != 0 || effects.conditions.value != 0) {
             unsupported("delivered UCOMISS must preserve prior integer conditions");
         }
+    }
+    const bool scalar_five = instruction.opcode == Op::Addss || instruction.opcode == Op::Subss ||
+        instruction.opcode == Op::Sqrtss || instruction.opcode == Op::Divss || instruction.opcode == Op::CmpLtSs;
+    if (scalar_five) {
+        if (effects.unbound_environment_count != 0 || effects.detected_x87_causes || effects.pending_x87_causes_after)
+            unsupported("scalar five SSE unexpectedly changes x87 environment");
+        if (effects.conditions.known_mask != 0 || effects.conditions.undefined_mask != 0 || effects.conditions.value != 0)
+            unsupported("scalar five SSE has no integer condition output");
+        if (effects.writeback != Writeback::None || effects.result_destination != Destination::None || effects.result.size != 0)
+            unsupported("scalar five SSE has no external output or suppressed normal completion");
+        unsigned mxcsr_writes = 0, destination_writes = 0;
+        U mxcsr_value = 0;
+        for (std::size_t i = 0; i < effects.write_count; ++i) {
+            const auto& w = effects.writes[i];
+            if (w.field == Key{Field::Mxcsr, 0} && w.offset == 0 && w.captured.size == 4) {
+                ++mxcsr_writes;
+                for (U byte = 0; byte < 4; ++byte) mxcsr_value |= U(w.captured.bytes[byte]) << (8 * byte);
+            }
+            else if (effects.completion == Completion::Advanced &&
+                w.field == Key{Field::XmmRegister, instruction.xmm_destination} && w.offset == 0 && w.captured.size == 4) {
+                ++destination_writes;
+                if (instruction.opcode == Op::CmpLtSs) {
+                    U mask = 0;
+                    for (U byte = 0; byte < 4; ++byte) mask |= U(w.captured.bytes[byte]) << (8 * byte);
+                    if (mask != 0 && mask != 0xFFFFFFFFu) unsupported("CMPSS predicate01 requires a full low32 boolean mask");
+                }
+            } else unsupported("scalar five SSE overwrites unrelated state or preserved lanes");
+        }
+        if (effects.completion == Completion::ExceptionDelivered) {
+            if (!effects.delivery || effects.delivery->native_vector != 19 || effects.delivery->x87_status != 0 ||
+                effects.delivery->mxcsr_status != mxcsr_value || effects.delivery->unmasked_causes == 0 ||
+                (effects.delivery->unmasked_causes & ~0x3Fu) != 0 ||
+                (effects.delivery->unmasked_causes & mxcsr_value & ~(mxcsr_value >> 7)) != effects.delivery->unmasked_causes ||
+                (effects.delivery->detection_origin && effects.delivery->detection_origin->evidence_instruction != instruction.origin.evidence_instruction))
+                unsupported("scalar five SSE delivery requires matching immediate SIMD status and causes");
+        }
+        const unsigned expected_destination = effects.completion == Completion::Advanced ? 1u : 0u;
+        if (mxcsr_writes != 1 || destination_writes != expected_destination || effects.write_count != 1 + expected_destination)
+            unsupported("scalar five SSE omitted exact MXCSR or low32 destination delta");
     }
     const bool scalar = instruction.opcode == Op::Cvtsi2ss || instruction.opcode == Op::Mulss ||
         instruction.opcode == Op::Cvtss2sd || instruction.opcode == Op::Cvttss2si;

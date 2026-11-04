@@ -42,9 +42,13 @@ suffix fixtures cover their JB/conversion/signed-CMP consumers; they do not
 complete the Feedback entry or its prescreen dependency.
 The [native feedback query](TARGET_FEEDBACK.md#native-feedback-query) now owns
 all 74 selected wrapper rows, actual output memory, virtual-target timing,
-same-issued cookie and RET4. Its 4,445-check suite brings the matching checkpoint
-to **69 suites / 389,271 checks**, preserving all 68 earlier counts. Its two
-virtual algorithms and runtime acquisition remain explicit boundaries.
+same-issued cookie and RET4. Its 4,445-check suite brought the native-query
+checkpoint to **69 suites / 389,271 checks**, preserving all 68 earlier counts.
+Its two virtual algorithms and runtime acquisition remain explicit boundaries.
+The [five scalar SSE operations](NATIVE_RUNTIME_MATH.md#five-scalar-sse-operations)
+add 2,368 checks, giving **70 suites / 391,639 checks**. Their selected
+prescreen and adjustment corridors retain actual scalar operands and existing
+MULSS behavior; the numeric adapter is masked and test-only.
 Complete Feedback, prescreen and Worker adoption, remaining helper algorithms, general FP/runtime
 bindings and runtime/gameplay acceptance remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
