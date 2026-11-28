@@ -390,6 +390,48 @@ propagation remain unfinished. Live bindings and full runtime integration are
 also unfinished. These tests use reconstructed source and individual instruction
 fixtures; they do not execute the original core. See [the targets](../BUILDING.md#required-fmod-source-join-targets).
 
+## Ordinary classifier and round entries
+
+`runtime_math_helpers.hpp` exposes `classify_runtime_math_420447ef_ordinary`
+and `round_runtime_math_42051533_ordinary`. Both select their actual entry in
+the existing `MathSource` body; they do not invoke the diagnostic API. The
+existing main entry and trace API retain their signatures and behavior.
+
+The classifier owns 41 selected instructions / 99 bytes. Its by-value binary64
+formal is at entry ESP+4. It returns code 0 for finite values/zero/subnormals,
+1 for positive infinity, 2 for negative infinity, 3 for quiet NaN and 4 for
+signaling NaN. Its physical frame and plain RET leave argument cleanup to its
+caller. The integer body does not acquire numerical/FP bindings and preserves
+unavailable incoming ECX high bits when only CX is written.
+
+The round helper owns 11 selected instructions / 20 bytes. Its two PUSH ECX
+locals are overwritten by the actual FSTP64 result before FLD64 reload and
+LEAVE/plain RET. FRNDINT follows the current x87 control word; the source
+returns actual ST0 and retains the physical binary64 formal. It requires
+`RuntimeMathRoundNativeOrigins` with four independently supplied records:
+
+| Instruction | Form | Genuine FOP |
+| --- | --- | --- |
+| `4205153A` | FLD64 formal | `0x545` |
+| `4205153D` | FRNDINT | `0x1FC` |
+| `4205153F` | FSTP64 local | `0x55D` |
+| `42051542` | FLD64 local | `0x545` |
+
+Source replaces only evidence VA and actual current memory token. FRNDINT
+receives no memory token, and its register operation preserves the preceding
+memory data pointer/selector. Missing updated execution fields stay unbound;
+evidence addresses and host pointers are never substituted. A failed local
+store retains its written byte prefix before the prepared FP pop/environment
+can commit.
+
+The new helper suite passes 2,332 checks. With unchanged runtime math 278 and
+Settings 1,217, the focused total is 3,827. Numerical cases use individual native
+instruction fixtures with fully masked PC00/10/11 and all four rounding modes;
+this is a bounded test profile, not general unmasked or live runtime acceptance.
+The full power function and its additional numerical instructions remain
+unfinished. See [targets](../BUILDING.md#ordinary-classifier-and-round-helpers)
+and [validation](../VALIDATION.md#ordinary-classifier-and-round-entries-2026-11-29).
+
 ## Diagnostic address trace
 
 `runtime_math_trace.hpp` deliberately exposes `RuntimeMathSourceTrace` and

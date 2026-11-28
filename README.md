@@ -32,6 +32,10 @@ passed through Lookup, Entry and History. Ten join suites cover these routes.
 The reader's remaining calls and live runtime bindings are still in progress.
 Updates are published directly to `main`.
 
+I also exposed the existing native classifier and rounding helpers as ordinary
+source entries for the remaining math reconstruction, with explicit rounding
+instruction metadata and checked physical frames.
+
 The [point-calculation pipeline](Neverlose/research-tools/POINT_CALCULATION.md)
 now has tested ordinary source, including its 128-sample logic, geometry, scalar
 and final point policy. [Point construction](Neverlose/research-tools/POINT_CONSTRUCTION.md)

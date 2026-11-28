@@ -1,4 +1,5 @@
 #include "fc/runtime_math_trace.hpp"
+#include "fc/runtime_math_helpers.hpp"
 
 #include <bit>
 #include <cstring>
@@ -43,8 +44,9 @@ public:
     MathSource(const CandidateNativeCallBoundary& call, CandidateNativeAbiState& cpu,
         CandidateNativeFpState& fp, CandidateNativeConditionState& flags,
         CandidateNativeFpInstructionBackend& instructions,
-        CandidateNativeMathReporterEffects& reporters, RuntimeMathSourceTrace* trace)
-        : cpu(cpu), fp(fp), flags(flags), instructions(instructions), reporters(reporters), trace(trace) {
+        CandidateNativeMathReporterEffects& reporters, RuntimeMathSourceTrace* trace,
+        const RuntimeMathRoundNativeOrigins* round_origins = nullptr)
+        : cpu(cpu), fp(fp), flags(flags), instructions(instructions), reporters(reporters), trace(trace), round_origins(round_origins) {
         (void)cpu.primitive_context(call); // exact currently issued source call
         if (g(R::Esp) != call.entry_esp) unsupported("math source entry ESP disagrees with its issued call");
         frames.push_back(call);
@@ -58,6 +60,7 @@ private:
     CandidateNativeFpInstructionBackend& instructions;
     CandidateNativeMathReporterEffects& reporters;
     RuntimeMathSourceTrace* trace;
+    const RuntimeMathRoundNativeOrigins* round_origins;
     std::vector<CandidateNativeCallBoundary> frames;
 
     U g(R reg) { return cpu.reg(reg).read(); }
@@ -156,6 +159,14 @@ private:
         CandidateNativeFpOperandKind operand = CandidateNativeFpOperandKind::None) {
         CandidateNativeFpInstruction request{};
         request.opcode = opcode; request.origin.evidence_instruction = va; request.origin.memory_token = memory_token;
+        if (round_origins) {
+            constexpr std::array<U,4> sites{0x4205153A,0x4205153D,0x4205153F,0x42051542};
+            for (U index=0;index<sites.size();++index) if (sites[index]==va) {
+                request.origin=round_origins->instructions[index];
+                request.origin.evidence_instruction=va;
+                request.origin.memory_token=memory_token;
+            }
+        }
         request.xmm_destination = static_cast<std::uint8_t>(destination); request.xmm_source = static_cast<std::uint8_t>(source);
         request.logical_st_index = static_cast<std::uint8_t>(st_index); request.operand_kind = operand;
         if (memory_input_bytes) { request.captured_operand = load(*memory_token, memory_input_bytes, stack); request.operand_kind = CandidateNativeFpOperandKind::CapturedMemory; }
@@ -1261,5 +1272,16 @@ void evaluate_runtime_math_source_traced(RuntimeMathSourceEntry entry,
     CandidateNativeConditionState& conditions, CandidateNativeFpInstructionBackend& instructions,
     CandidateNativeMathReporterEffects& reporters, RuntimeMathSourceTrace& trace) {
     MathSource(call, cpu, fp, conditions, instructions, reporters, &trace).run(static_cast<U>(entry));
+}
+void classify_runtime_math_420447ef_ordinary(const CandidateNativeCallBoundary& call,
+    CandidateNativeAbiState& cpu, CandidateNativeFpState& fp, CandidateNativeConditionState& conditions,
+    CandidateNativeFpInstructionBackend& instructions, CandidateNativeMathReporterEffects& reporters) {
+    MathSource(call, cpu, fp, conditions, instructions, reporters, nullptr).run(0x420447EFu);
+}
+void round_runtime_math_42051533_ordinary(const CandidateNativeCallBoundary& call,
+    CandidateNativeAbiState& cpu, CandidateNativeFpState& fp, CandidateNativeConditionState& conditions,
+    CandidateNativeFpInstructionBackend& instructions, CandidateNativeMathReporterEffects& reporters,
+    RuntimeMathRoundNativeOrigins origins) {
+    MathSource(call, cpu, fp, conditions, instructions, reporters, nullptr, &origins).run(0x42051533u);
 }
 } // namespace fc

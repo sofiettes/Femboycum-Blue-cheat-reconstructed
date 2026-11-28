@@ -27,6 +27,19 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `neverlose_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Ordinary classifier and round helpers
+
+From the `Neverlose` directory, use a configured Win32 independent tree:
+
+```powershell
+cmake --build build/independent --config Debug --parallel 3 --target fc_runtime_math_helpers_tests fc_runtime_math_native_tests fc_candidate_settings_native_tests
+ctest --test-dir build/independent -C Debug --output-on-failure -R '^research\.(runtime_math_helpers|runtime_math_native|candidate_settings_native)$'
+```
+
+These three suites pass 3,827 checks. The two ordinary helper entries reuse the
+existing recovered math body; their test-only numerical adapters remain outside
+the production archive. See [helper ABI and metadata](research-tools/NATIVE_RUNTIME_MATH.md#ordinary-classifier-and-round-entries).
+
 ## Additional x87 instruction protocol
 
 From the `Neverlose` directory, use the configured Win32 independent tree:

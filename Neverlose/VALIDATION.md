@@ -20,6 +20,35 @@ copies are marked as changed. Historical archive member keys remain exact
 compatibility metadata, so the pinned extraction/preparation workflows continue
 to accept their original archives.
 
+## Ordinary classifier and round entries, 2026-11-29
+
+Three strict MSVC 19.44 Win32 Debug suites pass **3,827 authored checks**:
+new ordinary helpers 2,332, unchanged runtime math 278 and Settings 1,217.
+The 217-row math switch remains byte-identical as source text. Additive wrappers
+select the actual 41-row classifier and 11-row rounding entries without using
+the diagnostic API as a runtime dependency.
+
+Classifier cases match literal finite/infinity/quiet-NaN/signaling-NaN codes,
+reach all 41 rows through the shared diagnostic entry, and agree with the
+ordinary entry on GP and defined/unavailable condition state. They exercise all
+16 caller residues, lazy preserved ECX high bits and truncated DWORD/WORD
+bindings. Classifier performs no FP or opaque-phase input acquisition.
+
+Round cases check literal results for all four current rounding modes and
+PC00/10/11 in the bounded fully masked numerical profile, all eight TOP values
+and 16 caller residues, physical local storage/reload and plain RET. Four
+independent origin records retain genuine FOPs and current memory tokens;
+missing updated metadata stays unbound. All eight partial local FSTP64 write
+prefixes retain pre-commit payload, control, tags and instruction/data metadata.
+The FRNDINT test arm executes one instruction and preserves the previous
+memory data pointer/selector when projecting its separate code origin.
+
+The existing diagnostic APIs and main ordinary math entry remain available.
+These helpers are prerequisites for the remaining power-function source, which
+is still unfinished. No new opcode protocol or original-core execution is
+introduced. See [scope](research-tools/NATIVE_RUNTIME_MATH.md#ordinary-classifier-and-round-entries)
+and [targets](BUILDING.md#ordinary-classifier-and-round-helpers).
+
 ## Collection, history and Update fmod connections, 2026-11-28
 
 Six additional join suites pass **18,284 authored checks** with strict MSVC

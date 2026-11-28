@@ -1973,3 +1973,14 @@ if(BUILD_TESTING)
  add_test(NAME research.history_fmod_source_join COMMAND fc_history_fmod_source_join_tests)
 endif()
 # FC_HISTORY_FMOD_SOURCE_JOIN_END
+
+# FC_RUNTIME_MATH_HELPERS_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_helpers_tests tests/runtime_math_helpers_tests.cpp tests/native_fmod_x87_fixture.cpp src/runtime_math_fixture_fp.cpp)
+ target_link_libraries(fc_runtime_math_helpers_tests PRIVATE fc_runtime_math_native)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_helpers_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_helpers COMMAND fc_runtime_math_helpers_tests)
+endif()
+# FC_RUNTIME_MATH_HELPERS_TEST_END
