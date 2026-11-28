@@ -10,11 +10,12 @@ from the repository root to verify and prepare privately supplied dependencies.
 This does not establish redistribution rights or repair the original core.
 
 For static reconstruction work, the published portable 1.1.5 release also
-contains this exact core as resource `BINARY/101` of `femboycum.dll`. From the
+contains this exact core as resource `BINARY/101` of its historical wrapper
+DLL. The extractor recognizes that archive's immutable member key. From the
 repository root, recover a local research copy with:
 
 ```powershell
-python tools/extract_release_core.py --archive <Femboycum-1.1.5-Windows.zip> --output-dir <absolute-directory-outside-this-checkout>
+python tools/extract_release_core.py --archive <Neverlose-1.1.5-Windows.zip> --output-dir <absolute-directory-outside-this-checkout>
 ```
 
 The extractor checks the pinned release and core SHA-256 values, reads the PE

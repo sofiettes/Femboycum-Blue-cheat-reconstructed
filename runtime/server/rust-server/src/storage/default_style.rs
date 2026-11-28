@@ -4,7 +4,7 @@ use tokio::io::AsyncWriteExt;
 
 use super::{util, LogEntryData, Storage};
 
-const DEFAULT_NAME: &str = "Femboycum Pink";
+const DEFAULT_NAME: &str = "Neverlose Pink";
 const DEFAULT_STYLE: &str = include_str!("../../branding/Pink.style");
 
 impl Storage {
@@ -68,7 +68,7 @@ mod tests {
     struct Cloud(PathBuf);
     impl Cloud {
         fn new() -> Self {
-            Self(std::env::temp_dir().join(format!("femboycum-style-test-{}", uuid::Uuid::new_v4())))
+            Self(std::env::temp_dir().join(format!("neverlose-style-test-{}", uuid::Uuid::new_v4())))
         }
         async fn storage(&self) -> Storage {
             Storage::load_or_init(self.0.clone(), b"test-avatar").await.unwrap()
@@ -77,7 +77,7 @@ mod tests {
     impl Drop for Cloud {
         fn drop(&mut self) {
             assert!(self.0.starts_with(std::env::temp_dir()));
-            assert!(self.0.file_name().unwrap().to_string_lossy().starts_with("femboycum-style-test-"));
+            assert!(self.0.file_name().unwrap().to_string_lossy().starts_with("neverlose-style-test-"));
             let _ = std::fs::remove_dir_all(&self.0);
         }
     }

@@ -30,7 +30,7 @@
     size: number;
   };
 
-  const GITHUB_URL = 'https://github.com/sofiettes/Femboycum-Blue-cheat-reconstructed?tab=GPL-3.0-1-ov-file';
+  const GITHUB_URL = 'https://github.com/sofiettes/Neverlose-Blue-cheat-reconstructed?tab=GPL-3.0-1-ov-file';
   // Public addresses copied from the labeled buttons on e-z.bio/sofiette.
   // Keep these build-time strings verbatim; no remote lookup or transaction flow.
   const SUPPORT_ADDRESSES = [
@@ -69,8 +69,8 @@
   const localVersion: LauncherVersion = {
     tag: 'local',
     name: 'Latest local build',
-    changelog: 'Support me section with Litecoin, Bitcoin and Ethereum addresses.\nCopy addresses with visible confirmation and manual-copy fallback.\nFEM branding and the existing GitHub link are preserved.\nManaged local server and existing profiles are unchanged.',
-    updated_at: '2026-11-01T00:00:00Z',
+    changelog: 'Neverlose branding with an NL badge and matching application artwork.\nUpdated GitHub repository link and local runtime filenames.\nExisting profiles, cloud data and styles are preserved.',
+    updated_at: '2026-11-28T00:00:00Z',
     url: '',
     assets: []
   };
@@ -719,7 +719,7 @@
 {/snippet}
 
 <svelte:head>
-  <title>Femboycum Launcher</title>
+  <title>Neverlose Launcher</title>
 </svelte:head>
 
 {#if configOpen || profileOpen}
@@ -743,7 +743,7 @@
     </section>
   {:else}
     <section class="launcher-view" data-tauri-drag-region aria-label="Launcher">
-      <div class="logo" data-tauri-drag-region>FEM</div>
+      <div class="logo" data-tauri-drag-region>NL</div>
 
       <nav class="side-nav" aria-label="Navigation">
         <button onclick={openGitHub}>GitHub</button>
@@ -889,7 +889,7 @@
               <em class="not-installed-label">⚠️ Not Installed</em>
             {/if}
           </span>
-          <img class="game-icon" src="/fem.svg" alt="" draggable="false" />
+          <img class="game-icon" src="/nl.svg" alt="" draggable="false" />
         </button>
 
         <button
@@ -907,7 +907,7 @@
               <em class="not-installed-label">⚠️ Not Installed</em>
             {/if}
           </span>
-          <img class="game-icon" src="/fem.svg" alt="" draggable="false" />
+          <img class="game-icon" src="/nl.svg" alt="" draggable="false" />
         </button>
 
       </section>
@@ -925,7 +925,7 @@
         >
           <div class="detail-content">
             <header>
-              <img class="game-icon large" src="/fem.svg" alt="" draggable="false" />
+              <img class="game-icon large" src="/nl.svg" alt="" draggable="false" />
               {#if game === 'cs2-csgo_legacy'}
                 <h2>CS:GO (cs2-csgo_legacy)</h2>
               {:else}
@@ -1001,7 +1001,7 @@
           </div>
 
           <div class="launch-content" aria-hidden={view !== 'launching'}>
-            <img class="game-icon launch" src="/fem.svg" alt="" draggable="false" />
+            <img class="game-icon launch" src="/nl.svg" alt="" draggable="false" />
             <p>The game will be launched automatically</p>
             <div class="progress"><span style={`width: ${progress}%`}></span></div>
           </div>

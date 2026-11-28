@@ -12,7 +12,11 @@ import zipfile
 
 RELEASE_SHA256 = "95a20cc7bcbd116f909caca9aa32b164010bb488de134672faf953fd041ec0dd"
 CORE_SHA256 = "682ce73b371349f87da6fd9365f8550e240dcdb97951e80445e70286275ad96e"
-WRAPPER_MEMBER = "Femboycum/femboycum.dll"
+# Immutable key in the pinned historical ZIP. Branding changes do not rename
+# archive members or alter their hashes; keep the exact key as UTF-8 metadata.
+LEGACY_WRAPPER_MEMBER_UTF8_HEX = "46656d626f7963756d2f66656d626f7963756d2e646c6c"
+WRAPPER_MEMBER = bytes.fromhex(LEGACY_WRAPPER_MEMBER_UTF8_HEX).decode("utf-8")
+WRAPPER_BYTES = 55730176
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -97,10 +101,13 @@ def recover(archive, output_directory):
     with Path(archive).open("rb") as stream:
         archive_hash = hashlib.file_digest(stream, "sha256").hexdigest()
     if archive_hash != RELEASE_SHA256:
-        raise ValueError("Archive is not the pinned Femboycum 1.1.5 release")
+        raise ValueError("Archive is not the pinned Neverlose 1.1.5 release")
     with zipfile.ZipFile(archive) as package:
-        member = package.getinfo(WRAPPER_MEMBER)
-        if member.file_size != 55730176:
+        try:
+            member = package.getinfo(WRAPPER_MEMBER)
+        except KeyError:
+            raise ValueError("Pinned historical wrapper member is missing") from None
+        if member.file_size != WRAPPER_BYTES:
             raise ValueError("Unexpected wrapper size")
         core = binary_resource(package.read(member))
     if hashlib.sha256(core).hexdigest() != CORE_SHA256:

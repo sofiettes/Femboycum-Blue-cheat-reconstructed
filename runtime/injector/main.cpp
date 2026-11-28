@@ -5,7 +5,7 @@
 
 namespace
 {
-    constexpr const char* kDllName = "femboycum.dll";
+    constexpr const char* kDllName = "neverlose.dll";
     constexpr const char* kWindowClass = "Valve001";
     constexpr DWORD kProcessAccess = PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION |
         PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ;
@@ -504,13 +504,13 @@ int main()
                             nullptr, dir[0] ? dir : nullptr, &si, &pi)) {
             if (dir[0]) delete_steam_appid(dir);
             MessageBoxA(nullptr, "failed to launch the game!\ncheck the path in your launch options.",
-                        "Femboycum loader", MB_ICONERROR);
+                        "Neverlose loader", MB_ICONERROR);
             return 1;
         }
 
         if (dir[0]) delete_steam_appid(dir);
 
-        // Wait a small moment for csgo to load, then inject femboycum.dll
+        // Wait a small moment for csgo to load, then inject neverlose.dll
         Sleep(500);
         do_inject(pi.dwProcessId);
 
@@ -585,10 +585,10 @@ int main()
                 Sleep(500);
             }
         }
-        printf("[+] Found csgo.exe running (PID: %lu). Injecting femboycum.dll...\n", pid);
+        printf("[+] Found csgo.exe running (PID: %lu). Injecting neverlose.dll...\n", pid);
         Sleep(800); // Give it a short moment for initialization
         if (do_inject(pid)) {
-            puts("[+] Successfully injected femboycum.dll.");
+            puts("[+] Successfully injected neverlose.dll.");
             Sleep(2000);
             return 0;
         } else {
@@ -667,7 +667,7 @@ int main()
 
     delete_steam_appid(game_dir);
 
-    puts("[+] Spawned process. Injecting femboycum.dll...");
+    puts("[+] Spawned process. Injecting neverlose.dll...");
     Sleep(500);
     do_inject(pi.dwProcessId);
 

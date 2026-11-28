@@ -125,7 +125,7 @@ pub fn launcher_cloud_dir() -> Result<PathBuf, LauncherError> {
     // The portable local build keeps its existing user data beside the binaries.
     if let Ok(executable) = std::env::current_exe() {
         if let Some(dir) = executable.parent() {
-            if ["femboycum.dll", "femboycum-server.exe", "injector.exe"].iter().all(|name| dir.join(name).is_file()) {
+            if ["neverlose.dll", "neverlose-server.exe", "injector.exe"].iter().all(|name| dir.join(name).is_file()) {
                 return Ok(dir.join("nl_cloud"));
             }
         }

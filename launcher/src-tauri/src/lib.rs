@@ -15,7 +15,7 @@ pub fn run() {
             let open = MenuItem::with_id(app, "open", "Open launcher", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Stop server and exit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &quit])?;
-            let mut tray = TrayIconBuilder::new().tooltip("Femboycum Launcher").menu(&menu)
+            let mut tray = TrayIconBuilder::new().tooltip("Neverlose Launcher").menu(&menu)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "open" => if let Some(window) = app.get_webview_window("main") {
                         let _ = window.show(); let _ = window.set_focus();

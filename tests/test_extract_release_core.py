@@ -1,8 +1,11 @@
 import importlib.util
+import hashlib
 from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
+import zipfile
 
 spec = importlib.util.spec_from_file_location(
     "extract_release_core", Path(__file__).resolve().parents[1] / "tools/extract_release_core.py")
@@ -34,6 +37,32 @@ def synthetic_pe(payload=b"authored resource"):
 
 
 class ExtractReleaseCoreTests(unittest.TestCase):
+    def test_exact_historical_member_metadata(self):
+        self.assertEqual(module.LEGACY_WRAPPER_MEMBER_UTF8_HEX,
+                         "46656d626f7963756d2f66656d626f7963756d2e646c6c")
+        self.assertEqual(module.WRAPPER_MEMBER.encode("utf-8").hex(),
+                         module.LEGACY_WRAPPER_MEMBER_UTF8_HEX)
+
+    def test_original_member_extracts_and_identical_output_is_preserved(self):
+        payload = b"authored Neverlose core fixture"
+        image = synthetic_pe(payload)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "fixture.zip"
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr(bytes.fromhex(
+                    "46656d626f7963756d2f66656d626f7963756d2e646c6c").decode("utf-8"), image)
+            with patch.object(module, "RELEASE_SHA256", hashlib.sha256(archive.read_bytes()).hexdigest()), \
+                    patch.object(module, "CORE_SHA256", hashlib.sha256(payload).hexdigest()), \
+                    patch.object(module, "WRAPPER_BYTES", len(image)):
+                result = module.recover(archive, root / "out")
+                target = Path(result["output"])
+                self.assertEqual(target.read_bytes(), payload)
+                stamp = target.stat().st_mtime_ns
+                module.recover(archive, root / "out")
+                self.assertEqual(target.stat().st_mtime_ns, stamp)
+                self.assertIs(result["executed"], False)
+
     def test_reads_file_backed_resource(self):
         self.assertEqual(module.binary_resource(synthetic_pe()), b"authored resource")
 

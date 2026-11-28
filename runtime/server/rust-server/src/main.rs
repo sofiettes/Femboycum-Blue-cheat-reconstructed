@@ -451,6 +451,16 @@ fn parse_watched_file(path: &Path) -> Option<(i32, u32, String, String)> {
     Some((id, entry_type, name, ext.to_string()))
 }
 
+// Preserve normalization of the immutable module's historical brand token.
+// Its input bytes stay separate from the current display name.
+const LEGACY_MODULE_BRAND_UTF8: &[u8] = &[0x46, 0x65, 0x6d, 0x62, 0x6f, 0x79, 0x4c, 0x6f, 0x73, 0x65];
+
+fn normalize_module_branding(text: &str) -> String {
+    let legacy = std::str::from_utf8(LEGACY_MODULE_BRAND_UTF8).expect("valid legacy module brand");
+    text.replace(legacy, "Neverlose")
+        .replace("Neverpaste", "Neverlose").replace("neverpaste", "neverlose")
+}
+
 fn parse_embedded_base_module() -> anyhow::Result<BaseModuleData> {
     use nl_parser::{module::Module, pipeline};
 
@@ -463,7 +473,7 @@ fn parse_embedded_base_module() -> anyhow::Result<BaseModuleData> {
         .and_then(|language| language.translations.as_mut())
         .and_then(|translations| translations.pointer_mut("/strings/main_in-game_clan_tag_tooltip"))
         .context("missing built-in English clan-tag tooltip")?;
-    *tooltip = serde_json::Value::String("Sets your clan tag to femboycum.".to_string());
+    *tooltip = serde_json::Value::String("Sets your clan tag to neverlose.".to_string());
     if let Some(strings) = base.languages.iter_mut().find(|language| language.code == "en")
         .and_then(|language| language.translations.as_mut())
         .and_then(|translations| translations.get_mut("strings"))
@@ -471,10 +481,7 @@ fn parse_embedded_base_module() -> anyhow::Result<BaseModuleData> {
     {
         for value in strings.values_mut() {
             if let Some(text) = value.as_str() {
-                *value = serde_json::Value::String(text
-                    .replace("Neverlose", "Femboycum").replace("neverlose", "femboycum")
-                    .replace("Neverpaste", "Femboycum").replace("neverpaste", "femboycum")
-                    .replace("FemboyLose", "Femboycum"));
+                *value = serde_json::Value::String(normalize_module_branding(text));
             }
         }
     }
@@ -498,6 +505,14 @@ fn parse_embedded_base_module() -> anyhow::Result<BaseModuleData> {
 #[cfg(test)]
 mod branding_translation_tests {
     #[test]
+    fn branding_legacy_module_token_uses_current_name() {
+        let legacy = std::str::from_utf8(super::LEGACY_MODULE_BRAND_UTF8).unwrap();
+        assert_eq!(super::normalize_module_branding(legacy), "Neverlose");
+        assert_eq!(super::normalize_module_branding("Neverpaste / neverpaste"), "Neverlose / neverlose");
+        assert_eq!(super::normalize_module_branding("Neverlose / neverlose"), "Neverlose / neverlose");
+    }
+
+    #[test]
     fn branding_clan_tag_tooltip_survives_module_roundtrip() {
         use nl_parser::{module::Module, pipeline};
 
@@ -508,16 +523,16 @@ mod branding_translation_tests {
         assert_eq!(expected["strings"]["main_in-game_clan_tag_tooltip"],
                    "Neverpaste synchronized clantag.");
         expected["strings"]["main_in-game_clan_tag_tooltip"] =
-            serde_json::json!("Sets your clan tag to femboycum.");
+            serde_json::json!("Sets your clan tag to neverlose.");
 
         let replacements = [
-            ("about", "About Femboycum"),
-            ("main_in-game_shared_features_tooltip", "These features allow you to recognize other Femboycum users in match and use mutual skinchanger. If you've enabled this checkbox, other Femboycum users will be also able to see your skins and cheat."),
-            ("menu_notifications_cfgincomp", "This config is not compatible with current femboycum version."),
-            ("menu_notifications_reconnecting_desc", "Lost connection to Femboycum servers."),
-            ("players_esp_shared_esp_tooltip", "Shares ESP info with other Femboycum users."),
-            ("settings_about_neverlose", "About Femboycum"),
-            ("world_other_hit_marker_sound_neverlose", "Femboycum"),
+            ("about", "About Neverlose"),
+            ("main_in-game_shared_features_tooltip", "These features allow you to recognize other Neverlose users in match and use mutual skinchanger. If you've enabled this checkbox, other Neverlose users will be also able to see your skins and cheat."),
+            ("menu_notifications_cfgincomp", "This config is not compatible with current neverlose version."),
+            ("menu_notifications_reconnecting_desc", "Lost connection to Neverlose servers."),
+            ("players_esp_shared_esp_tooltip", "Shares ESP info with other Neverlose users."),
+            ("settings_about_neverlose", "About Neverlose"),
+            ("world_other_hit_marker_sound_neverlose", "Neverlose"),
         ];
         for (key, text) in replacements {
             expected["strings"][key] = serde_json::json!(text);

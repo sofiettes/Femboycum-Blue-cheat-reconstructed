@@ -69,8 +69,7 @@ This project, especially the server, has been a massive pain to get working prop
 
 Me and spiny nuggie have probably lost a few years of our lives fixing this thing, but it is finally in a usable state.
 
-https://gs.femboy.tw  
-https://git.femboy.tw/users/root/
+[Current repository](https://github.com/sofiettes/Neverlose-Blue-cheat-reconstructed)
 
 Thanks for helping us hit a peak of **2k users** ❤️
 

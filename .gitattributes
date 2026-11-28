@@ -1,7 +1,7 @@
 * text=auto
 # Byte hashes in the historical manifests use these exact line endings.
-FemboyCum/recovered/** text eol=lf
-FemboyCum/third_party/detours-candidate/** text eol=lf
-FemboyCum/third_party/luajit-candidate/** text eol=crlf
+Neverlose/recovered/** text eol=lf
+Neverlose/third_party/detours-candidate/** text eol=lf
+Neverlose/third_party/luajit-candidate/** text eol=crlf
 # The server embeds these supplied scripts byte-for-byte.
 runtime/libraries/open_source/** -text

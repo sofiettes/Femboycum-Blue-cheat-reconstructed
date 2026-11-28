@@ -33,8 +33,8 @@ pub async fn load_git_metadata() -> Result<LauncherGitMetadata, LauncherError> {
         releases: vec![LauncherVersion {
             tag: "local".into(),
             name: "Latest local build".into(),
-            changelog: "Support me section with Litecoin, Bitcoin and Ethereum addresses.\nCopy addresses with visible confirmation and manual-copy fallback.\nFEM branding and the existing GitHub link are preserved.\nManaged local server and existing profiles are unchanged.".into(),
-            updated_at: "2026-11-01T00:00:00Z".into(),
+            changelog: "Neverlose branding with an NL badge and matching application artwork.\nUpdated GitHub repository link and local runtime filenames.\nExisting profiles, cloud data and styles are preserved.".into(),
+            updated_at: "2026-11-28T00:00:00Z".into(),
             url: String::new(), assets: Vec::new(),
         }],
         nightlies: Vec::new(),
@@ -60,13 +60,13 @@ pub async fn download_and_launch_version(
 fn local_install_dir() -> Option<PathBuf> {
     let executable = std::env::current_exe().ok()?;
     let dir = executable.parent()?.to_path_buf();
-    ["femboycum.dll", "femboycum-server.exe", "injector.exe"].iter()
+    ["neverlose.dll", "neverlose-server.exe", "injector.exe"].iter()
         .all(|name| dir.join(name).is_file()).then_some(dir)
 }
 
 fn start_session(dir:&Path, cloud:&Path, config_id:Option<i32>, appid:i32, game_dir:Option<PathBuf>, app:tauri::AppHandle) -> Result<(),LauncherError> {
     let options = lifecycle::Options {
-        server:dir.join("femboycum-server.exe"),injector:dir.join("injector.exe"),directory:dir.to_path_buf(),cloud:cloud.to_path_buf(),
+        server:dir.join("neverlose-server.exe"),injector:dir.join("injector.exe"),directory:dir.to_path_buf(),cloud:cloud.to_path_buf(),
         injector_choice:if appid==730 {2} else {1},game_directory:game_dir,config_id,
         game_name:"csgo.exe".into(),ports:[30031,30030],startup_timeout:std::time::Duration::from_secs(30),
     };

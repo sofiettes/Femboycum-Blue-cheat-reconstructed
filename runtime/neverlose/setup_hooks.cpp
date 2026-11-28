@@ -38,7 +38,7 @@ static void set_nl_logo(const char* name)
 static void __cdecl set_branded_clan_tag(const char*)
 {
     using SetClanTag = void(__cdecl*)(const char*);
-    reinterpret_cast<SetClanTag>(0x415936C0)("femboycum");
+    reinterpret_cast<SetClanTag>(0x415936C0)("neverlose");
 }
 
 static bool set_clan_tag_branding()
@@ -162,9 +162,9 @@ void __fastcall performmenu(neverlosesdk::gui::Menu& menu)
 
 void neverlose::setup_hooks()
 {
-    set_nl_logo("FEMBOYCUM");
+    set_nl_logo("NEVERLOSE");
     if (!set_clan_tag_branding())
-        OutputDebugStringA("Femboycum: supplied-core clan-tag branding check failed.\n");
+        OutputDebugStringA("Neverlose: supplied-core clan-tag branding check failed.\n");
 
     HMODULE ws2 = WaitForSingleModule("ws2_32.dll");
     FARPROC getaddrinfo = GetProcAddress(ws2, "getaddrinfo");

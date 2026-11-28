@@ -1,0 +1,72 @@
+{
+  "scope": "Source-only optional static utilities; no original image or output included",
+  "license_status": "No public grant assigned by this manifest",
+  "files": [
+    {
+      "file": "TargetedFunctions.java",
+      "historical_sha256": "e92324d75aaaac87219560c856520dbc709bb9b6c0bf95e275e40d701298c04a",
+      "candidate_sha256": "e92324d75aaaac87219560c856520dbc709bb9b6c0bf95e275e40d701298c04a",
+      "historical_relative_path_utf8_hex": "74682f6f7574707574732f46656d626f794c6f73652d4e61746976652d5265636f766572792f746f6f6c732f546172676574656446756e6374696f6e732e6a617661",
+      "pre_branding_candidate_sha256": "e92324d75aaaac87219560c856520dbc709bb9b6c0bf95e275e40d701298c04a",
+      "branding_byte_identical": true,
+      "candidate_normalization": "git-text-lf",
+      "candidate_git_blob_oid": "bcf0e0b5c57ac201bf0ecfd77858217df2bbf0fe",
+      "pre_branding_git_blob_oid": "bcf0e0b5c57ac201bf0ecfd77858217df2bbf0fe",
+      "candidate_bytes": 1197,
+      "previous_declared_candidate_sha256": "e92324d75aaaac87219560c856520dbc709bb9b6c0bf95e275e40d701298c04a"
+    },
+    {
+      "file": "AssumedFunctions.java",
+      "historical_sha256": "9a0a2e4e4f42a523a886bc714e9f952523656bb08413270d8e192721d2a371b2",
+      "candidate_sha256": "a7887a6368c548e66f4cb9959d55b753eb7b5bc50e4b8f67109305368a47d42f",
+      "historical_relative_path_utf8_hex": "74682f6f7574707574732f46656d626f794c6f73652d4e61746976652d5265636f766572792f746f6f6c732f417373756d656446756e6374696f6e732e6a617661",
+      "pre_branding_candidate_sha256": "a7887a6368c548e66f4cb9959d55b753eb7b5bc50e4b8f67109305368a47d42f",
+      "branding_byte_identical": true,
+      "candidate_normalization": "git-text-lf",
+      "candidate_git_blob_oid": "c17374a6eff68e978848372496f0ad3d6cbeec94",
+      "pre_branding_git_blob_oid": "c17374a6eff68e978848372496f0ad3d6cbeec94",
+      "candidate_bytes": 2041,
+      "previous_declared_candidate_sha256": "a7887a6368c548e66f4cb9959d55b753eb7b5bc50e4b8f67109305368a47d42f"
+    },
+    {
+      "file": "literal_evaluator.py",
+      "historical_sha256": "ddd487dfbc20ccc7cff938693de722ebd6901fd7369cffc9dcd50438a0cbad9c",
+      "candidate_sha256": "1076e480ca4b72b3f3d5fd25ca73bcf3696b61dcfe60b31c797158d3c3f6a57e",
+      "historical_relative_path_utf8_hex": "74682f6f7574707574732f46656d626f794c6f73652d4e61746976652d5265636f766572792f746f6f6c732f6c69746572616c5f6576616c7561746f722e7079",
+      "pre_branding_candidate_sha256": "1076e480ca4b72b3f3d5fd25ca73bcf3696b61dcfe60b31c797158d3c3f6a57e",
+      "branding_byte_identical": true,
+      "candidate_normalization": "git-text-lf",
+      "candidate_git_blob_oid": "9199bb26d7be0ea11802c4f671c252cafb8e3467",
+      "pre_branding_git_blob_oid": "9199bb26d7be0ea11802c4f671c252cafb8e3467",
+      "candidate_bytes": 6079,
+      "previous_declared_candidate_sha256": "8410e6bb0a3b0cf4fb469a1e15dbf6f2a0ad52573b9ddab1a6e7d3944b0fb904",
+      "previous_declaration_note": "Retained prior manifest declaration; it did not match the pre-branding Git file. The pre_branding_candidate_sha256 and Git blob OID identify the actual canonical pre-branding content independently."
+    },
+    {
+      "file": "overlap_cfg.py",
+      "historical_sha256": "94894fe67991ebd96072914f23a62c029c7a3142baedf758ca34f62cc46bd07b",
+      "candidate_sha256": "b3466bc61eb1f6aad42a8a0dcb5cd97cf50413d5fa4d2814ee1da68422bfb527",
+      "historical_relative_path_utf8_hex": "74682f6f7574707574732f46656d626f794c6f73652d4e61746976652d5265636f766572792f746f6f6c732f6f7665726c61705f6366672e7079",
+      "pre_branding_candidate_sha256": "b3466bc61eb1f6aad42a8a0dcb5cd97cf50413d5fa4d2814ee1da68422bfb527",
+      "branding_byte_identical": true,
+      "candidate_normalization": "git-text-lf",
+      "candidate_git_blob_oid": "2cde3f6b863c1afc1c4ad42e848b26b65d818c28",
+      "pre_branding_git_blob_oid": "2cde3f6b863c1afc1c4ad42e848b26b65d818c28",
+      "candidate_bytes": 4632,
+      "previous_declared_candidate_sha256": "b3466bc61eb1f6aad42a8a0dcb5cd97cf50413d5fa4d2814ee1da68422bfb527"
+    }
+  ],
+  "branding_derivation": {
+    "kind": "textual-branding-rename",
+    "current_name": "Neverlose",
+    "upstream_name_utf8_hex": "46656d626f7943756d",
+    "historical_hashes_preserved": true
+  },
+  "candidate_hash_policy": "candidate/sha256 and candidate_bytes identify canonical Git blob bytes under each record candidate_normalization. git-text-lf replaces CRLF with LF only; none preserves exact bytes. Original/source hashes remain immutable raw upstream pins. Branding identity compares the pre-branding Git content under the same candidate policy, never Windows checkout EOL artifacts.",
+  "canonical_candidate_summary": {
+    "pinned_files": 4,
+    "branding_derived_files": 0,
+    "unchanged_pre_branding_git_files": 4,
+    "identity_basis": "Pre-branding and current Git content under the same per-record candidate_normalization; upstream raw source hashes are separate."
+  }
+}

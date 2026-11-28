@@ -114,7 +114,7 @@ pub fn start(
     fs::create_dir_all(options.directory.join("logs")).map_err(|e| e.to_string())?;
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
     let event_name = format!(
-        "Local\\Femboycum-{}-{}-{id}",
+        "Local\\Neverlose-{}-{}-{id}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
