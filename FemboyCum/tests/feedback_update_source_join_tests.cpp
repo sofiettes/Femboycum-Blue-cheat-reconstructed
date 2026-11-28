@@ -1,6 +1,6 @@
 // Reuse authored primitive data; the standalone update suite is not run here.
 #define main unused_update_native_suite
-#include "target_feedback_update_native_tests.cpp"
+#include "target_feedback_update_source_native_tests.cpp"
 #undef main
 #include "fc/candidate_feedback_cache_native.hpp"
 #include "fc/target_feedback_reader_native.hpp"
@@ -12,7 +12,7 @@ struct Data final:fc::CandidateEntryStateNativeData {
 };
 struct Bindings final:fc::WrapperInstructionOperands {
  std::vector<U> sites;
- U instruction_operand_word(U site)override{sites.push_back(site);check(site==0x413FEA3C||site==0x41313165,"connected reader/entity actual operand only");return site==0x413FEA3C?0x310000:0x320000;}
+ U instruction_operand_word(U site)override{sites.push_back(site);check(site==0x413FEA3C||site==0x41313165,"connected reader/entity actual operand only");return site==0x413FEA3C?0x410000:0x420000;}
 };
 struct Algorithms final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateEntityHandleNativeEffects,
  fc::TargetFeedbackReaderNativeEffects,fc::TargetFeedbackCompactNativeEffects,fc::CandidateFeedbackCachedReaderNativeEffects,
@@ -26,12 +26,12 @@ struct Algorithms final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateEnt
   Phase out;for(U n=0;n<8;++n)out.gp[n]=entry.reg(R(n)).read();out.gp[U(R::Esp)]=call.entry_esp+4+cleanup;out.gp[U(R::Eax)]=eax;out.fs=0xABCD1234;
   FpPhase numeric=c.fpin.initial;for(auto key:keys())if(index(key)<20)numeric.fields[index(key)]=before.read_field(key,0,width(key));out.stack=c.m.cells;c.input.phases.emplace(call.phase.ordinal,std::move(out));c.fpin.phases.emplace(call.phase.ordinal,std::move(numeric));
  }
- void virtual20_from_target(const Entry& e,const View& v,U table,U target)override{++queries;check(e.native().call.instruction==0x413FEA7C&&table==0x311000&&target==0x312000&&c.arg(e,0)==3,"reader owns actual engine query and target formal");phase(e,v,0,8);}
- void virtual10_from_target(const Entry& e,const View& v,U table,U target)override{++entities;check(e.native().call.instruction==0x41313198&&table==0x321000&&target==0x322000&&c.arg(e,0)==0x12345678,"real entity leaf supplies its actual raw-handle virtual call");phase(e,v,Case::resource,4);}
- void history_413f3ac0(const Entry& e,const View& v)override{if(e.native().call.instruction==0x413FD942)c.frame=e.native().call.pre_call_esp+8;c.effects.history_413f3ac0(e,v);}
- void bounds_412f6f30(const Entry& e,const View& v)override{c.effects.bounds_412f6f30(e,v);}
- void resource_41b68fe0(const Entry& e,const View& v)override{c.effects.resource_41b68fe0(e,v);}
- void scalar_4136df20(const Entry& e,const View& v)override{c.effects.scalar_4136df20(e,v);}
+ void virtual20_from_target(const Entry& e,const View& v,U table,U target)override{++queries;check(e.native().call.instruction==0x413FEA7C&&table==0x411000&&target==0x412000&&c.arg(e,0)==3,"reader owns actual engine query and target formal");phase(e,v,0,8);}
+ void virtual10_from_target(const Entry& e,const View& v,U table,U target)override{++entities;check(e.native().call.instruction==0x41313198&&table==0x421000&&target==0x422000&&c.arg(e,0)==0x12345678,"real entity leaf supplies its actual raw-handle virtual call");phase(e,v,Case::resource,4);}
+ void history_413f3ac0(const Entry&,const View&)override{unused();}
+ void bounds_412f6f30(const Entry&,const View&)override{unused();}
+ void resource_41b68fe0(const Entry&,const View&)override{unused();}
+ void scalar_4136df20(const Entry&,const View&)override{unused();}
  void trace_virtual14_from_target(const Entry& e,const View& v,U table,U target)override{c.effects.trace_virtual14_from_target(e,v,table,target);}
  void atan2_4202f7d0(const Entry& e,const View& v)override{c.effects.atan2_4202f7d0(e,v);}
  void fmod_42031040(const Entry& e,const View& v)override{c.effects.fmod_42031040(e,v);}
@@ -74,7 +74,7 @@ void connected_update(){
  c.m.put(context+0xF64,bits(100));c.m.put(time,bits(100));c.m.put(0x4223CA04,time);c.m.put(0x4223DC24,10);
  c.m.put(0x424FD7A8,0);c.m.put(0x424B0020,0x1000);c.m.put(Case::actor+0x1000,0x12345678);
  c.m.put(Case::entry+0x84,100);c.m.put(0x424F4B7C,100);c.m.put(0x42518540,3);c.m.put(0x4400C,0x45000);c.m.put(0x45008,0);
- c.m.put(0x310000,0x311000);c.m.put(0x311020,0x312000);c.m.put(0x320000,0x321000);c.m.put(0x321010,0x322000);
+ c.m.put(0x410000,0x411000);c.m.put(0x411020,0x412000);c.m.put(0x420000,0x421000);c.m.put(0x421010,0x422000);
  c.m.put(slot+0x20,0x270000);c.m.put(slot+0x2C,0);c.m.put(slot+0x30,0);c.m.put(Case::entry+0x80,0);
  c.m.put(0x424FD7AC,0);c.m.put(0x424F4B24,0x2000);c.m.put(Case::actor+0x2000,0);c.m.put(Case::actor+0x2004,0);
  c.m.put(0x424B1C50,0);c.m.put(0x424FDDA0,0);c.m.put(0x425006E8,0x300);c.m.put(0x42508430,0);c.m.put(0x4205AC84,bits(5));
@@ -87,19 +87,19 @@ void connected_update(){
  fc::CandidateAngleVectorsNativeComponents angles{algorithms,c.backend,{}};fc::CandidateAngleNormalizationNativeComponents normalization{algorithms,c.backend,{}};
  fc::CandidateAngleDifferenceNativeComponents difference{algorithms,c.backend,{}};
  fc::TargetFeedbackSelectionNativeComponents selection{c.common,data,algorithms,algorithms,algorithms,c.effects,angles,normalization,difference,c.transform,operands,c.backend};
- fc::TargetFeedbackUpdateNativeComponents update{c.common,algorithms,c.effects,c.transform,c.operands,c.backend,c.resource_components};
- fc::TargetFeedbackReaderPolicyNativeComponents reader{reader_source,selection,update,{},c.origins};
+ update_source_native_fixture::SourceCase source(c);
+ fc::TargetFeedbackReaderPolicyNativeComponents reader{reader_source,selection,source.components,{},c.origins};
  fc::CandidateFeedbackCacheNativeComponents common{data,algorithms,algorithms,algorithms,algorithms};fc::CandidateFeedbackCachePolicyNativeComponents cache{common,compact,reader,{}};
  fc::read_target_feedback_cached_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,cache);
  c.normal();
  check(c.cpu.reg(R::Esp).read()==c.q+12&&c.cpu.reg(R::Eax).read()==2,"cache->Reader->Update->emptyCollector returns raw2 through owned physical returns");
  check(c.m.peek(Case::entry+0x48)==2&&c.m.peek(Case::entry+0x8C)==2&&c.m.peek(Case::entry+0x4C)==1000&&c.m.peek(Case::entry+0x58)==5,"actual update decision, reason5 and current cache stamp are published");
  check(c.cpu.exception_chain_head()==0x12349876,"outer reader restores physical FS0 after both actual child sources");
- check(algorithms.queries==1&&algorithms.entities==1&&c.scalar_count==2,"only actual query/entity/scalar primitive algorithms provide effects");
+ check(algorithms.queries==1&&algorithms.entities==1&&c.scalar_count==0&&c.bounds_count==0,"query/entity primitives and real child source replace whole calculation callbacks");
  check(operands.sites==std::vector<U>{0x413FEA3C,0x41313165},"actual reader/entity source requests both runtime operands separately");
- for(U site:{0x413FD942u,0x413FD999u,0x413FD9E6u,0x413FD9F8u,0x41B690E9u,0x413FDCD8u,0x413FDE22u})check(std::count(c.calls.begin(),c.calls.end(),site)==1,"required Reader update CALL enters actual early children and real actor-resource virtual08");
- check(c.banks==std::vector<U>{Case::entry+0xA8C0,Case::entry+0x90C0},"real suppression and current flag byte determine both physical bounds-bank arguments");
- check(std::count(c.calls.begin(),c.calls.end(),0x413FD942u)==1&&std::count(c.calls.begin(),c.calls.end(),0x414C3920u)==1,"actual update history and recovered collector atan2 CALL sites execute");
+ check(std::count(c.calls.begin(),c.calls.end(),0x41B690E9u)==1&&source.bounds_parents.size()>=2&&source.gate_count==1&&source.primary_count==1,"required Reader route executes real resource, Bounds and Scalar children");
+ check(c.banks.empty()&&source.bindings.sites==std::vector<U>({0x412F701E,0x412F701E}),"actual Bounds source requests its own interface rather than completed bank output");
+ check(std::count(c.calls.begin(),c.calls.end(),0x414C3920u)==1,"recovered collector atan2 CALL executes after update source");
  check(std::count_if(c.calls.begin(),c.calls.end(),[](U site){return site>=0x414C3840&&site<0x414C4460;})==4,"real empty collector owns one atan2 and three fmod calls");
 }
 }

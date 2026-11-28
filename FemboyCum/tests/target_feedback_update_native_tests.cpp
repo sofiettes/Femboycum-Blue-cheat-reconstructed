@@ -176,7 +176,9 @@ void Effects::method(Primitive p,const Entry& e,const View& before,U table,U tar
 } // namespace update_native_fixture
 #define FC_UPDATE_NATIVE_TRACE(va,cpu,fp,flags) (::update_native_fixture::coverage.insert(va),(void)(cpu),(void)(fp),(void)(flags))
 #define update_target_feedback_413fd8f0_with_abi_ordinary fixture_update_native
+#define update_target_feedback_413fd8f0_with_abi_baseline_ordinary fixture_update_baseline_native
 #include "../src/target_feedback_update_native.cpp"
+#undef update_target_feedback_413fd8f0_with_abi_baseline_ordinary
 #undef update_target_feedback_413fd8f0_with_abi_ordinary
 #undef FC_UPDATE_NATIVE_TRACE
 namespace update_native_fixture {

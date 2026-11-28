@@ -38,9 +38,23 @@ ctest --test-dir build/independent -C Release --output-on-failure -R '^research\
 ```
 
 Each source/helper target builds without the original core or excluded table.
-The current combined focused record is 37 suites / 3,826,824 checks in
+The preceding combined focused record is 37 suites / 3,826,824 checks in
 [validation](VALIDATION.md), with
 the [source boundaries and remaining dependencies](research-tools/NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md).
+
+The connected update helpers and independent history/entry/time bodies also
+build from the same configured Win32 tree:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_history_shared_native_tests fc_candidate_history_time_shared_native_tests fc_candidate_entry_test_shared_native_tests fc_point_scalar_native_tests fc_native_cmpneqss_tests fc_target_feedback_update_source_native_tests fc_feedback_update_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_history_shared_native|candidate_history_time_shared_native|candidate_entry_test_shared_native|point_scalar_native|native_cmpneqss|target_feedback_update_source_native|feedback_update_source_join)$'
+```
+
+The latest connected-helper validation used MSVC 19.44 x86/SSE2 in Debug with
+`/W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2` and passes **43 suites /
+3,843,815 checks**. Source libraries do not
+link the one-instruction numerical adapters. See the
+[required bundles and still-external children](research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
 
 ## Native collector, larger reader and shared helpers
 

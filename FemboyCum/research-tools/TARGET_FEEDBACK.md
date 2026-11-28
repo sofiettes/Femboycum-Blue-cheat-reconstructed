@@ -4,7 +4,9 @@ The [native selection/update policy route](NATIVE_FEEDBACK_SELECTION_AND_UPDATE.
 now enters selection852 and update761 through actual Feedback/cache/reader
 CALLs. Selection uses all five recovered math/policy helpers; update enters
 shared filter, resource, suppression, classifier, direction and cookie source.
-Remaining history, bounds adoption, scalar and runtime integration continue.
+Its required source bundle now also enters real History634, Bounds527 and
+Scalar978. The [connected helper record](NATIVE_FEEDBACK_CONNECTED_HELPERS.md)
+separates those tested joins from remaining named child and runtime work.
 
 The [native reader/shared-state checkpoint](NATIVE_FEEDBACK_READERS.md) now
 adds collector724 and larger-reader1230 source, direct shared classification

@@ -4,9 +4,11 @@ The current [native selection/update policy route](NATIVE_FEEDBACK_SELECTION_AND
 owns selection852 and update761, with required source dispatch through
 Feedback, caches and the reader. The selection helper graph is connected;
 update also uses real resource133, filter11 and shared direction/suppression.
-Bounds527/rotation106 have validated entries, with update adoption continuing
-alongside history/scalar closure. Earlier checkpoint counts below remain
-historical; the latest focused result passes 37 suites / 3,826,824 checks in
+The required update bundle now enters real Bounds527, History634 and Scalar978.
+[Entry test738 and time83](NATIVE_FEEDBACK_CONNECTED_HELPERS.md) also have
+independently validated shared-state entries; their nested adoption continues.
+Earlier checkpoint counts below remain historical; the latest focused result
+passes 43 suites / 3,843,815 checks in
 [validation](../VALIDATION.md).
 
 The [native collector and larger reader](NATIVE_FEEDBACK_READERS.md) now own

@@ -59,7 +59,7 @@ struct TargetFeedbackReaderBaselineNativeComponents {
 struct TargetFeedbackReaderPolicyNativeComponents {
     TargetFeedbackReaderBaselineNativeComponents& source;
     TargetFeedbackSelectionNativeComponents& selection;
-    TargetFeedbackUpdateNativeComponents& update;
+    TargetFeedbackUpdateSourceNativeComponents& update;
     TargetFeedbackSelectionNativeOrigins selection_origins{};
     TargetFeedbackUpdateNativeOrigins update_origins{};
 };

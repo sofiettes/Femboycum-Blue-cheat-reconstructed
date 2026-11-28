@@ -188,7 +188,10 @@ the larger reader. Selection enters its recovered angle/direction helpers;
 update enters real filter, resource and shared policy helpers. Bounds527 and
 rotation106 also have validated source entries. The remaining history/scalar
 dependencies and runtime/gameplay integration continue.
-The current focused checkpoint passes **37 native suites / 3,826,824 checks**.
+The required update route now enters real history634, bounds527 and scalar978
+source. [Entry test738 and time83](FemboyCum/research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md)
+also have independently tested shared-state entries. The current focused
+checkpoint passes **43 native suites / 3,843,815 checks**.
 
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).

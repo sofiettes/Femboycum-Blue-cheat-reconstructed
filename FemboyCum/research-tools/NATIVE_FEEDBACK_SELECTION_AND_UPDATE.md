@@ -18,6 +18,11 @@ source calls. The older explicit-boundary APIs retain their separate scope.
 | Filter constructor `41B7FCA0` | 11 | 34 | 0 |
 | Bounds `412F6F30` | 527 | 2,199 | 18 |
 | Vector rotation `41574FB0` | 106 | 441 | 6 |
+| History preparation `413F3AC0` | 634 | 2,571 | 25 |
+| Context lookup `41343B20` | 6 | 19 | 0 |
+| Entry test `413FFE80` | 738 | 3,068 | 31 |
+| Time outer entry `414F2D80` | 83 | 349 | 8 |
+| Scalar `4136DF20` | 978 | 4,525 | 24 |
 
 These are selected successful-wrapper graphs. Cold source branches are
 included where reached by this projection. Excluded opaque alternatives stop
@@ -51,11 +56,13 @@ directly. The filter loads its three formals before publishing any object
 field, retains the literal vtable, and preserves integer conditions and FP.
 Resource133 includes the 44 cold instructions beyond its earlier warm89
 projection, native property lookup, signed WORD index and actual virtual08
-phase. Bounds527 now has a validated source entry, including cold setup and
-two real rotation106 calls; its adoption in update remains subsequent work.
-Separate shared-state reconstruction of the remaining history and scalar
-dependencies continues; their exact named boundaries
-must not be described as completed source joins until adopted and tested.
+phase. The required update source bundle also enters real Bounds527,
+History634 and Scalar978 before any opaque-call guard. Bounds includes cold
+setup and two real rotation106 calls. History directly uses property92,
+suppression10 and context6; Scalar directly uses property92 and adjustment402.
+The required reader policy now consumes this update bundle. The older
+ordinary update overload retains its explicitly bounded helper dependencies.
+See [connected helper behavior and remaining children](NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
 
 ## Floating-point helpers
 
@@ -78,11 +85,18 @@ destination value. Positive normal estimates are checked against the Intel
 relative-error bound, with special encodings and source forms checked
 separately. Host control tests respect the actual FXSAVE MXCSR mask.
 
+CMPNEQSS37 adds a quiet scalar comparison: one complete low32 mask and whole
+MXCSR delta, with upper96 left lazy. Its three test-only adapters cover
+aliased/distinct registers and captured memory. Protocol tests check mapped
+unmasked delivery without executing original exception paths.
+
 ## Connected validation
 
-The combined focused checkpoint passes **37 native suites / 3,826,824 authored
-checks** under strict MSVC x86/SSE2. It includes previous relevant native
-suites and is separate from the historical 80-suite record.
+The preceding combined checkpoint passed **37 native suites / 3,826,824
+authored checks**. The expanded connected-helper result passes **43 suites /
+3,843,815 checks**, as recorded in [VALIDATION](../VALIDATION.md). Both records
+use strict MSVC x86/SSE2 and
+remain separate from the historical 80-suite record.
 
 The cache/reader/selection fixture and full Feedback route consume actual
 query state, reach the real selection body and publish its literal result
@@ -92,11 +106,12 @@ Completed-reader and completed-selection callbacks reject that path. The
 reader's vector fixture also enters the real collector, append, insertion and
 destruction bodies, checking allocation/copy/release operands and ordered
 option values through final descriptor cleanup.
-The update fixture enters the real reader, update, actor-resource133 and
-empty-ring collector, producing action2/reason5 and publishing result2 with
-the current cache stamp. All completed reader/update/collector callbacks
-reject that path; actual query, entity, resource and scalar primitives supply
-only their own physical returned phases.
+The update fixture enters the real reader, update, actor-resource133,
+History634, Bounds527, Scalar978 and empty-ring collector, producing
+action2/reason5 and publishing result2 with the current cache stamp. All
+completed reader/update/history/bounds/scalar/resource/collector callbacks
+reject that path. Actual query, entity, model, trace and target-gate primitives
+supply only their own physical effects and returned phases.
 
 Dedicated fixtures compare actual executed address sets against the selected
 graphs and assert independent raw values, current returned GP/ESP/FS0,

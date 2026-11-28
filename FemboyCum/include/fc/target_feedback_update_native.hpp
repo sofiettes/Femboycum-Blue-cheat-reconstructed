@@ -2,12 +2,15 @@
 #include "fc/candidate_native_abi.hpp"
 #include "fc/candidate_native_fp.hpp"
 #include "fc/candidate_history_suppression_native.hpp"
+#include "fc/point_scalar_native.hpp"
 #include <array>
 namespace fc {
 class CandidateEntryCollectionEffects;
 class WrapperInstructionOperands;
 struct CandidateDirectionAnglesNativeComponents;
 struct CandidateActorResourceNativeComponents;
+struct CandidateFeedbackBoundsNativeComponents;
+struct CandidateHistorySharedNativeComponents;
 // Exact named native algorithms pending their separate shared-state closure.
 // Every output belongs to the issued CALL's actual GP/FP/stack phase; these
 // methods supply neither an update decision nor a typed scalar/bounds result.
@@ -36,6 +39,17 @@ struct TargetFeedbackUpdateNativeOrigins {
     //413FE5AD,413FE675. Source replaces only evidenceVA/current memory token.
     std::array<CandidateNativeFpInstructionOrigin,4> result_stores{};
 };
+// Required recovered children for the modern source route. The ordinary API
+// below retains its explicit named-calculation boundaries. This bundle has no
+// fallback: every actual bounds/history/scalar CALL enters the child source.
+struct TargetFeedbackUpdateSourceNativeComponents {
+    TargetFeedbackUpdateNativeComponents& common;
+    CandidateFeedbackBoundsNativeComponents& bounds;
+    CandidateHistorySharedNativeComponents& history;
+    PointScalarNativeComponents& scalar;
+    // Each actual scalar CALL keeps independent genuine child metadata.
+    std::array<PointScalarNativeOrigins,2> scalar_origins{};
+};
 // Complete761-instruction successful-wrapper413FD8F0 body. ECX is the entry;
 // three physical formals are object/resource/reference. Owns the aligned
 //0x280-byte frame, all29 CALLs, two required EngineTraceClient004 operands,
@@ -45,4 +59,8 @@ void update_target_feedback_413fd8f0_with_abi_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     TargetFeedbackUpdateNativeComponents&,TargetFeedbackUpdateNativeOrigins origins = {});
+void update_target_feedback_413fd8f0_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    TargetFeedbackUpdateSourceNativeComponents&,TargetFeedbackUpdateNativeOrigins origins = {});
 }

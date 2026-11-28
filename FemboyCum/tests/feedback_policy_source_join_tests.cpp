@@ -9,6 +9,8 @@
 #include "fc/candidate_direction_angles_native.hpp"
 #include "fc/candidate_actor_resource_native.hpp"
 #include "fc/candidate_feedback_native.hpp"
+#include "fc/candidate_feedback_bounds_native.hpp"
+#include "fc/candidate_history_shared_native.hpp"
 
 namespace policy_join_fixture {
 using namespace selection_native_fixture;
@@ -22,7 +24,9 @@ struct Algorithms final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateEnt
     fc::TargetFeedbackReaderNativeEffects,fc::TargetFeedbackCompactNativeEffects,
     fc::CandidateFeedbackCachedReaderNativeEffects,fc::TargetFeedbackCollectionNativeEffects,
     fc::CandidatePointerInsertNativeEffects,fc::TargetFeedbackUpdateNativeEffects,
-    fc::CandidateDirectionAnglesNativeEffects,fc::PointPrescreenNativeEffects,fc::CandidateActorResourceNativeEffects {
+    fc::CandidateDirectionAnglesNativeEffects,fc::PointPrescreenNativeEffects,fc::CandidateActorResourceNativeEffects,
+    fc::CandidateFeedbackBoundsNativeEffects,fc::CandidateVectorRotationNativeEffects,
+    fc::CandidateHistorySharedNativeEffects,fc::PointScalarNativeEffects {
     Case& c;U queries{};explicit Algorithms(Case& value):c(value){}
     [[noreturn]]static void unused(){throw Failure("connected policy route reached an unused complete-child algorithm");}
     void complete(const Entry& entry,const View& before,U cleanup,U result){
@@ -71,6 +75,29 @@ struct Algorithms final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateEnt
     void register_atexit_41da7e9b(const Entry&,const View&)override{unused();}
     void scalar_4136df20(const Entry&,const View&)override{unused();}
     void trace_virtual14_from_target(const Entry&,const View&,U,U)override{unused();}
+    void object_virtual14_from_target(const Entry&,const View&,U,U)override{unused();}
+    void model_info_virtual80_from_target(const Entry&,const View&,U,U)override{unused();}
+    void model_virtual20_from_target(const Entry&,const View&,U,U)override{unused();}
+    void sin_420338d0(const Entry&,const View&)override{unused();}
+    void cos_42030390(const Entry&,const View&)override{unused();}
+    void entry_test_413ffe80(const Entry&,const View&)override{unused();}
+    void time_414f2d80(const Entry&,const View&)override{unused();}
+    void construct_state_41b65ac0(const Entry&,const View&)override{unused();}
+    void process_matrices_41b6d170(const Entry&,const View&)override{unused();}
+    void formatter_41bc0660(const Entry&,const View&)override{unused();}
+    void entity_list_virtual0c_from_target(const Entry&,const View&,U,U)override{unused();}
+    void actor_virtual278_from_target(const Entry&,const View&,U,U)override{unused();}
+    void actor_index_virtual28_from_target(const Entry&,const View&,U,U)override{unused();}
+    void trace_primary_4136ffa0(const Entry&,const View&)override{unused();}
+    void trace_without_target_4136f1d0(const Entry&,const View&)override{unused();}
+    void target_gate_413724b0(const Entry&,const View&)override{unused();}
+    void loss_41371d00(const Entry&,const View&)override{unused();}
+    void factor_41370710(const Entry&,const View&)override{unused();}
+    void pow_42032780(const Entry&,const View&)override{unused();}
+    void actor_virtual28_from_target(const Entry&,const View&,U,U)override{unused();}
+    void surface_virtual14_from_target(const Entry&,const View&,U,U)override{unused();}
+    void trace_virtual0c_from_target(const Entry&,const View&,U,U)override{unused();}
+    void diagnostic_formatter_41bc0660(const Entry&,const View&)override{unused();}
 };
 void cache_to_selection(bool feedback_stage=false) {
     Case c(false,0x6000,feedback_stage?0x41400000u:0x414AB6CAu);Algorithms unused(c);Bindings operands;
@@ -91,7 +118,12 @@ void cache_to_selection(bool feedback_stage=false) {
     fc::CandidateDirectionAnglesNativeComponents unused_direction{unused,c.backend,{}};
     fc::CandidateActorResourceNativeComponents unused_resource{c.common,c.data,c.effects,unused,operands};
     fc::TargetFeedbackUpdateNativeComponents update{c.common,unused,c.effects,unused_direction,operands,c.backend,unused_resource};
-    fc::TargetFeedbackReaderPolicyNativeComponents reader{reader_source,c.components,update,c.origins,{}};
+    fc::CandidateVectorRotationNativeComponents rotation{unused,c.backend,{}};
+    fc::CandidateFeedbackBoundsNativeComponents bounds{c.common,c.data,c.effects,c.effects,unused,rotation,operands,c.backend};
+    fc::CandidateHistorySharedNativeComponents history{c.common,c.data,c.effects,c.effects,unused,operands,c.backend};
+    fc::PointScalarNativeComponents scalar{c.common,c.data,c.effects,unused,c.effects,operands,c.backend};
+    fc::TargetFeedbackUpdateSourceNativeComponents update_source{update,bounds,history,scalar,{}};
+    fc::TargetFeedbackReaderPolicyNativeComponents reader{reader_source,c.components,update_source,c.origins,{}};
     fc::CandidateFeedbackCacheNativeComponents cache_common{c.data,c.effects,c.effects,unused,unused};
     fc::CandidateFeedbackCachePolicyNativeComponents cache{cache_common,compact,reader,{}};
     constexpr U candidate=0x250000;

@@ -57,7 +57,7 @@ class ReaderSource {
  if(algorithm==Algorithm::Append&&baseline){append_candidate_entry_pointer_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.growth);return;}
  if(algorithm==Algorithm::Destroy&&baseline){destroy_candidate_entry_pointer_vector_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.growth);return;}
  if(algorithm==Algorithm::Selection&&policy){select_feedback_heading_41348a60_with_abi_baseline_ordinary(child,cpu,fp,flags,policy->selection,policy->selection_origins);return;}
- if(algorithm==Algorithm::Update&&policy){update_target_feedback_413fd8f0_with_abi_ordinary(child,cpu,fp,flags,policy->update,policy->update_origins);return;}
+ if(algorithm==Algorithm::Update&&policy){update_target_feedback_413fd8f0_with_abi_baseline_ordinary(child,cpu,fp,flags,policy->update,policy->update_origins);return;}
  CandidateNativeOpaqueFpCall joint(child,cpu,fp,flags);CandidateNativePrimitiveEntry entry(child,cpu);const auto& before=joint.context().entry_fp;auto& allocations=baseline?baseline->compact.allocation:c.compact_effects;switch(algorithm){
  case Algorithm::Virtual20:c.query_effects.virtual20_from_target(entry,before,table,target);break;
  case Algorithm::Selection:c.effects.selection_41348a60(entry,before);break;

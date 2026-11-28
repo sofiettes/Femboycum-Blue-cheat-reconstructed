@@ -186,7 +186,7 @@ public:
 struct ExpectedOutput { Destination destination; U width; };
 bool packed_arithmetic(Op opcode) {
     return opcode == Op::Mulps || opcode == Op::Addps || opcode == Op::Subps ||
-        opcode == Op::Maxss || opcode == Op::Minss || opcode == Op::CmpEqPs;
+        opcode == Op::Maxss || opcode == Op::Minss || opcode == Op::CmpEqPs || opcode == Op::CmpNeqSs;
 }
 ExpectedOutput expected_output(Op opcode) {
     switch (opcode) {
@@ -198,7 +198,7 @@ ExpectedOutput expected_output(Op opcode) {
     // FC_MULPS28_ADDITIVE_EXPECTED_BEGIN
     case Op::Mulps: case Op::Addps: case Op::Subps: return {Destination::None, 0};
     case Op::Maxss: case Op::Minss: case Op::Rsqrtss: return {Destination::None, 0};
-    case Op::CmpEqPs: return {Destination::None, 0};
+    case Op::CmpEqPs: case Op::CmpNeqSs: return {Destination::None, 0};
     // FC_MULPS28_ADDITIVE_EXPECTED_END
     case Op::Stmxcsr: return {Destination::MemoryOperand, 4};
     case Op::Fnstcw: return {Destination::MemoryOperand, 2};
@@ -241,7 +241,7 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
     // FC_FLD32_ADDITIVE_OPERAND_END
     // FC_MULPS28_ADDITIVE_OPERAND_BEGIN
     case Op::Mulps: case Op::Addps: case Op::Subps: memory_width = 16; xmm_allowed = true; break;
-    case Op::Maxss: case Op::Minss: case Op::Rsqrtss: memory_width = 4; xmm_allowed = true; break;
+    case Op::Maxss: case Op::Minss: case Op::Rsqrtss: case Op::CmpNeqSs: memory_width = 4; xmm_allowed = true; break;
     case Op::CmpEqPs: xmm_allowed = true; break;
     // FC_MULPS28_ADDITIVE_OPERAND_END
     case Op::Fldcw: memory_width = 2; break;
@@ -584,7 +584,16 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     // FC_MULPS28_ADDITIVE_PREPARE_BEGIN
     if (packed_arithmetic(instruction.opcode)) {
         if(instruction.opcode==Op::CmpEqPs)validate_cmpeqps_effects(instruction,prepared->effects,*packed_before);
-        else validate_packed_arithmetic_effects(instruction, prepared->effects, *packed_before);
+        else {
+            validate_packed_arithmetic_effects(instruction, prepared->effects, *packed_before);
+            if(instruction.opcode==Op::CmpNeqSs)for(U n=0;n<prepared->effects.write_count;++n){
+                const auto& write=prepared->effects.writes[n];
+                if(write.field==Key{Field::XmmRegister,instruction.xmm_destination}){
+                    const U mask=mulps_word(write.captured);
+                    if(mask!=0&&mask!=0xFFFFFFFFu)unsupported("CMPNEQSS37 requires one complete boolean low32 mask");
+                }
+            }
+        }
         prepared->validate(); // both generations after validator input callbacks
     }
     // FC_MULPS28_ADDITIVE_PREPARE_END

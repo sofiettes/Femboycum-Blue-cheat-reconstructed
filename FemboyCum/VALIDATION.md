@@ -1,8 +1,42 @@
 # Validation
 
+## Connected native update helpers, 2026-11-28
+
+The current focused checkpoint passes **43 native suites / 3,843,815 checks**
+under strict MSVC 19.44 x86/SSE2. This reruns the preceding 37 focused suites
+and adds history634/context6 (5,217), entry test738 (3,365), time83 (897),
+scalar978 (3,371), CMPNEQSS37 (4,043) and direct update source joins (101).
+Executed address sets match all declared new source graphs. Independent
+byte/source reviews found no mismatch within these supported bodies.
+
+The required reader policy now consumes an update source bundle that enters
+real history, bounds and scalar bodies before opaque-call handling. The
+cache/reader/update suite passes 47 checks through those children, resource133
+and the empty-ring collector, publishing action/result2, reason5 and the
+current stamp. Its whole-helper callbacks throw. The existing cache/full
+Feedback selection route retains 110 checks. The direct update fixture also
+checks action1 with both scalar values zero and distinct genuine x87 origins
+for the two scalar children.
+
+History and time include cold initialization, physical frame/FS0 restoration,
+lazy returned values, partial stores and failed primitive prefixes. The
+entry-test shuffle uses selected lanes, with unavailable unused lanes tested
+outside graph coverage. Scalar tests cover current-frame redirection, signed
+counter extremes, raw80 rounding, physical CALL aliases and partial FSTP.
+CMPNEQSS numerical adapters remain test-only; unmasked delivery is a protocol
+probe. Seven reviewed production archives contain no fixture/trace symbols.
+
+The source/input boundary passes with all 33 recovered and 225 third-party
+hashes unchanged. Original core/game instructions were not executed. The
+historical 80-suite record was not rerun. History's nested entry/time/state
+and matrix adoption, Scalar's named trace/gate/loss/factor children and native
+runtime/gameplay remain open. The incomplete constructor and time-controller
+work are excluded from this checkpoint. See
+[exact joins and remaining boundaries](research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
+
 ## Native selection, update and source joins, 2026-11-28
 
-The current focused checkpoint passes **37 native suites / 3,826,824 checks**
+The preceding focused checkpoint passed **37 native suites / 3,826,824 checks**
 under strict MSVC x86/SSE2. Selection852 passes 4,761 checks and update761
 passes 4,231, with every selected instruction reached. Independent byte/source
 reviews match all 852/761 rows, 3,754/3,431 bytes and 43/29 physical CALL sites.
