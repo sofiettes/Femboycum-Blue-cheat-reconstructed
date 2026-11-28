@@ -1,7 +1,8 @@
 """Recover the pinned research core from an existing release ZIP, without execution.
 
-Only the published 1.1.5 release is supported. Output must stay outside this
-source checkout. No download, DLL loading, patching or injection is performed.
+The original 1.1.5 archive and Neverlose bundles containing the pinned rebuilt
+wrapper are supported. Output must stay outside this source checkout.
+No download, DLL loading, patching or injection is performed.
 """
 import argparse
 import hashlib
@@ -12,11 +13,13 @@ import zipfile
 
 RELEASE_SHA256 = "95a20cc7bcbd116f909caca9aa32b164010bb488de134672faf953fd041ec0dd"
 CORE_SHA256 = "682ce73b371349f87da6fd9365f8550e240dcdb97951e80445e70286275ad96e"
-# Immutable key in the pinned historical ZIP. Branding changes do not rename
-# archive members or alter their hashes; keep the exact key as UTF-8 metadata.
+# Immutable key in the original ZIP, retained for privately preserved copies.
 LEGACY_WRAPPER_MEMBER_UTF8_HEX = "46656d626f7963756d2f66656d626f7963756d2e646c6c"
 WRAPPER_MEMBER = bytes.fromhex(LEGACY_WRAPPER_MEMBER_UTF8_HEX).decode("utf-8")
 WRAPPER_BYTES = 55730176
+NEVERLOSE_WRAPPER_MEMBER = "Neverlose/neverlose.dll"
+NEVERLOSE_WRAPPER_BYTES = 55730688
+NEVERLOSE_WRAPPER_SHA256 = "0a6f288cf4033300d3dbc9e278ad5d614929b4809bd416b230b34c5edcad795e"
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -100,16 +103,28 @@ def recover(archive, output_directory):
         raise ValueError("Research output must be outside the source checkout")
     with Path(archive).open("rb") as stream:
         archive_hash = hashlib.file_digest(stream, "sha256").hexdigest()
-    if archive_hash != RELEASE_SHA256:
-        raise ValueError("Archive is not the pinned Neverlose 1.1.5 release")
-    with zipfile.ZipFile(archive) as package:
-        try:
-            member = package.getinfo(WRAPPER_MEMBER)
-        except KeyError:
-            raise ValueError("Pinned historical wrapper member is missing") from None
-        if member.file_size != WRAPPER_BYTES:
-            raise ValueError("Unexpected wrapper size")
-        core = binary_resource(package.read(member))
+    try:
+        with zipfile.ZipFile(archive) as package:
+            members = [member for member in package.infolist()
+                       if member.filename in (WRAPPER_MEMBER, NEVERLOSE_WRAPPER_MEMBER)]
+            if len(members) != 1:
+                raise ValueError("Expected one unambiguous supported wrapper member")
+            member = members[0]
+            if member.filename == WRAPPER_MEMBER:
+                if archive_hash != RELEASE_SHA256:
+                    raise ValueError("Original archive differs from the pinned release")
+                expected_bytes = WRAPPER_BYTES
+            else:
+                expected_bytes = NEVERLOSE_WRAPPER_BYTES
+            if member.file_size != expected_bytes:
+                raise ValueError("Unexpected wrapper size")
+            wrapper = package.read(member)
+            if member.filename == NEVERLOSE_WRAPPER_MEMBER and \
+                    hashlib.sha256(wrapper).hexdigest() != NEVERLOSE_WRAPPER_SHA256:
+                raise ValueError("Neverlose wrapper differs from the pinned rebuilt binary")
+            core = binary_resource(wrapper)
+    except zipfile.BadZipFile:
+        raise ValueError("Invalid release ZIP") from None
     if hashlib.sha256(core).hexdigest() != CORE_SHA256:
         raise ValueError("Embedded core differs from the reconstruction target")
     output.mkdir(parents=True, exist_ok=True)
@@ -120,7 +135,8 @@ def recover(archive, output_directory):
     else:
         with target.open("xb") as stream:
             stream.write(core)
-    return {"archive_sha256": archive_hash, "resource": "BINARY/101",
+    return {"archive_sha256": archive_hash, "wrapper_member": member.filename,
+            "resource": "BINARY/101",
             "core_sha256": CORE_SHA256, "core_bytes": len(core),
             "output": str(target), "executed": False}
 

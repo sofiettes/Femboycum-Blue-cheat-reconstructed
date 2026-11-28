@@ -66,6 +66,77 @@ class ExtractReleaseCoreTests(unittest.TestCase):
     def test_reads_file_backed_resource(self):
         self.assertEqual(module.binary_resource(synthetic_pe()), b"authored resource")
 
+    def test_rebuilt_wrapper_extracts_with_independent_wrapper_and_core_pins(self):
+        payload = b"authored rebuilt Neverlose core fixture"
+        image = synthetic_pe(payload)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "rebuilt.zip"
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr("Neverlose/neverlose.dll", image)
+                package.writestr("Neverlose/SOURCE.txt", "Authored source reference")
+            with patch.object(module, "NEVERLOSE_WRAPPER_BYTES", len(image)), \
+                    patch.object(module, "NEVERLOSE_WRAPPER_SHA256", hashlib.sha256(image).hexdigest()), \
+                    patch.object(module, "CORE_SHA256", hashlib.sha256(payload).hexdigest()):
+                result = module.recover(archive, root / "out")
+            self.assertEqual(Path(result["output"]).read_bytes(), payload)
+            self.assertEqual(result["wrapper_member"], "Neverlose/neverlose.dll")
+            self.assertIs(result["executed"], False)
+            self.assertFalse((root / "out" / "SOURCE.txt").exists())
+
+    def test_unpinned_rebuilt_wrapper_rejected_before_pe_parse(self):
+        image = synthetic_pe()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "changed.zip"
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr("Neverlose/neverlose.dll", image)
+            (root / "nl.bin").write_bytes(b"preserve")
+            with patch.object(module, "NEVERLOSE_WRAPPER_BYTES", len(image)), \
+                    patch.object(module, "binary_resource") as parse:
+                with self.assertRaisesRegex(ValueError, "wrapper differs"):
+                    module.recover(archive, root)
+                parse.assert_not_called()
+            self.assertEqual((root / "nl.bin").read_bytes(), b"preserve")
+
+    def test_ambiguous_wrapper_members_rejected(self):
+        import warnings
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for second in ("Neverlose/neverlose.dll", module.WRAPPER_MEMBER):
+                archive = root / "ambiguous.zip"
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", UserWarning)
+                    with zipfile.ZipFile(archive, "w") as package:
+                        package.writestr("Neverlose/neverlose.dll", synthetic_pe())
+                        package.writestr(second, synthetic_pe())
+                with self.subTest(second=second), self.assertRaisesRegex(ValueError, "unambiguous"):
+                    module.recover(archive, root / "out")
+                self.assertFalse((root / "out").exists())
+
+    def test_original_member_requires_original_archive_pin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "changed-original.zip"
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr(module.WRAPPER_MEMBER, synthetic_pe())
+            with self.assertRaisesRegex(ValueError, "Original archive differs"):
+                module.recover(archive, root / "out")
+
+    def test_rebuilt_core_pin_preserves_different_existing_output(self):
+        image = synthetic_pe(b"different authored core")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "wrong-core.zip"
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr("Neverlose/neverlose.dll", image)
+            (root / "nl.bin").write_bytes(b"preserve")
+            with patch.object(module, "NEVERLOSE_WRAPPER_BYTES", len(image)), \
+                    patch.object(module, "NEVERLOSE_WRAPPER_SHA256", hashlib.sha256(image).hexdigest()):
+                with self.assertRaisesRegex(ValueError, "core differs"):
+                    module.recover(archive, root)
+            self.assertEqual((root / "nl.bin").read_bytes(), b"preserve")
+
     def test_directory_escape_rejected(self):
         image = synthetic_pe()
         struct.pack_into("<I", image, 0x214, 0x80000400)

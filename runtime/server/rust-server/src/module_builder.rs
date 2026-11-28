@@ -60,6 +60,14 @@ pub fn build_module_bin(
         }
     }
 
+    // Project display labels after merging custom languages. The caller's saved
+    // translations, identity fields and non-display content remain untouched.
+    for language in &mut languages {
+        if let Some(translations) = &mut language.translations {
+            crate::normalize_translation_display_strings(translations);
+        }
+    }
+
     let lang_count = languages.len();
     let filled_count = languages.iter().filter(|l| l.translations.is_some()).count();
     tracing::debug!("module_build: {filled_count}/{lang_count} languages have translations");

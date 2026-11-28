@@ -6,7 +6,7 @@ source reconstruction for Neverlose.
 ## Download
 
 For a compiled portable bundle, download `Neverlose-1.1.6-Windows.zip` from
-[release 1.1.6](https://github.com/sofiettes/Neverlose-Blue-cheat-reconstructed/releases/tag/v1.1.6).
+[release 1.1.6](https://github.com/sofiettes/Neverlose-Blue-cheat-reconstructed/releases/tag/v1.1.6-neverlose).
 Extract the complete `Neverlose` folder and run `NeverloseLauncher.exe`.
 The launcher, local server, DLL, and injector are included together; a supported
 legacy CS:GO installation is still required.
@@ -14,6 +14,10 @@ legacy CS:GO installation is still required.
 When updating an existing installation, close its game, launcher, and server
 first, back up `nl_cloud`, and replace only the runtime files. Keep existing
 profiles and data links. The release ZIP contains no personal profiles.
+
+The 1.1.4 and 1.1.5 downloads also have rebuilt Neverlose launchers and runtime
+filenames. Their release pages link the corresponding `-neverlose` source tags;
+the original tags remain available as historical snapshots.
 
 | Component | Source | Status |
 | --- | --- | --- |
