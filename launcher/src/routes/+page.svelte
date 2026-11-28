@@ -31,18 +31,6 @@
   };
 
   const GITHUB_URL = 'https://github.com/sofiettes/Neverlose-Blue-cheat-reconstructed?tab=GPL-3.0-1-ov-file';
-  // Public addresses copied from the labeled buttons on e-z.bio/sofiette.
-  // Keep these build-time strings verbatim; no remote lookup or transaction flow.
-  const SUPPORT_ADDRESSES = [
-    { currency: 'Litecoin', address: 'ltc1qlydpjsmtcw472v59nwluxmc0c5z8aenwrwxnmv' },
-    { currency: 'Bitcoin', address: 'bc1q79k2stu4lwhhwnw8x65laqt2ut84gnq0qkxlq6' },
-    { currency: 'Ethereum', address: '0xbAaE14aa90f98f0F380Dc65f94CF0293738558F2' }
-  ] as const;
-  type SupportAddress = (typeof SUPPORT_ADDRESSES)[number];
-  type SupportCopyStatus = {
-    currency: SupportAddress['currency'];
-    status: 'copying' | 'copied' | 'error';
-  };
 
   let view = $state<View>('boot');
   let game = $state<Game>('csgo');
@@ -52,10 +40,6 @@
   });
   let configOpen = $state(false);
   let profileOpen = $state(false);
-  let supportOpen = $state(false);
-  let supportTrigger = $state<HTMLButtonElement | null>(null);
-  let supportCopyStatus = $state<SupportCopyStatus | null>(null);
-  let supportCopyRequest = 0;
   let profileSaving = $state(false);
   let profileError = $state('');
   let username = $state('Player');
@@ -69,8 +53,8 @@
   const localVersion: LauncherVersion = {
     tag: 'local',
     name: 'Latest local build',
-    changelog: 'Neverlose branding with an NL badge and matching application artwork.\nUpdated GitHub repository link and local runtime filenames.\nExisting profiles, cloud data and styles are preserved.',
-    updated_at: '2026-11-28T00:00:00Z',
+    changelog: 'NL launcher badge and original app artwork.\nGitHub is the only external launcher link.\nPink default theme for new profiles.\nManaged server starts hidden and stops when CS:GO closes.',
+    updated_at: '2026-11-01T00:00:00Z',
     url: '',
     assets: []
   };
@@ -90,12 +74,6 @@
   const updatedAtLabel = $derived(formatGitDate(selectedVersionData?.updated_at));
   const changelogEntries = $derived(parseChangelog(selectedVersionData?.changelog));
   const appWindow = getOptionalCurrentWindow();
-  const supportFeedback = $derived.by(() => {
-    if (!supportCopyStatus) return 'You can also select an address to copy it manually.';
-    if (supportCopyStatus.status === 'copying') return `Copying ${supportCopyStatus.currency} address…`;
-    if (supportCopyStatus.status === 'copied') return `${supportCopyStatus.currency} address copied.`;
-    return 'Could not copy. Select the address and copy it manually.';
-  });
 
 
   type LauncherTheme = {
@@ -168,7 +146,7 @@
 
       if (
         target.closest(
-          '.metadata-trigger, .metadata-menu, .changelog a, .profile-trigger, .profile-popout, .support-trigger, .support-dialog'
+          '.metadata-trigger, .metadata-menu, .changelog a, .profile-trigger, .profile-popout'
         )
       ) {
         return;
@@ -339,42 +317,6 @@
       await openUrl(url);
     } catch (error) {
       console.warn('Failed to open link', error);
-    }
-  }
-
-  function openSupport(event: MouseEvent) {
-    event.stopPropagation();
-    closeMenus();
-    supportOpen = true;
-  }
-
-  function closeSupport() {
-    supportOpen = false;
-    supportCopyStatus = null;
-    ++supportCopyRequest;
-  }
-
-  function mountSupportDialog(dialog: HTMLDialogElement) {
-    dialog.showModal();
-    return {
-      destroy() {
-        dialog.close();
-        supportTrigger?.focus();
-      }
-    };
-  }
-
-  async function copySupportAddress(wallet: SupportAddress) {
-    const request = ++supportCopyRequest;
-    supportCopyStatus = { currency: wallet.currency, status: 'copying' };
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(wallet.address);
-      if (supportOpen && request === supportCopyRequest)
-        supportCopyStatus = { currency: wallet.currency, status: 'copied' };
-    } catch {
-      if (supportOpen && request === supportCopyRequest)
-        supportCopyStatus = { currency: wallet.currency, status: 'error' };
     }
   }
 
@@ -584,7 +526,6 @@
   }
 
   function closeMenus() {
-    closeSupport();
     configOpen = false;
     if (profileOpen && pendingAvatarBytes) {
       avatarDataUrl = avatarDataUrlBeforeEdit;
@@ -747,50 +688,7 @@
 
       <nav class="side-nav" aria-label="Navigation">
         <button onclick={openGitHub}>GitHub</button>
-        <button class="support-trigger" bind:this={supportTrigger} onclick={openSupport}>Support me</button>
       </nav>
-
-      {#if supportOpen}
-        <dialog
-          class="support-dialog"
-          data-no-drag
-          use:mountSupportDialog
-          aria-labelledby="support-title"
-          onclose={closeSupport}
-          oncancel={closeSupport}
-        >
-          <header class="support-heading">
-            <h2 id="support-title">Support me</h2>
-            <button class="support-close" aria-label="Close support" onclick={closeSupport}>
-              {@render IconClose()}
-            </button>
-          </header>
-          <p class="support-intro">Thank you for supporting my work.</p>
-          <div class="support-wallets">
-            {#each SUPPORT_ADDRESSES as wallet (wallet.currency)}
-              <article class="support-wallet">
-                <div class="support-wallet-heading">
-                  <h3>{wallet.currency}</h3>
-                  <button
-                    class="support-copy"
-                    aria-label={`Copy ${wallet.currency} address`}
-                    disabled={supportCopyStatus?.currency === wallet.currency && supportCopyStatus.status === 'copying'}
-                    onclick={() => copySupportAddress(wallet)}
-                  >
-                    {supportCopyStatus?.currency === wallet.currency && supportCopyStatus.status === 'copied'
-                      ? 'Copied' : supportCopyStatus?.currency === wallet.currency && supportCopyStatus.status === 'copying'
-                        ? 'Copying…' : 'Copy'}
-                  </button>
-                </div>
-                <code class="support-address">{wallet.address}</code>
-              </article>
-            {/each}
-          </div>
-          <p class:error={supportCopyStatus?.status === 'error'} class="support-feedback" role="status" aria-live="polite">
-            {supportFeedback}
-          </p>
-        </dialog>
-      {/if}
 
       <button class:active={profileOpen} class="profile profile-trigger" data-no-drag onclick={openProfile}>
         <span class="avatar">
@@ -1153,136 +1051,6 @@
 
   .side-nav button:hover {
     color: color-mix(in srgb, var(--nl-text), var(--nl-active-text) 50%);
-  }
-
-  .support-dialog {
-    box-sizing: border-box;
-    position: fixed;
-    inset: 50% auto auto 50%;
-    width: min(474px, calc(100vw - 48px));
-    max-height: calc(100vh - 48px);
-    margin: 0;
-    padding: 18px;
-    overflow: auto;
-    transform: translate(-50%, -50%);
-    border: 1px solid var(--nl-border);
-    border-radius: 10px;
-    background: var(--nl-block-bg-opaque);
-    color: var(--nl-text);
-    box-shadow: 0 18px 42px var(--nl-shadow-soft);
-  }
-
-  .support-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(3px);
-  }
-
-  .support-heading,
-  .support-wallet-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .support-heading h2 {
-    margin: 0;
-    font-size: 19px;
-    font-weight: 650;
-    line-height: 24px;
-    color: var(--nl-active-text);
-  }
-
-  .support-close {
-    display: grid;
-    width: 24px;
-    height: 24px;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--nl-text);
-  }
-
-  .support-intro {
-    margin: 6px 0 14px;
-    font-size: 12px;
-    line-height: 18px;
-    color: var(--nl-small-text);
-  }
-
-  .support-wallets {
-    display: grid;
-    gap: 8px;
-  }
-
-  .support-wallet {
-    min-width: 0;
-    padding: 10px 12px;
-    border: 1px solid var(--nl-border);
-    border-radius: 7px;
-    background: var(--nl-frame-bg);
-  }
-
-  .support-wallet-heading h3 {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 24px;
-    color: var(--nl-active-text);
-  }
-
-  .support-copy {
-    min-width: 62px;
-    height: 24px;
-    padding: 0 9px;
-    border: 1px solid var(--nl-border);
-    border-radius: 5px;
-    background: var(--nl-sidebar-selection);
-    color: var(--nl-active-text);
-    font-size: 11px;
-    line-height: 22px;
-  }
-
-  .support-copy:hover {
-    background: var(--nl-button);
-    color: var(--nl-button-active-text);
-  }
-
-  .support-copy:disabled {
-    opacity: 0.65;
-  }
-
-  .support-close:focus-visible,
-  .support-copy:focus-visible,
-  .support-trigger:focus-visible {
-    outline: 2px solid var(--nl-link);
-    outline-offset: 3px;
-  }
-
-  .support-address {
-    display: block;
-    margin-top: 6px;
-    overflow-wrap: anywhere;
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 12px;
-    line-height: 17px;
-    color: var(--nl-active-text);
-    user-select: text;
-    -webkit-user-select: text;
-    cursor: text;
-  }
-
-  .support-feedback {
-    min-height: 18px;
-    margin: 12px 0 0;
-    font-size: 11px;
-    line-height: 18px;
-    color: var(--nl-small-text);
-  }
-
-  .support-feedback.error {
-    color: #ff9caf;
   }
 
   .profile {

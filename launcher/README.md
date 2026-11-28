@@ -1,8 +1,8 @@
 # Neverlose Launcher
 
-The Windows launcher for the bundled local Neverlose build. The corner badge is NL; GitHub is the only external destination exposed by the launcher. The UI uses system fonts and an authored NL mark; [ASSET_NOTICES.md](ASSET_NOTICES.md) records artwork generation.
+This is a Neverlose branding refresh of the 1.1.4 launcher. It preserves the original interface before the Support dialog was added in 1.1.5. The historical tag remains unchanged; the reconstruction and runtime source are from the current branding revision.
 
-The internal **Support me** dialog displays my public Litecoin, Bitcoin, and Ethereum addresses copied from the corresponding labeled buttons on my profile. Addresses are bundled as fixed text with full-address selection, copy buttons, and copied/error feedback. The launcher does not fetch addresses at runtime or initiate transactions. See [CHANGELOG.md](CHANGELOG.md).
+The Windows launcher for the bundled local Neverlose build. The corner badge is NL; GitHub is the only external destination exposed by the launcher. The UI uses system fonts and an authored NL mark; [ASSET_NOTICES.md](ASSET_NOTICES.md) records artwork generation.
 
 ## Build
 
