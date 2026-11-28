@@ -10,6 +10,7 @@
 namespace fc {
 class CandidateEntryCollectionEffects;
 class WrapperInstructionOperands;
+struct NativeFmodSharedNativeComponents;
 
 // Exact named native algorithms. Incoming GP/FP metadata is immutable and lazy;
 // arguments and outputs are the real physical checked cells. No completed
@@ -47,11 +48,19 @@ struct TargetFeedbackSelectionNativeOrigins {
 // arithmetic/vector/FP policy and plainRET. Seven opaque alternatives reject
 // only after their actual source prefixes. Engine41349187 is a required live
 // wrapper operand and4134918B's23 replaced bytes preserve source state.
-// Classifier/property/normalization/angle/suppression enter recovered source;
-// transform/difference and exact named math algorithms remain dependencies.
-// explicit dependencies. This entry alone is not the full feedback pipeline.
+// Classifier/property/normalization/angle/suppression/direction/difference
+// enter recovered source. Named math remains explicit on this legacy route;
+// this entry alone is not the full feedback pipeline.
 void select_feedback_heading_41348a60_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     TargetFeedbackSelectionNativeComponents&,TargetFeedbackSelectionNativeOrigins origins = {});
+// Required fmod route for this entry and its recovered normalization/difference
+// children. Each child owns its real CALL/RET; the selected native instructions
+// retain their argument cleanup and independently supplied FSTP32 origins.
+void select_feedback_heading_41348a60_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    TargetFeedbackSelectionNativeComponents&,NativeFmodSharedNativeComponents&,
+    TargetFeedbackSelectionNativeOrigins origins = {});
 }

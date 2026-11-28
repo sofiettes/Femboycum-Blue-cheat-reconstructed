@@ -1,6 +1,7 @@
 #include "fc/candidate_angle_normalization_native.hpp"
 #include "fc/candidate_native_leaf.hpp"
 #include "fc/candidate_native_cookie.hpp"
+#include "fc/native_fmod_shared_native.hpp"
 #include <bit>
 #ifndef FC_ANGLE_NORMALIZATION_NATIVE_TRACE
 #define FC_ANGLE_NORMALIZATION_NATIVE_TRACE(va,cpu,fp,flags) ((void)0)
@@ -11,6 +12,7 @@ using F=CandidateNativeFpField;using O=CandidateNativeFpOpcode;using B=Candidate
 class NormalizationSource {
     CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;CandidateNativeFpState& fp;
     CandidateNativeConditionState& flags;CandidateAngleNormalizationNativeComponents& components;
+    NativeFmodSharedNativeComponents* fmod_source;
     U g(R r){return cpu.reg(r).read();}void set(R r,U v){cpu.define_register(r,v);}
     B load(U a,U n,bool stack=false){const auto b=stack?cpu.read_stack_bytes(a,n):cpu.storage().read_bytes(a,n);
         if(b.size()!=n)throw UnsupportedCandidateNativeAbiPath("normalization short source operand");B out{};out.size=std::uint8_t(n);for(U i=0;i<n;++i)out.bytes[i]=b[i];return out;}
@@ -35,10 +37,10 @@ class NormalizationSource {
         auto prepared=fp.prepare_instruction(r,components.numeric,flags);const auto completion=prepared.completion();if(prepared.writeback()==CandidateNativeFpWriteback::Produced){const auto b=prepared.result_bytes();cpu.write_stack_bytes(address,{b.bytes.data(),b.size});}fp.commit_instruction(prepared,flags);
         if(completion==CandidateNativeFpCompletion::ExceptionDelivered)throw UnsupportedCandidateNativeAbiPath("normalization FP exception delivered; OS continuation unavailable");}
     void classify(U site){const auto call=cpu.begin_call(site,5);candidate_context_float_classification_with_abi_ordinary(call,cpu,flags);}
-    void fmod(U site){const auto call=cpu.begin_call(site,5);CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);components.algorithms.fmod_42031040(entry,joint.context().entry_fp);joint.complete();}
+    void fmod(U site){const auto call=cpu.begin_call(site,5);if(fmod_source){evaluate_native_fmod_42031040_with_abi_ordinary(call,cpu,fp,flags,*fmod_source);return;}CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);components.algorithms.fmod_42031040(entry,joint.context().entry_fp);joint.complete();}
     void cookie(U site){const auto call=cpu.begin_call(site,5);check_candidate_cookie_with_abi_ordinary(call,cpu,flags);}
 public:
-    NormalizationSource(const CandidateNativeCallBoundary& p,CandidateNativeAbiState& c,CandidateNativeFpState& f,CandidateNativeConditionState& condition,CandidateAngleNormalizationNativeComponents& parts):parent(p),cpu(c),fp(f),flags(condition),components(parts){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)throw UnsupportedCandidateNativeAbiPath("normalization entry ESP differs from issued CALL");}
+    NormalizationSource(const CandidateNativeCallBoundary& p,CandidateNativeAbiState& c,CandidateNativeFpState& f,CandidateNativeConditionState& condition,CandidateAngleNormalizationNativeComponents& parts,NativeFmodSharedNativeComponents* source):parent(p),cpu(c),fp(f),flags(condition),components(parts),fmod_source(source){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)throw UnsupportedCandidateNativeAbiPath("normalization entry ESP differs from issued CALL");}
     void run(){
 FC_ANGLE_NORMALIZATION_NATIVE_TRACE(0x41573730u,cpu,fp,flags); /* push edi */ cpu.push_word(g(R::Edi));
 FC_ANGLE_NORMALIZATION_NATIVE_TRACE(0x41573731u,cpu,fp,flags); /* push esi */ cpu.push_word(g(R::Esi));
@@ -141,5 +143,6 @@ FC_ANGLE_NORMALIZATION_NATIVE_TRACE(0x415738E6u,cpu,fp,flags); /* ret  */ cpu.re
     }
 };
 } // namespace
-void normalize_candidate_angles_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateAngleNormalizationNativeComponents& components){NormalizationSource(call,cpu,fp,flags,components).run();}
+void normalize_candidate_angles_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateAngleNormalizationNativeComponents& components){NormalizationSource(call,cpu,fp,flags,components,nullptr).run();}
+void normalize_candidate_angles_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateAngleNormalizationNativeComponents& components,NativeFmodSharedNativeComponents& fmod){NormalizationSource(call,cpu,fp,flags,components,&fmod).run();}
 } // namespace fc

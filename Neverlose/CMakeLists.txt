@@ -1853,3 +1853,54 @@ if(BUILD_TESTING)
  add_test(NAME research.native_fmod_shared_native COMMAND fc_native_fmod_shared_native_tests)
 endif()
 # FC_NATIVE_FMOD_SHARED_NATIVE_TEST_END
+
+# FC_ANGLE_FMOD_SOURCE_LINK_BEGIN
+target_link_libraries(fc_candidate_angle_normalization_native PUBLIC fc_native_fmod_shared_native)
+target_link_libraries(fc_candidate_angle_difference_native PUBLIC fc_native_fmod_shared_native)
+# FC_ANGLE_FMOD_SOURCE_LINK_END
+
+# FC_ANGLE_NORMALIZATION_FMOD_SOURCE_JOIN_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_angle_normalization_fmod_source_join_tests tests/angle_normalization_fmod_source_join_tests.cpp tests/native_fmod_x87_fixture.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_scalar_min_max_fixture.cpp)
+ target_link_libraries(fc_angle_normalization_fmod_source_join_tests PRIVATE fc_candidate_angle_normalization_native fc_native_fmod_shared_native)
+ if(MSVC)
+  target_compile_options(fc_angle_normalization_fmod_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.angle_normalization_fmod_source_join COMMAND fc_angle_normalization_fmod_source_join_tests)
+endif()
+# FC_ANGLE_NORMALIZATION_FMOD_SOURCE_JOIN_TEST_END
+
+# FC_ANGLE_DIFFERENCE_FMOD_SOURCE_JOIN_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_angle_difference_fmod_source_join_tests tests/angle_difference_fmod_source_join_tests.cpp tests/native_fmod_x87_fixture.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_fld32_fixture.cpp tests/native_raw80_fixture.cpp)
+ target_link_libraries(fc_angle_difference_fmod_source_join_tests PRIVATE fc_candidate_angle_difference_native fc_native_fmod_shared_native)
+ if(MSVC)
+  target_compile_options(fc_angle_difference_fmod_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.angle_difference_fmod_source_join COMMAND fc_angle_difference_fmod_source_join_tests)
+endif()
+# FC_ANGLE_DIFFERENCE_FMOD_SOURCE_JOIN_TEST_END
+
+# FC_GENERATOR_FMOD_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_candidate_history_generator_shared_native PUBLIC fc_native_fmod_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_generator_fmod_source_join_tests tests/generator_fmod_source_join_tests.cpp tests/native_fmod_x87_fixture.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_generator_fmod_source_join_tests PRIVATE fc_candidate_history_generator_shared_native)
+ if(MSVC)
+  target_compile_options(fc_generator_fmod_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.generator_fmod_source_join COMMAND fc_generator_fmod_source_join_tests)
+endif()
+# FC_GENERATOR_FMOD_SOURCE_JOIN_END
+
+# FC_SELECTION_FMOD_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_target_feedback_selection_native PUBLIC fc_native_fmod_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_selection_fmod_source_join_tests tests/selection_fmod_source_join_tests.cpp tests/native_fmod_x87_fixture.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_fld32_fixture.cpp tests/native_raw80_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_selection_fmod_source_join_tests PRIVATE fc_target_feedback_selection_native)
+ if(MSVC)
+  target_compile_options(fc_selection_fmod_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.selection_fmod_source_join COMMAND fc_selection_fmod_source_join_tests)
+endif()
+# FC_SELECTION_FMOD_SOURCE_JOIN_END

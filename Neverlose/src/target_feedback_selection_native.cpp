@@ -4,6 +4,7 @@
 #include "fc/candidate_native_leaf.hpp"
 #include "fc/candidate_property_lookup_native.hpp"
 #include "fc/wrapper_instruction_operands.hpp"
+#include "fc/native_fmod_shared_native.hpp"
 #include <array>
 #include <bit>
 #ifndef FC_SELECTION_NATIVE_TRACE
@@ -19,6 +20,7 @@ enum class Algorithm {InitialVirtual28,EngineVirtual48,Transform,Normalize,Angle
 class SelectionSource {
  CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;CandidateNativeFpState& fp;
  CandidateNativeConditionState& flags;TargetFeedbackSelectionNativeComponents& c;TargetFeedbackSelectionNativeOrigins origins;
+ NativeFmodSharedNativeComponents* fmod_source;
  U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
  U load(U a,U n,bool stack){const auto bytes=stack?cpu.read_stack_bytes(a,n):cpu.storage().read_bytes(a,n);if(bytes.size()!=n)unsupported("selection short integer operand");U value=0;for(U i=0;i<n;++i)value|=U(bytes[i])<<(i*8);return value;}
  void store(U a,U value,U n,bool stack){std::array<std::uint8_t,4> bytes{};for(U i=0;i<n;++i)bytes[i]=static_cast<std::uint8_t>(value>>(i*8));if(stack)cpu.write_stack_bytes(a,{bytes.data(),n});else cpu.storage().write_bytes(a,{bytes.data(),n});}
@@ -45,7 +47,7 @@ class SelectionSource {
   if(opcode==Op::Fstp32){constexpr std::array<U,6> sites{0x4134927D,0x413492FE,0x4134936A,0x41349429,0x41349499,0x413494D7};for(U n=0;n<sites.size();++n)if(site==sites[n])request.origin=origins.result_stores[n];request.origin.evidence_instruction=site;request.origin.memory_token=token;}
   auto prepared=fp.prepare_instruction(request,c.numeric,flags);const auto completion=prepared.completion();if(opcode==Op::Fstp32&&prepared.writeback()==CandidateNativeFpWriteback::Produced){const auto bytes=prepared.result_bytes();if(stack)cpu.write_stack_bytes(token,{bytes.bytes.data(),bytes.size});else cpu.storage().write_bytes(token,{bytes.bytes.data(),bytes.size});}fp.commit_instruction(prepared,flags);if(completion==CandidateNativeFpCompletion::ExceptionDelivered)unsupported("selection FP exception delivered; native OS continuation unavailable");}
  void unpack_low(U destination,U source){const auto left=fp.read_field(xmm(destination),0,8),right=fp.read_field(xmm(source),0,8);std::array<std::uint8_t,16> out{};for(U lane=0;lane<2;++lane)for(U b=0;b<4;++b){out[lane*8+b]=left.bytes[lane*4+b];out[lane*8+4+b]=right.bytes[lane*4+b];}fp.write_field(xmm(destination),0,out);}
- void invoke(Algorithm algorithm,U site,U table=0,U target=0){const bool indirect=algorithm==Algorithm::InitialVirtual28||algorithm==Algorithm::EngineVirtual48;const auto child=cpu.begin_call(site,indirect?3u:5u);if(algorithm==Algorithm::Suppression){candidate_history_suppressed_with_abi_ordinary(child,cpu,fp,flags,c.suppression);return;}if(algorithm==Algorithm::Angles){candidate_entry_angle_vectors_with_native_entry_ordinary(child,cpu,fp,flags,c.angles);return;}if(algorithm==Algorithm::Transform){candidate_direction_angles_41575170_with_abi_ordinary(child,cpu,fp,flags,c.direction);return;}if(algorithm==Algorithm::Difference){history_angular_delta_with_abi_ordinary(child,cpu,fp,flags,c.difference);return;}if(algorithm==Algorithm::Normalize){normalize_candidate_angles_with_abi_ordinary(child,cpu,fp,flags,c.normalization);return;}CandidateNativeOpaqueFpCall joint(child,cpu,fp,flags);CandidateNativePrimitiveEntry entry(child,cpu);const auto& before=joint.context().entry_fp;switch(algorithm){
+ void invoke(Algorithm algorithm,U site,U table=0,U target=0){const bool indirect=algorithm==Algorithm::InitialVirtual28||algorithm==Algorithm::EngineVirtual48;const auto child=cpu.begin_call(site,indirect?3u:5u);if(algorithm==Algorithm::Suppression){candidate_history_suppressed_with_abi_ordinary(child,cpu,fp,flags,c.suppression);return;}if(algorithm==Algorithm::Angles){candidate_entry_angle_vectors_with_native_entry_ordinary(child,cpu,fp,flags,c.angles);return;}if(algorithm==Algorithm::Transform){candidate_direction_angles_41575170_with_abi_ordinary(child,cpu,fp,flags,c.direction);return;}if(algorithm==Algorithm::Difference){if(fmod_source)history_angular_delta_with_abi_ordinary(child,cpu,fp,flags,c.difference,*fmod_source);else history_angular_delta_with_abi_ordinary(child,cpu,fp,flags,c.difference);return;}if(algorithm==Algorithm::Normalize){if(fmod_source)normalize_candidate_angles_with_abi_ordinary(child,cpu,fp,flags,c.normalization,*fmod_source);else normalize_candidate_angles_with_abi_ordinary(child,cpu,fp,flags,c.normalization);return;}if(algorithm==Algorithm::Fmod&&fmod_source){evaluate_native_fmod_42031040_with_abi_ordinary(child,cpu,fp,flags,*fmod_source);return;}CandidateNativeOpaqueFpCall joint(child,cpu,fp,flags);CandidateNativePrimitiveEntry entry(child,cpu);const auto& before=joint.context().entry_fp;switch(algorithm){
  case Algorithm::InitialVirtual28:c.effects.initial_virtual28_from_target(entry,before,table,target);break;
  case Algorithm::EngineVirtual48:c.effects.engine_virtual48_from_target(entry,before,table,target);break;
  case Algorithm::Transform:unsupported("selection direction must enter its source body");
@@ -63,7 +65,7 @@ class SelectionSource {
  void classify(U site){const auto child=cpu.begin_call(site,5);candidate_context_float_classification_with_abi_ordinary(child,cpu,flags);}
  void property(U site){const auto child=cpu.begin_call(site,5);lookup_property_41b89800_with_abi_ordinary(child,cpu,flags);}
 public:
- SelectionSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackSelectionNativeComponents& components,TargetFeedbackSelectionNativeOrigins origins):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),origins(origins){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("selection entry ESP differs from issued CALL");}
+ SelectionSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackSelectionNativeComponents& components,TargetFeedbackSelectionNativeOrigins origins,NativeFmodSharedNativeComponents* source):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),origins(origins),fmod_source(source){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("selection entry ESP differs from issued CALL");}
  void run(){goto L41348A60;
 L41348A60: FC_SELECTION_NATIVE_TRACE(0x41348A60u,cpu,fp,flags); /* push ebp */ cpu.push_word(g(R::Ebp));
  goto L41348A61;
@@ -1728,5 +1730,6 @@ L41349A00: FC_SELECTION_NATIVE_TRACE(0x41349A00u,cpu,fp,flags); /* jmp 0x4134981
  }
 };
 }
-void select_feedback_heading_41348a60_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackSelectionNativeComponents& components,TargetFeedbackSelectionNativeOrigins origins){SelectionSource(call,cpu,fp,flags,components,origins).run();}
+void select_feedback_heading_41348a60_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackSelectionNativeComponents& components,TargetFeedbackSelectionNativeOrigins origins){SelectionSource(call,cpu,fp,flags,components,origins,nullptr).run();}
+void select_feedback_heading_41348a60_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackSelectionNativeComponents& components,NativeFmodSharedNativeComponents& fmod,TargetFeedbackSelectionNativeOrigins origins){SelectionSource(call,cpu,fp,flags,components,origins,&fmod).run();}
 }

@@ -3,6 +3,7 @@
 #include "fc/candidate_native_fp.hpp"
 #include <array>
 namespace fc {
+struct NativeFmodSharedNativeComponents;
 class CandidateAngleNormalizationNativeEffects {
 public:
     virtual ~CandidateAngleNormalizationNativeEffects() = default;
@@ -27,4 +28,10 @@ void normalize_candidate_angles_with_abi_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateAngleNormalizationNativeComponents&);
+// Required numerical source route. Both actual fmod CALLs enter the recovered
+// body with shared state; algorithms.fmod_42031040 is never a fallback.
+void normalize_candidate_angles_with_abi_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateAngleNormalizationNativeComponents&,NativeFmodSharedNativeComponents&);
 }

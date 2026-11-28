@@ -26,8 +26,10 @@ I reconstructed the [standalone native `fmod` body](Neverlose/research-tools/NAT
 251 selected instructions, including its input loaders, all sixteen dispatch
 slots, repeated remainder instructions and error postprocessing. Tests use
 individual instruction semantics with explicit native checker/reporting
-boundaries. Caller connections and live runtime bindings remain in progress.
-Updates are published directly to `main`.
+boundaries. I connected the recovered body to explicit source routes for
+normalization, angular difference, history generation and feedback selection;
+the four new join suites pass 12,500 checks. Remaining callers and live runtime
+bindings are still in progress. Updates are published directly to `main`.
 
 The [point-calculation pipeline](Neverlose/research-tools/POINT_CALCULATION.md)
 now has tested ordinary source, including its 128-sample logic, geometry, scalar

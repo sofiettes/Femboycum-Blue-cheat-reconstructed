@@ -57,6 +57,21 @@ numerical fixture separately. Neither original core/game instructions nor a
 complete host remainder callback is a build or test dependency. See the
 [source and binding scope](research-tools/NATIVE_RUNTIME_MATH.md#native-fmod-source).
 
+## Required fmod source join targets
+
+From the `Neverlose` directory, use a configured Win32 independent tree:
+
+```powershell
+cmake --build build/independent --config Debug --parallel 3 --target fc_angle_normalization_fmod_source_join_tests fc_angle_difference_fmod_source_join_tests fc_generator_fmod_source_join_tests fc_selection_fmod_source_join_tests
+ctest --test-dir build/independent -C Debug --output-on-failure -R '^research\.(angle_normalization_fmod_source_join|angle_difference_fmod_source_join|generator_fmod_source_join|selection_fmod_source_join)$'
+```
+
+The four suites pass 12,500 checks. Their required overloads call recovered
+remainder source and retain each parent's actual cleanup and narrowing.
+Standalone parent suites remain available through the existing targets and
+APIs. Numerical instruction fixtures are linked only into tests; live bindings
+and remaining caller adoption are unfinished. See [the connection scope](research-tools/NATIVE_RUNTIME_MATH.md#required-fmod-source-connections).
+
 ## Native selection, update and helper source
 
 The independent Win32 targets below exercise selection852, update761 and

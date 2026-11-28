@@ -20,6 +20,30 @@ copies are marked as changed. Historical archive member keys remain exact
 compatibility metadata, so the pinned extraction/preparation workflows continue
 to accept their original archives.
 
+## Required fmod source connections, 2026-11-28
+
+Eight focused Win32 Debug suites pass **22,168 authored checks** under MSVC
+19.44 with `/W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2`.
+The four new joins contribute 12,500: normalization 854, difference 1,807,
+Generator 2,662 and Selection 7,177. The four existing parent suites retain
+9,668 checks and all selected 98/127/421/852 native rows.
+
+Required overloads enter the actual recovered remainder source and Selection
+propagates the required bundle into both angle helpers. Tests reject a
+completed host remainder callback, check separate child/parent origins,
+all 16 stack residues, actual plain RET boundaries and Selection's own
+16-byte argument cleanup. Returned current-frame mutations, missing early/late
+mappings and actual checker exceptions retain the reached prefix. Failed
+parent narrowing writes retain their exact byte prefix without committing
+TOP, tags or instruction/data metadata. Both Generator parent callsites have
+separate copied/live cases; its Movement boundary remains an authored opaque
+phase. No Movement implementation is adopted by this connection.
+
+Existing APIs remain available. Original-core/game instructions were not run;
+live bindings, remaining caller propagation and a complete reconstructed DLL
+remain unfinished. See [source connections](research-tools/NATIVE_RUNTIME_MATH.md#required-fmod-source-connections)
+and [build targets](BUILDING.md#required-fmod-source-join-targets).
+
 ## Standalone native fmod, 2026-11-28
 
 The exact staged source passes **five focused suites / 7,998 authored checks**

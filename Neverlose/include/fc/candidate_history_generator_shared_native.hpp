@@ -4,6 +4,7 @@
 #include <array>
 namespace fc {
 struct CandidateHistoryGrowthSharedNativeComponents;
+struct NativeFmodSharedNativeComponents;
 class CandidateHistoryGeneratorSharedNativeEffects {
 public:
     virtual ~CandidateHistoryGeneratorSharedNativeEffects()=default;
@@ -41,4 +42,12 @@ void generate_candidate_context_history_with_abi_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateHistoryGeneratorSourceNativeComponents&);
+// Required growth and fmod sources enter at their actual native CALLs. Fmod
+// owns plain RET; the generator retains its fixed outgoing argument area and
+// both independently supplied FSTP32 origins after the child's current return.
+void generate_candidate_context_history_with_abi_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateHistoryGeneratorSourceNativeComponents&,
+    NativeFmodSharedNativeComponents&);
 }

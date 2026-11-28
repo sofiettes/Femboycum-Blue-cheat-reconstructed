@@ -323,9 +323,44 @@ Standalone tests use literal ordinary-input results and separately authored
 CHECK returned-state mutations to exercise shared generic error paths. Coverage
 of those paths does not claim they arise from ordinary binary64 `fmod` inputs
 with the unmodified pinned checker.
-Live checker/reporter/numeric/origin bindings, caller source adoption and full
-runtime integration remain separate work. See [build targets](../BUILDING.md#standalone-native-fmod)
+Live checker/reporter/numeric/origin bindings, remaining caller adoption and
+full runtime integration remain separate work. See [build targets](../BUILDING.md#standalone-native-fmod)
 and the focused [validation record](../VALIDATION.md).
+
+## Required fmod source connections
+
+Additional overloads for normalization98, difference127, Generator421 and
+Selection852 require `NativeFmodSharedNativeComponents&`. They enter the
+recovered remainder source after issuing the actual parent CALL. Selection
+forwards that same required bundle into its normalization and difference
+children. Generator retains its required recovered Growth106 dependency.
+The existing overloads retain their named native boundaries.
+
+These routes share actual CPU, FP and condition state; an opaque whole-remainder
+callback is rejected by the join fixtures. Parent narrowing instructions retain
+separate execution origins and current destinations. Selection owns ADD ESP,10
+at both direct remainder continuations before its FSTP32; the angle and
+Generator callers retain their fixed outgoing areas after the child's plain RET.
+
+| New join suite | Authored checks |
+| --- | ---: |
+| Normalization / fmod | 854 |
+| Angular difference / fmod | 1,807 |
+| Generator / fmod | 2,662 |
+| Selection / fmod | 7,177 |
+
+The four suites total **12,500 checks**. The four existing standalone parent
+suites add 9,668, giving **eight focused suites / 22,168 checks**. Cases include
+literal results, all 16 caller stack residues, current returned frames, genuine
+independent instruction mappings, early/late unavailable inputs and actual
+checker failures. Partial parent stores retain written byte prefixes and do
+not commit prepared FP state. The Generator live route still uses its named,
+authored Movement returned phase; this connection supplies no Movement body.
+
+The collector, reader, Update and intervening caller propagation remain
+unfinished. These tests use reconstructed source and individual instruction
+fixtures; they do not execute the original core or establish live runtime
+bindings. See [the targets](../BUILDING.md#required-fmod-source-join-targets).
 
 ## Diagnostic address trace
 

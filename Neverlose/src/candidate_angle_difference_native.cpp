@@ -1,6 +1,7 @@
 #include "fc/candidate_angle_difference_native.hpp"
 #include "fc/candidate_native_leaf.hpp"
 #include "fc/candidate_native_cookie.hpp"
+#include "fc/native_fmod_shared_native.hpp"
 #include <array>
 #include <bit>
 #ifndef FC_ANGLE_DIFFERENCE_NATIVE_TRACE
@@ -12,6 +13,7 @@ using O=CandidateNativeFpOpcode;using B=CandidateNativeFpBytes;
 class DifferenceSource {
     CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;CandidateNativeFpState& fp;
     CandidateNativeConditionState& flags;CandidateAngleDifferenceNativeComponents& components;
+    NativeFmodSharedNativeComponents* fmod_source;
     U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
     B load(U a,U count,bool stack=false){const auto b=stack?cpu.read_stack_bytes(a,count):cpu.storage().read_bytes(a,count);
         if(b.size()!=count)throw UnsupportedCandidateNativeAbiPath("angle difference short current operand");B out{};out.size=std::uint8_t(count);for(U n=0;n<count;++n)out.bytes[n]=b[n];return out;}
@@ -36,9 +38,9 @@ class DifferenceSource {
     void memory_numeric(U site,O opcode,U index,U a,U input_count=0){CandidateNativeFpInstruction r{};r.opcode=opcode;r.origin=components.origins.memory_instructions[index];r.origin.evidence_instruction=site;r.origin.memory_token=a;if(input_count){r.operand_kind=CandidateNativeFpOperandKind::CapturedMemory;r.captured_operand=load(a,input_count,true);}execute(r);}
     void execute(const CandidateNativeFpInstruction& r){auto p=fp.prepare_instruction(r,components.numeric,flags);const auto completion=p.completion();if(p.writeback()==CandidateNativeFpWriteback::Produced){const auto b=p.result_bytes();cpu.write_stack_bytes(*r.origin.memory_token,{b.bytes.data(),b.size});}fp.commit_instruction(p,flags);if(completion==CandidateNativeFpCompletion::ExceptionDelivered)throw UnsupportedCandidateNativeAbiPath("angle difference FP exception delivered; OS continuation unavailable");}
     enum class Algorithm{Classify,Fmod,Cookie};
-    void invoke(U site,Algorithm operation){const auto call=cpu.begin_call(site,5);if(operation==Algorithm::Classify){candidate_context_float_classification_with_abi_ordinary(call,cpu,flags);return;}if(operation==Algorithm::Cookie){check_candidate_cookie_with_abi_ordinary(call,cpu,flags);return;}CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);components.algorithms.fmod_42031040(entry,joint.context().entry_fp);joint.complete();}
+    void invoke(U site,Algorithm operation){const auto call=cpu.begin_call(site,5);if(operation==Algorithm::Classify){candidate_context_float_classification_with_abi_ordinary(call,cpu,flags);return;}if(operation==Algorithm::Cookie){check_candidate_cookie_with_abi_ordinary(call,cpu,flags);return;}if(fmod_source){evaluate_native_fmod_42031040_with_abi_ordinary(call,cpu,fp,flags,*fmod_source);return;}CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);components.algorithms.fmod_42031040(entry,joint.context().entry_fp);joint.complete();}
 public:
-    DifferenceSource(const CandidateNativeCallBoundary& p,CandidateNativeAbiState& c,CandidateNativeFpState& f,CandidateNativeConditionState& condition,CandidateAngleDifferenceNativeComponents& parts):parent(p),cpu(c),fp(f),flags(condition),components(parts){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)throw UnsupportedCandidateNativeAbiPath("angle difference entry ESP differs from issued CALL");}
+    DifferenceSource(const CandidateNativeCallBoundary& p,CandidateNativeAbiState& c,CandidateNativeFpState& f,CandidateNativeConditionState& condition,CandidateAngleDifferenceNativeComponents& parts,NativeFmodSharedNativeComponents* source):parent(p),cpu(c),fp(f),flags(condition),components(parts),fmod_source(source){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)throw UnsupportedCandidateNativeAbiPath("angle difference entry ESP differs from issued CALL");}
     void run(){
 #define ROW(va) FC_ANGLE_DIFFERENCE_NATIVE_TRACE(va,cpu,fp,flags)
         ROW(0x41573C40u);cpu.push_word(g(R::Esi));
@@ -178,5 +180,6 @@ public:
     }
 };
 }
-void history_angular_delta_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateAngleDifferenceNativeComponents& components){DifferenceSource(call,cpu,fp,flags,components).run();}
+void history_angular_delta_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateAngleDifferenceNativeComponents& components){DifferenceSource(call,cpu,fp,flags,components,nullptr).run();}
+void history_angular_delta_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateAngleDifferenceNativeComponents& components,NativeFmodSharedNativeComponents& fmod){DifferenceSource(call,cpu,fp,flags,components,&fmod).run();}
 }

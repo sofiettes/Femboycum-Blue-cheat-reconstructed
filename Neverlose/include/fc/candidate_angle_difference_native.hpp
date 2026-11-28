@@ -3,6 +3,7 @@
 #include "fc/candidate_native_fp.hpp"
 #include <array>
 namespace fc {
+struct NativeFmodSharedNativeComponents;
 class CandidateAngleDifferenceNativeEffects {
 public:
     virtual ~CandidateAngleDifferenceNativeEffects()=default;
@@ -27,4 +28,9 @@ struct CandidateAngleDifferenceNativeComponents {
 void history_angular_delta_with_abi_ordinary(const CandidateNativeCallBoundary&,
     CandidateNativeAbiState&,CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateAngleDifferenceNativeComponents&);
+// Required numerical source route. All three issued fmod CALLs enter the
+// recovered body directly; the earlier explicit-boundary API remains separate.
+void history_angular_delta_with_abi_ordinary(const CandidateNativeCallBoundary&,
+    CandidateNativeAbiState&,CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateAngleDifferenceNativeComponents&,NativeFmodSharedNativeComponents&);
 }
