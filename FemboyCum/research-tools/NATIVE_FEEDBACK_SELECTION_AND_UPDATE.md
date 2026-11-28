@@ -70,6 +70,11 @@ without-target trace pair. Its fixture checks History's sentinel path; a
 separate History fixture executes the complete nested matrix path. Existing
 Feedback/cache/reader now also have connected overloads that require this
 newest bundle. Their earlier policy APIs retain the preceding source contract.
+Scalar's connected bundle now also requires Gate112, Factor338 and Loss505,
+with their separately supplied child origins. The full Scalar fixture enters
+all three; outer Update cases reach Gate's native pow/source FSTP while keeping
+unreached factor/loss native primitives unavailable.
+Native pow and loss's relation/exit algorithms remain named dependencies.
 See [connected helper behavior and remaining children](NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
 
 ## Floating-point helpers

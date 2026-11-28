@@ -56,7 +56,7 @@ struct TargetFeedbackUpdateConnectedNativeComponents {
     TargetFeedbackUpdateNativeComponents& common;
     CandidateFeedbackBoundsNativeComponents& bounds;
     CandidateHistoryConnectedNativeComponents& history;
-    PointScalarTraceNativeComponents& scalar;
+    PointScalarConnectedNativeComponents& scalar;
     std::array<PointScalarNativeOrigins,2> scalar_origins{};
 };
 // Complete761-instruction successful-wrapper413FD8F0 body. ECX is the entry;

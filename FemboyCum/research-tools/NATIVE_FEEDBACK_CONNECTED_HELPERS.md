@@ -26,6 +26,8 @@ suites and six added helper/join suites; it is separate from the historical
 | History generator `41343200` | 421 | 1,857 | 9 | 875 |
 | Without-target trace `4136F1D0` | 768 | 3,209 | 20 | 4,777 |
 | Target gate `413724B0` | 112 | 450 | 1 | 811 |
+| Scalar factor `41370710` | 338 | 1,167 | 15 | 3,229 |
+| Scalar loss `41371D00` | 505 | 1,765 | 10 | 3,857 |
 
 Counts describe the selected ordinary successful-wrapper graphs, including
 their cold initializers. They exclude callee instructions. Executed address
@@ -35,13 +37,17 @@ reject after their completed prefixes.
 
 ## Required update route
 
+The newest Scalar connection checkpoint passes 13 affected suites / 21,622
+checks. Full Scalar source now owns the reached Gate/Factor/Loss calls, and
+connected Update requires that bundle through the outer reader and caches.
+
 The preceding connected checkpoint passed 20 focused suites / 48,136 checks.
-The current outer Feedback/generator checkpoint passes 17 affected suites /
+The preceding outer Feedback/generator checkpoint passed 17 affected suites /
 39,699 checks, including ordinary outer API regressions. Its connected route
 now requires generator-owned lookup through EntryTest, alongside the bundles
 below.
 `TargetFeedbackUpdateConnectedNativeComponents` requires bounds, connected
-History and the Scalar trace-pair bundle, with distinct origins for both Scalar
+History and the Scalar connected bundle, with distinct origins for both Scalar
 calls. The earlier required source bundle below retains its narrower scope.
 
 | Connected bundle | Required recovered children |
@@ -51,7 +57,8 @@ calls. The earlier required source bundle below retains its narrower scope.
 | Entry-test connected | Matrix bundle plus source-owned Lookup278/Generator421 |
 | History connected | EntryTest's complete connected bundle |
 | Scalar trace pair | Primary103 and without-target768 |
-| Update connected | Bounds527, connected History and Scalar trace pair |
+| Scalar connected | Trace pair, Gate112, Factor338 and Loss505 |
+| Update connected | Bounds527, connected History and Scalar connected |
 | Reader connected | Selection852, connected Update and baseline source children |
 | Cache connected | Connected reader and compact/collection source |
 | Feedback connected overload | Both connected cache entries |
@@ -59,16 +66,24 @@ calls. The earlier required source bundle below retains its narrower scope.
 The connected EntryTest fixture passes 5,694 checks, and its matrix-only fixture
 passes 6,157. History's connected fixture passes 3,939 checks, reaches the
 lookup's real virtual calls and verifies all five corrected matrix banks.
-Update's connected fixture passes 102 checks for the actual History sentinel
+Update's connected fixture passes 103 checks for the actual History sentinel
 route, with positive and fallback decisions; it leaves the unreached nested
 dependencies unavailable. These separate fixtures establish different paths.
 
-The new outer connected update fixture passes 1,883 checks through 16 cache
+The outer connected update fixture passes 1,803 checks through 16 cache
 and 16 complete Feedback stack residues. It checks literal action/result/reason
 and stamp publication, physical saves/returns/FS0 and nested native failure
 poisoning. The connected selection fixture passes 110 checks through cache and
 Feedback. Both receive the required connected bundles above, with no completed
 reader or calculation fallback.
+
+The full Scalar fixture passes 1,172 checks, entering Gate, Factor and Loss
+source, including one path through all three and the trace/adjustment bodies.
+Physical RET32, plain RET plus caller cleanup and RET4 remain child-owned.
+Genuine origins for factor's two FSTPs/final FLD and loss's four FSTPs are
+independent from the parent's origins. Direct and outer Update cases also
+reach Gate's actual native pow and source FSTP; their Factor/Loss primitives
+stay unavailable because those particular corridors do not reach them.
 The Scalar trace join passes 2,449 checks, including all 84 published trace
 bytes before the gate, physical caller cleanup, 16 stack residues, returned
 phases, equality/NaN nonpublication, partial stores and actual failure poison.
@@ -201,11 +216,11 @@ History's time, state-constructor and matrix-processing children still use
 exact named boundaries. Its required entry-test route now enters source.
 The outer time body has independent validation; its adoption and the
 controller/predicate/tick shared-state graph remain open.
-Scalar's trace-pair route enters the real without-target source; its older
-routes retain that named boundary. Target gate112 has an independently tested
-shared-state body with exact pow and genuine FSTP metadata, but Scalar adoption
-remains open. Loss, factor and pow remain named algorithms, plus actual
-virtual/CRT/formatter calls. The new connected Feedback/cache/reader overloads
+Scalar's connected route enters real Gate112, Factor338 and Loss505, alongside
+the trace pair, property, adjustment and armor source. Native pow, loss's
+relation/exit finding and actual virtual/CRT/formatter effects remain named
+dependencies. Older Scalar routes retain their stated narrower boundaries.
+The connected Feedback/cache/reader overloads
 require the newest update bundle; the older policy overload keeps its narrower
 source contract.
 The unfinished constructor and time-controller implementations are excluded

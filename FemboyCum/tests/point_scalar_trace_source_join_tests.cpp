@@ -1,7 +1,10 @@
 // Reuse authored sparse storage/physical phases, not completed trace policy.
+#pragma push_macro("main")
+#undef main
 #define main scalar_ordinary_fixture_main
 #include "point_scalar_native_tests.cpp"
 #undef main
+#pragma pop_macro("main")
 #include "fc/scalar_primary_trace_native.hpp"
 #include "fc/scalar_without_target_trace_native.hpp"
 #include "native_rsqrtps_fixture.hpp"

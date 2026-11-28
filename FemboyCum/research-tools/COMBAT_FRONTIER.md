@@ -1,29 +1,22 @@
 # October 22 combat reconstruction frontier
 
-The current [native selection/update policy route](NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
-has a newer outer Feedback/generator checkpoint: 17 affected suites / 39,699
-checks, with generator-owned lookup through EntryTest and the connected update
-bundle required through Feedback, both caches and the reader. TargetGate112
-also has an independently tested body; its Scalar adoption remains open.
-The policy route
-owns selection852 and update761, with required source dispatch through
-Feedback, caches and the reader. The selection helper graph is connected;
-update also uses real resource133, filter11 and shared direction/suppression.
-The required update bundle now enters real Bounds527, History634 and Scalar978.
-[Entry test738 and time83](NATIVE_FEEDBACK_CONNECTED_HELPERS.md) also have
-independently validated shared-state entries; their nested adoption continues.
-The required history/entry and scalar/primary connections subsequently pass
-seven focused suites / 13,951 checks. The newer connected lookup/matrix/trace
-checkpoint passes 20 focused suites / 48,136 checks. It adds lookup278,
-generator421 and without-target768, and connects the nested EntryTest/History
-matrix path. The newest connected Update API requires Scalar's trace pair;
-the new connected Feedback/cache/reader route now requires that bundle, while
-the older policy API retains its earlier scope. EntryTest's connected lookup
-now requires Generator421; its generated record reaches all five matrices.
-Target gate112 has a separately validated body; Scalar adoption continues.
-Earlier counts and frontier descriptions below are historical;
-the preceding combined result passed 49 suites / 3,856,037 checks in
-[validation](../VALIDATION.md).
+The newest checkpoint passes 13 affected suites / 21,622 checks. Its Scalar
+connected route enters Gate112, Factor338 and Loss505 in
+addition to both traces and adjustment/armor. Its 1,172-check join includes a
+single path through all three helpers. Connected Update requires it through
+Feedback, both caches and the reader. Native pow, relation/exit finding and
+the remaining runtime/helper graph are still open.
+
+The [native selection/update policy route](NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
+owns selection852 and update761 through Feedback, caches and the reader.
+Selection's helper graph is connected; update requires real resource133,
+filter11, Bounds527, History634 and Scalar978. EntryTest's source-owned
+lookup/generator record also reaches all five matrix calls.
+
+The preceding outer Feedback/generator checkpoint passed 17 suites / 39,699
+checks; the earlier lookup/matrix/trace checkpoint passed 20 / 48,136. Earlier
+counts and frontier descriptions below are historical. Their separate scope,
+including the 49-suite combined record, remains in [validation](../VALIDATION.md).
 
 The [native collector and larger reader](NATIVE_FEEDBACK_READERS.md) now own
 their selected 724/1,230-row graphs, including cold setup and physical returns.

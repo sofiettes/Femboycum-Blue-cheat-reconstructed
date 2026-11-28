@@ -5,6 +5,7 @@
 #include "fc/point_scalar_adjustment_native.hpp"
 #include "fc/scalar_primary_trace_native.hpp"
 #include "fc/scalar_without_target_trace_native.hpp"
+#include "fc/point_scalar_target_gate_shared_native.hpp"
 #include "fc/wrapper_instruction_operands.hpp"
 #include <array>
 #include <bit>
@@ -24,6 +25,7 @@ class ScalarSource {
  CandidateNativeConditionState& flags;PointScalarNativeComponents& c;PointScalarNativeOrigins origins;
  PointScalarSourceNativeComponents* source_components;
  ScalarWithoutTargetTraceNativeComponents* without_components;
+ PointScalarConnectedNativeComponents* connected_components;
  std::optional<U> captured_actor_table;
  U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
  U load(U a,U n,bool stack){const auto bytes=stack?cpu.read_stack_bytes(a,n):cpu.storage().read_bytes(a,n);if(bytes.size()!=n)unsupported("scalar short integer operand");U value=0;for(U i=0;i<n;++i)value|=U(bytes[i])<<(i*8);return value;}
@@ -53,6 +55,11 @@ class ScalarSource {
   auto prepared=fp.prepare_instruction(request,c.numeric,flags);const auto completion=prepared.completion();if(opcode==Op::Fstp32&&prepared.writeback()==CandidateNativeFpWriteback::Produced){const auto bytes=prepared.result_bytes();if(stack)cpu.write_stack_bytes(token,{bytes.bytes.data(),bytes.size});else cpu.storage().write_bytes(token,{bytes.bytes.data(),bytes.size});}fp.commit_instruction(prepared,flags);if(completion==CandidateNativeFpCompletion::ExceptionDelivered)unsupported("scalar FP exception delivered; native OS continuation unavailable");}
 
  void invoke(Algorithm algorithm,U site,U size=5,U table=0,U target=0){const auto child=cpu.begin_call(site,size);
+  if(connected_components){
+   if(algorithm==Algorithm::TargetGate){apply_point_scalar_target_gate_413724b0_with_abi_ordinary(child,cpu,fp,flags,connected_components->gate);return;}
+   if(algorithm==Algorithm::Factor){calculate_point_scalar_factor_41370710_with_abi_ordinary(child,cpu,fp,flags,connected_components->factor,connected_components->factor_origins);return;}
+   if(algorithm==Algorithm::Loss){apply_point_scalar_loss_41371d00_with_abi_ordinary(child,cpu,fp,flags,connected_components->loss,connected_components->loss_origins);return;}
+  }
   if(algorithm==Algorithm::Primary&&source_components){trace_scalar_primary_4136ffa0_with_abi_ordinary(child,cpu,fp,flags,source_components->primary);return;}
   if(algorithm==Algorithm::WithoutTarget&&without_components){trace_scalar_without_target_4136f1d0_with_abi_ordinary(child,cpu,fp,flags,*without_components);return;}
   if(algorithm==Algorithm::Property){lookup_property_41b89800_with_abi_ordinary(child,cpu,flags);return;}
@@ -75,7 +82,7 @@ class ScalarSource {
    case Algorithm::Property:case Algorithm::Adjustment:unsupported("scalar recovered child must enter source");
   }joint.complete();}
 public:
- ScalarSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarNativeComponents& components,PointScalarNativeOrigins origins,PointScalarSourceNativeComponents* source=nullptr,ScalarWithoutTargetTraceNativeComponents* without=nullptr):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),origins(origins),source_components(source),without_components(without){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("scalar entry ESP differs from issued CALL");}
+ ScalarSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarNativeComponents& components,PointScalarNativeOrigins origins,PointScalarSourceNativeComponents* source=nullptr,ScalarWithoutTargetTraceNativeComponents* without=nullptr,PointScalarConnectedNativeComponents* connected=nullptr):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),origins(origins),source_components(source),without_components(without),connected_components(connected){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("scalar entry ESP differs from issued CALL");}
  void run(){goto L4136DF20;
 L4136DF20: FC_SCALAR_NATIVE_TRACE(0x4136DF20u,cpu,fp,flags); /* push ebp */ cpu.push_word(g(R::Ebp));
  goto L4136DF21;
@@ -1976,4 +1983,5 @@ L4136F168: FC_SCALAR_NATIVE_TRACE(0x4136F168u,cpu,fp,flags); /* ret 0x14 */ cpu.
 void calculate_point_scalar_4136df20_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarNativeComponents& components,PointScalarNativeOrigins origins){ScalarSource(call,cpu,fp,flags,components,origins).run();}
 void calculate_point_scalar_4136df20_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarSourceNativeComponents& components,PointScalarNativeOrigins origins){ScalarSource(call,cpu,fp,flags,components.common,origins,&components).run();}
 void calculate_point_scalar_4136df20_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarTraceNativeComponents& components,PointScalarNativeOrigins origins){ScalarSource(call,cpu,fp,flags,components.common.common,origins,&components.common,&components.without_target).run();}
+void calculate_point_scalar_4136df20_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarConnectedNativeComponents& components,PointScalarNativeOrigins origins){ScalarSource(call,cpu,fp,flags,components.common.common.common,origins,&components.common.common,&components.common.without_target,&components).run();}
 }

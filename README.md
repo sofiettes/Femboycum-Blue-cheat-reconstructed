@@ -202,11 +202,16 @@ five matrix children through History; Update also requires Scalar's recovered
 trace pair. Lookup278, generator421 and without-target768 have independently
 reviewed bodies. Their remaining native boundaries and each fixture's scope
 are recorded in [validation](FemboyCum/VALIDATION.md).
-The current outer/generator checkpoint passes **17 affected suites / 39,699
+The preceding outer/generator checkpoint passes **17 affected suites / 39,699
 checks**. It closes the required bundle through Feedback, both caches
 and the reader. EntryTest's connected route also requires the real generator;
 its generated-record case reaches all five matrix calls. The independent
-target-gate112 body is tested while its Scalar adoption continues.
+target-gate112 body is tested.
+The newest checkpoint passes **13 affected suites / 21,622 checks**. Its Scalar
+connected bundle also enters recovered Gate112, Factor338
+and Loss505. Its 1,172-check join includes one path through all three helpers;
+Update requires that bundle through the reader, caches and Feedback. Remaining
+native pow, relation/exit and runtime dependencies are explicit.
 
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).

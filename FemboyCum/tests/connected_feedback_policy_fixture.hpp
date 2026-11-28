@@ -7,6 +7,13 @@
 #include "fc/candidate_history_lookup_shared_native.hpp"
 #include "fc/candidate_history_generator_shared_native.hpp"
 #include "fc/scalar_without_target_trace_native.hpp"
+#include "fc/point_scalar_target_gate_shared_native.hpp"
+#include "fc/point_scalar_factor_shared_native.hpp"
+#include "fc/point_scalar_loss_shared_native.hpp"
+#include <bit>
+#include <functional>
+#include "native_rsqrtps_fixture.hpp"
+#include "native_cmple_fixture.hpp"
 namespace connected_feedback_policy_fixture {
 using Entry=fc::CandidateNativePrimitiveEntry;using View=fc::CandidateNativeFpReadView;using U=std::uint32_t;
 // These fixtures exercise History's sentinel or selection's early return.
@@ -14,8 +21,12 @@ using Entry=fc::CandidateNativePrimitiveEntry;using View=fc::CandidateNativeFpRe
 // components still present. The full nested History/Scalar suites are separate.
 struct Unreached final:fc::CandidateMatrixProcessorSharedNativeEffects,
  fc::CandidateAngleVectorsNativeEffects,fc::CandidateHistoryLookupSharedNativeEffects,
- fc::ScalarWithoutTargetTraceNativeEffects,fc::CandidateHistoryGeneratorSharedNativeEffects {
+ fc::ScalarWithoutTargetTraceNativeEffects,fc::CandidateHistoryGeneratorSharedNativeEffects,
+ fc::PointScalarTargetGateSharedNativeEffects,fc::PointScalarFactorSharedNativeEffects,
+ fc::PointScalarLossSharedNativeEffects {
  [[noreturn]]static void unused(){throw fc::UnsupportedCandidateNativeAbiPath("outer policy acquired an unreached nested primitive");}
+ std::function<void(const Entry&,const View&)> gate_pow;
+ U gate_pow_calls{};
  void formatter_41bc0660(const Entry&,const View&)override{unused();}
  void actor_index_virtual28_from_target(const Entry&,const View&,U,U)override{unused();}
  void client_adjustment_from_target(const Entry&,const View&,U)override{unused();}
@@ -38,6 +49,22 @@ struct Unreached final:fc::CandidateMatrixProcessorSharedNativeEffects,
  void fill_4200cf20(const Entry&,const View&)override{unused();}
  void movement_4146b2e0(const Entry&,const View&)override{unused();}
  void fmod_42031040(const Entry&,const View&)override{unused();}
+ void pow_42032780(const Entry& e,const View& v)override{if(!gate_pow)unused();++gate_pow_calls;gate_pow(e,v);}
+ void integer_virtual34_from_target(const Entry&,const View&,U,U)override{unused();}
+ void float_virtual30_from_target(const Entry&,const View&,U,U)override{unused();}
+ void relation_41b70a30(const Entry&,const View&)override{unused();}
+ void find_exit_413715b0(const Entry&,const View&)override{unused();}
+ void trace_virtual00_from_target(const Entry&,const View&,U,U)override{unused();}
+ void surface_virtual14_from_target(const Entry&,const View&,U,U)override{unused();}
+};
+struct GateNumeric final:fc::CandidateNativeFpInstructionBackend {
+ fc::CandidateNativeFpInstructionBackend& common;NativeRsqrtpsFixture reciprocal;NativeCmpLeFixture le;
+ explicit GateNumeric(fc::CandidateNativeFpInstructionBackend& c):common(c){}
+ fc::CandidateNativeFpInstructionEffects prepare_instruction(const fc::CandidateNativeFpInstruction& r,const View& v)override{
+  if(r.opcode==fc::CandidateNativeFpOpcode::Rsqrtps)return reciprocal.prepare_instruction(r,v);
+  if(r.opcode==fc::CandidateNativeFpOpcode::CmpLePs||r.opcode==fc::CandidateNativeFpOpcode::CmpLeSs)return le.prepare_instruction(r,v);
+  return common.prepare_instruction(r,v);
+ }
 };
 struct Policy {
  fc::TargetFeedbackReaderPolicyNativeComponents& previous;
@@ -51,7 +78,12 @@ struct Policy {
  fc::CandidateEntryTestConnectedNativeComponents entry;
  fc::CandidateHistoryConnectedNativeComponents history;
  fc::ScalarWithoutTargetTraceNativeComponents without;
- fc::PointScalarTraceNativeComponents scalar;
+ fc::PointScalarTraceNativeComponents traces;
+ GateNumeric gate_numeric;
+ fc::PointScalarTargetGateSharedNativeComponents gate;
+ fc::PointScalarFactorSharedNativeComponents factor;
+ fc::PointScalarLossSharedNativeComponents loss;
+ fc::PointScalarConnectedNativeComponents scalar;
  fc::TargetFeedbackUpdateConnectedNativeComponents update;
  fc::TargetFeedbackReaderConnectedNativeComponents reader;
  fc::CandidateFeedbackCacheConnectedNativeComponents cache;
@@ -62,7 +94,28 @@ struct Policy {
   generator{unused,prior_update.history.common.numeric,{}},lookup{lookup_common,generator},
   entry{matrix_entry,lookup},history{prior_update.history.common,entry},
   without{prior_update.scalar.common.common,prior_update.scalar.common.data,prior_update.scalar.common.crt,unused,prior_update.scalar.common.operands,prior_update.scalar.common.numeric},
-  scalar{prior_update.scalar,without},update{prior_update.common,prior_update.bounds,history,scalar,prior_update.scalar_origins},
+  traces{prior_update.scalar,without},gate_numeric{prior_update.scalar.common.numeric},gate{unused,gate_numeric,{}},
+  factor{prior_update.scalar.common.common,prior_update.scalar.common.data,prior_update.scalar.common.crt,unused,prior_update.scalar.common.operands,prior_update.scalar.common.numeric},
+  loss{prior_update.scalar.common.common,unused,prior_update.scalar.common.operands,prior_update.scalar.common.numeric},
+  scalar{traces,gate,factor,{},loss,{}},update{prior_update.common,prior_update.bounds,history,scalar,prior_update.scalar_origins},
   reader{previous.source,previous.selection,update,previous.selection_origins,previous.update_origins},cache{old.common,old.compact,reader,old.reader_origins}{}
 };
+// Authored engine effects update current resource storage. Exact native pow
+// supplies ST0; Gate112 owns the FSTP, decision and physical RET32.
+template<class Bridge>void enable_real_target_gate(Bridge& source,Unreached& effects,fc::PointScalarTargetGateSharedNativeComponents& gate){
+ source.c.m.put(0x4205A554,std::bit_cast<U>(1.f));source.c.m.put(0x4206DB50,0x3B03126F);
+ for(U n=0;n<4;++n){source.c.m.put(0x4206CE60+n*4,0xBF000000);source.c.m.put(0x4206CE70+n*4,0xC0400000);source.c.m.put(0x4206CE80+n*4,0x00800000);source.c.m.put(0x4205A540+n*4,0x7FFFFFFF);}
+ auto& origin=gate.origins.result_store;origin.virtual_instruction=0x74700000u;
+ origin.code_selector=std::uint16_t{0x43};origin.data_selector=std::uint16_t{0x3B};origin.x87_opcode=std::uint16_t{0x15D};
+ source.on_engine_return=[&source](const Entry& e,auto&,auto&){
+  source.c.store(e,Bridge::scalar_data+0xF0,0);
+ };
+ effects.gate_pow=[&source](const Entry& e,const View& v){
+  if(e.native().call.instruction!=0x413725F1||e.native().call.return_eip!=0x413725F6||source.c.arg64(e,0)!=1.)throw fc::UnsupportedCandidateNativeAbiPath("unexpected physical target-gate pow formals");
+  source.algorithms.finish(e,v,0xAABBCCDD,0);
+  // This supplies only the exact native pow return phase. Gate's FSTP and
+  // current-context arithmetic still own the result and Boolean decision.
+  return_float(source.c.fpin.phases.at(e.native().call.phase.ordinal),std::bit_cast<U>(1.f));
+ };
+}
 }

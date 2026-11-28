@@ -1,8 +1,52 @@
 # Validation
 
+## Scalar gate, factor and loss source, 2026-11-28
+
+This checkpoint passes **13 affected suites / 21,622 authored checks** under
+strict MSVC 19.44 x86/SSE2. It covers all three child bodies, the new full
+Scalar join, ordinary/earlier Scalar and update routes, and current outer
+connections. The preceding 17-suite / 39,699-check and 20-suite records are
+separate runs.
+
+The newest Scalar bundle requires the trace pair plus recovered Gate112,
+Factor338 and Loss505. Each reached child enters source immediately after its
+actual CALL store, before opaque handling. Gate owns RET32; factor owns plain
+RET followed by Scalar's ADD ESP0C; loss owns RET4. Earlier ordinary,
+primary-only and trace-pair APIs keep their separate boundaries.
+
+Factor's 3,229 checks cover all 338 selected rows, 1,167 bytes, 15 CALLs, eight
+switch slots, six guards and 85 wrapper NOP bytes. Body/head convar calls
+supply actual ST0; separate genuine origins cover both FSTPs and the final
+FLD. Property92 and CRT initialization remain source-owned.
+
+Loss's 3,857 checks cover all 505 selected rows, 1,765 bytes, ten CALLs, 20
+switch slots, four guards and 96 wrapper NOP bytes. They include the actual
+uninitialized signed surface-index WORD, current frames/targets/cookie, four
+genuine FSTP transactions and partial/failing prefixes. Unproved x87
+environment fields remain unbound. Relation and exit finding remain exact
+named native dependencies.
+
+The full Scalar join passes 1,172 checks. One path reaches all three helpers,
+both trace bodies and actual adjustment; separate cases check literal Gate
+50/current-state40/rounding results, factor4 into Scalar400, and numeric Loss
+result `0x429F5555`. Sixteen caller residues, missing operands and actual child
+primitive failures are included. Full child instruction coverage comes from
+the standalone suites, not the parent anchors alone.
+
+Connected Update now requires this Scalar bundle through reader, caches and
+Feedback. Direct Update passes 103 checks and the outer update fixture passes
+1,803, including real Gate pow/FSTP and current resource storage. The outer
+selection fixture passes 110. These cases keep Factor/Loss primitives
+unavailable; the full Scalar fixture exercises their distinct corridors.
+
+Independent reviews found no actionable mismatch. No original core/game code
+was executed. Native pow, relation/exit, remaining History/runtime helpers,
+fault continuation and the full DLL remain unfinished. Constructor and
+time-controller implementations remain excluded.
+
 ## Outer Feedback and generated history, 2026-11-28
 
-This checkpoint passes **17 affected suites / 39,699 authored checks** under
+That preceding checkpoint passed **17 affected suites / 39,699 authored checks** under
 strict MSVC 19.44 x86/SSE2. It reruns the ordinary Feedback/cache/reader APIs,
 the earlier outer policy joins, relevant EntryTest routes and generator bodies,
 plus the new connections and target gate. The preceding 20-suite / 48,136-check

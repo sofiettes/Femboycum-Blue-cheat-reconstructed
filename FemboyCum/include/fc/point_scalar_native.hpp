@@ -1,6 +1,8 @@
 #pragma once
 #include "fc/candidate_native_abi.hpp"
 #include "fc/candidate_native_fp.hpp"
+#include "fc/point_scalar_factor_shared_native.hpp"
+#include "fc/point_scalar_loss_shared_native.hpp"
 #include <array>
 namespace fc {
 class CandidateEntryCollectionEffects;
@@ -10,6 +12,7 @@ class PointScalarArmorNativeEffects;
 class WrapperInstructionOperands;
 struct ScalarPrimaryTraceNativeComponents;
 struct ScalarWithoutTargetTraceNativeComponents;
+struct PointScalarTargetGateSharedNativeComponents;
 // Exact named algorithms at actual source-issued CALL boundaries. Their
 // outputs are the issued call's current physical GP/FP/storage phase; no typed
 // scalar, trace, hit, surface or decision result is manufactured here.
@@ -59,6 +62,17 @@ struct PointScalarTraceNativeComponents {
     PointScalarSourceNativeComponents& common;
     ScalarWithoutTargetTraceNativeComponents& without_target;
 };
+// Required complete child route: both traces, target gate, factor and loss
+// enter recovered source at their actual CALLs. Genuine metadata remains
+// separate for each child's reached x87 memory instructions.
+struct PointScalarConnectedNativeComponents {
+    PointScalarTraceNativeComponents& common;
+    PointScalarTargetGateSharedNativeComponents& gate;
+    PointScalarFactorSharedNativeComponents& factor;
+    PointScalarFactorSharedNativeOrigins factor_origins;
+    PointScalarLossSharedNativeComponents& loss;
+    PointScalarLossSharedNativeOrigins loss_origins;
+};
 // Complete978-row successful-wrapper4136DF20 source, warm and cold. ECX is
 // the context; five formal DWORDs remain on its actual caller stack. Owns the
 // aligned0x220 frame, FS0 chain, all24 CALLs, physical RET20 and x87 result.
@@ -75,4 +89,8 @@ void calculate_point_scalar_4136df20_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     PointScalarTraceNativeComponents&,PointScalarNativeOrigins origins = {});
+void calculate_point_scalar_4136df20_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    PointScalarConnectedNativeComponents&,PointScalarNativeOrigins origins = {});
 }

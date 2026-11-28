@@ -16,13 +16,21 @@ struct QueryBinding final:fc::WrapperInstructionOperands {
  U count{};U instruction_operand_word(U a)override{++count;check(a==0x41B72A98,"outer Feedback query acquires its separate exact runtime operand");return 0x430000;}
 };
 void connected(){
- for(U residue=0;residue<16;++residue)connected_update_using([](Case& c,update_source_native_fixture::SourceCase&,fc::CandidateFeedbackCachePolicyNativeComponents& prior){
+ for(U residue=0;residue<16;++residue)connected_update_using([](Case& c,update_source_native_fixture::SourceCase& child,fc::CandidateFeedbackCachePolicyNativeComponents& prior){
   connected_feedback_policy_fixture::Policy source(prior);
+  connected_feedback_policy_fixture::enable_real_target_gate(child,source.unused,source.gate);
   fc::read_target_feedback_cached_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,source.cache);
-  return true;
+  c.normal();
+  check(c.cpu.reg(R::Esp).read()==c.q+12&&c.cpu.reg(R::Eax).read()==2,"connected cache returns literal2 through physical RET12 after real Scalar/Gate");
+  check(c.m.peek(Case::entry+0x48)==2&&c.m.peek(Case::entry+0x8C)==2&&c.m.peek(Case::entry+0x4C)==1000&&c.m.peek(Case::entry+0x58)==5,"real Gate decision reaches actual update result/reason/current stamp publication");
+  check(child.primary_count==1&&child.gate_count==0&&c.scalar_count==0&&c.bounds_count==0,"required Scalar/Gate source never invokes whole-calculation callbacks");
+  check(std::count_if(child.numeric.requests.begin(),child.numeric.requests.end(),[](const Request& r){return r.origin.evidence_instruction==0x413725F6;})==1&&source.unused.gate_pow_calls==1,"cache-owned update reaches actual Gate pow and genuine FSTP source");
+  check(c.cpu.exception_chain_head()==0x12349876,"cache reader restores the physical saved FS0 after real Gate source");
+  return false;
  },0x6000+residue);
  connected_update_using([](Case& c,update_source_native_fixture::SourceCase& child,fc::CandidateFeedbackCachePolicyNativeComponents& prior){
   connected_feedback_policy_fixture::Policy source(prior);child.throw_site=0x413700E6;
+  connected_feedback_policy_fixture::enable_real_target_gate(child,source.unused,source.gate);
   rejected([&]{fc::read_target_feedback_cached_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,source.cache);},"Primary primitive failure escapes Update, Reader and Cache source");
   check(child.primary_count==1&&child.gate_count==0&&c.m.peek(Case::entry+0x4C)==999,"failed nested source retains its prefix without publishing the current cache stamp");
   rejected([&]{(void)c.cpu.reg(R::Esp).read();},"nested native failure poisons CPU through all outer source callers");
@@ -32,6 +40,7 @@ void connected(){
  });
  for(U residue=0;residue<16;++residue)connected_update_using([](Case& c,update_source_native_fixture::SourceCase& child,fc::CandidateFeedbackCachePolicyNativeComponents& prior){
   connected_feedback_policy_fixture::Policy source(prior);QueryBinding binding;
+  connected_feedback_policy_fixture::enable_real_target_gate(child,source.unused,source.gate);
   // The reusable fixture constructs this concrete primitive provider itself.
   Query query(c,static_cast<Algorithms&>(prior.common.reader_effects));
   constexpr U candidate=0x280000;
@@ -44,7 +53,8 @@ void connected(){
   check(c.cpu.reg(R::Esp).read()==c.q+4&&c.cpu.reg(R::Ebp).read()==0x44444444&&c.cpu.reg(R::Ebx).read()==0x11111111&&c.cpu.reg(R::Esi).read()==0x22222222&&c.cpu.reg(R::Edi).read()==0x33333333,"outer Feedback owns physical saves and RET4 after both connected cache paths");
   check(c.m.peek(candidate+0xE0)==0&&c.m.peek(candidate+0xDC)==2&&c.m.peek(candidate+0xE4)==5,"full Feedback publishes literal compact zero, update result2 and reason5");
   check(c.m.peek(Case::entry+0x48)==2&&c.m.peek(Case::entry+0x8C)==2&&c.m.peek(Case::entry+0x4C)==1000,"full connected route publishes the actual update decision and current cache stamp");
-  check(query.calls==2&&binding.count==1&&child.primary_count==1&&child.gate_count==1&&c.scalar_count==0&&c.bounds_count==0,"outer Feedback enters real query, bounds and Scalar/Primary without completed calculation callbacks");
+  check(query.calls==2&&binding.count==1&&child.primary_count==1&&child.gate_count==0&&c.scalar_count==0&&c.bounds_count==0,"outer Feedback enters real query, bounds and Scalar/Primary/Gate without completed calculation callbacks");
+  check(std::count_if(child.numeric.requests.begin(),child.numeric.requests.end(),[](const Request& r){return r.origin.evidence_instruction==0x413725F6;})==1&&source.unused.gate_pow_calls==1,"full Feedback reaches actual Gate pow and genuine FSTP source");
   check(c.cpu.exception_chain_head()==0xABCD1234,"full Feedback preserves actual query-returned FS0 through all recovered nested frames");
   return false;
  },0x6000+residue);

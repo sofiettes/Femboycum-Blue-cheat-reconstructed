@@ -88,7 +88,7 @@ The checkpoint also reruns the seven preceding nested-source suites and
 entry/index/primary/matrix regressions. See the exact scope in
 [validation](VALIDATION.md).
 
-The current outer Feedback/generator checkpoint passes 17 affected suites /
+The preceding outer Feedback/generator checkpoint passes 17 affected suites /
 39,699 checks. Its added joins and target-gate body build from the same tree:
 
 ```powershell
@@ -99,7 +99,17 @@ ctest --test-dir build/independent -C Release --output-on-failure -R '^research\
 The full checkpoint also reruns ordinary Feedback/cache/reader, both earlier
 outer joins, lookup/generator and the affected EntryTest/History/Update joins.
 The new connected bundle requires generator-owned lookup through EntryTest.
-Scalar's target-gate adoption remains separate from its standalone body.
+The subsequent Scalar bundle adopts Gate112, Factor338 and Loss505 directly.
+Its checkpoint passes 13 affected suites / 21,622 checks in strict x86 Debug.
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_point_scalar_factor_shared_native_tests fc_point_scalar_loss_shared_native_tests fc_point_scalar_connected_source_join_tests fc_update_connected_history_source_join_tests fc_feedback_connected_update_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(point_scalar_factor_shared_native|point_scalar_loss_shared_native|point_scalar_connected_source_join|update_connected_history_source_join|feedback_connected_update_source_join)$'
+```
+
+The full Scalar join passes 1,172 authored checks. Its independent bodies and
+the affected ordinary/outer APIs have separate regression suites; see
+[validation](VALIDATION.md) for the complete checkpoint scope.
 
 ## Native collector, larger reader and shared helpers
 
