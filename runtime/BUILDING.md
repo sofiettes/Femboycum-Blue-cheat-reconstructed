@@ -2,9 +2,9 @@
 
 This directory contains the October 22 package's C++ wrapper and injector,
 Rust local server and parser, Lua libraries, and supporting headers. The desktop
-launcher is in [`../launcher`](../launcher). Original source names and credits
-remain intact. `IMPORT_MANIFEST.json` records the original snapshot hashes;
-subsequent changes are tracked by Git.
+launcher is in [`../launcher`](../launcher). Current filenames use Neverlose;
+original source credits remain intact. `IMPORT_MANIFEST.json` preserves the
+original snapshot hashes, and subsequent changes are tracked by Git.
 
 The retained GPL-3.0 license covers this source tree subject to distinct
 third-party notices. The native core remains a separately supplied precompiled

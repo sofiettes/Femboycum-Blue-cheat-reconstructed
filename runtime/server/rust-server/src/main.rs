@@ -454,11 +454,51 @@ fn parse_watched_file(path: &Path) -> Option<(i32, u32, String, String)> {
 // Preserve normalization of the immutable module's historical brand token.
 // Its input bytes stay separate from the current display name.
 const LEGACY_MODULE_BRAND_UTF8: &[u8] = &[0x46, 0x65, 0x6d, 0x62, 0x6f, 0x79, 0x4c, 0x6f, 0x73, 0x65];
+const LEGACY_MODULE_BRAND_ALT_UTF8: &[u8] = &[0x46, 0x65, 0x6d, 0x62, 0x6f, 0x79, 0x43, 0x75, 0x6d];
+const LEGACY_DISPLAY_BRAND_UTF8: &[u8] = &[0x4e, 0x65, 0x76, 0x65, 0x72, 0x70, 0x61, 0x73, 0x74, 0x65];
+const LEGACY_DISPLAY_LITE_BRAND_UTF8: &[u8] = &[0x4e, 0x65, 0x76, 0x65, 0x72, 0x70, 0x61, 0x73, 0x74, 0x65, 0x6c, 0x69, 0x74, 0x65];
 
 fn normalize_module_branding(text: &str) -> String {
-    let legacy = std::str::from_utf8(LEGACY_MODULE_BRAND_UTF8).expect("valid legacy module brand");
-    text.replace(legacy, "Neverlose")
-        .replace("Neverpaste", "Neverlose").replace("neverpaste", "neverlose")
+    // Match the longer predecessor first so its suffix is replaced too.
+    let tokens = [
+        LEGACY_DISPLAY_LITE_BRAND_UTF8,
+        LEGACY_DISPLAY_BRAND_UTF8,
+        LEGACY_MODULE_BRAND_UTF8,
+        LEGACY_MODULE_BRAND_ALT_UTF8,
+    ];
+    let mut output = String::with_capacity(text.len());
+    let mut offset = 0;
+    while offset < text.len() {
+        let rest = &text.as_bytes()[offset..];
+        if let Some(token) = tokens.iter().find(|token| {
+            rest.get(..token.len()).is_some_and(|value| value.eq_ignore_ascii_case(token))
+        }) {
+            let original = &rest[..token.len()];
+            output.push_str(if original.iter().all(u8::is_ascii_lowercase) {
+                "neverlose"
+            } else if original.iter().all(u8::is_ascii_uppercase) {
+                "NEVERLOSE"
+            } else {
+                "Neverlose"
+            });
+            offset += token.len();
+        } else {
+            let character = text[offset..].chars().next().expect("valid character boundary");
+            output.push(character);
+            offset += character.len_utf8();
+        }
+    }
+    output
+}
+
+fn normalize_translation_display_strings(translations: &mut serde_json::Value) {
+    if let Some(strings) = translations.get_mut("strings").and_then(serde_json::Value::as_object_mut) {
+        for value in strings.values_mut() {
+            if let Some(text) = value.as_str() {
+                *value = serde_json::Value::String(normalize_module_branding(text));
+            }
+        }
+    }
 }
 
 fn parse_embedded_base_module() -> anyhow::Result<BaseModuleData> {
@@ -474,15 +514,9 @@ fn parse_embedded_base_module() -> anyhow::Result<BaseModuleData> {
         .and_then(|translations| translations.pointer_mut("/strings/main_in-game_clan_tag_tooltip"))
         .context("missing built-in English clan-tag tooltip")?;
     *tooltip = serde_json::Value::String("Sets your clan tag to neverlose.".to_string());
-    if let Some(strings) = base.languages.iter_mut().find(|language| language.code == "en")
-        .and_then(|language| language.translations.as_mut())
-        .and_then(|translations| translations.get_mut("strings"))
-        .and_then(serde_json::Value::as_object_mut)
-    {
-        for value in strings.values_mut() {
-            if let Some(text) = value.as_str() {
-                *value = serde_json::Value::String(normalize_module_branding(text));
-            }
+    for language in &mut base.languages {
+        if let Some(translations) = &mut language.translations {
+            normalize_translation_display_strings(translations);
         }
     }
     let skin_data_msgpack = Module::extract_raw_skin_data(&flat)
@@ -510,6 +544,124 @@ mod branding_translation_tests {
         assert_eq!(super::normalize_module_branding(legacy), "Neverlose");
         assert_eq!(super::normalize_module_branding("Neverpaste / neverpaste"), "Neverlose / neverlose");
         assert_eq!(super::normalize_module_branding("Neverlose / neverlose"), "Neverlose / neverlose");
+    }
+
+    #[test]
+    fn branding_variants_preserve_display_case_and_unicode() {
+        for bytes in [
+            super::LEGACY_MODULE_BRAND_UTF8,
+            super::LEGACY_MODULE_BRAND_ALT_UTF8,
+            super::LEGACY_DISPLAY_BRAND_UTF8,
+            super::LEGACY_DISPLAY_LITE_BRAND_UTF8,
+        ] {
+            let token = std::str::from_utf8(bytes).unwrap();
+            let mixed: String = token.chars().enumerate().map(|(index, character)| {
+                if index % 2 == 0 { character.to_ascii_lowercase() } else { character.to_ascii_uppercase() }
+            }).collect();
+            for (input, expected) in [
+                (token.to_string(), "Neverlose"),
+                (token.to_ascii_lowercase(), "neverlose"),
+                (token.to_ascii_uppercase(), "NEVERLOSE"),
+                (mixed, "Neverlose"),
+            ] {
+                assert_eq!(super::normalize_module_branding(&format!("Меню: {input}! 中文")),
+                           format!("Меню: {expected}! 中文"));
+            }
+        }
+    }
+
+    #[test]
+    fn branding_projection_preserves_keys_and_non_display_content() {
+        let legacy = std::str::from_utf8(super::LEGACY_MODULE_BRAND_UTF8).unwrap();
+        let legacy_key = format!("{legacy}_custom_key");
+        let mut value = serde_json::json!({
+            "info": {"full_name": legacy},
+            "unknown_metadata": legacy,
+            "strings": {
+                legacy_key.clone(): legacy,
+                "number": 42,
+                "flag": false,
+                "missing": null,
+                "nested": {"name": legacy},
+                "array": [legacy]
+            }
+        });
+        let original = value.clone();
+        super::normalize_translation_display_strings(&mut value);
+        assert_eq!(value["strings"][&legacy_key], "Neverlose");
+        assert_eq!(value["info"], original["info"]);
+        assert_eq!(value["unknown_metadata"], original["unknown_metadata"]);
+        for key in ["number", "flag", "missing", "nested", "array"] {
+            assert_eq!(value["strings"][key], original["strings"][key]);
+        }
+        assert_eq!(value["strings"].as_object().unwrap().keys().collect::<Vec<_>>(),
+                   original["strings"].as_object().unwrap().keys().collect::<Vec<_>>());
+        let mut non_object = serde_json::json!({"strings": [legacy]});
+        let unchanged = non_object.clone();
+        super::normalize_translation_display_strings(&mut non_object);
+        assert_eq!(non_object, unchanged);
+    }
+
+    #[test]
+    fn branding_custom_language_module_roundtrip_preserves_saved_input() {
+        use nl_parser::{module::Module, pipeline};
+        let legacy = std::str::from_utf8(super::LEGACY_MODULE_BRAND_ALT_UTF8).unwrap();
+        let base = super::parse_embedded_base_module().unwrap();
+        let original_base = base.languages_json.clone();
+        let legacy_key = format!("{legacy}_custom_key");
+        let translations = serde_json::json!({
+            "info": {"full_name": legacy, "loc_name": "Română"},
+            "unknown_metadata": legacy,
+            "strings": {
+                "about": format!("Despre {}", legacy.to_ascii_uppercase()),
+                legacy_key.clone(): format!("Versiunea {}", legacy.to_ascii_lowercase()),
+                "count": 42,
+                "flag": false,
+                "nested": {"name": legacy}
+            }
+        });
+        let user_languages = indexmap::IndexMap::from([("ro".to_string(), translations.clone())]);
+        let script = format!("return {legacy:?}\n");
+        let entries = [
+            crate::module_builder::LogEntryWithContent {
+                entry_id: 703, timestamp: 80, entry_type: "Language".to_string(),
+                author: "translation-check".to_string(), name: "ro".to_string(),
+                content: Some(translations.to_string()), deleted: false,
+            },
+            crate::module_builder::LogEntryWithContent {
+                entry_id: 704, timestamp: 81, entry_type: "Script".to_string(),
+                author: "translation-check".to_string(), name: legacy.to_string(),
+                content: Some(script.clone()), deleted: false,
+            },
+        ];
+        let bytes = crate::module_builder::build_module_bin(
+            &base, "translation-check", None, None, None, &entries, &user_languages,
+        ).unwrap();
+        let flat = pipeline::load_module(&bytes).unwrap();
+        let module = Module::from_flatbuffer(&flat).unwrap();
+        assert_eq!(module.languages.len(), 2);
+        let language = module.languages.iter().find(|language| language.code == "ro").unwrap();
+        let wrapper = nl_parser::flatbuf::nl::root_as_module_wrapper(&flat).unwrap();
+        let payload = wrapper.payload().unwrap();
+        let wire = flatbuffers::root::<nl_parser::flatbuf::nl::ModuleData<'_>>(payload.bytes()).unwrap();
+        let wire_language = wire.languages().unwrap().iter()
+            .find(|language| language.code() == Some("ro")).unwrap();
+        assert_eq!(wire_language.unknown_0(), 703);
+        assert_eq!(wire_language.unknown_1(), 80);
+        assert_eq!(language.english_name, legacy);
+        assert_eq!(language.native_name, "Română");
+        let outgoing = language.translations.as_ref().unwrap();
+        assert_eq!(outgoing["strings"]["about"], "Despre NEVERLOSE");
+        assert_eq!(outgoing["strings"][&legacy_key], "Versiunea neverlose");
+        assert_eq!(outgoing["info"], translations["info"]);
+        assert_eq!(outgoing["unknown_metadata"], translations["unknown_metadata"]);
+        for key in ["count", "flag", "nested"] {
+            assert_eq!(outgoing["strings"][key], translations["strings"][key]);
+        }
+        assert_eq!(user_languages["ro"], translations);
+        assert_eq!(base.languages_json, original_base);
+        assert_eq!(module.script_log[0].name, legacy);
+        assert_eq!(module.script_log[0].lua_code.as_ref().unwrap(), &script);
     }
 
     #[test]

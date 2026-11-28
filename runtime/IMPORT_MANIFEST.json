@@ -89,11 +89,11 @@
       "source_display_path": "Neverlose/injector/main.cpp",
       "source_sha256": "57389494ea99af231f20a52ae4899af63d3d1bea6b3ea6b64f92cba8bc04a589",
       "pre_branding_candidate_sha256": "0aad7ebd51abeddaed8494a376305b434b05391b69d0ee7a837a5522dcab13d8",
-      "candidate_sha256": "d2c434098257e50a9ec7cb78bb3a25d5c1346972d6de3bb35e7a5bb2113dd463",
-      "candidate_bytes": 23754,
+      "candidate_sha256": "1410fa351aa6681482861254d9683e31519de17fa304e88b4331f98954eb4a53",
+      "candidate_bytes": 23758,
       "branding_byte_identical": false,
       "candidate_normalization": "git-text-lf",
-      "candidate_git_blob_oid": "28b806e3df5489dcb7cd61bd45a9515f66b51492",
+      "candidate_git_blob_oid": "3d939527a0046981f1e6c37814d710dae2655d33",
       "pre_branding_git_blob_oid": "973e78b696e696f0fc8b1036f8beeaaf64042ab1",
       "candidate_matches_original_raw_sha256": false
     },
@@ -3573,11 +3573,11 @@
       "source_display_path": "Neverlose/server/rust-server/src/main.rs",
       "source_sha256": "eaae3640519905e4da638060b6967ebdbb60efe076c30ae2e2009f81b11b3514",
       "pre_branding_candidate_sha256": "5e8d697e8d25211b3de43f4be9fe09289d70e2ad75c292b043e77badfdf88f88",
-      "candidate_sha256": "a972d235bf5d9a2a66e673a700a45385280e3233a1d53cec27b8c851111b6d7f",
-      "candidate_bytes": 21801,
+      "candidate_sha256": "9f5eeb32c498f0944ed69c51a33d5e05ddaa60d23d1d40784f26dd6947d7d949",
+      "candidate_bytes": 29106,
       "branding_byte_identical": false,
       "candidate_normalization": "git-text-lf",
-      "candidate_git_blob_oid": "3216f5f6ccf7f6134f50c3d08e3d77ccb8e47571",
+      "candidate_git_blob_oid": "d2f766d4c7ea826983325019f4125c0476581159",
       "pre_branding_git_blob_oid": "a99f7e6060002cf17c483fd14afab7fdeae25c68",
       "candidate_matches_original_raw_sha256": false
     },
@@ -3603,13 +3603,13 @@
       "source_display_path": "Neverlose/server/rust-server/src/module_builder.rs",
       "source_sha256": "01f95dae07badd98742766ca500c41a9c6317db32812d7b3fa4ca7a3334cc2e9",
       "pre_branding_candidate_sha256": "01f95dae07badd98742766ca500c41a9c6317db32812d7b3fa4ca7a3334cc2e9",
-      "candidate_sha256": "01f95dae07badd98742766ca500c41a9c6317db32812d7b3fa4ca7a3334cc2e9",
-      "candidate_bytes": 11364,
-      "branding_byte_identical": true,
+      "candidate_sha256": "134d4012bcc84d10e9cb7c9b59257ca6fa3331710b66e4fe9613177e7a822d6b",
+      "candidate_bytes": 11715,
+      "branding_byte_identical": false,
       "candidate_normalization": "git-text-lf",
-      "candidate_git_blob_oid": "247e3a9f9bae19eeff93657d95ad688b18fbcc89",
+      "candidate_git_blob_oid": "8835ef6daf2c103de0adab2ecb5da468123db56f",
       "pre_branding_git_blob_oid": "247e3a9f9bae19eeff93657d95ad688b18fbcc89",
-      "candidate_matches_original_raw_sha256": true
+      "candidate_matches_original_raw_sha256": false
     },
     {
       "path": "runtime/server/rust-server/src/response.rs",
@@ -3768,13 +3768,13 @@
       "source_display_path": "Neverlose/server/rust-server/src/ws.rs",
       "source_sha256": "fd2862b32c36c0c53d150415bd252debc643ce298fe3d7235d6802c245f167a4",
       "pre_branding_candidate_sha256": "fd2862b32c36c0c53d150415bd252debc643ce298fe3d7235d6802c245f167a4",
-      "candidate_sha256": "fd2862b32c36c0c53d150415bd252debc643ce298fe3d7235d6802c245f167a4",
-      "candidate_bytes": 25725,
-      "branding_byte_identical": true,
+      "candidate_sha256": "34f93f4bb9537f5c8a8d33b68037400b765c246874a73800f42d28dfef0e8537",
+      "candidate_bytes": 28728,
+      "branding_byte_identical": false,
       "candidate_normalization": "git-text-lf",
-      "candidate_git_blob_oid": "0b4c0ac7c7978af71cb75583dd230053b4189306",
+      "candidate_git_blob_oid": "dca91b59fdcb140f15f4aede4946329687552063",
       "pre_branding_git_blob_oid": "0b4c0ac7c7978af71cb75583dd230053b4189306",
-      "candidate_matches_original_raw_sha256": true
+      "candidate_matches_original_raw_sha256": false
     }
   ],
   "schema_version": 2,
@@ -3785,8 +3785,8 @@
   "candidate_hash_policy": "candidate/sha256 and candidate_bytes identify canonical Git blob bytes under each record candidate_normalization. git-text-lf replaces CRLF with LF only; none preserves exact bytes. Original/source hashes remain immutable raw upstream pins. Branding identity compares the pre-branding Git content under the same candidate policy, never Windows checkout EOL artifacts.",
   "canonical_candidate_summary": {
     "pinned_files": 248,
-    "branding_derived_files": 5,
-    "unchanged_pre_branding_git_files": 243,
+    "branding_derived_files": 7,
+    "unchanged_pre_branding_git_files": 241,
     "identity_basis": "Pre-branding and current Git content under the same per-record candidate_normalization; upstream raw source hashes are separate."
   }
 }
