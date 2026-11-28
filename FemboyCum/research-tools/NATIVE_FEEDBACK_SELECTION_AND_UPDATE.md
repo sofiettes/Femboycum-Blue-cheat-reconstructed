@@ -68,7 +68,8 @@ The additional connected Update bundle requires a connected History entry
 route (index, lookup and all five matrix children) and Scalar's primary plus
 without-target trace pair. Its fixture checks History's sentinel path; a
 separate History fixture executes the complete nested matrix path. Existing
-Feedback/cache callers still use the earlier required source bundle.
+Feedback/cache/reader now also have connected overloads that require this
+newest bundle. Their earlier policy APIs retain the preceding source contract.
 See [connected helper behavior and remaining children](NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
 
 ## Floating-point helpers

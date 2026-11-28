@@ -1,8 +1,49 @@
 # Validation
 
+## Outer Feedback and generated history, 2026-11-28
+
+This checkpoint passes **17 affected suites / 39,699 authored checks** under
+strict MSVC 19.44 x86/SSE2. It reruns the ordinary Feedback/cache/reader APIs,
+the earlier outer policy joins, relevant EntryTest routes and generator bodies,
+plus the new connections and target gate. The preceding 20-suite / 48,136-check
+and 49-suite combined records remain separate runs.
+
+The connected source bundle now propagates through Feedback83, both cache
+wrappers and Reader1230. The new reader bundle requires connected Update,
+which retains the required History and Scalar trace-pair components. Selection
+and all baseline source children remain required. The earlier ordinary,
+baseline and policy APIs retain their separate scope.
+
+The outer update fixture passes 1,883 checks: 16 cache-to-update caller stack
+residues, 16 complete Feedback-to-update residues, and failure propagation from
+the actual Primary engine primitive. It checks physical saves and returns,
+literal compact/result/reason/stamp publication, current FS0 and shared
+CPU/FP/condition poisoning. The connected selection fixture passes 110 checks
+through cache and full Feedback. History takes its actual sentinel path in
+these outer update cases; the separate nested History fixture exercises the
+full index/lookup/matrix graph.
+
+EntryTest's connected bundle now requires source-owned lookup and generator.
+The lookup/generator fixture passes 1,405 checks, including both genuine FSTP
+origins, live movement, growth, complete generated records, returned frame/FP
+aliases, partial writes and failures. The strengthened EntryTest fixture
+passes 5,694 checks and includes a real generated record that feeds all five
+matrix calls. Its cached cases keep unused generator native effects unavailable.
+
+The independent target gate at 413724B0 matches all 112 source/executed rows,
+450 bytes and one actual pow CALL. Its 811 checks include physical RET32,
+partial AL, lazy formals/state, current ESP/ESI, supplied x87 metadata,
+exception/store prefixes and actual pow failures. This standalone body retains
+pow as an exact native boundary; Scalar's gate adoption remains open.
+
+Independent reviews found no actionable mismatch. No original core/game code
+was executed. Full runtime/gameplay, native fault continuation and the complete
+DLL remain unfinished. Constructor, time-controller and ongoing factor/loss
+implementations are excluded from this checkpoint.
+
 ## Connected lookup, matrices and trace helpers, 2026-11-28
 
-The newest checkpoint passes **20 focused suites / 48,136 authored checks**
+That checkpoint passed **20 focused suites / 48,136 authored checks**
 under strict MSVC 19.44 x86/SSE2. It includes the previous seven nested-source
 suites, the relevant entry/index/primary/matrix regressions and the new lookup,
 generator, without-target trace and connected parent fixtures. The preceding
@@ -33,7 +74,8 @@ returns and the caller's ADD ESP14, equality/NaN nonpublication, partial stores
 and nested failure poisoning. Child768's complete instruction coverage remains
 the separate standalone proof.
 
-Lookup's generator call remains an explicit native boundary. Generator421 has
+At that checkpoint, lookup's generator call remained an explicit native
+boundary. Generator421 has
 an independently tested body with real classifier source and named growth,
 fill, movement and fmod boundaries. Without-target trace retains its named
 virtual/body/filter/clip effects and publishes through physical output storage.

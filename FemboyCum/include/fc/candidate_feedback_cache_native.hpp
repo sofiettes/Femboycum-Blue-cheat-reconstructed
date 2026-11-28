@@ -5,6 +5,7 @@
 
 namespace fc {
 struct TargetFeedbackReaderPolicyNativeComponents;
+struct TargetFeedbackReaderConnectedNativeComponents;
 struct TargetFeedbackReaderNativeComponents;
 // Exact native413FE970 algorithm boundary, pending its separate source entry.
 // Owns neither wrapper policy nor a completed cache-result callback. Arguments
@@ -53,6 +54,21 @@ struct CandidateFeedbackCachePolicyNativeComponents {
     TargetFeedbackReaderPolicyNativeComponents& reader;
     TargetFeedbackReaderNativeOrigins reader_origins{};
 };
+struct CandidateFeedbackCacheConnectedNativeComponents {
+    CandidateFeedbackCacheNativeComponents& common;
+    TargetFeedbackCompactNativeComponents& compact;
+    TargetFeedbackReaderConnectedNativeComponents& reader;
+    TargetFeedbackReaderNativeOrigins reader_origins{};
+};
+// Required connected reader/update children through both native cache entries.
+void read_candidate_feedback_compact_cached_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateFeedbackCacheConnectedNativeComponents&);
+void read_target_feedback_cached_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateFeedbackCacheConnectedNativeComponents&);
 // Required reader-policy route retains source-owned selection/update children
 // across the actual cache CALL. No completed selection/update is substituted.
 void read_candidate_feedback_compact_cached_with_abi_baseline_ordinary(

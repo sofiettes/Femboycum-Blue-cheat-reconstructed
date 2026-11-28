@@ -1,6 +1,7 @@
 #include "fc/candidate_history_lookup_shared_native.hpp"
 #include "fc/candidate_entry_collection.hpp"
 #include "fc/candidate_native_cookie.hpp"
+#include "fc/candidate_history_generator_shared_native.hpp"
 #include "fc/wrapper_instruction_operands.hpp"
 #include <array>
 #include <bit>
@@ -16,6 +17,7 @@ constexpr U CF=1,PF=4,AF=0x10,ZF=0x40,SF=0x80,OF=0x800,All=0x8D5;
 enum class Algorithm{Entity,Player,Network,Generator};
 class HistoryLookupSource {
  CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;CandidateNativeFpState& fp;CandidateNativeConditionState& flags;CandidateHistoryLookupSharedNativeComponents& c;
+ CandidateHistoryLookupSourceNativeComponents* source_children;
  U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
  U load(U a,U n,bool stack){const auto b=stack?cpu.read_stack_bytes(a,n):cpu.storage().read_bytes(a,n);if(b.size()!=n)unsupported("history lookup short operand");U v=0;for(U i=0;i<n;++i)v|=U(b[i])<<(i*8);return v;}
  void store(U a,U v,U n,bool stack){std::array<std::uint8_t,4>b{};for(U i=0;i<n;++i)b[i]=std::uint8_t(v>>(i*8));if(stack)cpu.write_stack_bytes(a,{b.data(),n});else cpu.storage().write_bytes(a,{b.data(),n});}
@@ -34,10 +36,10 @@ class HistoryLookupSource {
  void unpack(U to,U from,U width){const auto a=fp.read_field(xmm(to),0,8),b=fp.read_field(xmm(from),0,8);std::array<std::uint8_t,16> out{};for(U n=0;n<8/width;++n)for(U k=0;k<width;++k){out[n*width*2+k]=a.bytes[n*width+k];out[n*width*2+width+k]=b.bytes[n*width+k];}fp.write_field(xmm(to),0,out);}
  void packed_add(U to,U from){const auto a=fp.read_field(xmm(to),0,16),b=fp.read_field(xmm(from),0,16);std::array<std::uint8_t,16> out{};for(U n=0;n<4;++n){U left=0,right=0;for(U k=0;k<4;++k){left|=U(a.bytes[n*4+k])<<(k*8);right|=U(b.bytes[n*4+k])<<(k*8);}const U v=left+right;for(U k=0;k<4;++k)out[n*4+k]=std::uint8_t(v>>(k*8));}fp.write_field(xmm(to),0,out);}
  void shuffle_dwords(U to,U from,U control){std::array<std::uint8_t,16> out{};for(U n=0;n<4;++n){const auto b=fp.read_field(xmm(from),((control>>(n*2))&3)*4,4);for(U k=0;k<4;++k)out[n*4+k]=b.bytes[k];}fp.write_field(xmm(to),0,out);}
- void invoke(Algorithm a,U site,U table=0,U target=0){const auto call=cpu.begin_call(site,a==Algorithm::Player?6:a==Algorithm::Generator?5:3);CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;switch(a){case Algorithm::Entity:c.effects.entity_list_virtual0c_from_target(entry,before,table,target);break;case Algorithm::Player:c.effects.actor_virtual278_from_target(entry,before,table,target);break;case Algorithm::Network:c.effects.actor_network_virtual28_from_target(entry,before,table,target);break;case Algorithm::Generator:c.effects.generate_history_41343200(entry,before);break;}joint.complete();}
+ void invoke(Algorithm a,U site,U table=0,U target=0){const auto call=cpu.begin_call(site,a==Algorithm::Player?6:a==Algorithm::Generator?5:3);if(a==Algorithm::Generator&&source_children){generate_candidate_context_history_with_abi_ordinary(call,cpu,fp,flags,source_children->generator);return;}CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;switch(a){case Algorithm::Entity:c.effects.entity_list_virtual0c_from_target(entry,before,table,target);break;case Algorithm::Player:c.effects.actor_virtual278_from_target(entry,before,table,target);break;case Algorithm::Network:c.effects.actor_network_virtual28_from_target(entry,before,table,target);break;case Algorithm::Generator:c.effects.generate_history_41343200(entry,before);break;}joint.complete();}
  void cookie(){const auto child=cpu.begin_call(0x4135F4E8,5);check_candidate_cookie_with_abi_ordinary(child,cpu,flags);}
 public:
- HistoryLookupSource(const CandidateNativeCallBoundary& parent,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistoryLookupSharedNativeComponents& c):parent(parent),cpu(cpu),fp(fp),flags(flags),c(c){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("history lookup entry ESP differs from issued CALL");}
+ HistoryLookupSource(const CandidateNativeCallBoundary& parent,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistoryLookupSharedNativeComponents& c,CandidateHistoryLookupSourceNativeComponents* source=nullptr):parent(parent),cpu(cpu),fp(fp),flags(flags),c(c),source_children(source){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("history lookup entry ESP differs from issued CALL");}
  void run(){goto L4135F0E0;
 L4135F0E0: FC_HISTORY_LOOKUP_SHARED_NATIVE_TRACE(0x4135F0E0u,cpu,fp,flags); /* push ebp */ cpu.push_word(g(R::Ebp));
  goto L4135F0E1;
@@ -579,4 +581,5 @@ L4135F4F6: FC_HISTORY_LOOKUP_SHARED_NATIVE_TRACE(0x4135F4F6u,cpu,fp,flags); /* r
 };
 }
 void find_candidate_history_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistoryLookupSharedNativeComponents& c){HistoryLookupSource(call,cpu,fp,flags,c).run();}
+void find_candidate_history_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistoryLookupSourceNativeComponents& c){HistoryLookupSource(call,cpu,fp,flags,c.common,&c).run();}
 }

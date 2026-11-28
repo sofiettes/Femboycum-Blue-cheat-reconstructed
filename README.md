@@ -196,12 +196,17 @@ route also uses real history-index79; primary trace103 and matrix746 have
 independently reviewed source entries.
 The preceding nested history/entry and scalar/primary connections pass **seven
 focused suites / 13,951 checks**.
-The newer connected lookup/matrix/trace checkpoint passes **20 focused suites /
+The preceding connected lookup/matrix/trace checkpoint passes **20 focused suites /
 48,136 checks**. Required connected routes enter real index, lookup and all
 five matrix children through History; Update also requires Scalar's recovered
 trace pair. Lookup278, generator421 and without-target768 have independently
 reviewed bodies. Their remaining native boundaries and each fixture's scope
 are recorded in [validation](FemboyCum/VALIDATION.md).
+The current outer/generator checkpoint passes **17 affected suites / 39,699
+checks**. It closes the required bundle through Feedback, both caches
+and the reader. EntryTest's connected route also requires the real generator;
+its generated-record case reaches all five matrix calls. The independent
+target-gate112 body is tested while its Scalar adoption continues.
 
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).

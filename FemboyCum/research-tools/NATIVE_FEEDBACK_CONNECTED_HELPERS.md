@@ -7,7 +7,7 @@ Recovered children receive the current CPU, floating-point and condition state;
 each owns its frame and return without an enclosing opaque completion.
 The earlier ordinary APIs retain their explicit child boundaries.
 
-The combined focused checkpoint passes **43 suites / 3,843,815 authored
+The earlier combined focused checkpoint passed **43 suites / 3,843,815 authored
 checks** under strict MSVC x86/SSE2. This includes the preceding 37 focused
 suites and six added helper/join suites; it is separate from the historical
 80-suite record.
@@ -25,6 +25,7 @@ suites and six added helper/join suites; it is separate from the historical
 | History lookup `4135F0E0` | 278 | 899 | 5 | 1,616 |
 | History generator `41343200` | 421 | 1,857 | 9 | 875 |
 | Without-target trace `4136F1D0` | 768 | 3,209 | 20 | 4,777 |
+| Target gate `413724B0` | 112 | 450 | 1 | 811 |
 
 Counts describe the selected ordinary successful-wrapper graphs, including
 their cold initializers. They exclude callee instructions. Executed address
@@ -34,28 +35,40 @@ reject after their completed prefixes.
 
 ## Required update route
 
-The newest connected checkpoint passes 20 focused suites / 48,136 checks.
+The preceding connected checkpoint passed 20 focused suites / 48,136 checks.
+The current outer Feedback/generator checkpoint passes 17 affected suites /
+39,699 checks, including ordinary outer API regressions. Its connected route
+now requires generator-owned lookup through EntryTest, alongside the bundles
+below.
 `TargetFeedbackUpdateConnectedNativeComponents` requires bounds, connected
 History and the Scalar trace-pair bundle, with distinct origins for both Scalar
 calls. The earlier required source bundle below retains its narrower scope.
 
 | Connected bundle | Required recovered children |
 | --- | --- |
-| Entry-test connected | History index79, lookup278 and all five matrix746 calls |
-| History connected | Entry-test connected bundle |
-| Scalar trace pair | Primary103 and without-target768 |
 | Entry-test matrix | Index79 and all five Matrix746 calls |
-| Entry-test connected | Matrix bundle plus Lookup278 |
+| Lookup source | Generator421 |
+| Entry-test connected | Matrix bundle plus source-owned Lookup278/Generator421 |
 | History connected | EntryTest's complete connected bundle |
 | Scalar trace pair | Primary103 and without-target768 |
 | Update connected | Bounds527, connected History and Scalar trace pair |
+| Reader connected | Selection852, connected Update and baseline source children |
+| Cache connected | Connected reader and compact/collection source |
+| Feedback connected overload | Both connected cache entries |
 
-The connected EntryTest fixture passes 5,445 checks, and its matrix-only fixture
+The connected EntryTest fixture passes 5,694 checks, and its matrix-only fixture
 passes 6,157. History's connected fixture passes 3,939 checks, reaches the
 lookup's real virtual calls and verifies all five corrected matrix banks.
 Update's connected fixture passes 102 checks for the actual History sentinel
 route, with positive and fallback decisions; it leaves the unreached nested
 dependencies unavailable. These separate fixtures establish different paths.
+
+The new outer connected update fixture passes 1,883 checks through 16 cache
+and 16 complete Feedback stack residues. It checks literal action/result/reason
+and stamp publication, physical saves/returns/FS0 and nested native failure
+poisoning. The connected selection fixture passes 110 checks through cache and
+Feedback. Both receive the required connected bundles above, with no completed
+reader or calculation fallback.
 The Scalar trace join passes 2,449 checks, including all 84 published trace
 bytes before the gate, physical caller cleanup, 16 stack residues, returned
 phases, equality/NaN nonpublication, partial stores and actual failure poison.
@@ -164,8 +177,11 @@ Lookup278 owns the shared integer SIMD reduction, successful-wrapper guards,
 live entity-list operand, signed history scan, actor-cache publication and real
 cookie child. Generator421 owns its actual frame, all four classifier calls,
 two separately supplied genuine FSTP origins and physical RET4. Its parent
-lookup adoption remains open; growth, fill, movement and fmod remain named
-native boundaries. Without-target768 owns both cold properties, exact trace
+lookup route now enters that generator directly. Its separate join passes
+1,405 checks, including full records, both normalizations, movement/growth and
+physical returns. EntryTest's connected fixture also exercises a source-filled
+record through lookup and all five matrix calls. Growth, fill, movement and
+fmod remain named native boundaries. Without-target768 owns both cold properties, exact trace
 storage and current physical phases, using existing scalar/packed FP opcodes.
 
 RSQRTPS38 overwrites the complete destination vector without consuming the old
@@ -186,10 +202,12 @@ exact named boundaries. Its required entry-test route now enters source.
 The outer time body has independent validation; its adoption and the
 controller/predicate/tick shared-state graph remain open.
 Scalar's trace-pair route enters the real without-target source; its older
-routes retain that named boundary. Target gate, loss, factor and pow remain
-named algorithms, plus actual virtual/CRT/formatter calls. The existing
-Feedback/cache route still uses the narrower update source bundle; adoption
-of the newest connected bundle through those callers remains open.
+routes retain that named boundary. Target gate112 has an independently tested
+shared-state body with exact pow and genuine FSTP metadata, but Scalar adoption
+remains open. Loss, factor and pow remain named algorithms, plus actual
+virtual/CRT/formatter calls. The new connected Feedback/cache/reader overloads
+require the newest update bundle; the older policy overload keeps its narrower
+source contract.
 The unfinished constructor and time-controller implementations are excluded
 from this checkpoint.
 

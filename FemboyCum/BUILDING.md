@@ -88,6 +88,19 @@ The checkpoint also reruns the seven preceding nested-source suites and
 entry/index/primary/matrix regressions. See the exact scope in
 [validation](VALIDATION.md).
 
+The current outer Feedback/generator checkpoint passes 17 affected suites /
+39,699 checks. Its added joins and target-gate body build from the same tree:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_lookup_generator_source_join_tests fc_point_scalar_target_gate_shared_native_tests fc_feedback_connected_policy_source_join_tests fc_feedback_connected_update_source_join_tests fc_entry_connected_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(lookup_generator_source_join|point_scalar_target_gate_shared_native|feedback_connected_policy_source_join|feedback_connected_update_source_join|entry_connected_source_join)$'
+```
+
+The full checkpoint also reruns ordinary Feedback/cache/reader, both earlier
+outer joins, lookup/generator and the affected EntryTest/History/Update joins.
+The new connected bundle requires generator-owned lookup through EntryTest.
+Scalar's target-gate adoption remains separate from its standalone body.
+
 ## Native collector, larger reader and shared helpers
 
 From the `FemboyCum` directory after configuring the independent Win32 build:

@@ -1,7 +1,9 @@
 // Reuse authored primitive data; the standalone update suite is not run here.
+#pragma push_macro("main")
+#undef main
 #define main unused_update_native_suite
 #include "target_feedback_update_source_native_tests.cpp"
-#undef main
+#pragma pop_macro("main")
 #include "fc/candidate_feedback_cache_native.hpp"
 #include "fc/target_feedback_reader_native.hpp"
 #include "fc/target_feedback_collection_native.hpp"
@@ -64,8 +66,8 @@ struct Algorithms final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateEnt
  void sin_420338d0(const Entry&,const View&)override{unused();}
  void cos_42030390(const Entry&,const View&)override{unused();}
 };
-void connected_update(){
- Case c(false,true,0x6000,0x414AB6CA);Data data;Bindings operands;Algorithms algorithms(c);
+template<class Read>void connected_update_using(Read read,U top=0x6000){
+ Case c(false,true,top,0x414AB6CA);Data data;Bindings operands;Algorithms algorithms(c);
  constexpr U profile=0x220000,owner=0x230000,context=0x250000,reason=0x240000,time=0x260000,slot=owner+3*68;
  for(U n=0;n<0x1000;++n)c.m.byte(profile+n,0);for(U n=0;n<0x1200;++n)c.m.byte(owner+n,0);for(U n=0;n<0x1100;++n)c.m.byte(context+n,0);
  c.cpu.define_register(R::Ecx,Case::entry);c.m.put(c.q,Case::object);c.m.put(c.q+4,3);c.m.put(c.q+8,Case::reference);
@@ -90,7 +92,7 @@ void connected_update(){
  update_source_native_fixture::SourceCase source(c);
  fc::TargetFeedbackReaderPolicyNativeComponents reader{reader_source,selection,source.components,{},c.origins};
  fc::CandidateFeedbackCacheNativeComponents common{data,algorithms,algorithms,algorithms,algorithms};fc::CandidateFeedbackCachePolicyNativeComponents cache{common,compact,reader,{}};
- fc::read_target_feedback_cached_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,cache);
+ if(!read(c,source,cache))return;
  c.normal();
  check(c.cpu.reg(R::Esp).read()==c.q+12&&c.cpu.reg(R::Eax).read()==2,"cache->Reader->Update->emptyCollector returns raw2 through owned physical returns");
  check(c.m.peek(Case::entry+0x48)==2&&c.m.peek(Case::entry+0x8C)==2&&c.m.peek(Case::entry+0x4C)==1000&&c.m.peek(Case::entry+0x58)==5,"actual update decision, reason5 and current cache stamp are published");
@@ -102,5 +104,6 @@ void connected_update(){
  check(std::count(c.calls.begin(),c.calls.end(),0x414C3920u)==1,"recovered collector atan2 CALL executes after update source");
  check(std::count_if(c.calls.begin(),c.calls.end(),[](U site){return site>=0x414C3840&&site<0x414C4460;})==4,"real empty collector owns one atan2 and three fmod calls");
 }
+void connected_update(){connected_update_using([](Case& c,update_source_native_fixture::SourceCase&,fc::CandidateFeedbackCachePolicyNativeComponents& cache){fc::read_target_feedback_cached_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,cache);return true;});}
 }
 int main(){try{update_join_fixture::connected_update();std::cout<<"feedback update source join: "<<update_native_fixture::checks<<" checks passed\n";return 0;}catch(const std::exception& e){std::cerr<<"update source join: "<<e.what()<<'\n';return 1;}}

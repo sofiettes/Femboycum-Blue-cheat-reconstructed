@@ -8,7 +8,7 @@ class CandidateEntryCollectionEffects;
 class CandidateEntryStateNativeData;
 class WrapperInstructionOperands;
 struct CandidateMatrixProcessorSharedNativeComponents;
-struct CandidateHistoryLookupSharedNativeComponents;
+struct CandidateHistoryLookupSourceNativeComponents;
 // These are exact named native algorithms and virtual targets. Returned values
 // belong to each issued CALL's shared GP, FP and physical stack phase.
 class CandidateEntryTestSharedNativeEffects {
@@ -44,7 +44,7 @@ struct CandidateEntryTestMatrixNativeComponents {
 };
 struct CandidateEntryTestConnectedNativeComponents {
     CandidateEntryTestMatrixNativeComponents& common;
-    CandidateHistoryLookupSharedNativeComponents& lookup;
+    CandidateHistoryLookupSourceNativeComponents& lookup;
 };
 // Complete 738-row successful-wrapper entry at 413FFE80: the existing 652 warm
 // rows plus 86 cold rows, with all 31 CALLs. Owns the aligned frame, FS0, current
@@ -69,8 +69,8 @@ void candidate_entry_test_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateEntryTestMatrixNativeComponents&);
-// Required connected route: lookup enters recovered source at its actual CALL
-// alongside the recovered index and five matrix children.
+// Required connected route: lookup and its reached generator enter recovered
+// source alongside the recovered index and five matrix children.
 void candidate_entry_test_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,

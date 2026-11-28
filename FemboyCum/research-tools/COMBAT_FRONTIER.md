@@ -1,6 +1,11 @@
 # October 22 combat reconstruction frontier
 
 The current [native selection/update policy route](NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
+has a newer outer Feedback/generator checkpoint: 17 affected suites / 39,699
+checks, with generator-owned lookup through EntryTest and the connected update
+bundle required through Feedback, both caches and the reader. TargetGate112
+also has an independently tested body; its Scalar adoption remains open.
+The policy route
 owns selection852 and update761, with required source dispatch through
 Feedback, caches and the reader. The selection helper graph is connected;
 update also uses real resource133, filter11 and shared direction/suppression.
@@ -12,8 +17,11 @@ seven focused suites / 13,951 checks. The newer connected lookup/matrix/trace
 checkpoint passes 20 focused suites / 48,136 checks. It adds lookup278,
 generator421 and without-target768, and connects the nested EntryTest/History
 matrix path. The newest connected Update API requires Scalar's trace pair;
-the existing cache policy retains its earlier source bundle. Earlier counts
-below remain historical;
+the new connected Feedback/cache/reader route now requires that bundle, while
+the older policy API retains its earlier scope. EntryTest's connected lookup
+now requires Generator421; its generated record reaches all five matrices.
+Target gate112 has a separately validated body; Scalar adoption continues.
+Earlier counts and frontier descriptions below are historical;
 the preceding combined result passed 49 suites / 3,856,037 checks in
 [validation](../VALIDATION.md).
 

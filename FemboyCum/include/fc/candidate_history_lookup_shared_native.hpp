@@ -4,6 +4,7 @@
 namespace fc {
 class CandidateEntryCollectionEffects;
 class WrapperInstructionOperands;
+struct CandidateHistoryGeneratorSharedNativeComponents;
 class CandidateHistoryLookupSharedNativeEffects {
 public:
     virtual ~CandidateHistoryLookupSharedNativeEffects()=default;
@@ -19,6 +20,10 @@ struct CandidateHistoryLookupSharedNativeComponents {
     CandidateHistoryLookupSharedNativeEffects& effects;
     WrapperInstructionOperands& operands;
 };
+struct CandidateHistoryLookupSourceNativeComponents {
+    CandidateHistoryLookupSharedNativeComponents& common;
+    CandidateHistoryGeneratorSharedNativeComponents& generator;
+};
 // Complete 278-row successful-wrapper 4135F0E0 source. ECX is the context;
 // the requested index is the actual stack formal. Owns four saves, the 0x10
 // frame, shared SIMD integer reduction, all five CALLs, direct cookie4, physical
@@ -29,4 +34,10 @@ void find_candidate_history_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateHistoryLookupSharedNativeComponents&);
+// Required source route: the actual generator CALL enters recovered source
+// with the shared CPU/FP/conditions, receiver and physical count formal.
+void find_candidate_history_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateHistoryLookupSourceNativeComponents&);
 }

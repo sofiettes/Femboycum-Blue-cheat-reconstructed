@@ -20,6 +20,7 @@ class CacheSource {
     CandidateFeedbackCacheNativeComponents& components;
     CandidateFeedbackCacheBaselineNativeComponents* baseline;
     CandidateFeedbackCachePolicyNativeComponents* policy;
+    CandidateFeedbackCacheConnectedNativeComponents* connected;
     U g(R r) { return cpu.reg(r).read(); }
     void set(R r,U value) { cpu.define_register(r,value); }
     U load(U address,U width=4,bool stack=false) {
@@ -51,6 +52,7 @@ class CacheSource {
     bool equal() { return flags.read(ZF)!=0; }
     void reader(U site) {
         const auto child=cpu.begin_call(site,5);
+        if(connected){read_target_feedback_reader_with_abi_baseline_ordinary(child,cpu,fp,flags,connected->reader,connected->reader_origins);return;}
         if(policy){read_target_feedback_reader_with_abi_baseline_ordinary(child,cpu,fp,flags,policy->reader,policy->reader_origins);return;}
         if(baseline){
             TargetFeedbackReaderBaselineNativeComponents reader{baseline->reader,baseline->compact};
@@ -66,8 +68,8 @@ class CacheSource {
 public:
     CacheSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& c,
         CandidateNativeFpState& f,CandidateNativeConditionState& condition,CandidateFeedbackCacheNativeComponents& deps,
-        CandidateFeedbackCacheBaselineNativeComponents* source_baseline=nullptr,CandidateFeedbackCachePolicyNativeComponents* source_policy=nullptr)
-        :parent(call),cpu(c),fp(f),flags(condition),components(deps),baseline(source_baseline),policy(source_policy) {
+        CandidateFeedbackCacheBaselineNativeComponents* source_baseline=nullptr,CandidateFeedbackCachePolicyNativeComponents* source_policy=nullptr,CandidateFeedbackCacheConnectedNativeComponents* source_connected=nullptr)
+        :parent(call),cpu(c),fp(f),flags(condition),components(deps),baseline(source_baseline),policy(source_policy),connected(source_connected) {
         (void)cpu.primitive_context(parent);
         if(g(R::Esp)!=parent.entry_esp)throw UnsupportedCandidateNativeAbiPath("feedback cache entryESP differs from issued CALL");
     }
@@ -111,7 +113,8 @@ public:
         ROW(0x413F88D1u);cpu.reg(R::Ecx)=cpu.reg(R::Esi);
         ROW(0x413F88D3u);{
             const auto child=cpu.begin_call(0x413F88D3,5);
-            if(policy)read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(child,cpu,fp,flags,policy->compact);
+            if(connected)read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(child,cpu,fp,flags,connected->compact);
+            else if(policy)read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(child,cpu,fp,flags,policy->compact);
             else if(baseline)read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(child,cpu,fp,flags,baseline->compact);
             else read_target_feedback_compact_413fe770_with_abi_ordinary(child,cpu,fp,flags,components.compact_effects);
         }
@@ -181,4 +184,6 @@ void read_candidate_feedback_compact_cached_with_abi_baseline_ordinary(const Can
 void read_target_feedback_cached_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,
     CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,
     CandidateFeedbackCachePolicyNativeComponents& components) { CacheSource(call,cpu,fp,flags,components.common,nullptr,&components).larger(); }
+void read_candidate_feedback_compact_cached_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateFeedbackCacheConnectedNativeComponents& components) { CacheSource(call,cpu,fp,flags,components.common,nullptr,nullptr,&components).compact(); }
+void read_target_feedback_cached_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateFeedbackCacheConnectedNativeComponents& components) { CacheSource(call,cpu,fp,flags,components.common,nullptr,nullptr,&components).larger(); }
 }

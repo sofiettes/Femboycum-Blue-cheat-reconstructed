@@ -6,12 +6,13 @@
 #undef main
 #include "fc/candidate_matrix_processor_shared_native.hpp"
 #include "fc/candidate_history_lookup_shared_native.hpp"
+#include "fc/candidate_history_generator_shared_native.hpp"
 #include "fc/scalar_without_target_trace_native.hpp"
 namespace update_connected_history_fixture {
 using namespace update_source_native_fixture;
 struct Unreached final:fc::CandidateMatrixProcessorSharedNativeEffects,
     fc::CandidateAngleVectorsNativeEffects,fc::CandidateHistoryLookupSharedNativeEffects,
-    fc::ScalarWithoutTargetTraceNativeEffects {
+    fc::ScalarWithoutTargetTraceNativeEffects,fc::CandidateHistoryGeneratorSharedNativeEffects {
  [[noreturn]]static void unused(){throw Failure("sentinel History acquired an unreached nested dependency");}
  void formatter_41bc0660(const Entry&,const View&)override{unused();}
  void actor_index_virtual28_from_target(const Entry&,const View&,U,U)override{unused();}
@@ -31,6 +32,10 @@ struct Unreached final:fc::CandidateMatrixProcessorSharedNativeEffects,
  void filter_virtual00_from_target(const Entry&,const View&,U,U)override{unused();}
  void engine_virtual0c_from_target(const Entry&,const View&,U,U)override{unused();}
  void diagnostic_formatter_41bc0660(const Entry&,const View&)override{unused();}
+ void grow_history_4134e3e0(const Entry&,const View&)override{unused();}
+ void fill_4200cf20(const Entry&,const View&)override{unused();}
+ void movement_4146b2e0(const Entry&,const View&)override{unused();}
+ void fmod_42031040(const Entry&,const View&)override{unused();}
 };
 void connected(){
  for(bool positive:{false,true}){
@@ -38,7 +43,9 @@ void connected(){
   fc::CandidateAngleVectorsNativeComponents angles{unused,source.numeric,{}};
   fc::CandidateMatrixProcessorSharedNativeComponents matrices{c.resource_data,c.effects,unused,c.effects,angles,source.bindings,source.numeric};
   fc::CandidateEntryTestMatrixNativeComponents matrix_entry{source.entry,matrices};
-  fc::CandidateHistoryLookupSharedNativeComponents lookup{c.common,unused,source.bindings};
+  fc::CandidateHistoryLookupSharedNativeComponents lookup_common{c.common,unused,source.bindings};
+  fc::CandidateHistoryGeneratorSharedNativeComponents generator{unused,source.numeric,{}};
+  fc::CandidateHistoryLookupSourceNativeComponents lookup{lookup_common,generator};
   fc::CandidateEntryTestConnectedNativeComponents entry{matrix_entry,lookup};
   fc::CandidateHistoryConnectedNativeComponents history{source.history_common,entry};
   fc::ScalarWithoutTargetTraceNativeComponents without{c.common,c.resource_data,c.effects,unused,source.bindings,source.numeric};

@@ -63,6 +63,19 @@ struct TargetFeedbackReaderPolicyNativeComponents {
     TargetFeedbackSelectionNativeOrigins selection_origins{};
     TargetFeedbackUpdateNativeOrigins update_origins{};
 };
+struct TargetFeedbackReaderConnectedNativeComponents {
+    TargetFeedbackReaderBaselineNativeComponents& source;
+    TargetFeedbackSelectionNativeComponents& selection;
+    TargetFeedbackUpdateConnectedNativeComponents& update;
+    TargetFeedbackSelectionNativeOrigins selection_origins{};
+    TargetFeedbackUpdateNativeOrigins update_origins{};
+};
+// Required nested update route retains History's index/lookup/matrix graph and
+// Scalar's two recovered trace children through the actual reader CALL.
+void read_target_feedback_reader_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    TargetFeedbackReaderConnectedNativeComponents&,TargetFeedbackReaderNativeOrigins origins = {});
 // Required policy route: actual selection and update CALLs enter recovered
 // source with the same CPU/FP/conditions, alongside every baseline child.
 void read_target_feedback_reader_with_abi_baseline_ordinary(

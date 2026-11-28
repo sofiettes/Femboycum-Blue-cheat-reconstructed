@@ -1,7 +1,9 @@
 // Reuse authored primitive data; its standalone selection suite is not run.
+#pragma push_macro("main")
+#undef main
 #define main unused_native_selection_suite
 #include "target_feedback_selection_native_tests.cpp"
-#undef main
+#pragma pop_macro("main")
 #include "fc/candidate_feedback_cache_native.hpp"
 #include "fc/target_feedback_reader_native.hpp"
 #include "fc/target_feedback_collection_native.hpp"
@@ -107,7 +109,7 @@ struct Algorithms final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateEnt
     void trace_virtual0c_from_target(const Entry&,const View&,U,U)override{unused();}
     void diagnostic_formatter_41bc0660(const Entry&,const View&)override{unused();}
 };
-void cache_to_selection(bool feedback_stage=false) {
+template<class Read,class Feedback>void cache_to_selection_using(bool feedback_stage,Read read,Feedback feedback) {
     Case c(false,0x6000,feedback_stage?0x41400000u:0x414AB6CAu);Algorithms unused(c);Bindings operands;
     constexpr U entry=0x210000,profile=0x220000,owner=0x230000,reason=0x240000;
     for(U n=0;n<0x100;++n)c.m.byte(entry+n,0);
@@ -145,12 +147,12 @@ void cache_to_selection(bool feedback_stage=false) {
         for(U n=0;n<0x100;++n)c.m.byte(candidate+n,0);
         c.m.put(candidate,Case::object);c.m.put(candidate+4,entry);c.m.put(candidate+0x4C,3);c.m.put(candidate+0x58,0);
         c.m.put(Case::object+8,0x313000);c.m.put(0x313028,0x314000);c.cpu.define_register(R::Ecx,candidate);c.m.put(c.q,0x11112222);
-        fc::prepare_candidate_feedback_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,c.common,unused,c.data,c.effects,c.effects,unused,cache,operands,c.backend);
+        feedback(c,unused,cache,operands);
         check(c.cpu.reg(R::Esp).read()==c.q+4,"actual Feedback owns RET4 after both required cache source calls");
         check(c.m.peek(candidate+0xE0)==0&&c.m.peek(candidate+0xDC)==1&&c.m.peek(candidate+0xE4)==0,"Feedback publishes actual compact zero, selection1 and reader reason0");
         check(c.m.cells.at(candidate+0x19)==0&&c.m.peek(entry+0xB0)==0x20,"actual zero-mask qualification precedes source cache policy");
     }else{
-        fc::read_target_feedback_cached_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,cache);
+        read(c,cache);
         check(c.cpu.reg(R::Esp).read()==c.q+12&&c.cpu.reg(R::Eax).read()==1,"actual cache reader selection chain retains raw EAX and physical RET12");
     }
     check(c.m.peek(entry+0x8C)==1&&c.m.peek(entry+0x4C)==1000&&c.m.peek(entry+0x58)==0,"cache publishes actual source selection result and current stamp");
@@ -158,5 +160,8 @@ void cache_to_selection(bool feedback_stage=false) {
     check(c.cpu.exception_chain_head()==(feedback_stage?0xABCD1234u:Case::entry_fs),"reader restores its actual saved FS0; Feedback retains the real query-returned phase");
     check(!c.calls.empty()&&std::count(c.calls.begin(),c.calls.end(),0x413491B5u)==1,"selection reaches its actual engine virtual instead of completed selection callback");
 }
+void cache_to_selection(bool feedback_stage=false){cache_to_selection_using(feedback_stage,
+ [](Case& c,fc::CandidateFeedbackCachePolicyNativeComponents& cache){fc::read_target_feedback_cached_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,cache);},
+ [](Case& c,Algorithms& effects,fc::CandidateFeedbackCachePolicyNativeComponents& cache,Bindings& operands){fc::prepare_candidate_feedback_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,c.common,effects,c.data,c.effects,c.effects,effects,cache,operands,c.backend);});}
 }
 int main(){try{policy_join_fixture::cache_to_selection();policy_join_fixture::cache_to_selection(true);std::cout<<"feedback policy source joins: "<<selection_native_fixture::checks<<" checks passed\n";return 0;}catch(const std::exception& e){std::cerr<<"policy join: "<<e.what()<<'\n';return 1;}}

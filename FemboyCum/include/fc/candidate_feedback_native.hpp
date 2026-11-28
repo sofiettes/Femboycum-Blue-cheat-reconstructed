@@ -6,6 +6,7 @@ namespace fc {
 struct CandidateFeedbackCacheNativeComponents;
 struct CandidateFeedbackCacheBaselineNativeComponents;
 struct CandidateFeedbackCachePolicyNativeComponents;
+struct CandidateFeedbackCacheConnectedNativeComponents;
 struct CandidateFeedbackNativeOrigins {
     PointPrescreenNativeOrigins kind3_prescreen{};
     PointPrescreenNativeOrigins kind2_prescreen{};
@@ -38,6 +39,16 @@ void prepare_candidate_feedback_with_abi_baseline_ordinary(
     CandidateEntryStateNativeData&, CandidateResourceCrtNativeEffects&,
     PointScalarArmorNativeEffects&, PointPrescreenNativeEffects&,
     CandidateFeedbackCacheBaselineNativeComponents&, WrapperInstructionOperands&,
+    CandidateNativeFpInstructionBackend&,
+    CandidateFeedbackNativeOrigins origins = {});
+// Required connected History and Scalar children through both cache CALLs.
+void prepare_candidate_feedback_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    CandidateEntryCollectionEffects&, CandidateFeedbackQueryNativeEffects&,
+    CandidateEntryStateNativeData&, CandidateResourceCrtNativeEffects&,
+    PointScalarArmorNativeEffects&, PointPrescreenNativeEffects&,
+    CandidateFeedbackCacheConnectedNativeComponents&, WrapperInstructionOperands&,
     CandidateNativeFpInstructionBackend&,
     CandidateFeedbackNativeOrigins origins = {});
 // Required selection/update source route through the actual cache CALLs.
