@@ -14,7 +14,7 @@ namespace
 
     void print_banner()
     {
-        SetConsoleTitleA("neverpastelite");
+        SetConsoleTitleA("Neverlose Injector");
         puts("fixed by bob and spiny <3");
         puts("            best loader                 ");
         puts(">.<");

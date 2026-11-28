@@ -23,6 +23,14 @@ use crate::storage::LogEntryData;
 use crate::utils;
 use crate::{AppState, module_builder};
 
+fn build_language_display_reply(lang_code: &str, translations: &serde_json::Value) -> anyhow::Result<Vec<u8>> {
+    let mut outgoing = translations.clone();
+    crate::normalize_translation_display_strings(&mut outgoing);
+    let json_bytes = nl_parser::module::serialize_translations_json(&outgoing)?;
+    let json_str = std::str::from_utf8(&json_bytes).context("language translations JSON is not UTF-8")?;
+    response::build_language_ack_response_type12(lang_code, json_str)
+}
+
 pub fn router(state: AppState) -> Router {
     Router::new()
         .fallback(any(ws_upgrade))
@@ -343,15 +351,7 @@ async fn handle_client_msg(
                 tracing::warn!("{prefix} no translations for {lang_code}");
                 return None;
             };
-            let json_bytes = match nl_parser::module::serialize_translations_json(value) {
-                Ok(b) => b,
-                Err(e) => { tracing::error!("{prefix} serialize error: {e}"); return None; }
-            };
-            let json_str = match std::str::from_utf8(&json_bytes) {
-                Ok(s) => s,
-                Err(e) => { tracing::error!("{prefix} UTF-8 error: {e}"); return None; }
-            };
-            match response::build_language_ack_response_type12(lang_code, json_str) {
+            match build_language_display_reply(lang_code, value) {
                 Ok(reply) => Some(reply),
                 Err(e) => { tracing::error!("{prefix} build error: {e}"); None }
             }
@@ -786,4 +786,64 @@ fn extract_type7_blob_text(payload: &[u8]) -> anyhow::Result<String> {
         .to_string();
     anyhow::ensure!(!text.is_empty(), "type7 blob text empty");
     Ok(text)
+}
+
+#[cfg(test)]
+mod branding_language_reply_tests {
+    fn decode_reply(bytes: &[u8]) -> (String, serde_json::Value) {
+        let wrapper = nl_parser::flatbuf::nl::root_as_module_wrapper(bytes).unwrap();
+        assert_eq!(wrapper.version(), 12);
+        let payload = wrapper.payload().unwrap();
+        let inner = payload.bytes();
+        let root = u32::from_le_bytes(inner[..4].try_into().unwrap()) as usize;
+        // The reply was produced by the actual type12 builder above. Its two
+        // string slots are code1 and translations2, not the module schema.
+        let table = unsafe { flatbuffers::Table::new(inner, root) };
+        let code = unsafe { table.get::<flatbuffers::ForwardsUOffset<&str>>(6, None) }.unwrap();
+        let json = unsafe { table.get::<flatbuffers::ForwardsUOffset<&str>>(8, None) }.unwrap();
+        (code.to_string(), serde_json::from_str(json).unwrap())
+    }
+
+    #[test]
+    fn branding_language_ack_projects_non_english_wire_without_mutating_saved_value() {
+        let legacy = std::str::from_utf8(crate::LEGACY_MODULE_BRAND_UTF8).unwrap();
+        let predecessor = std::str::from_utf8(crate::LEGACY_DISPLAY_LITE_BRAND_UTF8).unwrap();
+        let key = format!("{legacy}_key");
+        let saved = serde_json::json!({
+            "info": {"full_name": legacy, "loc_name": "Română"},
+            "unknown": legacy,
+            "strings": {
+                key.clone(): format!("Despre {}", legacy.to_ascii_uppercase()),
+                "status": format!("Conectat la {}", predecessor.to_ascii_lowercase()),
+                "flag": true,
+                "number": 7,
+                "nested": {"name": legacy},
+                "array": [legacy]
+            }
+        });
+        let original = saved.clone();
+        let bytes = super::build_language_display_reply("ro", &saved).unwrap();
+        let (code, outgoing) = decode_reply(&bytes);
+        assert_eq!(code, "ro");
+        assert_eq!(outgoing["strings"][&key], "Despre NEVERLOSE");
+        assert_eq!(outgoing["strings"]["status"], "Conectat la neverlose");
+        assert_eq!(outgoing["info"], original["info"]);
+        assert_eq!(outgoing["unknown"], original["unknown"]);
+        for key in ["flag", "number", "nested", "array"] {
+            assert_eq!(outgoing["strings"][key], original["strings"][key]);
+        }
+        assert_eq!(saved, original);
+    }
+
+    #[test]
+    fn branding_language_ack_preserves_non_object_string_extensions() {
+        let legacy = std::str::from_utf8(crate::LEGACY_MODULE_BRAND_UTF8).unwrap();
+        for strings in [serde_json::Value::Null, serde_json::json!([legacy]), serde_json::json!(42)] {
+            let saved = serde_json::json!({"strings": strings, "unknown": legacy});
+            let bytes = super::build_language_display_reply("custom", &saved).unwrap();
+            let (code, outgoing) = decode_reply(&bytes);
+            assert_eq!(code, "custom");
+            assert_eq!(outgoing, saved);
+        }
+    }
 }
