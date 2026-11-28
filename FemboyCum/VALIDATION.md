@@ -1,5 +1,36 @@
 # Validation
 
+## Native Feedback, caches, compact reader and gate, 2026-11-28
+
+| Added suite | Checks | Reached selected instructions |
+| --- | ---: | ---: |
+| `research.candidate_feedback_native` | 1,329 | 83 |
+| `research.candidate_feedback_cache_native` | 5,691 | 67 |
+| `research.target_feedback_compact_native` | 12,309 | 149 |
+| `research.candidate_feedback_gate_native` | 617 | 88 |
+
+The four native suites pass **19,946 checks**. Together with the six preceding
+focused suites, this checkpoint passes **ten suites / 3,608,947 checks**.
+Source and executed trace sets
+match the exact byte-selected graphs. The compact reader's earlier 151-row
+linear count includes two unreachable alignment NOPs; the new entry owns the
+149 reachable instructions, including its terminal call.
+
+Feedback directly calls recovered query74, both prescreen185 entries, both
+cache wrappers, gate88 and compact149. Its connected fixtures include cache
+hits, a nonempty compact miss, raw publications, current query/flag fields,
+kind-3/kind-2 qualification, NaN and infinity conversions, physical stack
+arguments, cookie failures, missing input and partial stores. Complete native
+collection and larger-reader algorithms remain exact named dependencies at
+this checkpoint. Authored results at those boundaries do not close them.
+
+Independent instruction and fixture review found no actionable mismatch in
+the selected source. The source/input boundary check passes; build logs contain
+no original research binary input. All checks use MSVC x86 19.44.35229 with
+strict SSE2 options. The original core and game instructions were not executed.
+Worker adoption, remaining runtime algorithms/bindings, native fault/unwind and
+gameplay remain unfinished. See [detailed scope](research-tools/NATIVE_FEEDBACK_ENTRY.md).
+
 ## Native prescreen and secondary factor, 2026-11-28
 
 The two new native entries own their selected cold and warm graphs: prescreen

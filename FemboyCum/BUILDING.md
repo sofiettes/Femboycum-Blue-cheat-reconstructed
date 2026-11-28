@@ -27,6 +27,21 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native Feedback and cache targets
+
+These four independent targets require no original core or excluded exponent
+table. Run from the `FemboyCum` directory after configuring the Win32 build:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_feedback_native_tests fc_candidate_feedback_cache_native_tests fc_target_feedback_compact_native_tests fc_candidate_feedback_gate_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_feedback_native|candidate_feedback_cache_native|target_feedback_compact_native|candidate_feedback_gate_native)$'
+```
+
+The suites pass 19,946 checks over 387 selected source instructions. Collection
+and the larger reader remain named native boundaries in this checkpoint.
+See [native Feedback scope](research-tools/NATIVE_FEEDBACK_ENTRY.md) and
+[validation](VALIDATION.md#native-feedback-caches-compact-reader-and-gate-2026-11-28).
+
 ## Native prescreen and secondary-factor targets
 
 From the `FemboyCum` directory, configure an independent Win32 build and build

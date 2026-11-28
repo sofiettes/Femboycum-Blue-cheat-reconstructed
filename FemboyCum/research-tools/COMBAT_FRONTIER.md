@@ -1,5 +1,11 @@
 # October 22 combat reconstruction frontier
 
+The [native Feedback stage and cache path](NATIVE_FEEDBACK_ENTRY.md) now own
+another 387 selected instructions: Feedback83, cache34/33, compact149 and
+gate88. Query/prescreen and the gate/property source joins are direct. The
+complete native collector/larger-reader algorithms and Worker adoption remain
+open; named boundary fixtures do not establish those algorithms.
+
 The [native prescreen and secondary-factor entries](NATIVE_PRESCREEN_AND_SECONDARY.md)
 now own their complete selected 185/99-instruction graphs and 14/7 CALL sites,
 including direct source calls into adjustment and recursive property lookup.

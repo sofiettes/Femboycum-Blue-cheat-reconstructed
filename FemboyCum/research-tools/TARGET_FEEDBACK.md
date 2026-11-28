@@ -1,5 +1,13 @@
 # Target feedback and future pose selection
 
+The later [native Feedback and cache checkpoint](NATIVE_FEEDBACK_ENTRY.md)
+adds complete selected source for the 83-row candidate stage, both native
+cache wrappers, the 149 reachable compact-reader instructions and the 88-row
+gate/tail graph. It directly joins query and prescreen source. Native collector
+and larger-reader algorithms, Worker adoption and runtime/gameplay remain open.
+The earlier ordinary-source and historical checkpoints below retain their own
+support boundaries and counts.
+
 Static IDA evidence connects shot classification to later candidate pose
 selection. The collector, both ordinary readers and the cache wrapper now have
 tested source and connected fixtures. Pose/descriptor construction and the live

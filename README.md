@@ -162,9 +162,15 @@ returns. Both call the recovered adjustment and property source directly.
 The original core can be recovered for local static research from the pinned
 release using the [verified extractor](tools/extract_release_core.py), with
 output kept outside the source checkout. Native Feedback and Worker
-integration remain unfinished. The two new suites pass 2,321 checks; together
+integration remain unfinished at that checkpoint. The two new suites pass 2,321 checks; together
 with four relevant regression suites, the focused pass totals **six suites /
 3,589,001 checks**. See the [current validation](FemboyCum/VALIDATION.md#native-prescreen-and-secondary-factor-2026-11-28).
+
+The [native Feedback and cache path](FemboyCum/research-tools/NATIVE_FEEDBACK_ENTRY.md)
+now adds Feedback83, both cache wrappers, compact149 and gate88 source, directly
+joined to the query and prescreens. Their four suites pass 19,946 checks over
+387 reached instructions. Native collector/larger-reader algorithms, Worker
+adoption and runtime/gameplay remain unfinished.
 
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).
