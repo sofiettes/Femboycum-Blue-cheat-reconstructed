@@ -74,7 +74,11 @@ Scalar's connected bundle now also requires Gate112, Factor338 and Loss505,
 with their separately supplied child origins. The full Scalar fixture enters
 all three; outer Update cases reach Gate's native pow/source FSTP while keeping
 unreached factor/loss native primitives unavailable.
-Native pow and loss's relation/exit algorithms remain named dependencies.
+The required Loss bundle now enters Exit532 source, which directly owns its
+Filter11 and Primary103 calls. The required Lookup/Generator bundle also
+enters Growth106 source. See the [growth and exit source record](NATIVE_HISTORY_GROWTH_AND_SCALAR_EXIT.md).
+Native pow, relation, movement and actual engine/client/CRT algorithms remain
+named dependencies.
 See [connected helper behavior and remaining children](NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
 
 ## Floating-point helpers

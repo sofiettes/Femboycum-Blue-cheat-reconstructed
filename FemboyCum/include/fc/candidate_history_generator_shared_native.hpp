@@ -3,6 +3,7 @@
 #include "fc/candidate_native_fp.hpp"
 #include <array>
 namespace fc {
+struct CandidateHistoryGrowthSharedNativeComponents;
 class CandidateHistoryGeneratorSharedNativeEffects {
 public:
     virtual ~CandidateHistoryGeneratorSharedNativeEffects()=default;
@@ -21,6 +22,10 @@ struct CandidateHistoryGeneratorSharedNativeComponents {
     CandidateNativeFpInstructionBackend& numeric;
     CandidateHistoryGeneratorSharedNativeOrigins origins{};
 };
+struct CandidateHistoryGeneratorSourceNativeComponents {
+    CandidateHistoryGeneratorSharedNativeComponents& common;
+    CandidateHistoryGrowthSharedNativeComponents& growth;
+};
 // Complete 421-row 41343200 parent, with all nine CALLs, actual four saves,
 // 0x6C locals, current formals/GP/FP/conditions and physical RET4. All four
 // classifier CALLs enter shared source. Growth, fill, movement and fmod remain
@@ -30,4 +35,10 @@ void generate_candidate_context_history_with_abi_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateHistoryGeneratorSharedNativeComponents&);
+// Required growth route. The actual CALL enters recovered growth source with
+// current CPU/FP/conditions; growth owns RET8 and the parent keeps its SUB ESP8.
+void generate_candidate_context_history_with_abi_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateHistoryGeneratorSourceNativeComponents&);
 }

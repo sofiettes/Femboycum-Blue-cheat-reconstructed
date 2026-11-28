@@ -207,11 +207,17 @@ checks**. It closes the required bundle through Feedback, both caches
 and the reader. EntryTest's connected route also requires the real generator;
 its generated-record case reaches all five matrix calls. The independent
 target-gate112 body is tested.
-The newest checkpoint passes **13 affected suites / 21,622 checks**. Its Scalar
+The preceding checkpoint passes **13 affected suites / 21,622 checks**. Its Scalar
 connected bundle also enters recovered Gate112, Factor338
 and Loss505. Its 1,172-check join includes one path through all three helpers;
 Update requires that bundle through the reader, caches and Feedback. Remaining
-native pow, relation/exit and runtime dependencies are explicit.
+native pow, relation/exit and runtime dependencies are explicit in that record.
+The newest checkpoint passes **21 affected suites / 52,228 checks**. Required
+Lookup/Generator now enters recovered Growth106, and Scalar/Loss enters
+Exit532 with real Filter/Primary source. The full Scalar join passes 1,283
+checks and Lookup/Generator/Growth passes 2,969. See the
+[growth and exit source record](FemboyCum/research-tools/NATIVE_HISTORY_GROWTH_AND_SCALAR_EXIT.md)
+for validation and remaining movement, relation and runtime dependencies.
 
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).

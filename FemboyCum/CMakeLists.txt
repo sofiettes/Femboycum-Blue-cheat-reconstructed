@@ -1579,6 +1579,17 @@ if(BUILD_TESTING)
 endif()
 # FC_SCALAR_CONNECTED_SOURCE_JOIN_TEST_END
 
+# FC_LOSS_EXIT_SOURCE_JOIN_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_loss_exit_source_join_tests tests/loss_exit_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_loss_exit_source_join_tests PRIVATE fc_point_scalar_native fc_point_scalar_loss_shared_native fc_point_scalar_exit_shared_native)
+ if(MSVC)
+  target_compile_options(fc_loss_exit_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.loss_exit_source_join COMMAND fc_loss_exit_source_join_tests)
+endif()
+# FC_LOSS_EXIT_SOURCE_JOIN_TEST_END
+
 # FC_SCALAR_WITHOUT_TRACE_NATIVE_TEST_BEGIN
 if(BUILD_TESTING)
  add_executable(fc_scalar_without_target_trace_native_tests tests/scalar_without_target_trace_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
@@ -1716,3 +1727,39 @@ if(BUILD_TESTING)
  endforeach()
 endif()
 # FC_SCALAR_CONNECTED_OUTER_TEST_ADAPTERS_END
+
+# FC_GROWTH_EXIT_SOURCE_LINKS_BEGIN
+target_link_libraries(fc_candidate_history_generator_shared_native PUBLIC fc_candidate_history_growth_shared_native)
+target_link_libraries(fc_point_scalar_loss_shared_native PUBLIC fc_point_scalar_exit_shared_native)
+# FC_GROWTH_EXIT_SOURCE_LINKS_END
+
+# FC_SCALAR_EXIT_SHARED_NATIVE_BEGIN
+add_library(fc_point_scalar_exit_shared_native STATIC src/point_scalar_exit_shared_native.cpp)
+target_link_libraries(fc_point_scalar_exit_shared_native PUBLIC fc_candidate_native_fp_state fc_candidate_filter_native fc_scalar_primary_trace_native fc_candidate_native_cookie_shared)
+if(MSVC)
+ target_compile_options(fc_point_scalar_exit_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_point_scalar_exit_shared_native_tests tests/point_scalar_exit_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_point_scalar_exit_shared_native_tests PRIVATE fc_point_scalar_exit_shared_native)
+ if(MSVC)
+  target_compile_options(fc_point_scalar_exit_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_scalar_exit_shared_native COMMAND fc_point_scalar_exit_shared_native_tests)
+endif()
+# FC_SCALAR_EXIT_SHARED_NATIVE_END
+# FC_HISTORY_GROWTH_SHARED_NATIVE_BEGIN
+add_library(fc_candidate_history_growth_shared_native STATIC src/candidate_history_growth_shared_native.cpp)
+target_link_libraries(fc_candidate_history_growth_shared_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_candidate_history_growth_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_history_growth_shared_native_tests tests/candidate_history_growth_shared_native_tests.cpp)
+ target_link_libraries(fc_candidate_history_growth_shared_native_tests PRIVATE fc_candidate_history_growth_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_history_growth_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_history_growth_shared_native COMMAND fc_candidate_history_growth_shared_native_tests)
+endif()
+# FC_HISTORY_GROWTH_SHARED_NATIVE_END

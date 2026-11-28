@@ -45,7 +45,9 @@ void connected(){
   fc::CandidateMatrixProcessorSharedNativeComponents matrices{c.resource_data,c.effects,unused,c.effects,angles,source.bindings,source.numeric};
   fc::CandidateEntryTestMatrixNativeComponents matrix_entry{source.entry,matrices};
   fc::CandidateHistoryLookupSharedNativeComponents lookup_common{c.common,unused,source.bindings};
-  fc::CandidateHistoryGeneratorSharedNativeComponents generator{unused,source.numeric,{}};
+  fc::CandidateHistoryGeneratorSharedNativeComponents generator_common{unused,source.numeric,{}};
+  fc::CandidateHistoryGrowthSharedNativeComponents growth{unused};
+  fc::CandidateHistoryGeneratorSourceNativeComponents generator{generator_common,growth};
   fc::CandidateHistoryLookupSourceNativeComponents lookup{lookup_common,generator};
   fc::CandidateEntryTestConnectedNativeComponents entry{matrix_entry,lookup};
   fc::CandidateHistoryConnectedNativeComponents history{source.history_common,entry};
@@ -54,7 +56,9 @@ void connected(){
   connected_feedback_policy_fixture::GateNumeric gate_numeric(source.numeric);
   fc::PointScalarTargetGateSharedNativeComponents gate{unused,gate_numeric,{}};
   fc::PointScalarFactorSharedNativeComponents factor{c.common,c.resource_data,c.effects,unused,source.bindings,source.numeric};
-  fc::PointScalarLossSharedNativeComponents loss{c.common,unused,source.bindings,source.numeric};
+  fc::PointScalarLossSharedNativeComponents loss_common{c.common,unused,source.bindings,source.numeric};
+  fc::PointScalarExitSharedNativeComponents exit{c.common,unused,source.bindings,gate_numeric,source.primary};
+  fc::PointScalarLossSourceNativeComponents loss{loss_common,exit};
   fc::PointScalarConnectedNativeComponents scalar{traces,gate,factor,{},loss,{}};
   fc::TargetFeedbackUpdateConnectedNativeComponents components{source.common,source.bounds,history,scalar,source.components.scalar_origins};
   source.bindings.missing_primary=!positive;

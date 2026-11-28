@@ -4,7 +4,7 @@
 namespace fc {
 class CandidateEntryCollectionEffects;
 class WrapperInstructionOperands;
-struct CandidateHistoryGeneratorSharedNativeComponents;
+struct CandidateHistoryGeneratorSourceNativeComponents;
 class CandidateHistoryLookupSharedNativeEffects {
 public:
     virtual ~CandidateHistoryLookupSharedNativeEffects()=default;
@@ -22,7 +22,7 @@ struct CandidateHistoryLookupSharedNativeComponents {
 };
 struct CandidateHistoryLookupSourceNativeComponents {
     CandidateHistoryLookupSharedNativeComponents& common;
-    CandidateHistoryGeneratorSharedNativeComponents& generator;
+    CandidateHistoryGeneratorSourceNativeComponents& generator;
 };
 // Complete 278-row successful-wrapper 4135F0E0 source. ECX is the context;
 // the requested index is the actual stack formal. Owns four saves, the 0x10

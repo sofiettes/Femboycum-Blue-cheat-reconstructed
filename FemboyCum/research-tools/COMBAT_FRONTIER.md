@@ -1,6 +1,13 @@
 # October 22 combat reconstruction frontier
 
-The newest checkpoint passes 13 affected suites / 21,622 checks. Its Scalar
+The newest checkpoint passes 21 affected suites / 52,228 checks. It connects
+required Lookup/Generator to Growth106 and Scalar/Loss to Exit532 with real
+Filter/Primary source. The full Scalar join passes 1,283 checks and the
+Lookup/Generator/Growth join passes 2,969. Native movement, relation and
+remaining runtime helpers are still open. See the
+[growth and exit source record](NATIVE_HISTORY_GROWTH_AND_SCALAR_EXIT.md).
+
+The preceding checkpoint passed 13 affected suites / 21,622 checks. Its Scalar
 connected route enters Gate112, Factor338 and Loss505 in
 addition to both traces and adjustment/armor. Its 1,172-check join includes a
 single path through all three helpers. Connected Update requires it through

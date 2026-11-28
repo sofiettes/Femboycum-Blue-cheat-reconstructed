@@ -1,5 +1,48 @@
 # Validation
 
+## History growth and scalar exit source, 2026-11-28
+
+This checkpoint passes **21 affected suites / 52,228 authored checks** under
+strict MSVC 19.44 Win32 Debug/SSE2. It reruns the affected ordinary and
+connected Scalar/update/Feedback paths, both new standalone bodies and the
+Lookup/Generator/Growth, EntryTest and History connections. Earlier checkpoint
+counts below remain separate runs. This checkpoint ran as 20 regression
+suites / 51,670 checks plus the added Loss/Exit suite / 558 checks.
+
+Growth matches all 106 selected rows / 293 instruction bytes / eight CALLs,
+with 11,533 standalone checks. Exit matches all 532 rows / 1,609 bytes /
+13 CALLs, with 3,311 standalone checks. Fresh static traversal, source
+annotations and authored executed address sets agree. Independent source
+reviews found no actionable mismatch. Neither suite executes original core
+or game code.
+
+Required Lookup now enters Generator's source-owned Growth106 call. Its
+2,969-check fixture reaches actual allocation, fill, copy and disposal across
+16 caller residues, preserves the old record and generates the new record
+before the source Lookup scan. Whole Growth callbacks throw. Actual RET8 and
+the Generator parent's SUB ESP8 remain intact. Ordinary Generator875 and
+Lookup1,616 regressions pass with their earlier boundaries.
+
+Required Scalar now enters Loss's source-owned Exit532 call, including real
+Filter11, Primary103, cookie4 and RET16. The full Scalar fixture passes 1,283
+checks with earlier literal results preserved; whole Exit callbacks throw.
+Loss resumes its actual post-call instruction and retains RET4. New standalone
+fixtures cover unavailable/current state, partial stores and actual native
+primitive failures in addition to full selected instruction coverage.
+The dedicated Loss/Exit join passes 558 checks for the numeric result,
+signed surface WORD, fallback publication, both iteration bounds, current
+Primary frame, three independent cookies, lazy state and failing prefixes.
+
+Twelve affected production archives have no fixture/trace symbols. The exact
+staged source configures and builds the dedicated Loss/Exit fixture. Bounded
+source/input checks pass for 930 files, all 33 recovered and 225 third-party
+source hashes, 648 central build read logs and 51 staged-build read logs.
+Allocator/CRT internals, movement, relation, engine/client
+bodies and other remaining runtime helpers retain explicit native boundaries.
+Full binary reconstruction, fault/unwind continuation and gameplay remain
+unfinished; the excluded exponent table still blocks the complete DLL.
+See [growth and exit source scope](research-tools/NATIVE_HISTORY_GROWTH_AND_SCALAR_EXIT.md).
+
 ## Scalar gate, factor and loss source, 2026-11-28
 
 This checkpoint passes **13 affected suites / 21,622 authored checks** under

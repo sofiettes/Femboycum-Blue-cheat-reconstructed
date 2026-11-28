@@ -1,4 +1,5 @@
 #include "fc/candidate_history_generator_shared_native.hpp"
+#include "fc/candidate_history_growth_shared_native.hpp"
 #include "fc/candidate_native_leaf.hpp"
 #include <array>
 #include <bit>
@@ -23,6 +24,7 @@ void generator_shuffle_lanes(CandidateNativeFpState& fp,U destination,U source,U
 class HistoryGeneratorSource {
  CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;CandidateNativeFpState& fp;
  CandidateNativeConditionState& flags;CandidateHistoryGeneratorSharedNativeComponents& c;
+ CandidateHistoryGrowthSharedNativeComponents* growth;
  U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
  U load(U a,U n,bool stack){const auto bytes=stack?cpu.read_stack_bytes(a,n):cpu.storage().read_bytes(a,n);if(bytes.size()!=n)unsupported("history generator short integer operand");U value=0;for(U i=0;i<n;++i)value|=U(bytes[i])<<(i*8);return value;}
  void store(U a,U value,U n,bool stack){std::array<std::uint8_t,4> bytes{};for(U i=0;i<n;++i)bytes[i]=static_cast<std::uint8_t>(value>>(i*8));if(stack)cpu.write_stack_bytes(a,{bytes.data(),n});else cpu.storage().write_bytes(a,{bytes.data(),n});}
@@ -54,10 +56,10 @@ class HistoryGeneratorSource {
   if(completion==CandidateNativeFpCompletion::ExceptionDelivered)unsupported("history generator FP exception delivered; native OS continuation unavailable");
  }
  void unpack_low(U destination,U source){const auto left=fp.read_field(xmm(destination),0,8),right=fp.read_field(xmm(source),0,8);std::array<std::uint8_t,16> out{};for(U lane=0;lane<2;++lane)for(U b=0;b<4;++b){out[lane*8+b]=left.bytes[lane*4+b];out[lane*8+4+b]=right.bytes[lane*4+b];}fp.write_field(xmm(destination),0,out);}
- void invoke(Algorithm a,U site){const auto call=cpu.begin_call(site,5);CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;switch(a){case Algorithm::Grow:c.effects.grow_history_4134e3e0(entry,before);break;case Algorithm::Fill:c.effects.fill_4200cf20(entry,before);break;case Algorithm::Movement:c.effects.movement_4146b2e0(entry,before);break;case Algorithm::Fmod:c.effects.fmod_42031040(entry,before);break;}joint.complete();}
+ void invoke(Algorithm a,U site){const auto call=cpu.begin_call(site,5);if(a==Algorithm::Grow&&growth){grow_candidate_history_4134e3e0_with_abi_ordinary(call,cpu,fp,flags,*growth);return;}CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;switch(a){case Algorithm::Grow:c.effects.grow_history_4134e3e0(entry,before);break;case Algorithm::Fill:c.effects.fill_4200cf20(entry,before);break;case Algorithm::Movement:c.effects.movement_4146b2e0(entry,before);break;case Algorithm::Fmod:c.effects.fmod_42031040(entry,before);break;}joint.complete();}
  void classify(U site){const auto child=cpu.begin_call(site,5);candidate_context_float_classification_with_abi_ordinary(child,cpu,flags);}
 public:
- HistoryGeneratorSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistoryGeneratorSharedNativeComponents& c):parent(call),cpu(cpu),fp(fp),flags(flags),c(c){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("history generator entry ESP differs from issued CALL");}
+ HistoryGeneratorSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistoryGeneratorSharedNativeComponents& c,CandidateHistoryGrowthSharedNativeComponents* growth=nullptr):parent(call),cpu(cpu),fp(fp),flags(flags),c(c),growth(growth){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("history generator entry ESP differs from issued CALL");}
  void run(){goto L41343200;
 L41343200: FC_HISTORY_GENERATOR_SHARED_NATIVE_TRACE(0x41343200u,cpu,fp,flags); /* push ebp */ cpu.push_word(g(R::Ebp));
  goto L41343201;
@@ -863,4 +865,5 @@ L41343952: FC_HISTORY_GENERATOR_SHARED_NATIVE_TRACE(0x41343952u,cpu,fp,flags); /
 };
 }
 void generate_candidate_context_history_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistoryGeneratorSharedNativeComponents& c){HistoryGeneratorSource(call,cpu,fp,flags,c).run();}
+void generate_candidate_context_history_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistoryGeneratorSourceNativeComponents& c){HistoryGeneratorSource(call,cpu,fp,flags,c.common,&c.growth).run();}
 }

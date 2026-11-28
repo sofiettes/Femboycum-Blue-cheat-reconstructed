@@ -1,6 +1,7 @@
 #include "fc/point_scalar_loss_shared_native.hpp"
 #include "fc/candidate_entry_collection.hpp"
 #include "fc/candidate_native_cookie.hpp"
+#include "fc/point_scalar_exit_shared_native.hpp"
 #include "fc/wrapper_instruction_operands.hpp"
 #include <array>
 #include <bit>
@@ -24,6 +25,7 @@ void loss_shuffle_lanes(CandidateNativeFpState& fp,U destination,U source,U cont
 class LossSource {
  CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;CandidateNativeFpState& fp;
  CandidateNativeConditionState& flags;PointScalarLossSharedNativeComponents& c;PointScalarLossSharedNativeOrigins origins;
+ PointScalarExitSharedNativeComponents* exit_components;
  U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
  U load(U a,U n,bool stack){const auto bytes=stack?cpu.read_stack_bytes(a,n):cpu.storage().read_bytes(a,n);if(bytes.size()!=n)unsupported("scalar loss short integer operand");U value=0;for(U i=0;i<n;++i)value|=U(bytes[i])<<(i*8);return value;}
  void store(U a,U value,U n,bool stack){std::array<std::uint8_t,4> bytes{};for(U i=0;i<n;++i)bytes[i]=static_cast<std::uint8_t>(value>>(i*8));if(stack)cpu.write_stack_bytes(a,{bytes.data(),n});else cpu.storage().write_bytes(a,{bytes.data(),n});}
@@ -50,11 +52,11 @@ class LossSource {
   if(completion==CandidateNativeFpCompletion::ExceptionDelivered)unsupported("scalar loss FP exception delivered; native OS continuation unavailable");
  }
  void unpack_low(U destination,U source){const auto left=fp.read_field(xmm(destination),0,8),right=fp.read_field(xmm(source),0,8);std::array<std::uint8_t,16> out{};for(U lane=0;lane<2;++lane)for(U b=0;b<4;++b){out[lane*8+b]=left.bytes[lane*4+b];out[lane*8+4+b]=right.bytes[lane*4+b];}fp.write_field(xmm(destination),0,out);}
- void invoke(Algorithm kind,U site,U size=5,U table=0,U target=0){const auto call=cpu.begin_call(site,size);CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;
+ void invoke(Algorithm kind,U site,U size=5,U table=0,U target=0){const auto call=cpu.begin_call(site,size);if(kind==Algorithm::Exit&&exit_components){find_point_scalar_exit_413715b0_with_abi_ordinary(call,cpu,fp,flags,*exit_components);return;}CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;
  switch(kind){case Algorithm::Relation:c.effects.relation_41b70a30(entry,before);break;case Algorithm::Exit:c.effects.find_exit_413715b0(entry,before);break;case Algorithm::Float:c.effects.float_virtual30_from_target(entry,before,table,target);break;case Algorithm::Trace:c.effects.trace_virtual00_from_target(entry,before,table,target);break;case Algorithm::Surface:c.effects.surface_virtual14_from_target(entry,before,table,target);break;}joint.complete();}
  void cookie(U site){const auto call=cpu.begin_call(site,5);check_candidate_cookie_with_abi_ordinary(call,cpu,flags);}
 public:
- LossSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarLossSharedNativeComponents& c,PointScalarLossSharedNativeOrigins origins):parent(call),cpu(cpu),fp(fp),flags(flags),c(c),origins(origins){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("loss entry ESP differs from issued CALL");}
+ LossSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarLossSharedNativeComponents& c,PointScalarLossSharedNativeOrigins origins,PointScalarExitSharedNativeComponents* exit=nullptr):parent(call),cpu(cpu),fp(fp),flags(flags),c(c),origins(origins),exit_components(exit){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("loss entry ESP differs from issued CALL");}
  void run(){goto L41371D00;
 L41371D00: FC_SCALAR_LOSS_SHARED_NATIVE_TRACE(0x41371D00u,cpu,fp,flags); /* push ebp */ cpu.push_word(g(R::Ebp));
  goto L41371D01;
@@ -1021,4 +1023,5 @@ L4137248C: FC_SCALAR_LOSS_SHARED_NATIVE_TRACE(0x4137248Cu,cpu,fp,flags); /* jmp 
 };
 }
 void apply_point_scalar_loss_41371d00_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarLossSharedNativeComponents& c,PointScalarLossSharedNativeOrigins origins){LossSource(call,cpu,fp,flags,c,origins).run();}
+void apply_point_scalar_loss_41371d00_with_abi_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,PointScalarLossSourceNativeComponents& c,PointScalarLossSharedNativeOrigins origins){LossSource(call,cpu,fp,flags,c.common,origins,&c.exit).run();}
 }

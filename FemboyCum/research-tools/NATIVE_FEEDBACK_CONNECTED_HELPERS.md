@@ -28,6 +28,8 @@ suites and six added helper/join suites; it is separate from the historical
 | Target gate `413724B0` | 112 | 450 | 1 | 811 |
 | Scalar factor `41370710` | 338 | 1,167 | 15 | 3,229 |
 | Scalar loss `41371D00` | 505 | 1,765 | 10 | 3,857 |
+| History growth `4134E3E0` | 106 | 293 | 8 | 11,533 |
+| Exit finding `413715B0` | 532 | 1,609 | 13 | 3,311 |
 
 Counts describe the selected ordinary successful-wrapper graphs, including
 their cold initializers. They exclude callee instructions. Executed address
@@ -37,9 +39,12 @@ reject after their completed prefixes.
 
 ## Required update route
 
-The newest Scalar connection checkpoint passes 13 affected suites / 21,622
-checks. Full Scalar source now owns the reached Gate/Factor/Loss calls, and
-connected Update requires that bundle through the outer reader and caches.
+The newest [growth and exit connections](NATIVE_HISTORY_GROWTH_AND_SCALAR_EXIT.md)
+extend the required generator and loss bundles and pass 21 affected suites /
+52,228 checks. The preceding Scalar
+connection checkpoint passed 13 affected suites / 21,622 checks. Full Scalar
+source owns the reached Gate/Factor/Loss/Exit calls, and connected Update
+requires that bundle through the outer reader and caches.
 
 The preceding connected checkpoint passed 20 focused suites / 48,136 checks.
 The preceding outer Feedback/generator checkpoint passed 17 affected suites /
@@ -53,11 +58,13 @@ calls. The earlier required source bundle below retains its narrower scope.
 | Connected bundle | Required recovered children |
 | --- | --- |
 | Entry-test matrix | Index79 and all five Matrix746 calls |
-| Lookup source | Generator421 |
+| Generator source | Growth106 |
+| Lookup source | Generator421 with required Growth106 |
 | Entry-test connected | Matrix bundle plus source-owned Lookup278/Generator421 |
 | History connected | EntryTest's complete connected bundle |
 | Scalar trace pair | Primary103 and without-target768 |
-| Scalar connected | Trace pair, Gate112, Factor338 and Loss505 |
+| Loss source | Exit532 with Filter11 and Primary103 |
+| Scalar connected | Trace pair, Gate112, Factor338 and source-owned Loss505/Exit532 |
 | Update connected | Bounds527, connected History and Scalar connected |
 | Reader connected | Selection852, connected Update and baseline source children |
 | Cache connected | Connected reader and compact/collection source |
@@ -77,8 +84,9 @@ poisoning. The connected selection fixture passes 110 checks through cache and
 Feedback. Both receive the required connected bundles above, with no completed
 reader or calculation fallback.
 
-The full Scalar fixture passes 1,172 checks, entering Gate, Factor and Loss
-source, including one path through all three and the trace/adjustment bodies.
+The full Scalar fixture passes 1,283 checks, entering Gate, Factor and Loss
+source, including one path through all three, real Exit/Filter/Primary and the
+trace/adjustment bodies. Whole Exit callbacks throw.
 Physical RET32, plain RET plus caller cleanup and RET4 remain child-owned.
 Genuine origins for factor's two FSTPs/final FLD and loss's four FSTPs are
 independent from the parent's origins. Direct and outer Update cases also
@@ -192,11 +200,12 @@ Lookup278 owns the shared integer SIMD reduction, successful-wrapper guards,
 live entity-list operand, signed history scan, actor-cache publication and real
 cookie child. Generator421 owns its actual frame, all four classifier calls,
 two separately supplied genuine FSTP origins and physical RET4. Its parent
-lookup route now enters that generator directly. Its separate join passes
-1,405 checks, including full records, both normalizations, movement/growth and
-physical returns. EntryTest's connected fixture also exercises a source-filled
-record through lookup and all five matrix calls. Growth, fill, movement and
-fmod remain named native boundaries. Without-target768 owns both cold properties, exact trace
+lookup route enters that generator and its required Growth106 source directly.
+Its separate join passes 2,969 checks, including full records, both
+normalizations, actual growth allocation/fill/copy/disposal and physical
+returns. EntryTest's connected fixture also exercises a source-filled record
+through lookup and all five matrix calls. Fill, movement, fmod and allocator/CRT
+internals remain named native boundaries. Without-target768 owns both cold properties, exact trace
 storage and current physical phases, using existing scalar/packed FP opcodes.
 
 RSQRTPS38 overwrites the complete destination vector without consuming the old
@@ -216,9 +225,9 @@ History's time, state-constructor and matrix-processing children still use
 exact named boundaries. Its required entry-test route now enters source.
 The outer time body has independent validation; its adoption and the
 controller/predicate/tick shared-state graph remain open.
-Scalar's connected route enters real Gate112, Factor338 and Loss505, alongside
-the trace pair, property, adjustment and armor source. Native pow, loss's
-relation/exit finding and actual virtual/CRT/formatter effects remain named
+Scalar's connected route enters real Gate112, Factor338 and Loss505/Exit532,
+alongside the trace pair, property, adjustment and armor source. Native pow,
+loss's relation and actual virtual/client/CRT/formatter effects remain named
 dependencies. Older Scalar routes retain their stated narrower boundaries.
 The connected Feedback/cache/reader overloads
 require the newest update bundle; the older policy overload keeps its narrower

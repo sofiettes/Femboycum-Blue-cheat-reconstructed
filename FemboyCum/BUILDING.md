@@ -107,9 +107,22 @@ cmake --build build/independent --config Release --parallel 3 --target fc_point_
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(point_scalar_factor_shared_native|point_scalar_loss_shared_native|point_scalar_connected_source_join|update_connected_history_source_join|feedback_connected_update_source_join)$'
 ```
 
-The full Scalar join passes 1,172 authored checks. Its independent bodies and
+The full Scalar join now passes 1,283 authored checks. Its independent bodies and
 the affected ordinary/outer APIs have separate regression suites; see
 [validation](VALIDATION.md) for the complete checkpoint scope.
+
+The required bundles now include Generator-to-Growth106 and Loss-to-Exit532.
+The new standalone bodies and affected parent anchors build independently:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_history_growth_shared_native_tests fc_point_scalar_exit_shared_native_tests fc_lookup_generator_source_join_tests fc_point_scalar_connected_source_join_tests fc_loss_exit_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_history_growth_shared_native|point_scalar_exit_shared_native|lookup_generator_source_join|point_scalar_connected_source_join|loss_exit_source_join)$'
+```
+
+The [growth and exit record](research-tools/NATIVE_HISTORY_GROWTH_AND_SCALAR_EXIT.md)
+describes actual CALL/RET ownership and the remaining native algorithms. The
+recorded strict Debug checkpoint and the historical counts above have separate
+scope; these Release commands are reproduction instructions.
 
 ## Native collector, larger reader and shared helpers
 

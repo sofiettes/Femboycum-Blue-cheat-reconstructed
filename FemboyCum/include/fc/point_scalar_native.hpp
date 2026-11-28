@@ -70,7 +70,7 @@ struct PointScalarConnectedNativeComponents {
     PointScalarTargetGateSharedNativeComponents& gate;
     PointScalarFactorSharedNativeComponents& factor;
     PointScalarFactorSharedNativeOrigins factor_origins;
-    PointScalarLossSharedNativeComponents& loss;
+    PointScalarLossSourceNativeComponents& loss;
     PointScalarLossSharedNativeOrigins loss_origins;
 };
 // Complete978-row successful-wrapper4136DF20 source, warm and cold. ECX is

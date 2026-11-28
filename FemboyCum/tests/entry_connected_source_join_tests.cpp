@@ -7,6 +7,7 @@
 #pragma pop_macro("main")
 #include "fc/candidate_history_lookup_shared_native.hpp"
 #include "fc/candidate_history_generator_shared_native.hpp"
+#include "fc/candidate_history_growth_shared_native.hpp"
 namespace entry_connected_join_fixture {
 using namespace entry_matrix_join_fixture;
 struct EntryEffects final:fc::CandidateEntryTestSharedNativeEffects {
@@ -28,12 +29,18 @@ struct Bindings final:fc::WrapperInstructionOperands {
  U instruction_operand_word(U a)override{sites.push_back(a);if(a!=0x4135F366||missing)throw Failure("missing exact lookup interface operand");return 0x50000;}
 };
 struct Connected;
-struct GeneratorEffects final:fc::CandidateHistoryGeneratorSharedNativeEffects {
+struct GeneratorEffects final:fc::CandidateHistoryGeneratorSharedNativeEffects,fc::CandidateHistoryGrowthSharedNativeEffects {
  Joined& c;bool allow_fill{};U fills{};explicit GeneratorEffects(Joined& value):c(value){}
  void grow_history_4134e3e0(const Entry&,const View&)override{throw Failure("unreached connected generator growth");}
  void fill_4200cf20(const Entry&,const View&)override;
  void movement_4146b2e0(const Entry&,const View&)override{throw Failure("unreached connected generator movement");}
  void fmod_42031040(const Entry&,const View&)override{throw Failure("unreached connected generator fmod");}
+ void allocate_41da7b7c(const Entry&,const View&)override{throw Failure("unreached connected growth allocation");}
+ void copy_4200c9a0(const Entry&,const View&)override{throw Failure("unreached connected growth copy");}
+ void dispose_41da7be5(const Entry&,const View&)override{throw Failure("unreached connected growth dispose");}
+ void terminal_runtime_412a24c0(const Entry&,const View&)override{throw Failure("unreached connected growth length error");}
+ void terminal_runtime_412a3500(const Entry&,const View&)override{throw Failure("unreached connected growth allocation error");}
+ void terminal_runtime_42028cef(const Entry&,const View&)override{throw Failure("unreached connected growth header error");}
 };
 enum class LookupPrimitive {Entity,Player,Network};
 struct LookupEffects final:fc::CandidateHistoryLookupSharedNativeEffects {
@@ -49,11 +56,13 @@ struct Connected {
  Joined base;EntryEffects effects;Bindings operands;LookupEffects lookup_effects;GeneratorEffects generator_effects;
  fc::CandidateEntryTestSharedNativeComponents entry;fc::CandidateEntryTestSourceNativeComponents index;
  fc::CandidateEntryTestMatrixNativeComponents matrix;fc::CandidateHistoryLookupSharedNativeComponents lookup_common;
- fc::CandidateHistoryGeneratorSharedNativeComponents generator;fc::CandidateHistoryLookupSourceNativeComponents lookup;
+ fc::CandidateHistoryGeneratorSharedNativeComponents generator_common;
+ fc::CandidateHistoryGrowthSharedNativeComponents growth;
+ fc::CandidateHistoryGeneratorSourceNativeComponents generator;fc::CandidateHistoryLookupSourceNativeComponents lookup;
  fc::CandidateEntryTestConnectedNativeComponents all;
  std::vector<U> calls;U lookup_frame{},throw_site{},player_result=0xABCD0080,network_result=1,entity_result=Case::actor;
  std::function<void(LookupPrimitive,const Entry&,Phase&,FpPhase&)> on_return;
- explicit Connected(U top=0x6000):base(top),effects(base),lookup_effects(*this),generator_effects(base),entry{base.common,base.matrix.data,base.effects,effects,base.bindings,base.matrix.numeric},index{entry,base.index},matrix{index,base.matrix.components},lookup_common{base.common,lookup_effects,operands},generator{generator_effects,base.matrix.numeric,{}},lookup{lookup_common,generator},all{matrix,lookup}{
+ explicit Connected(U top=0x6000):base(top),effects(base),lookup_effects(*this),generator_effects(base),entry{base.common,base.matrix.data,base.effects,effects,base.bindings,base.matrix.numeric},index{entry,base.index},matrix{index,base.matrix.components},lookup_common{base.common,lookup_effects,operands},generator_common{generator_effects,base.matrix.numeric,{}},growth{generator_effects},generator{generator_common,growth},lookup{lookup_common,generator},all{matrix,lookup}{
   auto& m=base.matrix.m;m.put(0x42262700,cookie);m.put(Joined::context+4,1);m.put(Joined::context+0xD0C,3);m.put(Joined::context+0xCE0,3);m.put(Joined::context+0xCE4,2);m.put(Joined::context+0xCE8,1);m.put(Joined::context+0xEE4,0xD3D3D3D3);m.put(Joined::context+0xF3C,Joined::history);m.put(Joined::context+0xF40,Joined::history+5*56);m.raw(Joined::history+1,1)[0]=0x80;
  }
  void run(){fc::candidate_entry_test_with_abi_baseline_ordinary(base.parent,base.matrix.cpu,base.matrix.fp,base.matrix.flags,all);}
