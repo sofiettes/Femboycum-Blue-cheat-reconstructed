@@ -30,6 +30,7 @@ suites and six added helper/join suites; it is separate from the historical
 | Scalar loss `41371D00` | 505 | 1,765 | 10 | 3,857 |
 | History growth `4134E3E0` | 106 | 293 | 8 | 11,533 |
 | Exit finding `413715B0` | 532 | 1,609 | 13 | 3,311 |
+| Movement trace `4146B100` | 132 | 436 | 2 | 4,833; standalone, parent adoption open |
 
 Counts describe the selected ordinary successful-wrapper graphs, including
 their cold initializers. They exclude callee instructions. Executed address
@@ -220,6 +221,10 @@ The subsequent nested-source checkpoint passes seven focused suites / 13,951
 checks, including the new connections and relevant ordinary parent suites.
 
 ## Remaining boundaries
+
+The standalone [movement trace132](NATIVE_MOVEMENT_TRACE.md) entry now has
+independent source and strict test validation. Its complete 2,479-row movement
+parent and Generator's movement connection remain open.
 
 History's time, state-constructor and matrix-processing children still use
 exact named boundaries. Its required entry-test route now enters source.

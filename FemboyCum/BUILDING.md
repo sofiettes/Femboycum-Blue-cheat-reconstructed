@@ -126,6 +126,16 @@ scope; these Release commands are reproduction instructions.
 
 ## Native collector, larger reader and shared helpers
 
+The standalone movement trace helper also builds without the original core:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_movement_trace_shared_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.candidate_movement_trace_shared_native$'
+```
+
+Its recorded strict Debug run passes 4,833 checks; the Release commands above
+are reproduction instructions. See [movement trace scope](research-tools/NATIVE_MOVEMENT_TRACE.md).
+
 From the `FemboyCum` directory after configuring the independent Win32 build:
 
 ```powershell

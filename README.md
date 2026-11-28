@@ -219,6 +219,11 @@ checks and Lookup/Generator/Growth passes 2,969. See the
 [growth and exit source record](FemboyCum/research-tools/NATIVE_HISTORY_GROWTH_AND_SCALAR_EXIT.md)
 for validation and remaining movement, relation and runtime dependencies.
 
+The standalone [movement trace helper](FemboyCum/research-tools/NATIVE_MOVEMENT_TRACE.md)
+now passes **4,833 checks** across all 132 selected instructions. Its complete
+movement parent and Generator connection remain under reconstruction; this
+standalone run is separate from the connected checkpoint above.
+
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).
 

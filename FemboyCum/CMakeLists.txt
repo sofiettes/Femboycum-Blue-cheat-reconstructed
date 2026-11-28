@@ -1763,3 +1763,19 @@ if(BUILD_TESTING)
  add_test(NAME research.candidate_history_growth_shared_native COMMAND fc_candidate_history_growth_shared_native_tests)
 endif()
 # FC_HISTORY_GROWTH_SHARED_NATIVE_END
+
+# FC_MOVEMENT_TRACE_SHARED_NATIVE_BEGIN
+add_library(fc_candidate_movement_trace_shared_native STATIC src/candidate_movement_trace_shared_native.cpp)
+target_link_libraries(fc_candidate_movement_trace_shared_native PUBLIC fc_candidate_native_fp_state fc_candidate_native_cookie_shared)
+if(MSVC)
+ target_compile_options(fc_candidate_movement_trace_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_movement_trace_shared_native_tests tests/candidate_movement_trace_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_movement_trace_shared_native_tests PRIVATE fc_candidate_movement_trace_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_movement_trace_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_movement_trace_shared_native COMMAND fc_candidate_movement_trace_shared_native_tests)
+endif()
+# FC_MOVEMENT_TRACE_SHARED_NATIVE_END

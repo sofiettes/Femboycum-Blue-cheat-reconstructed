@@ -1,5 +1,10 @@
 # October 22 combat reconstruction frontier
 
+The standalone [movement trace132](NATIVE_MOVEMENT_TRACE.md) source passes
+4,833 checks with exact selected graph/source/coverage agreement. The complete
+2,479-row movement parent and Generator adoption remain under reconstruction.
+This separate standalone checkpoint does not enlarge the connected run below.
+
 The newest checkpoint passes 21 affected suites / 52,228 checks. It connects
 required Lookup/Generator to Growth106 and Scalar/Loss to Exit532 with real
 Filter/Primary source. The full Scalar join passes 1,283 checks and the

@@ -1,5 +1,28 @@
 # Validation
 
+## Movement trace helper, 2026-11-28
+
+The standalone `4146B100` shared-state body passes **4,833 authored checks**
+under strict MSVC x86/SSE2. Fresh pinned-core traversal, source annotations and
+executed address sets agree for all 132 selected rows / 436 instruction bytes /
+two CALLs, including 28 wrapper NOP bytes and one explicit guarded successor.
+Independent review and a separate strict rebuild found no actionable mismatch.
+
+Tests cover analytic Ray bytes and untouched padding, 16 caller residues,
+current ESP/EBP/GP/FP/FS0, late virtual target capture, direct cookie4/RET16,
+equal/nonfinite comparisons, exact memory widths, controls, lazy inputs,
+aliases, partial stores and real primitive failure prefixes. UCOMISD consumes
+exactly eight bytes through a fixture-local one-instruction adapter; production
+contains no fixture symbols or host numerical implementation.
+
+This is a separate standalone checkpoint. Its 2,479-row movement parent and
+Generator adoption remain open. It does not rerun or enlarge the preceding
+21-suite record below. Original core/game instructions were not executed.
+The exact staged source configures, builds and passes its standalone CTest.
+Bounded source/input checks pass for 934 files, all 33 recovered and 225
+third-party source hashes, and 18 staged compiler/link read logs.
+See the [movement trace source record](research-tools/NATIVE_MOVEMENT_TRACE.md).
+
 ## History growth and scalar exit source, 2026-11-28
 
 This checkpoint passes **21 affected suites / 52,228 authored checks** under
