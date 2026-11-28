@@ -3,6 +3,7 @@
 #include "fc/candidate_native_fp.hpp"
 
 namespace fc {
+struct TargetFeedbackCollectionNativeComponents;
 // Only actual named native boundaries. Arguments and output descriptor remain
 // physical cells in the shared checked storage. No vector or policy result is
 // supplied as a typed C++ return. Collection owns its actual RET12; release
@@ -28,4 +29,16 @@ void read_target_feedback_compact_413fe770_with_abi_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     TargetFeedbackCompactNativeEffects&);
+
+struct TargetFeedbackCompactNativeComponents {
+    TargetFeedbackCollectionNativeComponents& collection;
+    TargetFeedbackCompactNativeEffects& allocation; // release and terminal only
+};
+// Baseline route enters the recovered724-row collection source directly at
+// the actual CALL. It never invokes allocation.collect_414c3840. The older
+// explicit-boundary API above remains available for its separate contract.
+void read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    TargetFeedbackCompactNativeComponents&);
 }

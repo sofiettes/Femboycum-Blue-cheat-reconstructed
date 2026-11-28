@@ -1,4 +1,5 @@
 #include "fc/target_feedback_compact_native.hpp"
+#include "fc/target_feedback_collection_native.hpp"
 #include <array>
 #include <bit>
 #ifndef FC_COMPACT_NATIVE_TRACE
@@ -13,6 +14,7 @@ class CompactSource {
     CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;
     CandidateNativeFpState& fp;CandidateNativeConditionState& flags;
     TargetFeedbackCompactNativeEffects& effects;
+    TargetFeedbackCollectionNativeComponents* collection;
     U g(R r){return cpu.reg(r).read();}
     void set(R r,U value){cpu.define_register(r,value);}
     U load(U address,U count,bool stack){
@@ -54,7 +56,12 @@ class CompactSource {
     bool below_equal(){return flags.read(CF|ZF)!=0;}
     bool greater(){const U f=flags.read(ZF|SF|OF);return !(f&ZF)&&bool(f&SF)==bool(f&OF);}
     void invoke(Algorithm algorithm,U site){
-        const auto call=cpu.begin_call(site,5);CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);
+        const auto call=cpu.begin_call(site,5);
+        if(algorithm==Algorithm::Collect&&collection){
+            collect_target_feedback_414c3840_with_abi_ordinary(call,cpu,fp,flags,*collection);
+            return;
+        }
+        CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);
         CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;
         switch(algorithm){
         case Algorithm::Collect:effects.collect_414c3840(entry,before);break;
@@ -65,8 +72,9 @@ class CompactSource {
     }
 public:
     CompactSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& c,
-        CandidateNativeFpState& f,CandidateNativeConditionState& conditions,TargetFeedbackCompactNativeEffects& e)
-        :parent(call),cpu(c),fp(f),flags(conditions),effects(e){
+        CandidateNativeFpState& f,CandidateNativeConditionState& conditions,TargetFeedbackCompactNativeEffects& e,
+        TargetFeedbackCollectionNativeComponents* source_collection=nullptr)
+        :parent(call),cpu(c),fp(f),flags(conditions),effects(e),collection(source_collection){
         (void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("compact entry ESP differs from issued CALL");
     }
     void run(){goto L413FE770;
@@ -225,4 +233,7 @@ L413FE941: FC_COMPACT_NATIVE_TRACE(0x413FE941u,cpu,fp,flags); /* call 0x42028cef
 void read_target_feedback_compact_413fe770_with_abi_ordinary(const CandidateNativeCallBoundary& parent,
     CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,
     TargetFeedbackCompactNativeEffects& effects){CompactSource(parent,cpu,fp,flags,effects).run();}
+void read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& parent,
+    CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,
+    TargetFeedbackCompactNativeComponents& components){CompactSource(parent,cpu,fp,flags,components.allocation,&components.collection).run();}
 } // namespace fc

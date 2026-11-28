@@ -9,6 +9,8 @@ void row(std::uint32_t va,CandidateNativeAbiState& cpu,CandidateNativeFpState& f
 }
 #define read_candidate_feedback_compact_cached_with_abi_ordinary fixture_only_compact_cache
 #define read_target_feedback_cached_with_abi_ordinary fixture_only_larger_cache
+#define read_candidate_feedback_compact_cached_with_abi_baseline_ordinary fixture_only_compact_cache_baseline
+#define read_target_feedback_cached_with_abi_baseline_ordinary fixture_only_larger_cache_baseline
 #define FC_FEEDBACK_CACHE_SOURCE_TRACE(va,cpu,fp,flags) ::fc::feedback_cache_tests::row(va,cpu,fp,flags)
 #include "../src/candidate_feedback_cache_native.cpp"
 namespace fc::feedback_cache_tests {

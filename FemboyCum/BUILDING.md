@@ -27,6 +27,20 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native collector, larger reader and shared helpers
+
+From the `FemboyCum` directory after configuring the independent Win32 build:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_target_feedback_collection_native_tests fc_target_feedback_reader_native_tests fc_candidate_float_classification_native_tests fc_candidate_entity_handle_native_tests fc_candidate_native_cookie_shared_tests fc_candidate_pointer_insert_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(target_feedback_collection_native|target_feedback_reader_native|candidate_float_classification_native|candidate_entity_handle_native|candidate_native_cookie_shared|candidate_pointer_insert_native)$'
+```
+
+These targets build without the original core and excluded exponent table.
+The current combined focused record is 17 native suites / 3,720,930 checks.
+See [validation](VALIDATION.md#native-collector-larger-reader-and-shared-helpers-2026-11-28)
+and [native reader scope](research-tools/NATIVE_FEEDBACK_READERS.md).
+
 ## Native Feedback and cache targets
 
 These four independent targets require no original core or excluded exponent

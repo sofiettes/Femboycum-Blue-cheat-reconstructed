@@ -19,7 +19,7 @@ class FeedbackSource {
     CandidateEntryCollectionEffects& common;CandidateFeedbackQueryNativeEffects& query_effects;
     CandidateEntryStateNativeData& data;CandidateResourceCrtNativeEffects& crt;
     PointScalarArmorNativeEffects& armor_effects;PointPrescreenNativeEffects& prescreen_effects;
-    CandidateFeedbackCacheNativeComponents& caches;WrapperInstructionOperands& operands;
+    CandidateFeedbackCacheNativeComponents& caches;CandidateFeedbackCacheBaselineNativeComponents* baseline_caches;WrapperInstructionOperands& operands;
     CandidateNativeFpInstructionBackend& backend;CandidateFeedbackNativeOrigins origins;
     U g(R r){return cpu.reg(r).read();}
     void set(R r,U value){cpu.define_register(r,value);}
@@ -79,12 +79,12 @@ class FeedbackSource {
     }
     void query(U site){const auto call=cpu.begin_call(site,5);query_candidate_feedback_with_abi_baseline_ordinary(call,cpu,fp,flags,common,query_effects,operands);}
     void prescreen(U site){const auto call=cpu.begin_call(site,5);prescreen_point_414793d0_with_abi_ordinary(call,cpu,fp,flags,data,crt,armor_effects,prescreen_effects,operands,backend,site==0x414AB62Bu?origins.kind3_prescreen:origins.kind2_prescreen);}
-    void compact(U site){const auto call=cpu.begin_call(site,5);read_candidate_feedback_compact_cached_with_abi_ordinary(call,cpu,fp,flags,caches);}
-    void larger(U site){const auto call=cpu.begin_call(site,5);read_target_feedback_cached_with_abi_ordinary(call,cpu,fp,flags,caches);}
-    void cookie(U site){const auto call=cpu.begin_call(site,5);flags.apply({0,0,All});check_candidate_cookie_with_abi_ordinary(call,cpu);}
+    void compact(U site){const auto call=cpu.begin_call(site,5);if(baseline_caches)read_candidate_feedback_compact_cached_with_abi_baseline_ordinary(call,cpu,fp,flags,*baseline_caches);else read_candidate_feedback_compact_cached_with_abi_ordinary(call,cpu,fp,flags,caches);}
+    void larger(U site){const auto call=cpu.begin_call(site,5);if(baseline_caches)read_target_feedback_cached_with_abi_baseline_ordinary(call,cpu,fp,flags,*baseline_caches);else read_target_feedback_cached_with_abi_ordinary(call,cpu,fp,flags,caches);}
+    void cookie(U site){const auto call=cpu.begin_call(site,5);check_candidate_cookie_with_abi_ordinary(call,cpu,flags);}
 public:
-    FeedbackSource(const CandidateNativeCallBoundary& p,CandidateNativeAbiState& c,CandidateNativeFpState& f,CandidateNativeConditionState& conditions,CandidateEntryCollectionEffects& co,CandidateFeedbackQueryNativeEffects& q,CandidateEntryStateNativeData& d,CandidateResourceCrtNativeEffects& runtime,PointScalarArmorNativeEffects& armor,PointPrescreenNativeEffects& screen,CandidateFeedbackCacheNativeComponents& cache,WrapperInstructionOperands& o,CandidateNativeFpInstructionBackend& b,CandidateFeedbackNativeOrigins locations)
-        :parent(p),cpu(c),fp(f),flags(conditions),common(co),query_effects(q),data(d),crt(runtime),armor_effects(armor),prescreen_effects(screen),caches(cache),operands(o),backend(b),origins(locations){
+    FeedbackSource(const CandidateNativeCallBoundary& p,CandidateNativeAbiState& c,CandidateNativeFpState& f,CandidateNativeConditionState& conditions,CandidateEntryCollectionEffects& co,CandidateFeedbackQueryNativeEffects& q,CandidateEntryStateNativeData& d,CandidateResourceCrtNativeEffects& runtime,PointScalarArmorNativeEffects& armor,PointPrescreenNativeEffects& screen,CandidateFeedbackCacheNativeComponents& cache,WrapperInstructionOperands& o,CandidateNativeFpInstructionBackend& b,CandidateFeedbackNativeOrigins locations,CandidateFeedbackCacheBaselineNativeComponents* baseline=nullptr)
+        :parent(p),cpu(c),fp(f),flags(conditions),common(co),query_effects(q),data(d),crt(runtime),armor_effects(armor),prescreen_effects(screen),caches(cache),baseline_caches(baseline),operands(o),backend(b),origins(locations){
         (void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("Feedback entry ESP differs from issued CALL");
     }
     void run();
@@ -183,4 +183,6 @@ finish:
 }
 } // namespace
 void prepare_candidate_feedback_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& parent,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateEntryCollectionEffects& common,CandidateFeedbackQueryNativeEffects& query_effects,CandidateEntryStateNativeData& data,CandidateResourceCrtNativeEffects& crt,PointScalarArmorNativeEffects& armor_effects,PointPrescreenNativeEffects& prescreen_effects,CandidateFeedbackCacheNativeComponents& caches,WrapperInstructionOperands& operands,CandidateNativeFpInstructionBackend& backend,CandidateFeedbackNativeOrigins origins){FeedbackSource(parent,cpu,fp,flags,common,query_effects,data,crt,armor_effects,prescreen_effects,caches,operands,backend,origins).run();}
+void prepare_candidate_feedback_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& parent,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateEntryCollectionEffects& common,CandidateFeedbackQueryNativeEffects& query_effects,CandidateEntryStateNativeData& data,CandidateResourceCrtNativeEffects& crt,PointScalarArmorNativeEffects& armor_effects,PointPrescreenNativeEffects& prescreen_effects,CandidateFeedbackCacheBaselineNativeComponents& caches,WrapperInstructionOperands& operands,CandidateNativeFpInstructionBackend& backend,CandidateFeedbackNativeOrigins origins){FeedbackSource(parent,cpu,fp,flags,common,query_effects,data,crt,armor_effects,prescreen_effects,caches.common,operands,backend,origins,&caches).run();}
+
 }

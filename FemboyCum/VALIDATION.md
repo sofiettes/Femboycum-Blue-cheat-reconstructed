@@ -1,5 +1,26 @@
 # Validation
 
+## Native collector, larger reader and shared helpers, 2026-11-28
+
+The current focused checkpoint passes **17 native suites / 3,720,930 checks**
+under MSVC x86 19.44.35229, with strict SSE2 options. Added suites cover
+collector724 (6,321), reader1230 (6,213), shared classifier37 (92,965), entity76
+(1,055), cookie4 (125) and insertion117 (833). Existing Feedback now passes
+1,355 checks, including the required-source cache/reader route. Query retains
+its 4,445 checks with literal cookie-failure flag assertions.
+
+All six new or modernized graph address sets are fully reached by authored
+fixtures and independently match the selected byte graphs. Modern cookie
+callers retain native success flags `44h` and actual mismatch flags. Required
+compact/cache/Feedback overloads enter recovered collector and larger-reader
+source, while legacy explicit-boundary APIs keep their own contracts.
+
+The original core/game was not executed. The historical 80-suite record is
+not included as a newly rerun result. Source/input checks pass, and no original
+binary is a component build/test input. Remaining selection/update/vector
+helpers, Worker/runtime adoption and gameplay remain open. See
+[component scope and evidence](research-tools/NATIVE_FEEDBACK_READERS.md).
+
 ## Native Feedback, caches, compact reader and gate, 2026-11-28
 
 | Added suite | Checks | Reached selected instructions |

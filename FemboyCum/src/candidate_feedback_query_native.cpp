@@ -136,7 +136,7 @@ void QuerySource::run(){
     FC_FEEDBACK_QUERY_SOURCE_TRACE(0x41B72AD1u);{const U table=g(R::Edx),target=word(table+0x20u,false);invoke(true,0x41B72AD1u,table,target);}
     FC_FEEDBACK_QUERY_SOURCE_TRACE(0x41B72AD4u);set(R::Ecx,word(g(R::Esp)+8u,true));
     FC_FEEDBACK_QUERY_SOURCE_TRACE(0x41B72AD8u);bit_xor(R::Ecx,g(R::Esp));
-    FC_FEEDBACK_QUERY_SOURCE_TRACE(0x41B72ADAu);{const auto child=cpu.begin_call(0x41B72ADAu,5);flags.apply({0,0,All});check_candidate_cookie_with_abi_ordinary(child,cpu);}
+    FC_FEEDBACK_QUERY_SOURCE_TRACE(0x41B72ADAu);{const auto child=cpu.begin_call(0x41B72ADAu,5);check_candidate_cookie_with_abi_ordinary(child,cpu,flags);}
     FC_FEEDBACK_QUERY_SOURCE_TRACE(0x41B72ADFu);copy(R::Eax,R::Esi);
     FC_FEEDBACK_QUERY_SOURCE_TRACE(0x41B72AE1u);add(R::Esp,0xCu);
     FC_FEEDBACK_QUERY_SOURCE_TRACE(0x41B72AE4u);set(R::Esi,cpu.pop_word());

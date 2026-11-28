@@ -1,5 +1,12 @@
 # Target feedback and future pose selection
 
+The [native reader/shared-state checkpoint](NATIVE_FEEDBACK_READERS.md) now
+adds collector724 and larger-reader1230 source, direct shared classification
+and entity helpers, and a condition-preserving cookie entry. Required source
+overloads connect these bodies; ordinary and legacy-boundary APIs retain the
+historical scope described below. Remaining helper algorithms and Worker/runtime
+integration remain open.
+
 The later [native Feedback and cache checkpoint](NATIVE_FEEDBACK_ENTRY.md)
 adds complete selected source for the 83-row candidate stage, both native
 cache wrappers, the 149 reachable compact-reader instructions and the 88-row

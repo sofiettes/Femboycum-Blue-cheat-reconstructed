@@ -172,6 +172,14 @@ joined to the query and prescreens. Their four suites pass 19,946 checks over
 387 reached instructions. Native collector/larger-reader algorithms, Worker
 adoption and runtime/gameplay remain unfinished.
 
+The [native collector and larger reader](FemboyCum/research-tools/NATIVE_FEEDBACK_READERS.md)
+now own their selected 724/1,230-row graphs, including cold initialization and
+physical return paths. Required source bundles connect these entries through
+the caches. Shared classification/entity/cookie helpers preserve current
+condition and FP state; pointer insertion has its own validated native body.
+The current focused checkpoint passes **17 native suites / 3,720,930 checks**.
+Remaining helper algorithms, Worker/runtime adoption and gameplay remain open.
+
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).
 

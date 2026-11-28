@@ -106,8 +106,10 @@ void Effects::terminal_42028cef(const Entry& e,const View&){c.calls.push_back(e.
 
 #define FC_COMPACT_NATIVE_TRACE(va,cpu,fp,flags) (::compact_native_fixture::coverage.insert(va),(void)(cpu),(void)(fp),(void)(flags))
 #define read_target_feedback_compact_413fe770_with_abi_ordinary compact_native_test_trace
+#define read_target_feedback_compact_413fe770_with_abi_baseline_ordinary compact_native_baseline_test_trace
 #include "../src/target_feedback_compact_native.cpp"
 #undef read_target_feedback_compact_413fe770_with_abi_ordinary
+#undef read_target_feedback_compact_413fe770_with_abi_baseline_ordinary
 #undef FC_COMPACT_NATIVE_TRACE
 namespace compact_native_fixture {
 void traced(const fc::CandidateNativeCallBoundary& p,fc::CandidateNativeAbiState& cpu,fc::CandidateNativeFpState& fp,fc::CandidateNativeConditionState& flags,Effects& effects){fc::compact_native_test_trace(p,cpu,fp,flags,effects);}

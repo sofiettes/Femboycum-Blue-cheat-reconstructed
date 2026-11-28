@@ -1,5 +1,7 @@
 #include "fc/candidate_feedback_native.hpp"
 #include "fc/candidate_feedback_cache_native.hpp"
+#include "fc/target_feedback_collection_native.hpp"
+#include "fc/target_feedback_reader_native.hpp"
 #include "fc/candidate_entry_collection.hpp"
 #include "fc/candidate_context_generator.hpp"
 #include "fc/candidate_entry_state.hpp"
@@ -63,7 +65,7 @@ struct FpInputs final:fc::CandidateNativeFpInputs {
  std::span<const std::uint8_t> bytes_after_call(fc::CandidateNativeCallPhase p,Key k,U o,U n)override{if(!phases.contains(p.ordinal))throw Failure{};return read(phases.at(p.ordinal),k,o,n);}
 };
 struct Data final:fc::CandidateEntryStateNativeData {U tls_array_word_for_fs2c_load(U)override{return 0x44000u;}};
-struct Operands final:fc::WrapperInstructionOperands {std::vector<U> calls;U instruction_operand_word(U site)override{calls.push_back(site);if(site==0x41B72A98u)return 0x68000;throw Failure{};}};
+struct Operands final:fc::WrapperInstructionOperands {std::vector<U> calls;U instruction_operand_word(U site)override{calls.push_back(site);if(site==0x41B72A98u||site==0x413FEA3Cu)return 0x68000;throw Failure{};}};
 struct Backend final:fc::CandidateNativeFpInstructionBackend {
  fc::RuntimeMathFixtureFp ordinary;fc::fixtures::ScalarFiveFixtureFp scalar;NativeFld32Fixture fld;fc::fixtures::UcomissFixtureFp comparison;std::vector<Request> requests;std::function<void(const Request&)> observer;
  fc::CandidateNativeFpInstructionEffects prepare_instruction(const Request& r,const View& v)override{requests.push_back(r);if(observer)observer(r);if(r.opcode==Op::Fld32)return fld.prepare_instruction(r,v);if(r.opcode==Op::Ucomiss)return comparison.prepare_instruction(r,v);if(r.opcode==Op::Addss||r.opcode==Op::Subss||r.opcode==Op::Sqrtss||r.opcode==Op::Divss||r.opcode==Op::CmpLtSs)return scalar.prepare_instruction(r,v);return ordinary.prepare_instruction(r,v);}
@@ -82,7 +84,8 @@ struct Config{U q=0x6000,mask=0,threshold=50,minimum=50,bypass=1,entry_flags=0;}
 struct Case;
 struct Effects final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateResourceCrtNativeEffects,
  fc::PointScalarArmorNativeEffects,fc::PointPrescreenNativeEffects,
- fc::TargetFeedbackCompactNativeEffects,fc::CandidateFeedbackCachedReaderNativeEffects {
+ fc::TargetFeedbackCompactNativeEffects,fc::CandidateFeedbackCachedReaderNativeEffects,
+ fc::TargetFeedbackReaderNativeEffects,fc::CandidateEntityHandleNativeEffects,fc::TargetFeedbackCollectionNativeEffects {
  Case& c;explicit Effects(Case& value):c(value){}
  void finish(const Entry&,const View&,U extra=0,std::optional<U> eax={});
  void virtual28_from_target(const Entry&,const View&,U,U)override;
@@ -98,13 +101,30 @@ struct Effects final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateResour
  void release_41da7be5(const Entry&,const View&)override;
  void terminal_42028cef(const Entry&,const View&)override{throw Failure{};}
  void reader_413fe970(const Entry&,const View&)override;
+ void virtual10_from_target(const Entry&,const View&,U,U)override{throw Failure{};}
+ void selection_41348a60(const Entry&,const View&)override{throw Failure{};}
+ void predicate_413353e0(const Entry&,const View&)override{throw Failure{};}
+ void update_413fd8f0(const Entry&,const View&)override{throw Failure{};}
+ void grow_insert_412f0f50(const Entry&,const View&)override{throw Failure{};}
+ void append_41335240(const Entry&,const View&)override{throw Failure{};}
+ void destroy_412a25c0(const Entry&,const View&)override{throw Failure{};}
+ void runtime_fmod_42031040(const Entry&,const View&)override{throw Failure{};}
+ void runtime_atan2_4202f7d0(const Entry&,const View&)override{throw Failure{};}
+ void atan2_4202f7d0(const Entry&,const View&)override{throw Failure{};}
+ void fmod_42031040(const Entry&,const View&)override{throw Failure{};}
+ void grow_412f0f50(const Entry&,const View&)override{throw Failure{};}
 };
 struct Case {
  static constexpr U candidate=0x58000,actor=0x50000,entry=0x78000,descriptor=0x5A000;
  static constexpr U engine=0x68000,actor_table=0x70000,engine_table=0x69000,cookie=0xC39A6271;
  Memory m;Inputs inputs;FpInputs fpin;fc::CandidateNativeAbiState cpu;fc::CandidateNativeFpState fp;
  fc::CandidateNativeConditionState flags;Common common;Data data;Operands operands;Backend backend;Effects effects;
- fc::CandidateFeedbackCacheNativeComponents caches;Config config;fc::CandidateNativeCallBoundary parent;
+ fc::CandidateFeedbackCacheNativeComponents caches;
+ std::optional<fc::TargetFeedbackCollectionNativeComponents> source_collection;
+ std::optional<fc::TargetFeedbackCompactNativeComponents> source_compact;
+ std::optional<fc::TargetFeedbackReaderNativeComponents> source_reader;
+ std::optional<fc::CandidateFeedbackCacheBaselineNativeComponents> source_caches;
+ Config config;fc::CandidateNativeCallBoundary parent;
  fc::CandidateFeedbackNativeOrigins origins{};U bp,frame;bool trace;std::vector<U> calls;
  std::function<void(const Entry&)> at_query,at_pow,at_reader;
  U throw_site=0,pow_kind=0;bool corrupt_cookie=false;std::optional<U> pow_status;
@@ -131,6 +151,12 @@ struct Case {
   m.put(entry+0x8C,0x87654321);m.put(entry+0x58,5);m.put(entry+0x4C,23);m.put(0x424F4B18,23);
   m.put(0x424F639C,0x70000);m.put(0x705EC,0x01010101);m.put(0x996D4,0);m.put(0x4223FE60,0);m.put(0x424B1C98,0x88000);
  }
+ void enable_source_caches(){
+  source_collection.emplace(fc::TargetFeedbackCollectionNativeComponents{data,effects,effects,effects,backend});
+  source_compact.emplace(fc::TargetFeedbackCompactNativeComponents{*source_collection,effects});
+  source_reader.emplace(fc::TargetFeedbackReaderNativeComponents{common,data,effects,effects,effects,effects,effects,effects,operands,backend});
+  source_caches.emplace(fc::CandidateFeedbackCacheBaselineNativeComponents{caches,*source_compact,*source_reader});
+ }
  void run();
  void normal(bool qualified){
   check(cpu.reg(R::Esp).read()==config.q+4,"Feedback physical RET4 and stack balance");
@@ -153,6 +179,12 @@ void Effects::virtual28_from_target(const Entry& e,const View& before,U table,U 
  c.calls.push_back(e.native().call.instruction);if(c.throw_site==e.native().call.instruction)throw Failure{};finish(e,before,0,0x12345678);
 }
 void Effects::virtual20_from_target(const Entry& e,const View& before,U table,U target){
+ if(e.native().call.instruction==0x413FEA7Cu){
+  check(table==Case::engine_table&&target==0x72000&&e.reg(R::Ecx).read()==Case::engine,"real larger reader captures runtime-bound engine and target");
+  check(word(e.stack_bytes(e.native().call.entry_esp+4,4))==7,"actual larger reader target argument");
+  const U out=word(e.stack_bytes(e.native().call.entry_esp+8,4));const std::array<std::uint8_t,1> value{1};e.native().storage.write_bytes(out+0x13C,value);
+  c.calls.push_back(e.native().call.instruction);finish(e,before,8,1);return;
+ }
  check(table==Case::engine_table&&target==0x72000&&e.reg(R::Ecx).read()==Case::engine,"real query virtual20 captures table/target/receiver");
  check(word(e.stack_bytes(e.native().call.entry_esp+4,4))==0x12345678,"query forwards actual virtual28 EAX");
  const U out=word(e.stack_bytes(e.native().call.entry_esp+8,4));check(out==c.frame+8,"query receives actual Feedback output scratch");
@@ -179,6 +211,7 @@ void Effects::release_41da7be5(const Entry& e,const View& before){
  check(word(e.stack_bytes(e.native().call.entry_esp+4,4))==0x90000&&word(e.stack_bytes(e.native().call.entry_esp+8,4))==4,"real compact release has current allocation and size");finish(e,before,0,0xDDEEFFAA);
 }
 void Effects::reader_413fe970(const Entry& e,const View& before){
+ if(c.source_caches)throw Failure{};
  c.calls.push_back(e.native().call.instruction);const U address=word(e.stack_bytes(e.native().call.entry_esp+16,4));
  const auto value=bytes(0x55AA);e.native().storage.write_bytes(address,value);if(c.at_reader)c.at_reader(e);
  if(c.throw_site==e.native().call.instruction)throw Failure{};finish(e,before,16,0x55667788);
@@ -192,6 +225,11 @@ void Effects::reader_413fe970(const Entry& e,const View& before){
 #undef FC_FEEDBACK_SOURCE_TRACE
 namespace feedback_fixture {
 void Case::run(){
+ if(source_caches){
+  if(trace)fc::prepare_candidate_feedback_test_trace(parent,cpu,fp,flags,common,effects,data,effects,effects,effects,*source_caches,operands,backend,origins);
+  else fc::prepare_candidate_feedback_with_abi_baseline_ordinary(parent,cpu,fp,flags,common,effects,data,effects,effects,effects,*source_caches,operands,backend,origins);
+  return;
+ }
  if(trace)fc::prepare_candidate_feedback_test_trace(parent,cpu,fp,flags,common,effects,data,effects,effects,effects,caches,operands,backend,origins);
  else fc::prepare_candidate_feedback_with_abi_baseline_ordinary(parent,cpu,fp,flags,common,effects,data,effects,effects,effects,caches,operands,backend,origins);
 }
@@ -206,6 +244,7 @@ int main(){using namespace feedback_fixture;try{
    check(powers==(mask==0?0u:(mask==6&&!qualified?2u:1u)),"actual reached kind3/kind2 source calls");
   }
   for(U residue=0;residue<16;++residue){Config cfg;cfg.q+=residue;cfg.bypass=0;Case f(trace,cfg);f.run();f.normal(false);check(f.m.peek(Case::candidate+0xE0)==0&&f.m.peek(Case::candidate+0xDC)==0&&f.m.peek(Case::candidate+0xE4)==0,"disabled real cache sources publish their actual cleared selections");}
+  {Config cfg;cfg.mask=4;cfg.bypass=0;cfg.entry_flags=0x60;Case f(trace,cfg);f.enable_source_caches();f.m.put(Case::entry+0x4C,0);f.run();f.normal(true);check(f.m.peek(Case::candidate+0xE0)==0x12345678&&f.m.peek(Case::candidate+0xDC)==0&&f.m.peek(Case::candidate+0xE4)==0,"new Feedback baseline enters real larger reader and preserves compact cache hit");check(std::count(f.calls.begin(),f.calls.end(),0x413FEA7Cu)==1&&std::count(f.calls.begin(),f.calls.end(),0x413F3AA4u)==0,"real reader source enters only actual engine boundary, never completed reader callback");}
   {Config cfg;cfg.bypass=0;cfg.entry_flags=0x60;Case f(trace,cfg);f.run();f.normal(false);check(f.m.peek(Case::candidate+0xE0)==0x12345678&&f.m.peek(Case::candidate+0xDC)==0x87654321&&f.m.peek(Case::candidate+0xE4)==5,"enabled real cache hits publish distinct raw selections and retained reason");check(f.calls==std::vector<U>({0x41B72AC8u,0x41B72AD1u}),"cache hits skip collection and larger algorithm");}
   {Config cfg;cfg.bypass=0;cfg.entry_flags=0x60;Case f(trace,cfg);f.m.put(Case::entry+0x54,0);f.m.put(Case::entry+0x4C,0);f.run();f.normal(false);check(f.m.peek(Case::candidate+0xE0)==0xCAFEBABE&&f.m.peek(Case::candidate+0xDC)==0x55667788&&f.m.peek(Case::candidate+0xE4)==0x55AA,"connected compact policy and authored native larger boundary publish distinct raw results");check(f.m.peek(Case::entry+0x50)==0xCAFEBABE&&f.m.peek(Case::entry+0x8C)==0x55667788,"both real wrappers publish child results to cache cells");}
   {Case f(trace);f.at_query=[&](const Entry&){f.m.put(Case::candidate+0x58,4);};f.run();f.normal(true);check(std::count(f.calls.begin(),f.calls.end(),0x414794E1u)==1,"query output mutations precede fresh qualification reads");}

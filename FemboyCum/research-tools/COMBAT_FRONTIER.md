@@ -1,5 +1,13 @@
 # October 22 combat reconstruction frontier
 
+The [native collector and larger reader](NATIVE_FEEDBACK_READERS.md) now own
+their selected 724/1,230-row graphs, including cold setup and physical returns.
+Shared classification37, entity76 and cookie4 entries retain actual condition
+and FP phases. Insertion117 has a separate validated entry, with graph adoption
+still pending at this checkpoint. The focused 17-suite record passes 3,720,930
+checks; remaining selection/update/vector helpers and Worker/runtime/gameplay
+remain open.
+
 The [native Feedback stage and cache path](NATIVE_FEEDBACK_ENTRY.md) now own
 another 387 selected instructions: Feedback83, cache34/33, compact149 and
 gate88. Query/prescreen and the gate/property source joins are direct. The

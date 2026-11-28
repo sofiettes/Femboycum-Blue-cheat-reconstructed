@@ -4,6 +4,7 @@
 
 namespace fc {
 struct CandidateFeedbackCacheNativeComponents;
+struct CandidateFeedbackCacheBaselineNativeComponents;
 struct CandidateFeedbackNativeOrigins {
     PointPrescreenNativeOrigins kind3_prescreen{};
     PointPrescreenNativeOrigins kind2_prescreen{};
@@ -24,6 +25,18 @@ void prepare_candidate_feedback_with_abi_baseline_ordinary(
     CandidateEntryStateNativeData&, CandidateResourceCrtNativeEffects&,
     PointScalarArmorNativeEffects&, PointPrescreenNativeEffects&,
     CandidateFeedbackCacheNativeComponents&, WrapperInstructionOperands&,
+    CandidateNativeFpInstructionBackend&,
+    CandidateFeedbackNativeOrigins origins = {});
+// Required source cache bundles also enter native compact/collection and the
+// larger reader policy. Legacy completed-reader/collector boundaries in the
+// older cache bundle are not fallback routes in this overload.
+void prepare_candidate_feedback_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    CandidateEntryCollectionEffects&, CandidateFeedbackQueryNativeEffects&,
+    CandidateEntryStateNativeData&, CandidateResourceCrtNativeEffects&,
+    PointScalarArmorNativeEffects&, PointPrescreenNativeEffects&,
+    CandidateFeedbackCacheBaselineNativeComponents&, WrapperInstructionOperands&,
     CandidateNativeFpInstructionBackend&,
     CandidateFeedbackNativeOrigins origins = {});
 }

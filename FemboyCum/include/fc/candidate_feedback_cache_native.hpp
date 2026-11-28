@@ -1,8 +1,10 @@
 #pragma once
 #include "fc/candidate_feedback_gate_native.hpp"
 #include "fc/target_feedback_compact_native.hpp"
+#include "fc/target_feedback_reader_native_origins.hpp"
 
 namespace fc {
+struct TargetFeedbackReaderNativeComponents;
 // Exact native413FE970 algorithm boundary, pending its separate source entry.
 // Owns neither wrapper policy nor a completed cache-result callback. Arguments
 // are four real physical words; output, EAX and all returned metadata come from
@@ -37,4 +39,22 @@ void read_target_feedback_cached_with_abi_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateFeedbackCacheNativeComponents&);
+
+struct CandidateFeedbackCacheBaselineNativeComponents {
+    CandidateFeedbackCacheNativeComponents& common;
+    TargetFeedbackCompactNativeComponents& compact;
+    TargetFeedbackReaderNativeComponents& reader;
+    TargetFeedbackReaderNativeOrigins reader_origins{};
+};
+// Required source bundles close both actual cache-miss calls. The baseline
+// functions enter recovered compact/collection and larger reader source;
+// common.compact_effects and common.reader_effects remain legacy-only fields.
+void read_candidate_feedback_compact_cached_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateFeedbackCacheBaselineNativeComponents&);
+void read_target_feedback_cached_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateFeedbackCacheBaselineNativeComponents&);
 }
