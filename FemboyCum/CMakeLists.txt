@@ -1812,3 +1812,14 @@ if(BUILD_TESTING)
  add_test(NAME research.loss_relation_source_join COMMAND fc_loss_relation_source_join_tests)
 endif()
 # FC_LOSS_RELATION_SOURCE_JOIN_TEST_END
+
+# FC_FMOD_X87_PROTOCOL_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_fmod_x87_protocol_tests tests/native_fmod_x87_protocol_tests.cpp)
+ target_link_libraries(fc_native_fmod_x87_protocol_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_fmod_x87_protocol_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_fmod_x87_protocol COMMAND fc_native_fmod_x87_protocol_tests)
+endif()
+# FC_FMOD_X87_PROTOCOL_TEST_END

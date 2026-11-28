@@ -27,6 +27,20 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Additional x87 instruction protocol
+
+From the `FemboyCum` directory, use the configured Win32 independent tree:
+
+```powershell
+cmake --build build/independent --config Debug --target fc_native_fmod_x87_protocol_tests
+ctest --test-dir build/independent -C Debug --output-on-failure -R '^research\.native_fmod_x87_protocol$'
+```
+
+This target checks the additive instruction-state protocol without the
+original core, game module or excluded exponent table. Its constructed effects
+do not establish numerical backend or complete `fmod` acceptance. See the
+[instruction scope](research-tools/NATIVE_RUNTIME_MATH.md#additional-x87-instruction-contracts).
+
 ## Native selection, update and helper source
 
 The independent Win32 targets below exercise selection852, update761 and

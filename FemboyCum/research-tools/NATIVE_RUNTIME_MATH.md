@@ -248,6 +248,36 @@ operations, not the complete prescreen or remaining math graph. See
 [build commands](../BUILDING.md#108-byte-x87-image-targets) and
 [validation](../VALIDATION.md#108-byte-x87-images-2026-11-04).
 
+## Additional x87 instruction contracts
+
+Opcode values 41 through 51 add FNSTSW m16, FLD ST(i), FLDZ, FABS, FCHS,
+FSCALE, FXAM, FPREM, FCOMP m64, FMUL m64 and FADDP ST(i). Earlier values
+remain stable. Each request describes one instruction with captured operands;
+it does not delegate a complete math routine to a host function.
+
+The shared state validates canonical request widths, current stack/TOP/tag
+transitions, sticky causes, destination suppression, integer-flag preservation
+and genuine instruction/data origin mappings. Missing origin fields become
+explicitly unbound. Register operations preserve the previous data pointer.
+Preparation uses a lazy snapshot and checks state/condition generations again
+after backend and input callbacks before making any result available.
+
+FNSTSW m16 reads only the current status word and does not wait. FABS/FCHS can
+update only the sign byte, and empty FXAM consumes that sign without demanding
+unavailable magnitude bytes. FLD ST(i) uses the pre-push source; source-empty
+underflow takes priority over a simultaneous occupied push slot. Unmasked
+pre-computation invalid/denormal causes suppress destinations, while register
+overflow/underflow/precision causes can retain their adjusted or rounded result.
+These rules follow the [Intel instruction reference](https://cdrdv2-public.intel.com/843847/253666-sdm-vol-2a-dec-24.pdf)
+and [x87 exception model](https://cdrdv2-public.intel.com/843827/253665-sdm-vol-1-dec-24.pdf).
+
+The dedicated protocol suite uses constructed instruction effects and sparse
+inputs, including rejected malformed effects. Its unmasked cases validate
+state contracts; they do not execute unmasked hardware instructions. Numerical
+arithmetic remains the exact single-instruction backend's responsibility.
+The complete native `fmod` body, its numerical fixture and runtime binding
+remain unfinished in this checkpoint.
+
 ## Diagnostic address trace
 
 `runtime_math_trace.hpp` deliberately exposes `RuntimeMathSourceTrace` and
@@ -274,6 +304,7 @@ available in the math library.
 | FP input lifetime | 11,232 | All 25 keys, 1,737 cases and retained/live ownership |
 | 108-byte image state | 12,452 | Shared ticket, memory-prefix and generation contracts |
 | 108-byte image backend | 1,680,510 | Complete image serialization/restoration and authored corpora |
+| Additional x87 protocol | 55 | Eight directly exercised forms, sparse inputs and constructed exception-state effects |
 
 The nine unvisited code8 error-dispatch rows are `42048A52`, `42048A55`,
 `42048A5B`, `42048A5C`, `42048A5F`, `42048A61`, `42048A65`, `42048A68` and

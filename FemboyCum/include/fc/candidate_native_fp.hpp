@@ -81,6 +81,10 @@ enum class CandidateNativeFpOpcode {
     , Rsqrtss = 36
     , CmpNeqSs = 37
     , Rsqrtps = 38, CmpLePs = 39, CmpLeSs = 40
+    // Additive x87 forms used by the recovered fmod source. Existing values
+    // stay stable; these describe individual instructions, never whole fmod.
+    , FnstswMemory16 = 41, FldSt = 42, Fldz = 43, Fabs = 44, Fchs = 45
+    , Fscale = 46, Fxam = 47, Fprem = 48, Fcomp64 = 49, Fmul64 = 50, FaddpSt = 51
     // FC_SCALAR_MIN_MAX31_32_ADDITIVE_ENUM_END
 };
 

@@ -184,6 +184,9 @@ public:
     Bytes read_field(Key key, U offset, U count) const override { return read_fields(fields_, guard_, key, offset, count); }
 };
 struct ExpectedOutput { Destination destination; U width; };
+bool fmod_x87_opcode(Op opcode) {
+    return opcode>=Op::FnstswMemory16&&opcode<=Op::FaddpSt;
+}
 bool packed_arithmetic(Op opcode) {
     return opcode == Op::Mulps || opcode == Op::Addps || opcode == Op::Subps ||
         opcode == Op::Maxss || opcode == Op::Minss || opcode == Op::CmpEqPs || opcode == Op::CmpNeqSs ||
@@ -191,6 +194,10 @@ bool packed_arithmetic(Op opcode) {
 }
 ExpectedOutput expected_output(Op opcode) {
     switch (opcode) {
+    case Op::FnstswMemory16: return {Destination::MemoryOperand, 2};
+    case Op::FldSt: case Op::Fldz: case Op::Fabs: case Op::Fchs:
+    case Op::Fscale: case Op::Fxam: case Op::Fprem: case Op::Fcomp64:
+    case Op::Fmul64: case Op::FaddpSt: return {Destination::None, 0};
     // FC_FLD32_ADDITIVE_EXPECTED_BEGIN
     case Op::Fld32: return {Destination::None, 0};
     case Op::Fld80: return {Destination::None, 0};
@@ -220,6 +227,15 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
     (void)expected_output(instruction.opcode);
     if (instruction.xmm_destination >= 8 || instruction.xmm_source >= 8 || instruction.logical_st_index >= 8 ||
         instruction.captured_operand.size > 16) unsupported("invalid FP instruction register or operand extent");
+    if(fmod_x87_opcode(instruction.opcode)) {
+        const bool memory=instruction.opcode==Op::Fcomp64||instruction.opcode==Op::Fmul64;
+        const bool indexed=instruction.opcode==Op::FldSt||instruction.opcode==Op::FaddpSt;
+        if(instruction.xmm_destination||instruction.xmm_source||(!indexed&&instruction.logical_st_index)||
+            instruction.operand_kind!=(memory?CandidateNativeFpOperandKind::CapturedMemory:CandidateNativeFpOperandKind::None)||
+            instruction.captured_operand.size!=(memory?8u:0u))
+            unsupported("x87 fmod form requires canonical indices and exact captured memory width");
+        return;
+    }
     // FC_UCOMISS_MEMORY21_REQUEST_BEGIN
     if (instruction.opcode == Op::Ucomiss && instruction.operand_kind == CandidateNativeFpOperandKind::CapturedMemory) {
         if (instruction.captured_operand.size != 4 || instruction.xmm_source != 0 || instruction.logical_st_index != 0)
@@ -445,6 +461,7 @@ void validate_effects(const CandidateNativeFpInstruction& instruction, const Can
     // FC_MULPS28_ADDITIVE_VALIDATOR_END
 #include "candidate_native_fld32_validation_detail.hpp"
 #include "candidate_native_raw80_validation_detail.hpp"
+#include "candidate_native_fmod_x87_validation_detail.hpp"
 #include "candidate_native_rsqrtss_validation_detail.hpp"
 #include "candidate_native_rsqrtps_validation_detail.hpp"
 // FC_FLD32_ADDITIVE_VALIDATOR_END
@@ -560,7 +577,11 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     std::unique_ptr<CandidateNativeFpReadView> packed_before;
     std::unique_ptr<CandidateNativeFpReadView> raw80_before;
     std::unique_ptr<CandidateNativeFpReadView> rsqrt_before;
-    if(instruction.opcode==Op::Rsqrtss||instruction.opcode==Op::Rsqrtps){
+    std::unique_ptr<CandidateNativeFpReadView> fmod_x87_before;
+    if(fmod_x87_opcode(instruction.opcode)){
+        fmod_x87_before=snapshot_view();
+        prepared->effects=backend.prepare_instruction(instruction,*fmod_x87_before);
+    }else if(instruction.opcode==Op::Rsqrtss||instruction.opcode==Op::Rsqrtps){
         rsqrt_before=snapshot_view();
         prepared->effects=backend.prepare_instruction(instruction,*rsqrt_before);
     }else if(instruction.opcode==Op::Fld80||instruction.opcode==Op::Fstp80){
@@ -575,6 +596,10 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     // FC_MULPS28_ADDITIVE_SNAPSHOT_END
     prepared->effects = backend.prepare_instruction(instruction, *this);
     prepared->validate(); validate_effects(instruction, prepared->effects);
+    if(fmod_x87_before){
+        validate_fmod_x87_effects(instruction,prepared->effects,*fmod_x87_before);
+        prepared->validate();
+    }
     // FC_FLD32_ADDITIVE_PREPARE_BEGIN
     if (instruction.opcode == Op::Fld32) {
         validate_fld32_effects(instruction, prepared->effects, *this);

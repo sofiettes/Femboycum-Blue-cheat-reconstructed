@@ -1,5 +1,35 @@
 # Validation
 
+## Additional x87 instruction contracts, 2026-11-28
+
+The exact staged Win32 Debug source passes **eight focused suites / 2,793,540
+authored checks**, built with MSVC 19.44 and `/W4 /WX /permissive- /EHsc /Zi
+/fp:strict /arch:SSE2`. This is a separate focused run, not a rerun of every
+historical suite.
+
+The new **55-check** protocol suite directly exercises eight additive x87 forms,
+including
+no-wait status storage, sparse sign/classification inputs, simultaneous FLD
+stack-fault priority, pending delivery, origin mapping and stale prepared
+results. Independent constructed invalid/overflow/precision effects verify
+comparison preservation, adjusted register results and FADDP's actual pop.
+These are protocol checks; no unmasked hardware instruction is executed.
+
+The seven existing suites contribute 2,793,485 checks: FP state, input lifetime,
+raw80, ordinary runtime math, both 108-byte image suites and FLD32. Runtime math
+still reaches 208 of its 217 selected rows. A constant alignment guard now uses
+`if constexpr` so the existing math target also builds under strict MSVC warning
+settings without changing its behavior.
+
+The clean staged export excludes unfinished implementation files and builds
+without original core/game inputs. Source/input checks pass for 941 files,
+33 recovered hashes, 225 third-party source hashes and 36 build read logs.
+Both affected production archives contain no fixture or test-entry symbols.
+Numerical instruction fixtures, the complete
+native `fmod` body and live runtime integration remain separate unfinished
+work. See the [instruction contracts](research-tools/NATIVE_RUNTIME_MATH.md#additional-x87-instruction-contracts)
+and [focused build command](BUILDING.md#additional-x87-instruction-protocol).
+
 ## Candidate relation and Loss connection, 2026-11-28
 
 This checkpoint passes **16 affected suites / 28,736 authored checks**: the

@@ -272,7 +272,7 @@ void MathSource::run(U entry) {
             break;
         }
         case 0x420300D6u: { // movapd xmm2, xmmword ptr [0x421656a0]
-            if ((0x421656A0u & 15u) != 0) unsupported("math MOVAPD token is unaligned");
+            if constexpr ((0x421656A0u & 15u) != 0) unsupported("math MOVAPD token is unaligned");
             xload(2, load(0x421656A0u, 16, false));
             pc = 0x420300DEu;
             break;
