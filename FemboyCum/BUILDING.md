@@ -50,7 +50,7 @@ cmake --build build/independent --config Release --parallel 3 --target fc_candid
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_history_shared_native|candidate_history_time_shared_native|candidate_entry_test_shared_native|point_scalar_native|native_cmpneqss|target_feedback_update_source_native|feedback_update_source_join)$'
 ```
 
-The latest connected-helper validation used MSVC 19.44 x86/SSE2 in Debug with
+The preceding combined validation used MSVC 19.44 x86/SSE2 in Debug with
 `/W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2` and passes **49 suites /
 3,856,037 checks**. Source libraries do not
 link the one-instruction numerical adapters. See the
@@ -66,6 +66,15 @@ ctest --test-dir build/independent -C Release --output-on-failure -R '^research\
 
 The matched client adjustment remains an explicit native dependency. No
 original client module is a build or test input.
+
+The latest nested-source connection checkpoint passes seven focused suites /
+13,951 checks. Its new history/entry fixture and required scalar/primary route
+build with these targets:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_history_entry_source_join_tests fc_target_feedback_update_source_native_tests fc_feedback_update_source_join_tests fc_feedback_policy_source_join_tests fc_candidate_history_shared_native_tests fc_point_scalar_native_tests fc_target_feedback_update_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(history_entry_source_join|target_feedback_update_source_native|feedback_update_source_join|feedback_policy_source_join|candidate_history_shared_native|point_scalar_native|target_feedback_update_native)$'
+```
 
 ## Native collector, larger reader and shared helpers
 

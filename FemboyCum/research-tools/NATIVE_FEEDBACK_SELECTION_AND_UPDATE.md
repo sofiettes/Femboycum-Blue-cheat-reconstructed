@@ -60,7 +60,9 @@ phase. The required update source bundle also enters real Bounds527,
 History634 and Scalar978 before any opaque-call guard. Bounds includes cold
 setup and two real rotation106 calls. History directly uses property92,
 suppression10 and context6; Scalar directly uses property92 and adjustment402.
-The required reader policy now consumes this update bundle. The older
+The required reader policy now consumes this update bundle. History's required
+bundle also enters entry test738/index79, and scalar's required bundle enters
+primary trace103. The older
 ordinary update overload retains its explicitly bounded helper dependencies.
 See [connected helper behavior and remaining children](NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
 

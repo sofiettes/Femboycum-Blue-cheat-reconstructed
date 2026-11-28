@@ -6,6 +6,7 @@
 #include "fc/candidate_context_shared_native.hpp"
 namespace fc {
 class CandidateEntryCollectionEffects;class CandidateEntryStateNativeData;class WrapperInstructionOperands;
+struct CandidateEntryTestSourceNativeComponents;
 // Actual named child algorithms only. No typed AL, time, constructor, matrix
 // or completed History result is supplied: GP/FP/stack data belongs to each
 // issued CALL's actual returned phase and all pointers are physical formals.
@@ -32,6 +33,10 @@ struct CandidateHistorySharedNativeComponents {
     WrapperInstructionOperands& operands;
     CandidateNativeFpInstructionBackend& numeric;
 };
+struct CandidateHistorySourceNativeComponents {
+    CandidateHistorySharedNativeComponents& common;
+    CandidateEntryTestSourceNativeComponents& entry_test;
+};
 // Complete634 successful-wrapper source instructions: documented warm592 plus
 //42 cold rows,25 actual CALLs. Owns44 replaced NOP bytes, forcedJMP413F3D2F,
 // physical input pairs/high bytes, all frame/FS0/publication/vector operations,
@@ -43,4 +48,10 @@ void prepare_candidate_history_entry_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateHistorySharedNativeComponents&);
+// Required entry-check route includes the recovered index child. Each body
+// owns its actual frame and return with the same CPU/FP/condition state.
+void prepare_candidate_history_entry_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateHistorySourceNativeComponents&);
 }

@@ -32,11 +32,22 @@ reject after their completed prefixes.
 ## Required update route
 
 `TargetFeedbackUpdateSourceNativeComponents` requires the existing update
-components plus bounds527, history634 and scalar978. It carries independent
-origins for both scalar children. Source dispatch happens immediately after
-the actual CALL store, before any opaque-call guard can be created.
+components plus bounds527, a history source bundle and a scalar source bundle.
+It carries independent origins for both scalar children. Source dispatch
+happens immediately after the actual CALL store, before any opaque-call guard
+can be created.
 
-The direct update fixture passes 101 checks. Real bounds source reads its
+| Required bundle | Direct recovered child |
+| --- | --- |
+| History source | EntryTest738 through its required source bundle |
+| Entry-test source | History index79 |
+| Scalar source | Primary trace103 |
+
+The ordinary shared/boundary overloads remain available with their separate
+contracts; these required source bundles do not fall back to whole-child
+callbacks.
+
+The direct update fixture passes 318 checks. Real bounds source reads its
 model/header data and produces the geometric output. History takes its actual
 sentinel return. Scalar reads an initial value of 10, issues its actual trace
 and target-gate calls and returns through FLD32; a later scalar invocation
@@ -45,12 +56,20 @@ both initial values zero produces action 1. Whole-history, bounds, scalar and
 resource callbacks throw if reached. These cases establish the connected
 paths; they do not cover every combination of the children's branches.
 
-The cache/reader/update fixture passes 47 checks through these same required
+The cache/reader/update fixture passes 58 checks through these same required
 children and the real empty-ring collector. It publishes action/result 2,
 reason 5 and the current cache timestamp. The cache/full-Feedback selection
 fixture retains 110 checks. Both paths reject completed reader, selection or
 update callbacks. Actual query, entity, model, trace and other named primitives
 provide only their own issued call's physical effects and returned metadata.
+
+The 646-check history/entry fixture enters real EntryTest738 and index79,
+preserves the raw input pair's high bytes across 16 stack alignments and
+executes all five copy/process-bank sequences. History returns its own saved
+FS0 word. An unavailable upper EAX after the last actual matrix child remains
+lazy through EntryTest's MOV AL and History's TEST AL. A failed actual nested
+primitive retains its checked prefix and poisons shared state across both
+recovered callers.
 
 ## Helper behavior
 
@@ -97,8 +116,11 @@ returned ESI/EDI/ESP, partial writes and the required live virtual30 operand.
 Primary103 constructs the Ray fields from five physical formals and calls the
 captured engine virtual14 target. Unwritten padding remains supplied backing.
 It owns the aligned frame, cookie, saved words and plain RET; its engine
-callee removes four physical arguments. Scalar's adoption of this source is
-subsequent work.
+callee removes four physical arguments. The required scalar bundle enters
+this body directly: Primary's plain RET leaves its five caller-owned words,
+then Scalar executes its own ADD ESP,14h. The connected fixture rejects the
+completed-primary callback and obtains trace writes only from the actual
+engine call's physical output pointer.
 
 Matrix746 owns its aligned frame, FS0, vector policy and RET12, directly using
 suppression10, angle105 and property92. Both client targets come from their
@@ -115,15 +137,17 @@ signaling predicate 02 with complete lane masks and IE/DE status handling.
 Their 2,668 checks distinguish quiet and signaling NaNs, preserve scalar
 upper96, and cover aliases, controls, snapshots and protocol-only delivery.
 All nine numerical adapters are test-only and restore the saved host image.
-The current combined focused record is 49 suites / 3,856,037 authored checks.
+The preceding combined record passed 49 suites / 3,856,037 authored checks.
+The subsequent nested-source checkpoint passes seven focused suites / 13,951
+checks, including the new connections and relevant ordinary parent suites.
 
 ## Remaining boundaries
 
-History's entry-test, time, state-constructor and matrix-processing children
-still use exact named boundaries in this required update route. The new entry
-test and time bodies have independent validation; their adoption is subsequent
-work. Time's controller/predicate/tick shared-state graph remains in progress.
-Scalar still names its primary/without-target traces, target gate, loss,
+History's time, state-constructor and matrix-processing children still use
+exact named boundaries. Its required entry-test route now enters source.
+The outer time body has independent validation; its adoption and the
+controller/predicate/tick shared-state graph remain open.
+Scalar still names its without-target trace, target gate, loss,
 factor and pow algorithms, plus actual virtual/CRT/formatter calls.
 The unfinished constructor and time-controller implementations are excluded
 from this checkpoint.

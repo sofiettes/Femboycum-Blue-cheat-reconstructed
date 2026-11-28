@@ -183,7 +183,9 @@ void Effects::method(Primitive p,const Entry& e,const View& before,U table,U tar
 } // namespace scalar_native_fixture
 #define FC_SCALAR_NATIVE_TRACE(va,cpu,fp,flags) (::scalar_native_fixture::coverage.insert(va),(void)(cpu),(void)(fp),(void)(flags))
 #define calculate_point_scalar_4136df20_with_abi_ordinary fixture_scalar_native
+#define calculate_point_scalar_4136df20_with_abi_baseline_ordinary fixture_scalar_baseline_native
 #include "../src/point_scalar_native.cpp"
+#undef calculate_point_scalar_4136df20_with_abi_baseline_ordinary
 #undef calculate_point_scalar_4136df20_with_abi_ordinary
 #undef FC_SCALAR_NATIVE_TRACE
 namespace scalar_native_fixture {

@@ -55,7 +55,7 @@ class UpdateSource {
   if(source_components){
    if(algorithm==Algorithm::Bounds){query_candidate_feedback_bounds_412f6f30_with_abi_ordinary(child,cpu,fp,flags,source_components->bounds);return;}
    if(algorithm==Algorithm::History){prepare_candidate_history_entry_with_abi_baseline_ordinary(child,cpu,fp,flags,source_components->history);return;}
-   if(algorithm==Algorithm::Scalar){calculate_point_scalar_4136df20_with_abi_ordinary(child,cpu,fp,flags,source_components->scalar,source_components->scalar_origins[site==0x413FDCD8?0u:1u]);return;}
+   if(algorithm==Algorithm::Scalar){calculate_point_scalar_4136df20_with_abi_baseline_ordinary(child,cpu,fp,flags,source_components->scalar,source_components->scalar_origins[site==0x413FDCD8?0u:1u]);return;}
   }
   if(algorithm==Algorithm::Suppression){candidate_history_suppressed_with_abi_ordinary(child,cpu,fp,flags,c.suppression);return;}
   if(algorithm==Algorithm::Transform){candidate_direction_angles_41575170_with_abi_ordinary(child,cpu,fp,flags,c.transform);return;}

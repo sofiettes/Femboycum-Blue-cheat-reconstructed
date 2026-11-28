@@ -10,7 +10,7 @@ class WrapperInstructionOperands;
 struct CandidateDirectionAnglesNativeComponents;
 struct CandidateActorResourceNativeComponents;
 struct CandidateFeedbackBoundsNativeComponents;
-struct CandidateHistorySharedNativeComponents;
+struct CandidateHistorySourceNativeComponents;
 // Exact named native algorithms pending their separate shared-state closure.
 // Every output belongs to the issued CALL's actual GP/FP/stack phase; these
 // methods supply neither an update decision nor a typed scalar/bounds result.
@@ -45,8 +45,8 @@ struct TargetFeedbackUpdateNativeOrigins {
 struct TargetFeedbackUpdateSourceNativeComponents {
     TargetFeedbackUpdateNativeComponents& common;
     CandidateFeedbackBoundsNativeComponents& bounds;
-    CandidateHistorySharedNativeComponents& history;
-    PointScalarNativeComponents& scalar;
+    CandidateHistorySourceNativeComponents& history;
+    PointScalarSourceNativeComponents& scalar;
     // Each actual scalar CALL keeps independent genuine child metadata.
     std::array<PointScalarNativeOrigins,2> scalar_origins{};
 };

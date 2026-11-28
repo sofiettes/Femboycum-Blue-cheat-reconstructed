@@ -98,7 +98,7 @@ void connected_update(){
  check(algorithms.queries==1&&algorithms.entities==1&&c.scalar_count==0&&c.bounds_count==0,"query/entity primitives and real child source replace whole calculation callbacks");
  check(operands.sites==std::vector<U>{0x413FEA3C,0x41313165},"actual reader/entity source requests both runtime operands separately");
  check(std::count(c.calls.begin(),c.calls.end(),0x41B690E9u)==1&&source.bounds_parents.size()>=2&&source.gate_count==1&&source.primary_count==1,"required Reader route executes real resource, Bounds and Scalar children");
- check(c.banks.empty()&&source.bindings.sites==std::vector<U>({0x412F701E,0x412F701E}),"actual Bounds source requests its own interface rather than completed bank output");
+ check(c.banks.empty()&&source.bindings.sites==std::vector<U>({0x412F701E,0x412F701E,0x413700B2}),"actual bounds and primary sources request their separate reached interfaces");
  check(std::count(c.calls.begin(),c.calls.end(),0x414C3920u)==1,"recovered collector atan2 CALL executes after update source");
  check(std::count_if(c.calls.begin(),c.calls.end(),[](U site){return site>=0x414C3840&&site<0x414C4460;})==4,"real empty collector owns one atan2 and three fmod calls");
 }

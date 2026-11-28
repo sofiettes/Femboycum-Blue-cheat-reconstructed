@@ -7,8 +7,9 @@ update also uses real resource133, filter11 and shared direction/suppression.
 The required update bundle now enters real Bounds527, History634 and Scalar978.
 [Entry test738 and time83](NATIVE_FEEDBACK_CONNECTED_HELPERS.md) also have
 independently validated shared-state entries; their nested adoption continues.
-Earlier checkpoint counts below remain historical; the latest focused result
-passes 49 suites / 3,856,037 checks in
+The required history/entry and scalar/primary connections subsequently pass
+seven focused suites / 13,951 checks. Earlier counts below remain historical;
+the preceding combined result passed 49 suites / 3,856,037 checks in
 [validation](../VALIDATION.md).
 
 The [native collector and larger reader](NATIVE_FEEDBACK_READERS.md) now own

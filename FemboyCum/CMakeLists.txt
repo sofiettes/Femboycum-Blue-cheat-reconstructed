@@ -1398,6 +1398,10 @@ if(BUILD_TESTING)
 endif()
 # FC_SCALAR_PRIMARY_TRACE_NATIVE_ADDITIVE_END
 
+# FC_SCALAR_PRIMARY_SOURCE_LINK_BEGIN
+target_link_libraries(fc_point_scalar_native PUBLIC fc_scalar_primary_trace_native)
+# FC_SCALAR_PRIMARY_SOURCE_LINK_END
+
 # FC_SIMD38_40_NATIVE_TESTS_BEGIN
 if(BUILD_TESTING)
  add_executable(fc_native_cmple_tests tests/native_cmple_tests.cpp tests/native_cmple_fixture.cpp)
@@ -1454,6 +1458,18 @@ if(BUILD_TESTING)
  add_test(NAME research.entry_history_index_source_join COMMAND fc_entry_history_index_source_join_tests)
 endif()
 # FC_ENTRY_TEST_INDEX_SOURCE_JOIN_TEST_END
+
+# FC_HISTORY_ENTRY_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_candidate_history_shared_native PUBLIC fc_candidate_entry_test_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_history_entry_source_join_tests tests/history_entry_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_history_entry_source_join_tests PRIVATE fc_candidate_history_shared_native)
+ if(MSVC)
+  target_compile_options(fc_history_entry_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.history_entry_source_join COMMAND fc_history_entry_source_join_tests)
+endif()
+# FC_HISTORY_ENTRY_SOURCE_JOIN_END
 
 # FC_HISTORY_INDEX_SHARED_NATIVE_TEST_BEGIN
 if(BUILD_TESTING)

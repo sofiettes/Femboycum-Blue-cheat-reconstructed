@@ -1,5 +1,39 @@
 # Validation
 
+## Nested history and primary source connections, 2026-11-28
+
+The newest connection checkpoint passes **7 focused suites / 13,951 checks**
+under strict MSVC x86/SSE2: ordinary update (4,231), history (5,217), scalar
+(3,371), direct update source joins (318), cache/update join (58), full
+Feedback/cache selection joins (110) and the new history/entry join (646).
+This focused rerun is separate from the preceding 49-suite combined record.
+
+Required update components now contain a history source bundle that enters
+EntryTest738 and index79, and a scalar source bundle that enters Primary103.
+Each dispatch follows the actual CALL store and precedes opaque-call handling;
+every recovered child owns its native frame, cleanup and return. The older
+ordinary boundary overloads retain their original scope.
+
+The history/entry fixture checks 16 caller stack residues, preserved raw pair
+high bytes, actual generation publication and all five matrix banks. An
+unavailable upper EAX word survives native MOV AL/TEST AL without acquisition.
+An actual nested matrix primitive failure preserves its checked store and
+poisons the shared CPU/FP/conditions through both source callers.
+
+The scalar/primary fixture rejects whole-primary callbacks and enters the
+actual engine virtual14 at 413700E6. It checks engine RET16, Primary's plain
+RET, Scalar's ADD ESP14 and final RET20, physical Ray/output fields, current
+frame redirects, target-slot aliases, partial failure prefixes and distinct
+x87 origins. The cache/update case now reaches the separate primary interface
+operand and still publishes action/result2, reason5 and the current stamp.
+
+Source hashes remain unchanged, and connected production archives contain no
+fixture/trace symbols. No original core/game instructions were executed.
+Remaining matrix/lookup, time, state-constructor and later scalar children
+remain bounded dependencies; full runtime/gameplay is unfinished. Constructor
+and time-controller implementations remain excluded. See
+[required source bundles](research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
+
 ## Native index, primary trace and matrix helpers, 2026-11-28
 
 The current focused checkpoint passes **49 native suites / 3,856,037 checks**

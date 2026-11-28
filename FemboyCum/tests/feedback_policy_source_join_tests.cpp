@@ -11,6 +11,8 @@
 #include "fc/candidate_feedback_native.hpp"
 #include "fc/candidate_feedback_bounds_native.hpp"
 #include "fc/candidate_history_shared_native.hpp"
+#include "fc/scalar_primary_trace_native.hpp"
+#include "fc/candidate_entry_test_shared_native.hpp"
 
 namespace policy_join_fixture {
 using namespace selection_native_fixture;
@@ -26,7 +28,8 @@ struct Algorithms final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateEnt
     fc::CandidatePointerInsertNativeEffects,fc::TargetFeedbackUpdateNativeEffects,
     fc::CandidateDirectionAnglesNativeEffects,fc::PointPrescreenNativeEffects,fc::CandidateActorResourceNativeEffects,
     fc::CandidateFeedbackBoundsNativeEffects,fc::CandidateVectorRotationNativeEffects,
-    fc::CandidateHistorySharedNativeEffects,fc::PointScalarNativeEffects {
+    fc::CandidateHistorySharedNativeEffects,fc::PointScalarNativeEffects,fc::ScalarPrimaryTraceNativeEffects,
+    fc::CandidateEntryTestSharedNativeEffects,fc::CandidateHistoryIndexSharedNativeEffects {
     Case& c;U queries{};explicit Algorithms(Case& value):c(value){}
     [[noreturn]]static void unused(){throw Failure("connected policy route reached an unused complete-child algorithm");}
     void complete(const Entry& entry,const View& before,U cleanup,U result){
@@ -75,6 +78,11 @@ struct Algorithms final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateEnt
     void register_atexit_41da7e9b(const Entry&,const View&)override{unused();}
     void scalar_4136df20(const Entry&,const View&)override{unused();}
     void trace_virtual14_from_target(const Entry&,const View&,U,U)override{unused();}
+    void engine_virtual14_from_target(const Entry&,const View&,U,U)override{unused();}
+    void adjust_history_index_413341e0(const Entry&,const View&)override{unused();}
+    void find_history_4135f0e0(const Entry&,const View&)override{unused();}
+    void integer_virtual34_from_target(const Entry&,const View&,U,U)override{unused();}
+    void engine_virtual30_from_target(const Entry&,const View&,U,U)override{unused();}
     void object_virtual14_from_target(const Entry&,const View&,U,U)override{unused();}
     void model_info_virtual80_from_target(const Entry&,const View&,U,U)override{unused();}
     void model_virtual20_from_target(const Entry&,const View&,U,U)override{unused();}
@@ -121,8 +129,14 @@ void cache_to_selection(bool feedback_stage=false) {
     fc::CandidateVectorRotationNativeComponents rotation{unused,c.backend,{}};
     fc::CandidateFeedbackBoundsNativeComponents bounds{c.common,c.data,c.effects,c.effects,unused,rotation,operands,c.backend};
     fc::CandidateHistorySharedNativeComponents history{c.common,c.data,c.effects,c.effects,unused,operands,c.backend};
+    fc::CandidateHistoryIndexSharedNativeComponents history_index{c.common,unused,operands};
+    fc::CandidateEntryTestSharedNativeComponents entry_common{c.common,c.data,c.effects,unused,operands,c.backend};
+    fc::CandidateEntryTestSourceNativeComponents entry_source{entry_common,history_index};
+    fc::CandidateHistorySourceNativeComponents history_source{history,entry_source};
     fc::PointScalarNativeComponents scalar{c.common,c.data,c.effects,unused,c.effects,operands,c.backend};
-    fc::TargetFeedbackUpdateSourceNativeComponents update_source{update,bounds,history,scalar,{}};
+    fc::ScalarPrimaryTraceNativeComponents primary{c.common,unused,operands,c.backend};
+    fc::PointScalarSourceNativeComponents scalar_source{scalar,primary};
+    fc::TargetFeedbackUpdateSourceNativeComponents update_source{update,bounds,history_source,scalar_source,{}};
     fc::TargetFeedbackReaderPolicyNativeComponents reader{reader_source,c.components,update_source,c.origins,{}};
     fc::CandidateFeedbackCacheNativeComponents cache_common{c.data,c.effects,c.effects,unused,unused};
     fc::CandidateFeedbackCachePolicyNativeComponents cache{cache_common,compact,reader,{}};
