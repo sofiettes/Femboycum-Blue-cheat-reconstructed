@@ -176,8 +176,10 @@ The [native collector and larger reader](FemboyCum/research-tools/NATIVE_FEEDBAC
 now own their selected 724/1,230-row graphs, including cold initialization and
 physical return paths. Required source bundles connect these entries through
 the caches. Shared classification/entity/cookie helpers preserve current
-condition and FP state; pointer insertion has its own validated native body.
-The current focused checkpoint passes **17 native suites / 3,720,930 checks**.
+condition and FP state. Pointer insertion is connected through the collector
+and reader; the reader also uses the real time predicate. Append/destruction,
+suppression and packed add/subtract have focused native validation.
+The current focused checkpoint passes **21 native suites / 3,732,211 checks**.
 Remaining helper algorithms, Worker/runtime adoption and gameplay remain open.
 
 The preceding combined source checkpoint passed **80 selected test suites /

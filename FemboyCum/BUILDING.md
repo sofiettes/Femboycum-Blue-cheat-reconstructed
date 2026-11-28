@@ -32,12 +32,12 @@ Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` 
 From the `FemboyCum` directory after configuring the independent Win32 build:
 
 ```powershell
-cmake --build build/independent --config Release --parallel 3 --target fc_target_feedback_collection_native_tests fc_target_feedback_reader_native_tests fc_candidate_float_classification_native_tests fc_candidate_entity_handle_native_tests fc_candidate_native_cookie_shared_tests fc_candidate_pointer_insert_native_tests
-ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(target_feedback_collection_native|target_feedback_reader_native|candidate_float_classification_native|candidate_entity_handle_native|candidate_native_cookie_shared|candidate_pointer_insert_native)$'
+cmake --build build/independent --config Release --parallel 3 --target fc_target_feedback_collection_native_tests fc_target_feedback_reader_native_tests fc_candidate_float_classification_native_tests fc_candidate_entity_handle_native_tests fc_candidate_native_cookie_shared_tests fc_candidate_pointer_insert_native_tests fc_candidate_feedback_vector_native_tests fc_candidate_feedback_predicate_native_tests fc_candidate_history_suppression_native_tests fc_native_packed_add_sub_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(target_feedback_collection_native|target_feedback_reader_native|candidate_float_classification_native|candidate_entity_handle_native|candidate_native_cookie_shared|candidate_pointer_insert_native|candidate_feedback_vector_native|candidate_feedback_predicate_native|candidate_history_suppression_native|native_packed_add_sub)$'
 ```
 
 These targets build without the original core and excluded exponent table.
-The current combined focused record is 17 native suites / 3,720,930 checks.
+The current combined focused record is 21 native suites / 3,732,211 checks.
 See [validation](VALIDATION.md#native-collector-larger-reader-and-shared-helpers-2026-11-28)
 and [native reader scope](research-tools/NATIVE_FEEDBACK_READERS.md).
 

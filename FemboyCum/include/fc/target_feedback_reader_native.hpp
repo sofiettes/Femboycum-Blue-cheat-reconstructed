@@ -55,7 +55,8 @@ struct TargetFeedbackReaderBaselineNativeComponents {
     TargetFeedbackCompactNativeComponents& compact;
 };
 // Required source route: both compact and collection CALLs enter their actual
-// recovered bodies directly. Allocation effects come from compact.allocation;
+// recovered bodies directly, as do growth and the seven-row time predicate.
+// Allocation effects come from compact.allocation;
 // common.compact_effects remains solely the older explicit-boundary contract.
 void read_target_feedback_reader_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,

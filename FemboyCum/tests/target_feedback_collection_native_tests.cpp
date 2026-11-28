@@ -101,7 +101,7 @@ struct Case {
     static constexpr U slot=0x20000,out=0x21000,current=0x30000,actor=0x80000,cell=0x24000,descriptor=0x25000,array=0x26000,optional=0x27000,entry_fs=0x12349876;
     Memory m;Inputs inputs;FpInputs fpin;fc::CandidateNativeAbiState cpu;fc::CandidateNativeFpState fp;fc::CandidateNativeConditionState flags;
     Data data;Backend backend;Effects effects;fc::TargetFeedbackCollectionNativeComponents components;fc::CandidateNativeCallBoundary parent;
-    U q,bp,active_output=out,origin=0x2000,atan_result=0,throw_site{},grow_count{},fmod_count{},optional_token=0;bool trace,skip_header{},repopulate_table=true;
+    U q,bp,active_output=out,origin=0x2000,atan_result=0,throw_site{},grow_count{},fmod_count{},optional_token=0;bool trace,skip_header{},repopulate_table=true,forbid_legacy_growth{};
     std::vector<U> entries,calls;std::vector<std::array<double,2>> atan_args,fmod_args;std::vector<U> classifications;std::map<U,U> fmod_results;
     std::function<void(const Entry&,Phase&)> on_return;std::function<void(U,const Entry&)> on_algorithm;
     Case(bool t,U top=0x6000,U caller=0x413FE7D4):cpu(m,{0x1000,0x10000,"authored collector and returned native stack envelope"},inputs,724),fp(fpin,724),flags(724),effects(*this),components{data,effects,effects,effects,backend,{}},q(top),bp(top-8),trace(t){
@@ -139,6 +139,7 @@ void Effects::atan2_4202f7d0(const Entry& e,const View& v){c.calls.push_back(e.n
 void Effects::classify_42026d1b(const Entry&,const View&){throw Failure("collector must invoke recovered native classifier source");}
 void Effects::fmod_42031040(const Entry& e,const View& v){c.calls.push_back(e.native().call.instruction);const double value=argument(e,4),modulus=argument(e,12);c.fmod_args.push_back({value,modulus});check(modulus==360.0,"physical fmod second argument is exact live binary64 modulus");++c.fmod_count;const U result=c.fmod_results.contains(c.fmod_count)?c.fmod_results.at(c.fmod_count):bits(float(std::fmod(value,modulus)));if(c.on_algorithm)c.on_algorithm(2,e);if(c.throw_site==e.native().call.instruction)throw Failure{};complete(e,v,0,{},result);}
 void Effects::grow_412f0f50(const Entry& e,const View& v){
+    if(c.forbid_legacy_growth)throw Failure("baseline must enter recovered117 source rather than legacy whole-growth algorithm");
     c.calls.push_back(e.native().call.instruction);const U receiver=e.reg(R::Ecx).read(),position=word(e.stack_bytes(e.native().call.entry_esp+4,4)),source=word(e.stack_bytes(e.native().call.entry_esp+8,4));
     const auto read=[&](U a){return word(e.native().storage.read_bytes(a,4));};
     check(receiver==c.active_output&&position==read(receiver+4)&&position==read(receiver+8),"actual growth entry receives current descriptor/end/capacity");
@@ -181,24 +182,66 @@ void growth_routes(bool trace){
     for(U route=0;route<6;++route){Case c(trace);c.m.put(Case::out+8,0x50000);if(route==0){c.optional_token=Case::optional;c.m.put(Case::optional,1);c.entry(0,0);}if(route==1){c.optional_token=Case::optional;c.m.put(Case::optional,1);c.entry(0,0,1,0,0,bits(100));}if(route==2)c.entry();if(route==3){c.m.put(Case::current+0xB0,0);c.entry(0,1);}if(route>=4){c.m.put(Case::current+0xB0,0);c.m.put(Case::current+0x80,1);c.entry(0,0,1,0,0,0,route==5?bits(100):0);}c.run();c.normal();check(c.grow_count==1&&c.result()==c.entries,"each append branch enters actual growth with physical source cell");}
     {Case c(trace);c.m.put(Case::out+8,0x50000);const U first=c.entry();c.entry();const U replacement=c.entry();c.m.put(Case::slot+0x30,2);c.on_algorithm=[&](U kind,const Entry&){if(kind!=3)return;c.m.put(Case::cell,0x28000);c.m.put(0x28004,0x29000);c.m.put(0x28008,8);c.m.put(0x29000+7*4,replacement);c.m.put(Case::slot+0x20,0xDEAD);c.m.put(Case::slot+0x2C,77);c.m.put(Case::slot+0x30,0);};c.run();c.normal();check(c.result()==std::vector<U>({first,replacement}),"growth preserves pass snapshot but refreshes descriptor/array/capacity per iteration");}
 }
+struct SourceGrowthAlgorithms final:fc::CandidatePointerInsertNativeEffects {
+    Case& c;U allocations{},copies{},releases{};std::vector<U> sizes,buffers;
+    std::vector<std::array<U,3>> copy_args;std::vector<std::array<U,2>> release_args;
+    explicit SourceGrowthAlgorithms(Case& value):c(value){}
+    U arg(const Entry& e,U n){return word(e.stack_bytes(e.native().call.entry_esp+4+n*4,4));}
+    void allocate_41da7b7c(const Entry& e,const View& v)override{
+        check(e.native().call.instruction==0x412F0FD2u,"baseline collector allocation belongs to real117 source");
+        const U count=arg(e,0),token=0xA0000+(++allocations)*0x1000;sizes.push_back(count);buffers.push_back(token);
+        const std::vector<std::uint8_t> fresh(count,0xCC);e.native().storage.write_bytes(token,fresh);c.effects.complete(e,v,0,token);
+    }
+    void copy_4200c9a0(const Entry& e,const View& v)override{
+        check(e.native().call.instruction==0x412F102Cu,"baseline collector copies prefix through real insertion end corridor");
+        const U to=arg(e,0),from=arg(e,1),count=arg(e,2);++copies;copy_args.push_back({to,from,count});
+        if(count){const auto b=e.native().storage.read_bytes(from,count);const std::vector<std::uint8_t> captured(b.begin(),b.end());e.native().storage.write_bytes(to,captured);}c.effects.complete(e,v,0,to);
+    }
+    void release_41da7be5(const Entry& e,const View& v)override{
+        check(e.native().call.instruction==0x412F105Eu,"baseline collector releases prior allocation through real insertion source");
+        ++releases;release_args.push_back({arg(e,0),arg(e,1)});c.effects.complete(e,v);
+    }
+    void length_failure_412a24c0(const Entry&,const View&)override{throw Failure("unexpected real growth length terminal");}
+    void invalid_header_42028cef(const Entry&,const View&)override{throw Failure("unexpected real growth allocation terminal");}
+};
 struct CompactAllocations final:fc::TargetFeedbackCompactNativeEffects {
     Case& c;U releases{};explicit CompactAllocations(Case& value):c(value){}
     void collect_414c3840(const Entry&,const View&)override{throw Failure("baseline compact must enter recovered collector source directly");}
     void release_41da7be5(const Entry& e,const View& v)override{
         ++releases;check(e.native().call.instruction==0x413FE83Bu,"real compact source invokes its actual release site");
-        check(word(e.stack_bytes(e.native().call.entry_esp+4,4))==0x61000u&&word(e.stack_bytes(e.native().call.entry_esp+8,4))==0x80u,"real compact releases actual grown allocation and capacity bytes");
+        check(word(e.stack_bytes(e.native().call.entry_esp+4,4))==0xA3000u&&word(e.stack_bytes(e.native().call.entry_esp+8,4))==12u,"real compact releases actual third growth allocation and source-selected capacity bytes");
         c.effects.complete(e,v);
     }
     void terminal_42028cef(const Entry&,const View&)override{throw Failure{};}
 };
+void real_collection_growth_routes(){
+    for(U route=0;route<6;++route){Case c(false);c.forbid_legacy_growth=true;c.m.put(Case::out+8,0x50000);
+        if(route==0){c.optional_token=Case::optional;c.m.put(Case::optional,1);c.entry(0,0);}
+        if(route==1){c.optional_token=Case::optional;c.m.put(Case::optional,1);c.entry(0,0,1,0,0,bits(100));}
+        if(route==2)c.entry();if(route==3){c.m.put(Case::current+0xB0,0);c.entry(0,1);}
+        if(route>=4){c.m.put(Case::current+0xB0,0);c.m.put(Case::current+0x80,1);c.entry(0,0,1,0,0,0,route==5?bits(100):0);}
+        c.m.put(c.q+8,c.optional_token);SourceGrowthAlgorithms algorithms(c);fc::CandidatePointerInsertNativeComponents growth{algorithms};
+        fc::TargetFeedbackCollectionBaselineNativeComponents bundle{c.components,growth};
+        fc::collect_target_feedback_414c3840_with_abi_ordinary(c.parent,c.cpu,c.fp,c.flags,bundle);c.normal();
+        check(c.grow_count==0&&algorithms.allocations==1&&algorithms.copies==1&&algorithms.releases==1,"all six collector call corridors directly execute real source growth");
+        check(c.result()==c.entries&&c.m.peek(Case::out)==0xA1000&&c.m.peek(Case::out+8)==0xA1004,"real collector single insertion retains literal pointer and capacity");
+        check(algorithms.sizes==std::vector<U>{4}&&algorithms.copy_args==std::vector<std::array<U,3>>{{0xA1000,0x50000,0}}&&algorithms.release_args==std::vector<std::array<U,2>>{{0x50000,0}},"all six source growth corridors retain actual zero-capacity allocation/copy/release arguments");
+    }
+}
 void compact_source_chain(){
     Case c(false,0x6000,0x413F88D3);c.cpu.define_register(R::Ecx,Case::current);c.m.put(c.q,0xDEADBEEF);c.m.put(c.q+4,3);c.m.put(0x424B1C98,Case::slot-3*68);
-    c.active_output=c.q-0x30;c.bp=c.q-0x44;
+    c.active_output=c.q-0x30;c.bp=c.q-0x44;c.forbid_legacy_growth=true;
     c.m.put(Case::current+0xB0,0x41);const U original=c.entry(1,0,1,1,0);c.m.put(original+0x14,2);c.m.put(original+0x10,0);c.m.byte(original+0x28,1);c.m.put(original+0x30,0xDEADBEEF);
-    CompactAllocations allocations(c);fc::TargetFeedbackCompactNativeComponents bundle{c.components,allocations};
+    c.entry(1,0,1,1,0);c.entry(1,0,1,1,0);
+    SourceGrowthAlgorithms actual_growth(c);fc::CandidatePointerInsertNativeComponents growth{actual_growth};
+    CompactAllocations allocations(c);fc::TargetFeedbackCompactNativeComponents bundle{c.components,allocations,growth};
     fc::read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(c.parent,c.cpu,c.fp,c.flags,bundle);
     check(c.cpu.reg(R::Eax).read()==0xDEADBEEFu&&c.cpu.reg(R::Esp).read()==c.q+8,"real compact/collector chain retains original raw override and RET8");
-    check(c.grow_count==1&&allocations.releases==1&&c.m.peek(0x61000)==original,"real collection and growth retain same original ring entry pointer through compact release");
+    check(c.grow_count==0&&actual_growth.allocations==3&&actual_growth.copies==3&&actual_growth.releases==2&&allocations.releases==1,"compact baseline invokes real117 growth source and never legacy whole-growth algorithm");
+    check(actual_growth.sizes==std::vector<U>({4,8,12}),"three source growth capacities have independent literal allocator sizes");
+    check(actual_growth.copy_args==std::vector<std::array<U,3>>{{0xA1000,0,0},{0xA2000,0xA1000,4},{0xA3000,0xA2000,8}},"source growth issues actual null/one/two element physical prefix copies");
+    check(actual_growth.release_args==std::vector<std::array<U,2>>{{0xA1000,4},{0xA2000,8}},"source growth releases prior actual capacity before each new publication");
+    for(U n=0;n<3;++n)check(c.m.peek(0xA3000+n*4)==c.entries[n],"real nested insertion retains all original ring entry pointers through compact cleanup");
     check(c.cpu.exception_chain_head()==Case::entry_fs&&c.cpu.reg(R::Ebp).read()==0x44444444u,"both nested physical FS0/frame owners return through current saved cells");
 }
 void cold_and_failures(bool trace){
@@ -215,4 +258,4 @@ void cold_and_failures(bool trace){
     {Case c(trace);c.run();rejected([&]{c.run();},"closed collector boundary cannot be reused");}
 }
 } // namespace collection_native_fixture
-int main(){using namespace collection_native_fixture;try{for(bool trace:{false,true}){normal_paths(trace);growth_routes(trace);cold_and_failures(trace);}compact_source_chain();check(coverage.size()==724,"all724 selected collector instructions reached through actual public-entry cases");check(origin_sites.size()==9,"all nine actual FSTP32 origin mappings exercised");std::ofstream out("collection-native-coverage.txt");for(U a:coverage)out<<std::hex<<a<<'\n';std::cout<<"native collection: "<<checks<<" checks passed; "<<coverage.size()<<" selected rows\n";return 0;}catch(const std::exception& e){std::cerr<<"native collection after "<<checks<<": "<<e.what()<<'\n';return 1;}}
+int main(){using namespace collection_native_fixture;try{for(bool trace:{false,true}){normal_paths(trace);growth_routes(trace);cold_and_failures(trace);}real_collection_growth_routes();compact_source_chain();check(coverage.size()==724,"all724 selected collector instructions reached through actual public-entry cases");check(origin_sites.size()==9,"all nine actual FSTP32 origin mappings exercised");std::ofstream out("collection-native-coverage.txt");for(U a:coverage)out<<std::hex<<a<<'\n';std::cout<<"native collection: "<<checks<<" checks passed; "<<coverage.size()<<" selected rows\n";return 0;}catch(const std::exception& e){std::cerr<<"native collection after "<<checks<<": "<<e.what()<<'\n';return 1;}}

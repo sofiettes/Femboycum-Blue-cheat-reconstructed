@@ -8,6 +8,7 @@
 #include "fc/candidate_entry_state.hpp"
 #include "fc/runtime_math_fixture_fp.hpp"
 #include "fc/candidate_feedback_cache_native.hpp"
+#include "fc/candidate_pointer_insert_native.hpp"
 #include "fc/target_feedback_collection_native.hpp"
 #include "scalar_five_fixture_fp.hpp"
 #include "native_mulps_fixture.hpp"
@@ -305,18 +306,27 @@ void nonfinite_and_loop_routes(bool trace) {
         f.on_return=[](Fixture& x,Primitive primitive,const Entry& entry,Phase&){if(primitive==Primitive::Append&&entry.reg(R::Ecx).read()==Fixture::frame+0x78)x.e.put(Fixture::frame+0x1C,x.e.get(Fixture::frame+0x18));};
         require(f.result()==0,"ranking consumes actual returned empty option descriptor without a private retained end");}
 }
-struct UnusedCacheAlgorithms final:fc::CandidateFeedbackCachedReaderNativeEffects,fc::TargetFeedbackCollectionNativeEffects {
+struct UnusedCacheAlgorithms final:fc::CandidateFeedbackCachedReaderNativeEffects,fc::TargetFeedbackCollectionNativeEffects,
+    fc::CandidatePointerInsertNativeEffects,fc::TargetFeedbackCompactNativeEffects {
     void reader_413fe970(const Entry&,const View&)override{throw std::runtime_error("baseline cache must enter actual reader source");}
     void atan2_4202f7d0(const Entry&,const View&)override{throw std::runtime_error("unreached baseline collector atan2");}
     void fmod_42031040(const Entry&,const View&)override{throw std::runtime_error("unreached baseline collector fmod");}
     void grow_412f0f50(const Entry&,const View&)override{throw std::runtime_error("unreached baseline collector growth");}
+    void allocate_41da7b7c(const Entry&,const View&)override{throw std::runtime_error("unreached baseline allocation");}
+    void copy_4200c9a0(const Entry&,const View&)override{throw std::runtime_error("unreached baseline copy");}
+    void release_41da7be5(const Entry&,const View&)override{throw std::runtime_error("unreached baseline release");}
+    void length_failure_412a24c0(const Entry&,const View&)override{throw std::runtime_error("unreached baseline length failure");}
+    void invalid_header_42028cef(const Entry&,const View&)override{throw std::runtime_error("unreached baseline invalid header");}
+    void collect_414c3840(const Entry&,const View&)override{throw std::runtime_error("baseline reader must enter real collection source");}
+    void terminal_42028cef(const Entry&,const View&)override{throw std::runtime_error("unreached baseline terminal");}
 };
 void connected_cache_miss() {
     Fixture f(false);f.e.memory[Effects::entry+0xB0]=0x20;f.e.memory[Effects::profile+0x5EC]=1;f.e.put(Effects::entry+0x4C,999);f.e.query={1,std::uint8_t{1}};
     f.on_return=[](Fixture& x,Primitive primitive,const Entry&,Phase&){if(primitive==Primitive::Query)x.e.put(0x424F4B18,0x2468ACE0);};
     UnusedCacheAlgorithms unused;
     fc::TargetFeedbackCollectionNativeComponents collection{f.data,f.effects,f.effects,unused,f.backend,{}};
-    fc::TargetFeedbackCompactNativeComponents compact{collection,f.effects};
+    fc::CandidatePointerInsertNativeComponents growth{unused};
+    fc::TargetFeedbackCompactNativeComponents compact{collection,f.effects,growth};
     fc::CandidateFeedbackCacheNativeComponents common{f.data,f.effects,f.effects,f.effects,unused};
     fc::CandidateFeedbackCacheBaselineNativeComponents cache{common,compact,f.components,f.origins};
     fc::read_target_feedback_cached_with_abi_baseline_ordinary(f.parent,f.cpu,f.fp,f.flags,cache);
@@ -324,8 +334,53 @@ void connected_cache_miss() {
     require(f.e.get(Effects::entry+0x8C)==0&&f.e.get(Effects::entry+0x58)==0&&f.e.get(Effects::entry+0x4C)==0x2468ACE0,"baseline cache publishes actual reader result and fresh mutated stamp");
     require(f.calls==std::vector<U>{0x413FEA7C},"connected cache uses actual reader virtual boundary and no completed-reader callback");
 }
+struct CollectionMathBridge final:fc::TargetFeedbackCollectionNativeEffects {
+    Fixture& f;explicit CollectionMathBridge(Fixture& value):f(value){}
+    void atan2_4202f7d0(const Entry& entry,const View& fp)override{f.effects.method(Primitive::Atan2,entry,fp);}
+    void fmod_42031040(const Entry& entry,const View& fp)override{f.effects.method(Primitive::Fmod,entry,fp);}
+    void grow_412f0f50(const Entry&,const View&)override{throw std::runtime_error("empty real collection cannot grow");}
+};
+void connected_real_collection() {
+    Fixture f(false);UnusedCacheAlgorithms unused;CollectionMathBridge math(f);
+    const U slot=Effects::owner+f.e.target*68;
+    f.e.put(slot+0x20,0x1A0000);f.e.put(slot+0x2C,0);f.e.put(slot+0x30,0);
+    f.e.put(Effects::entry+0x80,0);f.e.put(Effects::entry,0);f.e.put(Effects::entry+4,0);
+    f.e.put(Effects::context+0xF64,f.e.get(Effects::time));
+    fc::CandidatePointerInsertNativeComponents growth{unused};
+    fc::TargetFeedbackCollectionNativeComponents collection{f.data,f.effects,f.effects,math,f.backend,{}};
+    fc::TargetFeedbackCompactNativeComponents compact{collection,unused,growth};
+    fc::TargetFeedbackReaderNativeComponents common{f.common,f.data,f.effects,f.effects,f.effects,f.effects,unused,f.effects,f.operands,f.backend};
+    fc::TargetFeedbackReaderBaselineNativeComponents source{common,compact};
+    fc::read_target_feedback_reader_with_abi_baseline_ordinary(f.parent,f.cpu,f.fp,f.flags,source,f.origins);
+    f.normal();require(f.cpu.reg(R::Eax).read()==0&&f.e.get(Effects::reason)==4,"modern reader derives empty-ring result through real collection source");
+    require(f.e.collection_count==0,"real collection route never invokes the authored complete-collection callback");
+    require(std::count(f.calls.begin(),f.calls.end(),0x414C3920u)==1,"real collector reaches its exact atan2 CALL");
+    require(std::count_if(f.calls.begin(),f.calls.end(),[](U site){return site>=0x414C3840&&site<0x414C4460;})==4,"empty real collector owns one atan2 and three fmod calls");
+    require(f.e.get(Fixture::frame+0x24)==0&&f.e.get(Fixture::frame+0x28)==0&&f.e.get(Fixture::frame+0x2C)==0,"real collector preserves actual empty physical pointer descriptor");
 }
-int main(){try{for(bool trace:{false,true}){reader_native_fixture::early_routes(trace);reader_native_fixture::current_and_options(trace);reader_native_fixture::math_and_history(trace);reader_native_fixture::frames_and_failures(trace);reader_native_fixture::cold_properties_and_release(trace);reader_native_fixture::nonfinite_and_loop_routes(trace);}reader_native_fixture::connected_cache_miss();
+void connected_real_predicate() {
+    for(bool above:{false,true}) {
+        Fixture f(false);UnusedCacheAlgorithms unused;
+        f.e.memory[Effects::entry+0xB0]=4;f.e.put(Effects::entry+0x90,0x87654321);
+        f.e.put(Effects::context+0xF64,bits(above?110.0f:100.0f));f.e.entity=0;
+        f.on_return=[](Fixture&,Primitive primitive,const Entry&,Phase&){
+            if(primitive==Primitive::Predicate)throw std::runtime_error("modern reader must enter actual predicate source");
+        };
+        fc::CandidatePointerInsertNativeComponents growth{unused};
+        fc::TargetFeedbackCollectionNativeComponents collection{f.data,f.effects,f.effects,unused,f.backend,{}};
+        fc::TargetFeedbackCompactNativeComponents compact{collection,unused,growth};
+        fc::TargetFeedbackReaderBaselineNativeComponents source{f.components,compact};
+        fc::read_target_feedback_reader_with_abi_baseline_ordinary(f.parent,f.cpu,f.fp,f.flags,source,f.origins);
+        f.normal();require(f.cpu.reg(R::Eax).read()==(above?0x87654321u:0u),"modern reader consumes real SETA predicate result");
+        require(f.e.get(Effects::reason)==(above?1u:0u),"real predicate controls reason1 before entity path");
+        require(std::count(f.calls.begin(),f.calls.end(),0x413FEB4Du)==0,"recovered predicate has no opaque completion callback");
+        require(std::count(f.calls.begin(),f.calls.end(),0x41313198u)==(above?0:1),"false real predicate proceeds to exact entity virtual call");
+        require(std::count_if(f.backend.requests.begin(),f.backend.requests.end(),[](const auto& request){return request.origin.evidence_instruction==0x413353F8;})==1,"reader and predicate share actual numeric state");
+    }
+}
+}
+int main(){try{for(bool trace:{false,true}){reader_native_fixture::early_routes(trace);reader_native_fixture::current_and_options(trace);reader_native_fixture::math_and_history(trace);reader_native_fixture::frames_and_failures(trace);reader_native_fixture::cold_properties_and_release(trace);reader_native_fixture::nonfinite_and_loop_routes(trace);}reader_native_fixture::connected_cache_miss();reader_native_fixture::connected_real_collection();reader_native_fixture::connected_real_predicate();
+    reader_native_fixture::require(reader_native_fixture::coverage.size()==1230,"all1230 selected native reader source rows must remain covered");
     std::ofstream out("feedback-reader-coverage.txt");for(U address:reader_native_fixture::coverage)out<<std::hex<<address<<'\n';
     std::cout<<"feedback reader native: "<<(reader_native_fixture::native_checks+checks)<<" checks passed; "<<reader_native_fixture::coverage.size()<<" of1230 selected rows reached\n";return 0;
 }catch(const std::exception& error){std::cerr<<"native reader after "<<(reader_native_fixture::native_checks+checks)<<": "<<error.what()<<'\n';return 1;}}

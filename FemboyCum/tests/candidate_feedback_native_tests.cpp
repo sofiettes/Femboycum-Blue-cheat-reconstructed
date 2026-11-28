@@ -85,7 +85,8 @@ struct Case;
 struct Effects final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateResourceCrtNativeEffects,
  fc::PointScalarArmorNativeEffects,fc::PointPrescreenNativeEffects,
  fc::TargetFeedbackCompactNativeEffects,fc::CandidateFeedbackCachedReaderNativeEffects,
- fc::TargetFeedbackReaderNativeEffects,fc::CandidateEntityHandleNativeEffects,fc::TargetFeedbackCollectionNativeEffects {
+ fc::TargetFeedbackReaderNativeEffects,fc::CandidateEntityHandleNativeEffects,fc::TargetFeedbackCollectionNativeEffects,
+ fc::CandidatePointerInsertNativeEffects {
  Case& c;explicit Effects(Case& value):c(value){}
  void finish(const Entry&,const View&,U extra=0,std::optional<U> eax={});
  void virtual28_from_target(const Entry&,const View&,U,U)override;
@@ -113,6 +114,10 @@ struct Effects final:fc::CandidateFeedbackQueryNativeEffects,fc::CandidateResour
  void atan2_4202f7d0(const Entry&,const View&)override{throw Failure{};}
  void fmod_42031040(const Entry&,const View&)override{throw Failure{};}
  void grow_412f0f50(const Entry&,const View&)override{throw Failure{};}
+ void allocate_41da7b7c(const Entry&,const View&)override{throw Failure{};}
+ void copy_4200c9a0(const Entry&,const View&)override{throw Failure{};}
+ void length_failure_412a24c0(const Entry&,const View&)override{throw Failure{};}
+ void invalid_header_42028cef(const Entry&,const View&)override{throw Failure{};}
 };
 struct Case {
  static constexpr U candidate=0x58000,actor=0x50000,entry=0x78000,descriptor=0x5A000;
@@ -120,6 +125,7 @@ struct Case {
  Memory m;Inputs inputs;FpInputs fpin;fc::CandidateNativeAbiState cpu;fc::CandidateNativeFpState fp;
  fc::CandidateNativeConditionState flags;Common common;Data data;Operands operands;Backend backend;Effects effects;
  fc::CandidateFeedbackCacheNativeComponents caches;
+ std::optional<fc::CandidatePointerInsertNativeComponents> source_growth;
  std::optional<fc::TargetFeedbackCollectionNativeComponents> source_collection;
  std::optional<fc::TargetFeedbackCompactNativeComponents> source_compact;
  std::optional<fc::TargetFeedbackReaderNativeComponents> source_reader;
@@ -152,8 +158,9 @@ struct Case {
   m.put(0x424F639C,0x70000);m.put(0x705EC,0x01010101);m.put(0x996D4,0);m.put(0x4223FE60,0);m.put(0x424B1C98,0x88000);
  }
  void enable_source_caches(){
+  source_growth.emplace(fc::CandidatePointerInsertNativeComponents{effects});
   source_collection.emplace(fc::TargetFeedbackCollectionNativeComponents{data,effects,effects,effects,backend});
-  source_compact.emplace(fc::TargetFeedbackCompactNativeComponents{*source_collection,effects});
+  source_compact.emplace(fc::TargetFeedbackCompactNativeComponents{*source_collection,effects,*source_growth});
   source_reader.emplace(fc::TargetFeedbackReaderNativeComponents{common,data,effects,effects,effects,effects,effects,effects,operands,backend});
   source_caches.emplace(fc::CandidateFeedbackCacheBaselineNativeComponents{caches,*source_compact,*source_reader});
  }

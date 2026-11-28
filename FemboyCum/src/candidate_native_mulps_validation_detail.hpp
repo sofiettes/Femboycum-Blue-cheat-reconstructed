@@ -1,5 +1,6 @@
 // Included inside candidate_native_fp_state.cpp's private namespace.
-// Numerical values and newly detected causes belong to the one-op backend.
+// MULPS28/ADDPS29/SUBPS30 share this structural protocol. Numerical values
+// and newly detected causes belong to the one-op backend.
 bool same_mulps_origin(const CandidateNativeFpInstructionOrigin& a,
     const CandidateNativeFpInstructionOrigin& b) {
     return a.evidence_instruction == b.evidence_instruction &&
@@ -15,13 +16,13 @@ U mulps_word(const Bytes& value) {
     return result;
 }
 
-void validate_mulps_effects(const CandidateNativeFpInstruction& instruction,
+void validate_packed_arithmetic_effects(const CandidateNativeFpInstruction& instruction,
     const CandidateNativeFpInstructionEffects& effects, const CandidateNativeFpReadView& before) {
     if (effects.writeback != Writeback::None || effects.result_destination != Destination::None ||
         effects.result.size != 0 || effects.conditions.known_mask || effects.conditions.value ||
         effects.conditions.undefined_mask || effects.unbound_environment_count ||
         effects.detected_x87_causes || effects.pending_x87_causes_after)
-        unsupported("MULPS has no external, integer-condition or x87 effect");
+        unsupported("packed arithmetic has no external, integer-condition or x87 effect");
 
     const bool advanced = effects.completion == Completion::Advanced;
     const CandidateNativeFpFieldWrite* mxcsr = nullptr;
@@ -33,30 +34,30 @@ void validate_mulps_effects(const CandidateNativeFpInstruction& instruction,
         else if (advanced && write.field == Key{Field::XmmRegister, instruction.xmm_destination} &&
             write.offset == 0 && write.captured.size == 16 && !destination)
             destination = &write;
-        else unsupported("MULPS requires whole MXCSR and whole destination fields only");
+        else unsupported("packed arithmetic requires whole MXCSR and whole destination fields only");
     }
     if (!mxcsr || effects.write_count != (advanced ? 2u : 1u) || (advanced && !destination))
-        unsupported("MULPS omitted its atomic full-width field delta");
+        unsupported("packed arithmetic omitted its atomic full-width field delta");
 
     const U old_status = mulps_word(before.read_field({Field::Mxcsr, 0}, 0, 4));
     const U new_status = mulps_word(mxcsr->captured);
     if (((old_status ^ new_status) & ~0x3Fu) != 0 || ((old_status & 0x3Fu) & ~new_status) != 0 ||
         ((new_status & ~old_status) & 4u) != 0)
-        unsupported("MULPS changed controls, cleared sticky flags or introduced divide-by-zero");
+        unsupported("packed arithmetic changed controls, cleared sticky flags or introduced divide-by-zero");
 
     if (advanced) {
         // An old unmasked sticky flag is not a newly detected SIMD exception.
         if (((new_status & ~old_status) & 0x3Fu & ~(old_status >> 7)) != 0)
-            unsupported("normal MULPS newly sets an unmasked exception flag");
+            unsupported("normal packed arithmetic newly sets an unmasked exception flag");
         return;
     }
 
-    if (!effects.delivery) unsupported("delivered MULPS omitted its mapped delivery");
+    if (!effects.delivery) unsupported("delivered packed arithmetic omitted its mapped delivery");
     const auto& delivery = *effects.delivery;
     if (delivery.native_vector != 19 || delivery.x87_status != 0 || delivery.mxcsr_status != new_status ||
         delivery.unmasked_causes == 0 || (delivery.unmasked_causes & ~0x3Bu) != 0 ||
         (delivery.unmasked_causes & new_status & ~(new_status >> 7)) != delivery.unmasked_causes ||
         !same_mulps_origin(delivery.delivery_origin, instruction.origin) ||
         (delivery.detection_origin && !same_mulps_origin(*delivery.detection_origin, instruction.origin)))
-        unsupported("MULPS delivery has inconsistent status, causes or reached origin");
+        unsupported("packed arithmetic delivery has inconsistent status, causes or reached origin");
 }

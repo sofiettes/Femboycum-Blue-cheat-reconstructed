@@ -5,6 +5,7 @@
 #include "fc/candidate_native_leaf.hpp"
 #include "fc/candidate_property_lookup_native.hpp"
 #include "fc/target_feedback_collection_native.hpp"
+#include "fc/candidate_feedback_predicate_native.hpp"
 #include "fc/wrapper_instruction_operands.hpp"
 #include <array>
 #include <bit>
@@ -48,7 +49,9 @@ class ReaderSource {
   if(opcode==Op::Fstp32){constexpr std::array<U,10> sites{0x413FEE48,0x413FEF77,0x413FF043,0x413FF1E2,0x413FF29F,0x413FF3B3,0x413FF431,0x413FF4FC,0x413FF5D4,0x413FF691};for(U n=0;n<sites.size();++n)if(site==sites[n])request.origin=origins.result_stores[n];request.origin.evidence_instruction=site;request.origin.memory_token=token;}
   auto prepared=fp.prepare_instruction(request,c.backend,flags);const auto completion=prepared.completion();if(opcode==Op::Fstp32&&prepared.writeback()==CandidateNativeFpWriteback::Produced){const auto bytes=prepared.result_bytes();if(stack)cpu.write_stack_bytes(token,{bytes.bytes.data(),bytes.size});else cpu.storage().write_bytes(token,{bytes.bytes.data(),bytes.size});}fp.commit_instruction(prepared,flags);if(completion==CandidateNativeFpCompletion::ExceptionDelivered)unsupported("reader FP exception delivered; native OS continuation unavailable");}
  void invoke(Algorithm algorithm,U site,U table=0,U target=0){const auto child=cpu.begin_call(site,algorithm==Algorithm::Virtual20?3u:5u);
- if(algorithm==Algorithm::Collect&&baseline){collect_target_feedback_414c3840_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.collection);return;}
+ if(algorithm==Algorithm::Collect&&baseline){TargetFeedbackCollectionBaselineNativeComponents source{baseline->compact.collection,baseline->compact.growth};collect_target_feedback_414c3840_with_abi_ordinary(child,cpu,fp,flags,source);return;}
+ if(algorithm==Algorithm::Grow&&baseline){insert_candidate_entry_pointer_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.growth);return;}
+ if(algorithm==Algorithm::Predicate&&baseline){candidate_feedback_predicate_413353e0_with_abi_ordinary(child,cpu,fp,flags,c.backend);return;}
  CandidateNativeOpaqueFpCall joint(child,cpu,fp,flags);CandidateNativePrimitiveEntry entry(child,cpu);const auto& before=joint.context().entry_fp;auto& allocations=baseline?baseline->compact.allocation:c.compact_effects;switch(algorithm){
  case Algorithm::Virtual20:c.query_effects.virtual20_from_target(entry,before,table,target);break;
  case Algorithm::Selection:c.effects.selection_41348a60(entry,before);break;

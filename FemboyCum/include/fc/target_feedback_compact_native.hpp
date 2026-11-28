@@ -1,6 +1,7 @@
 #pragma once
 #include "fc/candidate_native_abi.hpp"
 #include "fc/candidate_native_fp.hpp"
+#include "fc/candidate_pointer_insert_native.hpp"
 
 namespace fc {
 struct TargetFeedbackCollectionNativeComponents;
@@ -33,6 +34,7 @@ void read_target_feedback_compact_413fe770_with_abi_ordinary(
 struct TargetFeedbackCompactNativeComponents {
     TargetFeedbackCollectionNativeComponents& collection;
     TargetFeedbackCompactNativeEffects& allocation; // release and terminal only
+    CandidatePointerInsertNativeComponents& growth;
 };
 // Baseline route enters the recovered724-row collection source directly at
 // the actual CALL. It never invokes allocation.collect_414c3840. The older

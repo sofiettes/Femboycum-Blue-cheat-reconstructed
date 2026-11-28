@@ -7,6 +7,7 @@
 
 namespace fc {
 class CandidateEntryStateNativeData;
+struct CandidatePointerInsertNativeComponents;
 class TargetFeedbackCollectionNativeEffects {
 public:
     virtual ~TargetFeedbackCollectionNativeEffects() = default;
@@ -49,4 +50,15 @@ void collect_target_feedback_414c3840_with_abi_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     TargetFeedbackCollectionNativeComponents&);
+
+struct TargetFeedbackCollectionBaselineNativeComponents {
+    TargetFeedbackCollectionNativeComponents& common;
+    CandidatePointerInsertNativeComponents& growth;
+};
+// Required growth-source route. All six insertion CALLs enter the recovered
+//117-row body directly; common.algorithms.grow_412f0f50 is not invoked.
+void collect_target_feedback_414c3840_with_abi_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    TargetFeedbackCollectionBaselineNativeComponents&);
 }

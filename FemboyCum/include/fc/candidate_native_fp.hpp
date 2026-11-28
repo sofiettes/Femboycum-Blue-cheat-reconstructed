@@ -70,6 +70,9 @@ enum class CandidateNativeFpOpcode {
     // FC_MULPS28_ADDITIVE_ENUM_BEGIN
     , Mulps = 28
     // FC_MULPS28_ADDITIVE_ENUM_END
+    // FC_PACKED_ADD_SUB29_30_ADDITIVE_ENUM_BEGIN
+    , Addps = 29, Subps = 30
+    // FC_PACKED_ADD_SUB29_30_ADDITIVE_ENUM_END
 };
 
 struct CandidateNativeFpInstructionOrigin {

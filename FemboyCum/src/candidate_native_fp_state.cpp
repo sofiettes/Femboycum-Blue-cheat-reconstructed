@@ -184,13 +184,16 @@ public:
     Bytes read_field(Key key, U offset, U count) const override { return read_fields(fields_, guard_, key, offset, count); }
 };
 struct ExpectedOutput { Destination destination; U width; };
+bool packed_arithmetic(Op opcode) {
+    return opcode == Op::Mulps || opcode == Op::Addps || opcode == Op::Subps;
+}
 ExpectedOutput expected_output(Op opcode) {
     switch (opcode) {
     // FC_FLD32_ADDITIVE_EXPECTED_BEGIN
     case Op::Fld32: return {Destination::None, 0};
     // FC_FLD32_ADDITIVE_EXPECTED_END
     // FC_MULPS28_ADDITIVE_EXPECTED_BEGIN
-    case Op::Mulps: return {Destination::None, 0};
+    case Op::Mulps: case Op::Addps: case Op::Subps: return {Destination::None, 0};
     // FC_MULPS28_ADDITIVE_EXPECTED_END
     case Op::Stmxcsr: return {Destination::MemoryOperand, 4};
     case Op::Fnstcw: return {Destination::MemoryOperand, 2};
@@ -225,7 +228,7 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
     case Op::Fld32: memory_width = 4; break;
     // FC_FLD32_ADDITIVE_OPERAND_END
     // FC_MULPS28_ADDITIVE_OPERAND_BEGIN
-    case Op::Mulps: memory_width = 16; xmm_allowed = true; break;
+    case Op::Mulps: case Op::Addps: case Op::Subps: memory_width = 16; xmm_allowed = true; break;
     // FC_MULPS28_ADDITIVE_OPERAND_END
     case Op::Fldcw: memory_width = 2; break;
     case Op::Fld64: memory_width = 8; break;
@@ -260,9 +263,9 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
         unsupported("FLD32 requires captured memory4 and canonical unused indices");
     // FC_FLD32_ADDITIVE_REQUEST_END
     // FC_MULPS28_ADDITIVE_REQUEST_BEGIN
-    if (instruction.opcode == Op::Mulps && (instruction.logical_st_index != 0 ||
+    if (packed_arithmetic(instruction.opcode) && (instruction.logical_st_index != 0 ||
         (instruction.operand_kind == CandidateNativeFpOperandKind::CapturedMemory && instruction.xmm_source != 0)))
-        unsupported("MULPS requires canonical unused operand indices");
+        unsupported("packed arithmetic requires canonical unused operand indices");
     // FC_MULPS28_ADDITIVE_REQUEST_END
     if (instruction.opcode == Op::Ucomiss && instruction.operand_kind != CandidateNativeFpOperandKind::XmmRegister)
         unsupported("native UCOMISS requires its actual low32 XMM source");
@@ -528,12 +531,12 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     }
     // FC_UCOMISS_MEMORY21_PREPARE_END
     // FC_MULPS28_ADDITIVE_SNAPSHOT_BEGIN
-    std::unique_ptr<CandidateNativeFpReadView> mulps_before;
-    if (instruction.opcode == Op::Mulps) {
+    std::unique_ptr<CandidateNativeFpReadView> packed_before;
+    if (packed_arithmetic(instruction.opcode)) {
         // Retain Cell/Pending metadata across a provider replacing live fields.
         // No field is acquired merely to capture this existing lazy snapshot.
-        mulps_before = snapshot_view();
-        prepared->effects = backend.prepare_instruction(instruction, *mulps_before);
+        packed_before = snapshot_view();
+        prepared->effects = backend.prepare_instruction(instruction, *packed_before);
     } else
     // FC_MULPS28_ADDITIVE_SNAPSHOT_END
     prepared->effects = backend.prepare_instruction(instruction, *this);
@@ -545,8 +548,8 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     }
     // FC_FLD32_ADDITIVE_PREPARE_END
     // FC_MULPS28_ADDITIVE_PREPARE_BEGIN
-    if (instruction.opcode == Op::Mulps) {
-        validate_mulps_effects(instruction, prepared->effects, *mulps_before);
+    if (packed_arithmetic(instruction.opcode)) {
+        validate_packed_arithmetic_effects(instruction, prepared->effects, *packed_before);
         prepared->validate(); // both generations after validator input callbacks
     }
     // FC_MULPS28_ADDITIVE_PREPARE_END

@@ -3,7 +3,9 @@
 The [native reader/shared-state checkpoint](NATIVE_FEEDBACK_READERS.md) now
 adds collector724 and larger-reader1230 source, direct shared classification
 and entity helpers, and a condition-preserving cookie entry. Required source
-overloads connect these bodies; ordinary and legacy-boundary APIs retain the
+overloads connect these bodies, real insertion and the time predicate.
+Append/destruction and shared suppression have validated native entries.
+Ordinary and legacy-boundary APIs retain the
 historical scope described below. Remaining helper algorithms and Worker/runtime
 integration remain open.
 
