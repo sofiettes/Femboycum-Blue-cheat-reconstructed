@@ -3,6 +3,8 @@
 #include "fc/candidate_entry_state.hpp"
 #include "fc/candidate_context_shared_native.hpp"
 #include "fc/candidate_property_lookup_native.hpp"
+#include "fc/candidate_matrix_processor_shared_native.hpp"
+#include "fc/candidate_history_lookup_shared_native.hpp"
 #include "fc/wrapper_instruction_operands.hpp"
 #include <array>
 #include <bit>
@@ -27,6 +29,8 @@ class EntryTestSource {
  CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;CandidateNativeFpState& fp;
  CandidateNativeConditionState& flags;CandidateEntryTestSharedNativeComponents& c;U captured_integer_table{};
  CandidateEntryTestSourceNativeComponents* source_children;
+ CandidateEntryTestMatrixNativeComponents* matrix_children;
+ CandidateEntryTestConnectedNativeComponents* connected_children;
  U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
  U load(U a,U n,bool stack){const auto bytes=stack?cpu.read_stack_bytes(a,n):cpu.storage().read_bytes(a,n);if(bytes.size()!=n)unsupported("EntryTest short integer operand");U value=0;for(U i=0;i<n;++i)value|=U(bytes[i])<<(i*8);return value;}
  void store(U a,U value,U n,bool stack){std::array<std::uint8_t,4> bytes{};for(U i=0;i<n;++i)bytes[i]=static_cast<std::uint8_t>(value>>(i*8));if(stack)cpu.write_stack_bytes(a,{bytes.data(),n});else cpu.storage().write_bytes(a,{bytes.data(),n});}
@@ -62,6 +66,8 @@ class EntryTestSource {
  void multiply_integer(R to,U left,U right){const auto product=std::int64_t(std::bit_cast<std::int32_t>(left))*std::int64_t(std::bit_cast<std::int32_t>(right));set(to,U(product));const bool overflow=product<-0x80000000ll||product>0x7FFFFFFFll;flags.apply({0x801,overflow?0x801u:0u,0xD4});}
  void invoke(Algorithm operation,U site,U table=0,U target=0){const U size=operation==Algorithm::Integer?2u:operation==Algorithm::Player?6u:operation==Algorithm::Entity||operation==Algorithm::ActorIndex?3u:5u;const auto call=cpu.begin_call(site,size);
  if(operation==Algorithm::Index&&source_children){adjust_candidate_history_index_with_abi_baseline_ordinary(call,cpu,fp,flags,source_children->index);return;}
+ if(operation==Algorithm::Process&&matrix_children){process_candidate_entry_matrices_with_abi_ordinary(call,cpu,fp,flags,matrix_children->matrices);return;}
+ if(operation==Algorithm::Lookup&&connected_children){find_candidate_history_with_abi_baseline_ordinary(call,cpu,fp,flags,connected_children->lookup);return;}
  CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;
  switch(operation){
  case Algorithm::Index:c.effects.adjust_history_index_413341e0(entry,before);break;
@@ -81,7 +87,7 @@ class EntryTestSource {
  void context(U site){const auto call=cpu.begin_call(site,5);candidate_context_with_abi_ordinary(call,cpu,flags);}
  void property(U site){const auto call=cpu.begin_call(site,5);lookup_property_41b89800_with_abi_ordinary(call,cpu,flags);}
 public:
- EntryTestSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateEntryTestSharedNativeComponents& components,CandidateEntryTestSourceNativeComponents* source_components=nullptr):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),source_children(source_components){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("EntryTest entry ESP differs from issued CALL");}
+ EntryTestSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateEntryTestSharedNativeComponents& components,CandidateEntryTestSourceNativeComponents* source_components=nullptr,CandidateEntryTestMatrixNativeComponents* matrix_components=nullptr,CandidateEntryTestConnectedNativeComponents* connected_components=nullptr):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),source_children(source_components),matrix_children(matrix_components),connected_children(connected_components){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("EntryTest entry ESP differs from issued CALL");}
  void run(){goto L413FFE80;
 L413FFE80: FC_ENTRY_TEST_SHARED_NATIVE_TRACE(0x413FFE80u,cpu,fp,flags); /* push ebp */ cpu.push_word(g(R::Ebp));
  goto L413FFE81;
@@ -1514,4 +1520,6 @@ L41400B91: FC_ENTRY_TEST_SHARED_NATIVE_TRACE(0x41400B91u,cpu,fp,flags); /* jmp 0
 }
 void candidate_entry_test_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateEntryTestSharedNativeComponents& components){EntryTestSource(call,cpu,fp,flags,components).run();}
 void candidate_entry_test_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateEntryTestSourceNativeComponents& components){EntryTestSource(call,cpu,fp,flags,components.common,&components).run();}
+void candidate_entry_test_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateEntryTestMatrixNativeComponents& components){EntryTestSource(call,cpu,fp,flags,components.common.common,&components.common,&components).run();}
+void candidate_entry_test_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateEntryTestConnectedNativeComponents& components){EntryTestSource(call,cpu,fp,flags,components.common.common.common,&components.common.common,&components.common,&components).run();}
 }

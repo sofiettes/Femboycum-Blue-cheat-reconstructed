@@ -9,6 +9,7 @@ class CandidateResourceCrtNativeEffects;
 class PointScalarArmorNativeEffects;
 class WrapperInstructionOperands;
 struct ScalarPrimaryTraceNativeComponents;
+struct ScalarWithoutTargetTraceNativeComponents;
 // Exact named algorithms at actual source-issued CALL boundaries. Their
 // outputs are the issued call's current physical GP/FP/storage phase; no typed
 // scalar, trace, hit, surface or decision result is manufactured here.
@@ -52,6 +53,12 @@ struct PointScalarSourceNativeComponents {
     PointScalarNativeComponents& common;
     ScalarPrimaryTraceNativeComponents& primary;
 };
+// Required source-owned trace pair. Both physical trace CALLs enter recovered
+// source; the existing ordinary and Primary-only APIs keep their stated scope.
+struct PointScalarTraceNativeComponents {
+    PointScalarSourceNativeComponents& common;
+    ScalarWithoutTargetTraceNativeComponents& without_target;
+};
 // Complete978-row successful-wrapper4136DF20 source, warm and cold. ECX is
 // the context; five formal DWORDs remain on its actual caller stack. Owns the
 // aligned0x220 frame, FS0 chain, all24 CALLs, physical RET20 and x87 result.
@@ -64,4 +71,8 @@ void calculate_point_scalar_4136df20_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     PointScalarSourceNativeComponents&,PointScalarNativeOrigins origins = {});
+void calculate_point_scalar_4136df20_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    PointScalarTraceNativeComponents&,PointScalarNativeOrigins origins = {});
 }

@@ -1,5 +1,45 @@
 # Validation
 
+## Connected lookup, matrices and trace helpers, 2026-11-28
+
+The newest checkpoint passes **20 focused suites / 48,136 authored checks**
+under strict MSVC 19.44 x86/SSE2. It includes the previous seven nested-source
+suites, the relevant entry/index/primary/matrix regressions and the new lookup,
+generator, without-target trace and connected parent fixtures. The preceding
+49-suite combined record remains a separate run. The newest checks ran as a
+19-suite regression batch (45,687) and the added Scalar trace join (2,449).
+
+Fresh static decoding and executed address sets agree for lookup278 (899
+bytes, five CALLs), generator421 (1,857 bytes, nine CALLs) and without-target768
+(3,209 bytes, 20 CALLs). Independent source reviews found no actionable
+mismatch. No original core or game instructions were executed.
+
+The required connected EntryTest bundle enters recovered index, lookup and all
+five matrix children before opaque-call handling. Its fixture passes 5,445
+checks; the separate matrix join passes 6,157. The new History connection
+passes 3,939 checks across 16 stack residues, including literal matrix results,
+raw input high bytes, physical returns, FS0 and nested failure poisoning.
+
+The connected Update fixture passes 102 checks for History's actual sentinel
+return, real bounds/primary source and positive/fallback decisions. Its proof
+does not execute the full nested EntryTest path; the dedicated History fixture
+does. The new connected Update API also requires Scalar's recovered trace pair.
+Older source and ordinary overloads preserve their stated scope.
+
+The Scalar trace join forbids completed trace callbacks and genuinely enters
+both recovered trace bodies. Its 2,449 checks include all 84 published bytes,
+16 caller residues, current returned stack/register/FS0 phases, child plain
+returns and the caller's ADD ESP14, equality/NaN nonpublication, partial stores
+and nested failure poisoning. Child768's complete instruction coverage remains
+the separate standalone proof.
+
+Lookup's generator call remains an explicit native boundary. Generator421 has
+an independently tested body with real classifier source and named growth,
+fill, movement and fmod boundaries. Without-target trace retains its named
+virtual/body/filter/clip effects and publishes through physical output storage.
+The complete runtime, native fault continuation and DLL remain unfinished;
+constructor and time-controller implementations remain excluded.
+
 ## Nested history and primary source connections, 2026-11-28
 
 The newest connection checkpoint passes **7 focused suites / 13,951 checks**

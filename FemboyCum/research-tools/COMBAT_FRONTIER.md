@@ -8,7 +8,12 @@ The required update bundle now enters real Bounds527, History634 and Scalar978.
 [Entry test738 and time83](NATIVE_FEEDBACK_CONNECTED_HELPERS.md) also have
 independently validated shared-state entries; their nested adoption continues.
 The required history/entry and scalar/primary connections subsequently pass
-seven focused suites / 13,951 checks. Earlier counts below remain historical;
+seven focused suites / 13,951 checks. The newer connected lookup/matrix/trace
+checkpoint passes 20 focused suites / 48,136 checks. It adds lookup278,
+generator421 and without-target768, and connects the nested EntryTest/History
+matrix path. The newest connected Update API requires Scalar's trace pair;
+the existing cache policy retains its earlier source bundle. Earlier counts
+below remain historical;
 the preceding combined result passed 49 suites / 3,856,037 checks in
 [validation](../VALIDATION.md).
 

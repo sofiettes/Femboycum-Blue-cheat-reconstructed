@@ -16,6 +16,7 @@ class HistorySource {
     CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;CandidateNativeFpState& fp;
     CandidateNativeConditionState& flags;CandidateHistorySharedNativeComponents& c;
     CandidateHistorySourceNativeComponents* source_children;
+    CandidateHistoryConnectedNativeComponents* connected_children;
     U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
     B capture(U a,U count,bool stack=false){const auto b=stack?cpu.read_stack_bytes(a,count):cpu.storage().read_bytes(a,count);if(b.size()!=count)throw UnsupportedCandidateNativeAbiPath("History short current operand");B out{};out.size=std::uint8_t(count);for(U n=0;n<count;++n)out.bytes[n]=b[n];return out;}
     U load(U a,U count=4,bool stack=false){const auto b=capture(a,count,stack);U value=0;for(U n=0;n<count;++n)value|=U(b.bytes[n])<<(n*8);return value;}
@@ -57,6 +58,7 @@ class HistorySource {
         if(operation==Algorithm::Suppression){candidate_history_suppressed_with_abi_ordinary(call,cpu,fp,flags,c.suppression);return;}
         if(operation==Algorithm::Property){lookup_property_41b89800_with_abi_ordinary(call,cpu,flags);return;}
         if(operation==Algorithm::Context){candidate_context_with_abi_ordinary(call,cpu,flags);return;}
+        if(operation==Algorithm::EntryTest&&connected_children){candidate_entry_test_with_abi_baseline_ordinary(call,cpu,fp,flags,connected_children->entry_test);return;}
         if(operation==Algorithm::EntryTest&&source_children){candidate_entry_test_with_abi_baseline_ordinary(call,cpu,fp,flags,source_children->entry_test);return;}
         CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;
         switch(operation){case Algorithm::EntryTest:c.effects.entry_test_413ffe80(entry,before);break;case Algorithm::Entity:c.effects.entity_list_virtual0c_from_target(entry,before,table,target);break;
@@ -66,7 +68,7 @@ class HistorySource {
         case Algorithm::Header:c.crt.thread_header_41da7c6a(entry,before);break;case Algorithm::Footer:c.crt.thread_footer_41da7ce4(entry,before);break;case Algorithm::Atexit:c.effects.register_atexit_41da7e9b(entry,before);break;
         case Algorithm::Suppression:case Algorithm::Context:case Algorithm::Property:break;}joint.complete();}
 public:
-    HistorySource(const CandidateNativeCallBoundary& p,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistorySharedNativeComponents& c,CandidateHistorySourceNativeComponents* children=nullptr):parent(p),cpu(cpu),fp(fp),flags(flags),c(c),source_children(children){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)throw UnsupportedCandidateNativeAbiPath("History entry ESP differs from issued CALL");}
+    HistorySource(const CandidateNativeCallBoundary& p,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistorySharedNativeComponents& c,CandidateHistorySourceNativeComponents* children=nullptr,CandidateHistoryConnectedNativeComponents* connected=nullptr):parent(p),cpu(cpu),fp(fp),flags(flags),c(c),source_children(children),connected_children(connected){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)throw UnsupportedCandidateNativeAbiPath("History entry ESP differs from issued CALL");}
     void run(){
 #define ROW(va) FC_HISTORY_SHARED_NATIVE_TRACE(va,cpu,fp,flags)
         ROW(0x413F3AC0u);cpu.push_word(g(R::Ebp));
@@ -728,4 +730,5 @@ public:
 }
 void prepare_candidate_history_entry_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistorySharedNativeComponents& c){HistorySource(call,cpu,fp,flags,c).run();}
 void prepare_candidate_history_entry_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistorySourceNativeComponents& c){HistorySource(call,cpu,fp,flags,c.common,&c).run();}
+void prepare_candidate_history_entry_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,CandidateHistoryConnectedNativeComponents& c){HistorySource(call,cpu,fp,flags,c.common,nullptr,&c).run();}
 }

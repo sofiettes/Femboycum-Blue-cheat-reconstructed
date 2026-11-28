@@ -64,6 +64,11 @@ The required reader policy now consumes this update bundle. History's required
 bundle also enters entry test738/index79, and scalar's required bundle enters
 primary trace103. The older
 ordinary update overload retains its explicitly bounded helper dependencies.
+The additional connected Update bundle requires a connected History entry
+route (index, lookup and all five matrix children) and Scalar's primary plus
+without-target trace pair. Its fixture checks History's sentinel path; a
+separate History fixture executes the complete nested matrix path. Existing
+Feedback/cache callers still use the earlier required source bundle.
 See [connected helper behavior and remaining children](NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
 
 ## Floating-point helpers

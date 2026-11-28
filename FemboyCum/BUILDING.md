@@ -67,7 +67,7 @@ ctest --test-dir build/independent -C Release --output-on-failure -R '^research\
 The matched client adjustment remains an explicit native dependency. No
 original client module is a build or test input.
 
-The latest nested-source connection checkpoint passes seven focused suites /
+The preceding nested-source connection checkpoint passes seven focused suites /
 13,951 checks. Its new history/entry fixture and required scalar/primary route
 build with these targets:
 
@@ -75,6 +75,18 @@ build with these targets:
 cmake --build build/independent --config Release --parallel 3 --target fc_history_entry_source_join_tests fc_target_feedback_update_source_native_tests fc_feedback_update_source_join_tests fc_feedback_policy_source_join_tests fc_candidate_history_shared_native_tests fc_point_scalar_native_tests fc_target_feedback_update_native_tests
 ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(history_entry_source_join|target_feedback_update_source_native|feedback_update_source_join|feedback_policy_source_join|candidate_history_shared_native|point_scalar_native|target_feedback_update_native)$'
 ```
+
+The newer connected lookup/matrix/trace checkpoint passes 20 focused suites /
+48,136 checks. Its new bodies and connected fixtures build independently:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_history_lookup_shared_native_tests fc_candidate_history_generator_shared_native_tests fc_scalar_without_target_trace_native_tests fc_point_scalar_trace_source_join_tests fc_entry_matrix_source_join_tests fc_entry_connected_source_join_tests fc_history_connected_source_join_tests fc_update_connected_history_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_history_lookup_shared_native|candidate_history_generator_shared_native|scalar_without_target_trace_native|point_scalar_trace_source_join|entry_matrix_source_join|entry_connected_source_join|history_connected_source_join|update_connected_history_source_join)$'
+```
+
+The checkpoint also reruns the seven preceding nested-source suites and
+entry/index/primary/matrix regressions. See the exact scope in
+[validation](VALIDATION.md).
 
 ## Native collector, larger reader and shared helpers
 

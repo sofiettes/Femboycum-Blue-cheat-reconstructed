@@ -1500,3 +1500,121 @@ if(BUILD_TESTING)
  add_test(NAME research.candidate_matrix_processor_shared_native COMMAND fc_candidate_matrix_processor_shared_native_tests)
 endif()
 # FC_MATRIX_PROCESSOR_SHARED_NATIVE_TEST_END
+
+# FC_ENTRY_MATRIX_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_candidate_entry_test_shared_native PUBLIC fc_candidate_matrix_processor_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_entry_matrix_source_join_tests tests/entry_matrix_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmple_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_entry_matrix_source_join_tests PRIVATE fc_candidate_entry_test_shared_native)
+ if(MSVC)
+  target_compile_options(fc_entry_matrix_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.entry_matrix_source_join COMMAND fc_entry_matrix_source_join_tests)
+endif()
+# FC_ENTRY_MATRIX_SOURCE_JOIN_END
+
+# FC_SCALAR_WITHOUT_TRACE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_scalar_without_target_trace_native STATIC src/scalar_without_target_trace_native.cpp)
+target_link_libraries(fc_scalar_without_target_trace_native PUBLIC fc_candidate_native_fp_state fc_candidate_property_lookup_native)
+if(MSVC)
+ target_compile_options(fc_scalar_without_target_trace_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_SCALAR_WITHOUT_TRACE_NATIVE_ADDITIVE_END
+
+# FC_SCALAR_TRACE_SOURCE_JOIN_LINK_BEGIN
+target_link_libraries(fc_point_scalar_native PUBLIC fc_scalar_without_target_trace_native)
+# FC_SCALAR_TRACE_SOURCE_JOIN_LINK_END
+
+# FC_SCALAR_TRACE_SOURCE_JOIN_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_point_scalar_trace_source_join_tests tests/point_scalar_trace_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_point_scalar_trace_source_join_tests PRIVATE fc_point_scalar_native)
+ if(MSVC)
+  target_compile_options(fc_point_scalar_trace_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_scalar_trace_source_join COMMAND fc_point_scalar_trace_source_join_tests)
+endif()
+# FC_SCALAR_TRACE_SOURCE_JOIN_TEST_END
+
+# FC_SCALAR_WITHOUT_TRACE_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_scalar_without_target_trace_native_tests tests/scalar_without_target_trace_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_scalar_without_target_trace_native_tests PRIVATE fc_scalar_without_target_trace_native)
+ if(MSVC)
+  target_compile_options(fc_scalar_without_target_trace_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.scalar_without_target_trace_native COMMAND fc_scalar_without_target_trace_native_tests)
+endif()
+# FC_SCALAR_WITHOUT_TRACE_NATIVE_TEST_END
+
+# FC_HISTORY_LOOKUP_SHARED_NATIVE_BEGIN
+add_library(fc_candidate_history_lookup_shared_native STATIC src/candidate_history_lookup_shared_native.cpp)
+target_link_libraries(fc_candidate_history_lookup_shared_native PUBLIC fc_candidate_native_cookie_shared)
+if(MSVC)
+ target_compile_options(fc_candidate_history_lookup_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_HISTORY_LOOKUP_SHARED_NATIVE_END
+
+# FC_HISTORY_LOOKUP_SHARED_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_candidate_history_lookup_shared_native_tests tests/candidate_history_lookup_shared_native_tests.cpp)
+ target_link_libraries(fc_candidate_history_lookup_shared_native_tests PRIVATE fc_candidate_history_lookup_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_history_lookup_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_history_lookup_shared_native COMMAND fc_candidate_history_lookup_shared_native_tests)
+endif()
+# FC_HISTORY_LOOKUP_SHARED_NATIVE_TEST_END
+
+# FC_UPDATE_CONNECTED_HISTORY_JOIN_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_update_connected_history_source_join_tests tests/update_connected_history_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_update_connected_history_source_join_tests PRIVATE fc_target_feedback_update_native)
+ if(MSVC)
+  target_compile_options(fc_update_connected_history_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.update_connected_history_source_join COMMAND fc_update_connected_history_source_join_tests)
+endif()
+# FC_UPDATE_CONNECTED_HISTORY_JOIN_END
+
+# FC_HISTORY_CONNECTED_SOURCE_JOIN_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_history_connected_source_join_tests tests/history_connected_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmple_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_history_connected_source_join_tests PRIVATE fc_candidate_history_shared_native)
+ if(MSVC)
+  target_compile_options(fc_history_connected_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.history_connected_source_join COMMAND fc_history_connected_source_join_tests)
+endif()
+# FC_HISTORY_CONNECTED_SOURCE_JOIN_END
+
+# FC_ENTRY_CONNECTED_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_candidate_entry_test_shared_native PUBLIC fc_candidate_history_lookup_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_entry_connected_source_join_tests tests/entry_connected_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmple_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_entry_connected_source_join_tests PRIVATE fc_candidate_entry_test_shared_native)
+ if(MSVC)
+  target_compile_options(fc_entry_connected_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.entry_connected_source_join COMMAND fc_entry_connected_source_join_tests)
+endif()
+# FC_ENTRY_CONNECTED_SOURCE_JOIN_END
+
+# FC_HISTORY_GENERATOR_SHARED_NATIVE_BEGIN
+add_library(fc_candidate_history_generator_shared_native STATIC src/candidate_history_generator_shared_native.cpp)
+target_link_libraries(fc_candidate_history_generator_shared_native PUBLIC fc_candidate_native_fp_state fc_candidate_float_classification_native)
+if(MSVC)
+ target_compile_options(fc_candidate_history_generator_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_HISTORY_GENERATOR_SHARED_NATIVE_END
+
+# FC_HISTORY_GENERATOR_SHARED_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_candidate_history_generator_shared_native_tests tests/candidate_history_generator_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_history_generator_shared_native_tests PRIVATE fc_candidate_history_generator_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_history_generator_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_history_generator_shared_native COMMAND fc_candidate_history_generator_shared_native_tests)
+endif()
+# FC_HISTORY_GENERATOR_SHARED_NATIVE_TEST_END

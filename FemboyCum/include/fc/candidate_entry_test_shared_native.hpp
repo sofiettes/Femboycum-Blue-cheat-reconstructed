@@ -7,6 +7,8 @@ namespace fc {
 class CandidateEntryCollectionEffects;
 class CandidateEntryStateNativeData;
 class WrapperInstructionOperands;
+struct CandidateMatrixProcessorSharedNativeComponents;
+struct CandidateHistoryLookupSharedNativeComponents;
 // These are exact named native algorithms and virtual targets. Returned values
 // belong to each issued CALL's shared GP, FP and physical stack phase.
 class CandidateEntryTestSharedNativeEffects {
@@ -36,6 +38,14 @@ struct CandidateEntryTestSourceNativeComponents {
     CandidateEntryTestSharedNativeComponents& common;
     CandidateHistoryIndexSharedNativeComponents& index;
 };
+struct CandidateEntryTestMatrixNativeComponents {
+    CandidateEntryTestSourceNativeComponents& common;
+    CandidateMatrixProcessorSharedNativeComponents& matrices;
+};
+struct CandidateEntryTestConnectedNativeComponents {
+    CandidateEntryTestMatrixNativeComponents& common;
+    CandidateHistoryLookupSharedNativeComponents& lookup;
+};
 // Complete 738-row successful-wrapper entry at 413FFE80: the existing 652 warm
 // rows plus 86 cold rows, with all 31 CALLs. Owns the aligned frame, FS0, current
 // GP/FP/conditions, physical formals, vector reduction, partial AL and RET8.
@@ -53,4 +63,16 @@ void candidate_entry_test_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateEntryTestSourceNativeComponents&);
+// Required matrix route: all five reached matrix CALLs enter recovered source
+// with the same CPU/FP/conditions and their physical bank/mask/state formals.
+void candidate_entry_test_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateEntryTestMatrixNativeComponents&);
+// Required connected route: lookup enters recovered source at its actual CALL
+// alongside the recovered index and five matrix children.
+void candidate_entry_test_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateEntryTestConnectedNativeComponents&);
 }

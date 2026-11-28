@@ -194,8 +194,14 @@ also have independently tested shared-state entries. The preceding combined
 checkpoint passes **49 native suites / 3,856,037 checks**. The required entry-test
 route also uses real history-index79; primary trace103 and matrix746 have
 independently reviewed source entries.
-The latest nested history/entry and scalar/primary connections pass **seven
+The preceding nested history/entry and scalar/primary connections pass **seven
 focused suites / 13,951 checks**.
+The newer connected lookup/matrix/trace checkpoint passes **20 focused suites /
+48,136 checks**. Required connected routes enter real index, lookup and all
+five matrix children through History; Update also requires Scalar's recovered
+trace pair. Lookup278, generator421 and without-target768 have independently
+reviewed bodies. Their remaining native boundaries and each fixture's scope
+are recorded in [validation](FemboyCum/VALIDATION.md).
 
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).

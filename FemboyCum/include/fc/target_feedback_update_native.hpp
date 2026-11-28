@@ -11,6 +11,7 @@ struct CandidateDirectionAnglesNativeComponents;
 struct CandidateActorResourceNativeComponents;
 struct CandidateFeedbackBoundsNativeComponents;
 struct CandidateHistorySourceNativeComponents;
+struct CandidateHistoryConnectedNativeComponents;
 // Exact named native algorithms pending their separate shared-state closure.
 // Every output belongs to the issued CALL's actual GP/FP/stack phase; these
 // methods supply neither an update decision nor a typed scalar/bounds result.
@@ -50,6 +51,14 @@ struct TargetFeedbackUpdateSourceNativeComponents {
     // Each actual scalar CALL keeps independent genuine child metadata.
     std::array<PointScalarNativeOrigins,2> scalar_origins{};
 };
+// Required nested History route and both recovered Scalar trace children.
+struct TargetFeedbackUpdateConnectedNativeComponents {
+    TargetFeedbackUpdateNativeComponents& common;
+    CandidateFeedbackBoundsNativeComponents& bounds;
+    CandidateHistoryConnectedNativeComponents& history;
+    PointScalarTraceNativeComponents& scalar;
+    std::array<PointScalarNativeOrigins,2> scalar_origins{};
+};
 // Complete761-instruction successful-wrapper413FD8F0 body. ECX is the entry;
 // three physical formals are object/resource/reference. Owns the aligned
 //0x280-byte frame, all29 CALLs, two required EngineTraceClient004 operands,
@@ -63,4 +72,8 @@ void update_target_feedback_413fd8f0_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     TargetFeedbackUpdateSourceNativeComponents&,TargetFeedbackUpdateNativeOrigins origins = {});
+void update_target_feedback_413fd8f0_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    TargetFeedbackUpdateConnectedNativeComponents&,TargetFeedbackUpdateNativeOrigins origins = {});
 }

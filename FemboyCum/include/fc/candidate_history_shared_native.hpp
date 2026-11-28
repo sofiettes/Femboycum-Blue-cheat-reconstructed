@@ -7,6 +7,7 @@
 namespace fc {
 class CandidateEntryCollectionEffects;class CandidateEntryStateNativeData;class WrapperInstructionOperands;
 struct CandidateEntryTestSourceNativeComponents;
+struct CandidateEntryTestConnectedNativeComponents;
 // Actual named child algorithms only. No typed AL, time, constructor, matrix
 // or completed History result is supplied: GP/FP/stack data belongs to each
 // issued CALL's actual returned phase and all pointers are physical formals.
@@ -37,6 +38,10 @@ struct CandidateHistorySourceNativeComponents {
     CandidateHistorySharedNativeComponents& common;
     CandidateEntryTestSourceNativeComponents& entry_test;
 };
+struct CandidateHistoryConnectedNativeComponents {
+    CandidateHistorySharedNativeComponents& common;
+    CandidateEntryTestConnectedNativeComponents& entry_test;
+};
 // Complete634 successful-wrapper source instructions: documented warm592 plus
 //42 cold rows,25 actual CALLs. Owns44 replaced NOP bytes, forcedJMP413F3D2F,
 // physical input pairs/high bytes, all frame/FS0/publication/vector operations,
@@ -54,4 +59,10 @@ void prepare_candidate_history_entry_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateHistorySourceNativeComponents&);
+// Required nested route includes recovered index, lookup and all five matrix
+// children inside the actual EntryTest CALL. Each child owns its physical RET.
+void prepare_candidate_history_entry_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateHistoryConnectedNativeComponents&);
 }

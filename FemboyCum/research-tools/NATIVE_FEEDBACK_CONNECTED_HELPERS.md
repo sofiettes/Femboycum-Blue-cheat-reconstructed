@@ -22,6 +22,9 @@ suites and six added helper/join suites; it is separate from the historical
 | History index `413341E0` | 79 | 212 | 2 | 657 |
 | Primary trace `4136FFA0` | 103 | 312 | 2 | 727 |
 | Matrix processing `41B6D170` | 746 | 3,008 | 13 | 3,878, including its separate 3-row terminal |
+| History lookup `4135F0E0` | 278 | 899 | 5 | 1,616 |
+| History generator `41343200` | 421 | 1,857 | 9 | 875 |
+| Without-target trace `4136F1D0` | 768 | 3,209 | 20 | 4,777 |
 
 Counts describe the selected ordinary successful-wrapper graphs, including
 their cold initializers. They exclude callee instructions. Executed address
@@ -30,6 +33,32 @@ core bytes, wrapper changes and source semantics. Unsupported opaque branches
 reject after their completed prefixes.
 
 ## Required update route
+
+The newest connected checkpoint passes 20 focused suites / 48,136 checks.
+`TargetFeedbackUpdateConnectedNativeComponents` requires bounds, connected
+History and the Scalar trace-pair bundle, with distinct origins for both Scalar
+calls. The earlier required source bundle below retains its narrower scope.
+
+| Connected bundle | Required recovered children |
+| --- | --- |
+| Entry-test connected | History index79, lookup278 and all five matrix746 calls |
+| History connected | Entry-test connected bundle |
+| Scalar trace pair | Primary103 and without-target768 |
+| Entry-test matrix | Index79 and all five Matrix746 calls |
+| Entry-test connected | Matrix bundle plus Lookup278 |
+| History connected | EntryTest's complete connected bundle |
+| Scalar trace pair | Primary103 and without-target768 |
+| Update connected | Bounds527, connected History and Scalar trace pair |
+
+The connected EntryTest fixture passes 5,445 checks, and its matrix-only fixture
+passes 6,157. History's connected fixture passes 3,939 checks, reaches the
+lookup's real virtual calls and verifies all five corrected matrix banks.
+Update's connected fixture passes 102 checks for the actual History sentinel
+route, with positive and fallback decisions; it leaves the unreached nested
+dependencies unavailable. These separate fixtures establish different paths.
+The Scalar trace join passes 2,449 checks, including all 84 published trace
+bytes before the gate, physical caller cleanup, 16 stack residues, returned
+phases, equality/NaN nonpublication, partial stores and actual failure poison.
 
 `TargetFeedbackUpdateSourceNativeComponents` requires the existing update
 components plus bounds527, a history source bundle and a scalar source bundle.
@@ -128,7 +157,16 @@ separate surviving signature operands. The client adjustment remains an
 exact void native dependency: the historical client755 bytes were not
 available for fresh verification. The 41346890 error leaf contributes three
 separate source rows; its unexpectedly returning terminal case is a protocol
-probe that stops at INT3. Matrix adoption in entry test/history remains open.
+probe that stops at INT3. The connected EntryTest route now enters all five
+matrix calls directly; connected History reaches that EntryTest route.
+
+Lookup278 owns the shared integer SIMD reduction, successful-wrapper guards,
+live entity-list operand, signed history scan, actor-cache publication and real
+cookie child. Generator421 owns its actual frame, all four classifier calls,
+two separately supplied genuine FSTP origins and physical RET4. Its parent
+lookup adoption remains open; growth, fill, movement and fmod remain named
+native boundaries. Without-target768 owns both cold properties, exact trace
+storage and current physical phases, using existing scalar/packed FP opcodes.
 
 RSQRTPS38 overwrites the complete destination vector without consuming the old
 destination or virtual MXCSR. Its 4,094 checks cover all three source forms,
@@ -147,8 +185,11 @@ History's time, state-constructor and matrix-processing children still use
 exact named boundaries. Its required entry-test route now enters source.
 The outer time body has independent validation; its adoption and the
 controller/predicate/tick shared-state graph remain open.
-Scalar still names its without-target trace, target gate, loss,
-factor and pow algorithms, plus actual virtual/CRT/formatter calls.
+Scalar's trace-pair route enters the real without-target source; its older
+routes retain that named boundary. Target gate, loss, factor and pow remain
+named algorithms, plus actual virtual/CRT/formatter calls. The existing
+Feedback/cache route still uses the narrower update source bundle; adoption
+of the newest connected bundle through those callers remains open.
 The unfinished constructor and time-controller implementations are excluded
 from this checkpoint.
 
