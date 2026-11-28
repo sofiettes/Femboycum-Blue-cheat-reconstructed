@@ -22,10 +22,12 @@ profiles and data links. The release ZIP contains no personal profiles.
 | Wrapper and injector | [runtime](runtime) | C++ source; requires the separately supplied original core |
 | Native reconstruction | [FemboyCum](FemboyCum) | Recovered ordinary components and connected tests; full core unfinished |
 
-I added [eleven x87 instruction-state contracts](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#additional-x87-instruction-contracts)
-needed for the remaining math routines. This checkpoint adds tests for state,
-stack, exception and origin handling; the complete `fmod` source and numerical
-binding are still in progress. Updates are now published directly to `main`.
+I reconstructed the [standalone native `fmod` body](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#native-fmod-source):
+251 selected instructions, including its input loaders, all sixteen dispatch
+slots, repeated remainder instructions and error postprocessing. Tests use
+individual instruction semantics with explicit native checker/reporting
+boundaries. Caller connections and live runtime bindings remain in progress.
+Updates are published directly to `main`.
 
 The [point-calculation pipeline](FemboyCum/research-tools/POINT_CALCULATION.md)
 now has tested ordinary source, including its 128-sample logic, geometry, scalar

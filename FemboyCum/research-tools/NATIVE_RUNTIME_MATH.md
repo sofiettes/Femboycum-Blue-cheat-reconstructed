@@ -275,8 +275,57 @@ The dedicated protocol suite uses constructed instruction effects and sparse
 inputs, including rejected malformed effects. Its unmasked cases validate
 state contracts; they do not execute unmasked hardware instructions. Numerical
 arithmetic remains the exact single-instruction backend's responsibility.
-The complete native `fmod` body, its numerical fixture and runtime binding
-remain unfinished in this checkpoint.
+The standalone `fmod` body and its numerical fixture are described below.
+Live runtime binding remains unfinished.
+
+## Native fmod source
+
+`evaluate_native_fmod_42031040_with_abi_ordinary` contains all 251 selected
+instructions / 815 instruction bytes, including both actual input loaders,
+classification, the repeated FPREM loop, seven table handlers and common error
+postprocessing. It shares no instruction addresses with the existing 217-row
+math body. The two physical binary64 formals remain at entry ESP+4 and ESP+C;
+the source returns actual ST0 with plain RET and leaves argument cleanup to
+its caller.
+
+The four internal CALLs own real return words and source call boundaries.
+The checker and reporter remain separately named native effects. Dispatch
+reads the current checker target from `42529000` and captures the checked
+candidate before issuing CALL. After its returned phase, source POPs from
+current ESP and reloads the handler from current EBX. A tail handler retains
+the original dispatcher return boundary. Unknown reloaded targets stop after
+the completed prefix.
+
+Error reporting at `42051423` receives three real formals: the sign-extended
+descriptor category, packed error-record pointer and saved-control-word
+pointer. The source owns the individual forward DWORD copies, result store,
+reporter CALL and subsequent current-frame result/control reloads. Failed
+memory writes retain their actual prefix and do not commit a prepared FP
+instruction. Conditions expose the shared six arithmetic bits; the source
+honors CLD for its forward copies without claiming a full-EFLAGS DF output.
+
+`NativeFmodSharedNativeComponents` requires exact named effects, a backend for
+individual instructions and a pure per-site origin provider. The 64 FP/control
+sites include 46 computational origin sites. Parent result-store origins are
+separate. Supplied execution metadata is preserved; missing mappings become
+explicitly unbound rather than evidence addresses or host pointers.
+
+The test-only `NativeFmodX87Fixture` supplies the eleven new forms and required
+older transfers, stack operations and control/status forms. Its numerical
+profile is the observed fully masked Win32 host with PC00/10/11 and all four
+rounding modes. Each numeric dispatch arm performs one requested instruction;
+compiled dispatch inspection checks that no helper CALL or SSE instruction
+runs between FRSTOR and FNSAVE. Unmasked cases use constructed protocol effects,
+and control/status projections copy the supplied shared-state fields.
+
+The ordinary library does not link that fixture or a host `fmod` implementation.
+Standalone tests use literal ordinary-input results and separately authored
+CHECK returned-state mutations to exercise shared generic error paths. Coverage
+of those paths does not claim they arise from ordinary binary64 `fmod` inputs
+with the unmodified pinned checker.
+Live checker/reporter/numeric/origin bindings, caller source adoption and full
+runtime integration remain separate work. See [build targets](../BUILDING.md#standalone-native-fmod)
+and the focused [validation record](../VALIDATION.md).
 
 ## Diagnostic address trace
 
@@ -305,6 +354,8 @@ available in the math library.
 | 108-byte image state | 12,452 | Shared ticket, memory-prefix and generation contracts |
 | 108-byte image backend | 1,680,510 | Complete image serialization/restoration and authored corpora |
 | Additional x87 protocol | 55 | Eight directly exercised forms, sparse inputs and constructed exception-state effects |
+| Fmod instruction fixture | 2,266 | Eleven new forms and required older forms; bounded masked hardware and protocol evidence |
+| Standalone native fmod | 5,020 | Exact 251/64/46 site sets and 16 slots; ordinary plus synthetic returned-phase union |
 
 The nine unvisited code8 error-dispatch rows are `42048A52`, `42048A55`,
 `42048A5B`, `42048A5C`, `42048A5F`, `42048A61`, `42048A65`, `42048A68` and

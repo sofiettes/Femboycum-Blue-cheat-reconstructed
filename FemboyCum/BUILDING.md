@@ -41,6 +41,22 @@ original core, game module or excluded exponent table. Its constructed effects
 do not establish numerical backend or complete `fmod` acceptance. See the
 [instruction scope](research-tools/NATIVE_RUNTIME_MATH.md#additional-x87-instruction-contracts).
 
+## Standalone native fmod
+
+From the `FemboyCum` directory in a configured Win32 independent tree:
+
+```powershell
+cmake --build build/independent --config Debug --target fc_native_fmod_x87_tests fc_native_fmod_shared_native_tests
+ctest --test-dir build/independent -C Debug --output-on-failure -R '^research\.(native_fmod_x87|native_fmod_shared_native)$'
+```
+
+The ordinary library is `fc_native_fmod_shared_native`. Its source requires
+shared CPU/FP/conditions, exact checker/reporter effects, individual instruction
+semantics and genuine origin metadata. The two test executables compile the
+numerical fixture separately. Neither original core/game instructions nor a
+complete host remainder callback is a build or test dependency. See the
+[source and binding scope](research-tools/NATIVE_RUNTIME_MATH.md#native-fmod-source).
+
 ## Native selection, update and helper source
 
 The independent Win32 targets below exercise selection852, update761 and

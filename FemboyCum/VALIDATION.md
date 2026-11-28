@@ -1,5 +1,45 @@
 # Validation
 
+## Standalone native fmod, 2026-11-28
+
+The exact staged source passes **five focused suites / 7,998 authored checks**
+under strict MSVC 19.44 Win32 Debug (`/W4 /WX /permissive- /EHsc /Zi /fp:strict
+/arch:SSE2`). These counts are a separate focused checkpoint: source / 5,020,
+instruction fixture / 2,266, protocol / 55, shared FP state / 379 and existing
+runtime math / 278. Earlier broader runs remain separate records.
+
+The source suite's exact executed site sets match all **251 selected rows /
+815 instruction bytes / six CALLs**, all 64 FP/control request sites and all
+46 computational-origin sites. It reaches all 16 descriptor slots. This is
+the union of ordinary-input cases and explicitly synthetic CHECK returned-phase
+cases for shared generic postprocessing; it does not claim those generic paths
+arise from ordinary binary64 inputs with the unmodified pinned checker.
+
+Tests include literal finite/sign/zero results, both input loaders, nonfinite
+payloads, repeated partial FPREM, all 16 caller residues and genuine per-site
+origin propagation. They verify late handler reloads from current EBX, POPs
+from returned ESP, the signed descriptor category, real three-formal reporting
+and redirected current reporter frame/control/result data. Representative ordinary and
+instrumented source runs agree on GP/FP/condition states, including unavailable
+or undefined condition bits. Incoming ECX high16 can remain unavailable until
+the actual masked AND defines the full result.
+
+Partial control-word, FST64 and FSTP80 failures retain exact byte prefixes while
+preserving pre-commit FP environment, TOP, tags and raw payload. Named native
+failures poison their joint state; missing origins/targets, corrupt RET words,
+unknown late continuations and recorded pending delivery stop at their actual
+prefixes. There is no completed host `fmod` callback.
+
+The 2,266-check instruction fixture has a separately reviewed fully masked
+PC00/10/11 host profile. Independent object inspection checks all 47 numeric
+dispatch arms and no CALL/SSE between FRSTOR and FNSAVE. Unmasked scenarios are
+constructed protocol evidence. Original core/game instructions were not run.
+Bounded source/input checks pass for 947 files, 33 recovered hashes, 225
+third-party source hashes and 30 staged build read logs. The two inspected
+production archives contain no fixture or instrumented test-entry symbols.
+Caller source adoption, live bindings and the full reconstructed DLL remain
+unfinished. See [source and binding scope](research-tools/NATIVE_RUNTIME_MATH.md#native-fmod-source).
+
 ## Additional x87 instruction contracts, 2026-11-28
 
 The exact staged Win32 Debug source passes **eight focused suites / 2,793,540

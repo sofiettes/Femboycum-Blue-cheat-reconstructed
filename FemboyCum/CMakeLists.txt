@@ -1823,3 +1823,33 @@ if(BUILD_TESTING)
  add_test(NAME research.native_fmod_x87_protocol COMMAND fc_native_fmod_x87_protocol_tests)
 endif()
 # FC_FMOD_X87_PROTOCOL_TEST_END
+
+# FC_NATIVE_FMOD_SHARED_NATIVE_BEGIN
+add_library(fc_native_fmod_shared_native STATIC src/native_fmod_shared_native.cpp)
+target_link_libraries(fc_native_fmod_shared_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_native_fmod_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_NATIVE_FMOD_SHARED_NATIVE_END
+
+# FC_NATIVE_FMOD_X87_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_fmod_x87_tests tests/native_fmod_x87_tests.cpp tests/native_fmod_x87_fixture.cpp)
+ target_link_libraries(fc_native_fmod_x87_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_fmod_x87_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_fmod_x87 COMMAND fc_native_fmod_x87_tests)
+endif()
+# FC_NATIVE_FMOD_X87_TEST_END
+
+# FC_NATIVE_FMOD_SHARED_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_fmod_shared_native_tests tests/native_fmod_shared_native_tests.cpp tests/native_fmod_x87_fixture.cpp)
+ target_link_libraries(fc_native_fmod_shared_native_tests PRIVATE fc_native_fmod_shared_native)
+ if(MSVC)
+  target_compile_options(fc_native_fmod_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_fmod_shared_native COMMAND fc_native_fmod_shared_native_tests)
+endif()
+# FC_NATIVE_FMOD_SHARED_NATIVE_TEST_END
