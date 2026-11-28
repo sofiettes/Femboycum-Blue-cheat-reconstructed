@@ -5,6 +5,7 @@
 
 namespace fc {
 struct TargetFeedbackCollectionNativeComponents;
+struct NativeFmodSharedNativeComponents;
 // Only actual named native boundaries. Arguments and output descriptor remain
 // physical cells in the shared checked storage. No vector or policy result is
 // supplied as a typed C++ return. Collection owns its actual RET12; release
@@ -43,4 +44,10 @@ void read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     TargetFeedbackCompactNativeComponents&);
+// Required math-source route forwards the same recovered fmod dependency to
+// collection at its actual CALL, preserving collection RET12 and compact RET8.
+void read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    TargetFeedbackCompactNativeComponents&, NativeFmodSharedNativeComponents&);
 }

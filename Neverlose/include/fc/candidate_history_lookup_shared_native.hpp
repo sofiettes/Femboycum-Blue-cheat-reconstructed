@@ -2,6 +2,7 @@
 #include "fc/candidate_native_abi.hpp"
 #include "fc/candidate_native_fp.hpp"
 namespace fc {
+struct NativeFmodSharedNativeComponents;
 class CandidateEntryCollectionEffects;
 class WrapperInstructionOperands;
 struct CandidateHistoryGeneratorSourceNativeComponents;
@@ -40,4 +41,10 @@ void find_candidate_history_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateHistoryLookupSourceNativeComponents&);
+// Required fmod source route also forwards through the recovered generator.
+void find_candidate_history_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateHistoryLookupSourceNativeComponents&,NativeFmodSharedNativeComponents&);
+
 }

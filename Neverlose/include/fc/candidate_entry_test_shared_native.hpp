@@ -4,6 +4,7 @@
 #include "fc/candidate_resource_native.hpp"
 #include "fc/candidate_history_index_shared_native.hpp"
 namespace fc {
+struct NativeFmodSharedNativeComponents;
 class CandidateEntryCollectionEffects;
 class CandidateEntryStateNativeData;
 class WrapperInstructionOperands;
@@ -75,4 +76,11 @@ void candidate_entry_test_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateEntryTestConnectedNativeComponents&);
+// Required fmod route retains index and matrix children and forwards through
+// the recovered lookup/generator chain at the actual lookup CALL.
+void candidate_entry_test_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateEntryTestConnectedNativeComponents&,NativeFmodSharedNativeComponents&);
+
 }

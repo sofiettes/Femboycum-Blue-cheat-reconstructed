@@ -329,7 +329,7 @@ and the focused [validation record](../VALIDATION.md).
 
 ## Required fmod source connections
 
-Additional overloads for normalization98, difference127, Generator421 and
+The first required-reference overloads for normalization98, difference127, Generator421 and
 Selection852 require `NativeFmodSharedNativeComponents&`. They enter the
 recovered remainder source after issuing the actual parent CALL. Selection
 forwards that same required bundle into its normalization and difference
@@ -357,10 +357,38 @@ checker failures. Partial parent stores retain written byte prefixes and do
 not commit prepared FP state. The Generator live route still uses its named,
 authored Movement returned phase; this connection supplies no Movement body.
 
-The collector, reader, Update and intervening caller propagation remain
-unfinished. These tests use reconstructed source and individual instruction
-fixtures; they do not execute the original core or establish live runtime
-bindings. See [the targets](../BUILDING.md#required-fmod-source-join-targets).
+Further overloads connect Collector724's eight remainder calls and
+Compact149's actual collection call while retaining the required recovered
+Growth117 child. Lookup278 forwards the math requirement to Generator421;
+EntryTest738 and History634 forward it through their connected bundles,
+retaining the recovered index and all five matrix children. Update761's
+connected overload forwards the same requirement into History and directly
+enters remainder source at its two own calls. Its ADD ESP,10 precedes both
+parent FSTP32 instructions; Collector retains its fixed outgoing area.
+
+| Additional join suite | Authored checks |
+| --- | ---: |
+| Collector / fmod | 3,609 |
+| Compact / Collector / fmod | 2,210 |
+| Lookup / Generator / fmod | 660 |
+| EntryTest / Lookup / Generator / fmod | 4,414 |
+| History / EntryTest / Lookup / Generator / fmod | 4,174 |
+| Update / fmod | 3,217 |
+
+These six suites add **18,284 checks**. Lookup, EntryTest and History execute
+real generation/remainder and publish the generated record. EntryTest and
+History also reach five matrix bodies. The Update suite separately exercises
+its two direct remainder calls,
+real Bounds/Scalar helpers and History's sentinel return; it does not claim one
+dynamic run traverses the entire deepest Update chain. Collector cases cover
+all eight of its direct remainder callsites, and Compact reaches that collector
+through its actual source CALL. Their existing standalone bodies retain their
+own full selected-row coverage.
+
+The reader's nine direct remainder calls and the outer cache/feedback
+propagation remain unfinished. Live bindings and full runtime integration are
+also unfinished. These tests use reconstructed source and individual instruction
+fixtures; they do not execute the original core. See [the targets](../BUILDING.md#required-fmod-source-join-targets).
 
 ## Diagnostic address trace
 

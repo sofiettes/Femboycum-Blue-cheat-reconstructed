@@ -5,6 +5,7 @@
 #include "fc/candidate_resource_native.hpp"
 #include "fc/candidate_context_shared_native.hpp"
 namespace fc {
+struct NativeFmodSharedNativeComponents;
 class CandidateEntryCollectionEffects;class CandidateEntryStateNativeData;class WrapperInstructionOperands;
 struct CandidateEntryTestSourceNativeComponents;
 struct CandidateEntryTestConnectedNativeComponents;
@@ -65,4 +66,10 @@ void prepare_candidate_history_entry_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateHistoryConnectedNativeComponents&);
+// Required fmod route forwards through the actual connected EntryTest CALL.
+void prepare_candidate_history_entry_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateHistoryConnectedNativeComponents&,NativeFmodSharedNativeComponents&);
+
 }

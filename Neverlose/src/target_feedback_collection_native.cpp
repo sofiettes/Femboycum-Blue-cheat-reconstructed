@@ -3,6 +3,7 @@
 #include "fc/candidate_property_lookup_native.hpp"
 #include "fc/candidate_native_leaf.hpp"
 #include "fc/candidate_pointer_insert_native.hpp"
+#include "fc/native_fmod_shared_native.hpp"
 #include <array>
 #include <bit>
 #ifndef FC_COLLECTION_NATIVE_TRACE
@@ -19,6 +20,7 @@ class CollectionSource {
     CandidateNativeFpState& fp;CandidateNativeConditionState& flags;
     TargetFeedbackCollectionNativeComponents& components;
     TargetFeedbackCollectionBaselineNativeComponents* baseline;
+    NativeFmodSharedNativeComponents* fmod_source;
     U g(R r){return cpu.reg(r).read();}
     U low(R r,U mask){return cpu.reg(r).read_masked(mask);}
     void set(R r,U value){cpu.define_register(r,value);}
@@ -92,6 +94,10 @@ class CollectionSource {
             insert_candidate_entry_pointer_with_abi_ordinary(call,cpu,fp,flags,baseline->growth);
             return;
         }
+        if(algorithm==Algorithm::Fmod&&fmod_source){
+            evaluate_native_fmod_42031040_with_abi_ordinary(call,cpu,fp,flags,*fmod_source);
+            return;
+        }
         CandidateNativeOpaqueFpCall joint(call,cpu,fp,flags);
         CandidateNativePrimitiveEntry entry(call,cpu);const auto& before=joint.context().entry_fp;
         switch(algorithm){
@@ -106,8 +112,8 @@ class CollectionSource {
         joint.complete();
     }
 public:
-    CollectionSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& c,CandidateNativeFpState& f,CandidateNativeConditionState& conditions,TargetFeedbackCollectionNativeComponents& deps,TargetFeedbackCollectionBaselineNativeComponents* source_baseline=nullptr)
-        :parent(call),cpu(c),fp(f),flags(conditions),components(deps),baseline(source_baseline){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("collection entry ESP differs from issued CALL");}
+    CollectionSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& c,CandidateNativeFpState& f,CandidateNativeConditionState& conditions,TargetFeedbackCollectionNativeComponents& deps,TargetFeedbackCollectionBaselineNativeComponents* source_baseline,NativeFmodSharedNativeComponents* source_fmod)
+        :parent(call),cpu(c),fp(f),flags(conditions),components(deps),baseline(source_baseline),fmod_source(source_fmod){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("collection entry ESP differs from issued CALL");}
     void run(){goto L414C3840;
 L414C3840: FC_COLLECTION_NATIVE_TRACE(0x414C3840u,cpu,fp,flags); /* push ebp */ cpu.push_word(g(R::Ebp));goto L414C3841;
 L414C3841: FC_COLLECTION_NATIVE_TRACE(0x414C3841u,cpu,fp,flags); /* mov ebp, esp */ cpu.reg(R::Ebp)=cpu.reg(R::Esp);goto L414C3843;
@@ -837,7 +843,9 @@ L414C43F3: FC_COLLECTION_NATIVE_TRACE(0x414C43F3u,cpu,fp,flags); /* jmp 0x414c43
 };
 } // namespace
 void collect_target_feedback_414c3840_with_abi_ordinary(const CandidateNativeCallBoundary& parent,CandidateNativeAbiState& cpu,
-    CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackCollectionNativeComponents& components){CollectionSource(parent,cpu,fp,flags,components).run();}
+    CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackCollectionNativeComponents& components){CollectionSource(parent,cpu,fp,flags,components,nullptr,nullptr).run();}
 void collect_target_feedback_414c3840_with_abi_ordinary(const CandidateNativeCallBoundary& parent,CandidateNativeAbiState& cpu,
-    CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackCollectionBaselineNativeComponents& components){CollectionSource(parent,cpu,fp,flags,components.common,&components).run();}
+    CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackCollectionBaselineNativeComponents& components){CollectionSource(parent,cpu,fp,flags,components.common,&components,nullptr).run();}
+void collect_target_feedback_414c3840_with_abi_ordinary(const CandidateNativeCallBoundary& parent,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackCollectionBaselineNativeComponents& components,NativeFmodSharedNativeComponents& fmod){CollectionSource(parent,cpu,fp,flags,components.common,&components,&fmod).run();}
 } // namespace fc

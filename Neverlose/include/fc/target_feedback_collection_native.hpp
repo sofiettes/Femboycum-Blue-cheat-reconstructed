@@ -8,6 +8,7 @@
 namespace fc {
 class CandidateEntryStateNativeData;
 struct CandidatePointerInsertNativeComponents;
+struct NativeFmodSharedNativeComponents;
 class TargetFeedbackCollectionNativeEffects {
 public:
     virtual ~TargetFeedbackCollectionNativeEffects() = default;
@@ -61,4 +62,11 @@ void collect_target_feedback_414c3840_with_abi_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     TargetFeedbackCollectionBaselineNativeComponents&);
+// Required math-source route. All eight actual fmod CALL sites enter the
+// recovered body directly, alongside required growth. The earlier overloads
+// retain their explicit fmod boundary; this route never falls back to it.
+void collect_target_feedback_414c3840_with_abi_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    TargetFeedbackCollectionBaselineNativeComponents&, NativeFmodSharedNativeComponents&);
 }

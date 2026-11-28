@@ -20,6 +20,38 @@ copies are marked as changed. Historical archive member keys remain exact
 compatibility metadata, so the pinned extraction/preparation workflows continue
 to accept their original archives.
 
+## Collection, history and Update fmod connections, 2026-11-28
+
+Six additional join suites pass **18,284 authored checks** with strict MSVC
+19.44 Win32 Debug: Collector 3,609, Compact 2,210, Lookup 660, EntryTest 4,414,
+History 4,174 and Update 3,217. The six corresponding standalone parent suites
+retain 33,305 checks and all selected 724/149/278/738/634/761 source rows.
+
+Collector cases reach all eight actual remainder CALLs. Compact forwards the
+required math component into the real collector and retains recovered growth.
+Lookup, EntryTest and History execute actual Generator/remainder source and
+publish the generated history record. EntryTest and History also reach all five
+matrix processors. Update's
+own two math calls consume physical binary64 arguments and return through its
+16-byte cleanup before the separate parent narrowing instructions. The Update
+fixture uses History's sentinel return; deeper active generation is proved by
+the separate History/EntryTest/Lookup suites, rather than a single complete
+Update-to-Generator dynamic run.
+
+Tests cover literal results, all 16 stack residues, independent origins,
+returned current frames, early/late missing data and checker exceptions.
+Partial parent writes retain their exact byte prefix and pre-commit FP state.
+Collector stores use genuine FOP `0x15D`; Update stores use FOP `0x15C`. Legacy fixture
+forwarding sentinels remain unchanged. Existing APIs and selected instruction
+rows are preserved. Named Time/Movement and other unrecovered algorithms remain
+explicit boundaries.
+
+These are reconstructed-source and individual-instruction tests. The original
+core/game was not executed. Reader adoption, outer cache/feedback propagation,
+live bindings and a complete reconstructed DLL remain unfinished. See
+[source scope](research-tools/NATIVE_RUNTIME_MATH.md#required-fmod-source-connections)
+and [targets](BUILDING.md#required-fmod-source-join-targets).
+
 ## Required fmod source connections, 2026-11-28
 
 Eight focused Win32 Debug suites pass **22,168 authored checks** under MSVC

@@ -12,6 +12,7 @@ struct CandidateActorResourceNativeComponents;
 struct CandidateFeedbackBoundsNativeComponents;
 struct CandidateHistorySourceNativeComponents;
 struct CandidateHistoryConnectedNativeComponents;
+struct NativeFmodSharedNativeComponents;
 // Exact named native algorithms pending their separate shared-state closure.
 // Every output belongs to the issued CALL's actual GP/FP/stack phase; these
 // methods supply neither an update decision nor a typed scalar/bounds result.
@@ -76,4 +77,12 @@ void update_target_feedback_413fd8f0_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     TargetFeedbackUpdateConnectedNativeComponents&,TargetFeedbackUpdateNativeOrigins origins = {});
+// Required remainder source route. Both direct calls and the reached
+// History/EntryTest/Lookup/Generator chain use this same math dependency.
+// Existing connected children and caller-owned cleanup remain unchanged.
+void update_target_feedback_413fd8f0_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    TargetFeedbackUpdateConnectedNativeComponents&,NativeFmodSharedNativeComponents&,
+    TargetFeedbackUpdateNativeOrigins origins = {});
 }

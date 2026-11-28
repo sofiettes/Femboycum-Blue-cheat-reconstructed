@@ -72,6 +72,19 @@ Standalone parent suites remain available through the existing targets and
 APIs. Numerical instruction fixtures are linked only into tests; live bindings
 and remaining caller adoption are unfinished. See [the connection scope](research-tools/NATIVE_RUNTIME_MATH.md#required-fmod-source-connections).
 
+The additional collection, history and Update routes have six targets:
+
+```powershell
+cmake --build build/independent --config Debug --parallel 3 --target fc_collector_fmod_source_join_tests fc_compact_fmod_source_join_tests fc_lookup_fmod_source_join_tests fc_entry_fmod_source_join_tests fc_history_fmod_source_join_tests fc_update_fmod_source_join_tests
+ctest --test-dir build/independent -C Debug --output-on-failure -R '^research\.(collector_fmod_source_join|compact_fmod_source_join|lookup_fmod_source_join|entry_fmod_source_join|history_fmod_source_join|update_fmod_source_join)$'
+```
+
+These suites contribute 18,284 authored checks. The connected History bundle
+propagates required remainder source through EntryTest/Lookup/Generator, and
+Update's connected route forwards that same requirement. Compact enters the
+required-growth collector route. Existing overloads remain available. The reader
+and outer cache/feedback math adoption remain unfinished.
+
 ## Native selection, update and helper source
 
 The independent Win32 targets below exercise selection852, update761 and
