@@ -179,8 +179,16 @@ the caches. Shared classification/entity/cookie helpers preserve current
 condition and FP state. Pointer insertion is connected through the collector
 and reader; the reader also uses the real time predicate. Append/destruction,
 suppression and packed add/subtract have focused native validation.
-The current focused checkpoint passes **21 native suites / 3,732,211 checks**.
+That focused checkpoint passed **21 native suites / 3,732,211 checks**.
 Remaining helper algorithms, Worker/runtime adoption and gameplay remain open.
+
+The [native selection/update policy route](FemboyCum/research-tools/NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
+now owns selection852 and update761, connected through Feedback, caches and
+the larger reader. Selection enters its recovered angle/direction helpers;
+update enters real filter, resource and shared policy helpers. Bounds527 and
+rotation106 also have validated source entries. The remaining history/scalar
+dependencies and runtime/gameplay integration continue.
+The current focused checkpoint passes **37 native suites / 3,826,824 checks**.
 
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).

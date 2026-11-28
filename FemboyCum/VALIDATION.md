@@ -1,8 +1,38 @@
 # Validation
 
+## Native selection, update and source joins, 2026-11-28
+
+The current focused checkpoint passes **37 native suites / 3,826,824 checks**
+under strict MSVC x86/SSE2. Selection852 passes 4,761 checks and update761
+passes 4,231, with every selected instruction reached. Independent byte/source
+reviews match all 852/761 rows, 3,754/3,431 bytes and 43/29 physical CALL sites.
+
+Selection directly enters its five recovered policy/math helpers. Update
+enters real actor-resource133, filter11, suppression10, classifier37,
+direction67 and cookie4. Required source bundles connect Feedback, caches
+and the reader. Connected suites pass 110 checks through cache/full Feedback
+to selection and 50 through cache, reader, update, resource and empty collector.
+They check raw publication, physical returns and the actual incoming FS0.
+The reader's vector suite now passes 6,330 checks, including real append,
+insertion, copy/release operands and final descriptor cleanup.
+
+Additional helper suites cover angles105 (3,166), normalization98 (1,122),
+difference127 (2,910), direction67 (487), resource133 (829), filter11 (445),
+bounds527 (1,841) and rotation106 (687). FP protocol suites include raw80
+(37,080), MIN/MAX (7,269), quiet packed equality (4,057) and RSQRTSS (25,514).
+Review found and fixed the RSQRTSS fixture's optional DAZ-control test to
+respect the actual host MXCSR mask.
+
+This is a focused combined pass; the historical 80-suite record was not rerun.
+Original core/game instructions were not executed. Source/input checks pass
+with 33 recovered hashes and 225 third-party hashes; numerical adapters stay
+outside production archives. History/scalar reconstruction, bounds adoption,
+native runtime and gameplay remain unfinished. See
+[source graphs and primitive boundaries](research-tools/NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md).
+
 ## Native collector, larger reader and shared helpers, 2026-11-28
 
-The current focused checkpoint passes **21 native suites / 3,732,211 checks**
+The preceding focused checkpoint passed **21 native suites / 3,732,211 checks**
 under MSVC x86 19.44.35229, with strict SSE2 options. Added suites cover
 collector724 (6,567), reader1230 (6,276), shared classifier37 (92,965), entity76
 (1,055), cookie4 (125) and insertion117 (833). Existing Feedback now passes

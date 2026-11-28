@@ -4,6 +4,7 @@
 #include "fc/target_feedback_reader_native_origins.hpp"
 
 namespace fc {
+struct TargetFeedbackReaderPolicyNativeComponents;
 struct TargetFeedbackReaderNativeComponents;
 // Exact native413FE970 algorithm boundary, pending its separate source entry.
 // Owns neither wrapper policy nor a completed cache-result callback. Arguments
@@ -46,6 +47,22 @@ struct CandidateFeedbackCacheBaselineNativeComponents {
     TargetFeedbackReaderNativeComponents& reader;
     TargetFeedbackReaderNativeOrigins reader_origins{};
 };
+struct CandidateFeedbackCachePolicyNativeComponents {
+    CandidateFeedbackCacheNativeComponents& common;
+    TargetFeedbackCompactNativeComponents& compact;
+    TargetFeedbackReaderPolicyNativeComponents& reader;
+    TargetFeedbackReaderNativeOrigins reader_origins{};
+};
+// Required reader-policy route retains source-owned selection/update children
+// across the actual cache CALL. No completed selection/update is substituted.
+void read_candidate_feedback_compact_cached_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateFeedbackCachePolicyNativeComponents&);
+void read_target_feedback_cached_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateFeedbackCachePolicyNativeComponents&);
 // Required source bundles close both actual cache-miss calls. The baseline
 // functions enter recovered compact/collection and larger reader source;
 // common.compact_effects and common.reader_effects remain legacy-only fields.

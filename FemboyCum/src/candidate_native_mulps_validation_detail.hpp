@@ -1,5 +1,7 @@
 // Included inside candidate_native_fp_state.cpp's private namespace.
-// MULPS28/ADDPS29/SUBPS30 share this structural protocol. Numerical values
+// MULPS28/ADDPS29/SUBPS30 and scalar MAXSS31/MINSS32 share this protocol.
+// Scalar MIN/MAX retain destination bits127:32 and can detect only IE/DE.
+// Numerical values
 // and newly detected causes belong to the one-op backend.
 bool same_mulps_origin(const CandidateNativeFpInstructionOrigin& a,
     const CandidateNativeFpInstructionOrigin& b) {
@@ -25,6 +27,9 @@ void validate_packed_arithmetic_effects(const CandidateNativeFpInstruction& inst
         unsupported("packed arithmetic has no external, integer-condition or x87 effect");
 
     const bool advanced = effects.completion == Completion::Advanced;
+    const bool scalar = instruction.opcode == Op::Maxss || instruction.opcode == Op::Minss;
+    const U destination_width = scalar ? 4u : 16u;
+    const U allowed_causes = scalar ? 3u : 0x3Bu;
     const CandidateNativeFpFieldWrite* mxcsr = nullptr;
     const CandidateNativeFpFieldWrite* destination = nullptr;
     for (std::size_t i = 0; i < effects.write_count; ++i) {
@@ -32,7 +37,7 @@ void validate_packed_arithmetic_effects(const CandidateNativeFpInstruction& inst
         if (write.field == Key{Field::Mxcsr, 0} && write.offset == 0 && write.captured.size == 4 && !mxcsr)
             mxcsr = &write;
         else if (advanced && write.field == Key{Field::XmmRegister, instruction.xmm_destination} &&
-            write.offset == 0 && write.captured.size == 16 && !destination)
+            write.offset == 0 && write.captured.size == destination_width && !destination)
             destination = &write;
         else unsupported("packed arithmetic requires whole MXCSR and whole destination fields only");
     }
@@ -42,8 +47,8 @@ void validate_packed_arithmetic_effects(const CandidateNativeFpInstruction& inst
     const U old_status = mulps_word(before.read_field({Field::Mxcsr, 0}, 0, 4));
     const U new_status = mulps_word(mxcsr->captured);
     if (((old_status ^ new_status) & ~0x3Fu) != 0 || ((old_status & 0x3Fu) & ~new_status) != 0 ||
-        ((new_status & ~old_status) & 4u) != 0)
-        unsupported("packed arithmetic changed controls, cleared sticky flags or introduced divide-by-zero");
+        ((new_status & ~old_status) & ~allowed_causes) != 0)
+        unsupported("SSE arithmetic changed controls, cleared sticky flags or introduced an impossible cause");
 
     if (advanced) {
         // An old unmasked sticky flag is not a newly detected SIMD exception.
@@ -55,7 +60,7 @@ void validate_packed_arithmetic_effects(const CandidateNativeFpInstruction& inst
     if (!effects.delivery) unsupported("delivered packed arithmetic omitted its mapped delivery");
     const auto& delivery = *effects.delivery;
     if (delivery.native_vector != 19 || delivery.x87_status != 0 || delivery.mxcsr_status != new_status ||
-        delivery.unmasked_causes == 0 || (delivery.unmasked_causes & ~0x3Bu) != 0 ||
+        delivery.unmasked_causes == 0 || (delivery.unmasked_causes & ~allowed_causes) != 0 ||
         (delivery.unmasked_causes & new_status & ~(new_status >> 7)) != delivery.unmasked_causes ||
         !same_mulps_origin(delivery.delivery_origin, instruction.origin) ||
         (delivery.detection_origin && !same_mulps_origin(*delivery.detection_origin, instruction.origin)))

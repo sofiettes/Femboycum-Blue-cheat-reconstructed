@@ -5,6 +5,8 @@
 #include "fc/candidate_entity_handle_native.hpp"
 #include "fc/target_feedback_reader_native_origins.hpp"
 #include <array>
+#include "fc/target_feedback_selection_native.hpp"
+#include "fc/target_feedback_update_native.hpp"
 
 namespace fc {
 class CandidateEntryCollectionEffects;
@@ -54,8 +56,22 @@ struct TargetFeedbackReaderBaselineNativeComponents {
     TargetFeedbackReaderNativeComponents& common;
     TargetFeedbackCompactNativeComponents& compact;
 };
+struct TargetFeedbackReaderPolicyNativeComponents {
+    TargetFeedbackReaderBaselineNativeComponents& source;
+    TargetFeedbackSelectionNativeComponents& selection;
+    TargetFeedbackUpdateNativeComponents& update;
+    TargetFeedbackSelectionNativeOrigins selection_origins{};
+    TargetFeedbackUpdateNativeOrigins update_origins{};
+};
+// Required policy route: actual selection and update CALLs enter recovered
+// source with the same CPU/FP/conditions, alongside every baseline child.
+void read_target_feedback_reader_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    TargetFeedbackReaderPolicyNativeComponents&,TargetFeedbackReaderNativeOrigins origins = {});
 // Required source route: both compact and collection CALLs enter their actual
-// recovered bodies directly, as do growth and the seven-row time predicate.
+// recovered bodies directly, as do growth, append/destruction and the
+// seven-row time predicate.
 // Allocation effects come from compact.allocation;
 // common.compact_effects remains solely the older explicit-boundary contract.
 void read_target_feedback_reader_with_abi_baseline_ordinary(

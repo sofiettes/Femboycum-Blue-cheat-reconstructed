@@ -6,6 +6,7 @@
 #include "fc/candidate_property_lookup_native.hpp"
 #include "fc/target_feedback_collection_native.hpp"
 #include "fc/candidate_feedback_predicate_native.hpp"
+#include "fc/candidate_feedback_vector_native.hpp"
 #include "fc/wrapper_instruction_operands.hpp"
 #include <array>
 #include <bit>
@@ -23,6 +24,7 @@ class ReaderSource {
  CandidateNativeCallBoundary parent;CandidateNativeAbiState& cpu;CandidateNativeFpState& fp;
  CandidateNativeConditionState& flags;TargetFeedbackReaderNativeComponents& c;TargetFeedbackReaderNativeOrigins origins;
  TargetFeedbackReaderBaselineNativeComponents* baseline;
+ TargetFeedbackReaderPolicyNativeComponents* policy;
  U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
  U load(U a,U n,bool stack){const auto bytes=stack?cpu.read_stack_bytes(a,n):cpu.storage().read_bytes(a,n);if(bytes.size()!=n)unsupported("reader short integer operand");U value=0;for(U i=0;i<n;++i)value|=U(bytes[i])<<(i*8);return value;}
  void store(U a,U value,U n,bool stack){std::array<std::uint8_t,4> bytes{};for(U i=0;i<n;++i)bytes[i]=static_cast<std::uint8_t>(value>>(i*8));if(stack)cpu.write_stack_bytes(a,{bytes.data(),n});else cpu.storage().write_bytes(a,{bytes.data(),n});}
@@ -52,6 +54,10 @@ class ReaderSource {
  if(algorithm==Algorithm::Collect&&baseline){TargetFeedbackCollectionBaselineNativeComponents source{baseline->compact.collection,baseline->compact.growth};collect_target_feedback_414c3840_with_abi_ordinary(child,cpu,fp,flags,source);return;}
  if(algorithm==Algorithm::Grow&&baseline){insert_candidate_entry_pointer_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.growth);return;}
  if(algorithm==Algorithm::Predicate&&baseline){candidate_feedback_predicate_413353e0_with_abi_ordinary(child,cpu,fp,flags,c.backend);return;}
+ if(algorithm==Algorithm::Append&&baseline){append_candidate_entry_pointer_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.growth);return;}
+ if(algorithm==Algorithm::Destroy&&baseline){destroy_candidate_entry_pointer_vector_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.growth);return;}
+ if(algorithm==Algorithm::Selection&&policy){select_feedback_heading_41348a60_with_abi_baseline_ordinary(child,cpu,fp,flags,policy->selection,policy->selection_origins);return;}
+ if(algorithm==Algorithm::Update&&policy){update_target_feedback_413fd8f0_with_abi_ordinary(child,cpu,fp,flags,policy->update,policy->update_origins);return;}
  CandidateNativeOpaqueFpCall joint(child,cpu,fp,flags);CandidateNativePrimitiveEntry entry(child,cpu);const auto& before=joint.context().entry_fp;auto& allocations=baseline?baseline->compact.allocation:c.compact_effects;switch(algorithm){
  case Algorithm::Virtual20:c.query_effects.virtual20_from_target(entry,before,table,target);break;
  case Algorithm::Selection:c.effects.selection_41348a60(entry,before);break;
@@ -76,7 +82,7 @@ class ReaderSource {
  void entity(U site){const auto child=cpu.begin_call(site,5);query_candidate_entity_handle_with_shared_fp_baseline_ordinary(child,cpu,fp,flags,c.common,c.entity_effects,c.operands);}
  void property(U site){const auto child=cpu.begin_call(site,5);lookup_property_41b89800_with_abi_ordinary(child,cpu,flags);}
 public:
- ReaderSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderNativeComponents& components,TargetFeedbackReaderNativeOrigins origins,TargetFeedbackReaderBaselineNativeComponents* source_baseline=nullptr):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),origins(origins),baseline(source_baseline){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("reader entry ESP differs from issued CALL");}
+ ReaderSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderNativeComponents& components,TargetFeedbackReaderNativeOrigins origins,TargetFeedbackReaderBaselineNativeComponents* source_baseline=nullptr,TargetFeedbackReaderPolicyNativeComponents* source_policy=nullptr):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),origins(origins),baseline(source_baseline),policy(source_policy){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("reader entry ESP differs from issued CALL");}
  void run(){goto L413FE970;
 L413FE970: FC_READER_NATIVE_TRACE(0x413FE970u,cpu,fp,flags); /* push ebp */ cpu.push_word(g(R::Ebp));
  goto L413FE971;
@@ -2376,4 +2382,5 @@ L413FFD92: FC_READER_NATIVE_TRACE(0x413FFD92u,cpu,fp,flags); /* jmp 0x413ffc6c *
 }
 void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components,origins).run();}
 void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderBaselineNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components.common,origins,&components).run();}
+void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderPolicyNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components.source.common,origins,&components.source,&components).run();}
 }

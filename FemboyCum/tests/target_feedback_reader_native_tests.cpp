@@ -378,8 +378,61 @@ void connected_real_predicate() {
         require(std::count_if(f.backend.requests.begin(),f.backend.requests.end(),[](const auto& request){return request.origin.evidence_instruction==0x413353F8;})==1,"reader and predicate share actual numeric state");
     }
 }
+struct RealVectorAlgorithms final:fc::CandidatePointerInsertNativeEffects {
+    Fixture& f;U next=0x210000;std::vector<U> sizes;
+    std::vector<std::array<U,3>> copies;std::vector<std::array<U,2>> releases;
+    explicit RealVectorAlgorithms(Fixture& value):f(value){}
+    U arg(const Entry& entry,U n){return f.get_stack(entry,4+n*4);}
+    void complete(const Entry& entry,U result){
+        const auto call=entry.native().call;Phase phase;
+        require(f.get_stack(entry,0)==call.return_eip,"real reader vector primitive owns exact physical return word");
+        for(U n=0;n<8;++n)phase.gp[n]=entry.reg(R(n)).read();
+        phase.gp[U(R::Esp)]=call.entry_esp+4;phase.gp[U(R::Eax)]=result;
+        phase.fs=f.cpu.exception_chain_head();phase.stack=f.e.memory;
+        f.calls.push_back(call.instruction);f.inputs.phases.emplace(call.phase.ordinal,std::move(phase));
+    }
+    void allocate_41da7b7c(const Entry& entry,const View&)override{
+        require(entry.native().call.instruction==0x412F0FD2,"reader allocation entered actual insertion source");
+        const U size=arg(entry,0),token=next;next+=0x1000;sizes.push_back(size);f.e.fill(token,size);complete(entry,token);
+    }
+    void copy_4200c9a0(const Entry& entry,const View&)override{
+        const U to=arg(entry,0),from=arg(entry,1),count=arg(entry,2);copies.push_back({to,from,count});
+        if(count){const auto bytes=entry.native().storage.read_bytes(from,count);const std::vector<std::uint8_t> owned(bytes.begin(),bytes.end());entry.native().storage.write_bytes(to,owned);}
+        complete(entry,to);
+    }
+    void release_41da7be5(const Entry& entry,const View&)override{releases.push_back({arg(entry,0),arg(entry,1)});complete(entry,0);}
+    void length_failure_412a24c0(const Entry&,const View&)override{throw std::runtime_error("unreached connected vector length terminal");}
+    void invalid_header_42028cef(const Entry&,const View&)override{throw std::runtime_error("unreached connected vector allocation terminal");}
+};
+void connected_real_vectors() {
+    Fixture f(false);UnusedCacheAlgorithms unused;CollectionMathBridge math(f);RealVectorAlgorithms algorithms(f);
+    const U ring_cell=0x1A0000,ring=0x1A1000,array=0x1A2000,slot=Effects::owner+f.e.target*68;
+    const U sequence=f.e.sequence(6,0,0);f.e.fill(sequence+0x18,0x20);f.e.memory[sequence+0x19]=1;f.e.memory[sequence+0x34]=1;
+    f.e.put(slot+0x20,ring_cell);f.e.put(slot+0x2C,0);f.e.put(slot+0x30,1);
+    f.e.put(ring_cell,ring);f.e.put(ring+4,array);f.e.put(ring+8,8);f.e.put(array,sequence);
+    f.e.put(Effects::context+0xF64,f.e.get(Effects::time));f.e.put(Effects::entry,0);f.e.put(Effects::entry+4,0);
+    f.e.memory[Effects::entry+0xB0]=0x80;
+    f.on_return=[](Fixture&,Primitive primitive,const Entry&,Phase&){
+        if(primitive==Primitive::Collect||primitive==Primitive::Grow||primitive==Primitive::Append||primitive==Primitive::Destroy)
+            throw std::runtime_error("modern reader must enter recovered collector and vector bodies");
+    };
+    fc::CandidatePointerInsertNativeComponents growth{algorithms};
+    fc::TargetFeedbackCollectionNativeComponents collection{f.data,f.effects,f.effects,math,f.backend,{}};
+    fc::TargetFeedbackCompactNativeComponents compact{collection,f.effects,growth};
+    fc::TargetFeedbackReaderBaselineNativeComponents source{f.components,compact};
+    fc::read_target_feedback_reader_with_abi_baseline_ordinary(f.parent,f.cpu,f.fp,f.flags,source,f.origins);
+    f.normal();require(f.cpu.reg(R::Eax).read()==3,"real collector and vector source preserve default option ranking");
+    require(f.e.collection_count==0&&f.e.append_calls==0&&f.e.growth_calls==0&&f.e.destructions.empty(),"connected reader consumes no completed collector/vector callbacks");
+    require(algorithms.sizes==std::vector<U>({4,4,8,12,16}),"real collector and four default option insertions request literal native capacities");
+    require(algorithms.copies==std::vector<std::array<U,3>>{{0x210000,0,0},{0x211000,0,0},{0x212000,0x211000,4},{0x213000,0x212000,8},{0x214000,0x213000,12}},"joined vector source issues exact prefix copies before publishing descriptors");
+    require(algorithms.releases==std::vector<std::array<U,2>>{{0x211000,4},{0x212000,8},{0x213000,12},{0x214000,16}},"real insertion and destruction release actual prior and final capacities");
+    require(f.e.releases==std::vector<std::array<U,2>>{{0x210000,4}},"reader also releases the real collector allocation through its distinct native site");
+    const std::array<U,4> options{0,3,2,1};
+    for(U n=0;n<options.size();++n)require(f.e.get(0x214000+n*4)==options[n],"all four source option values retain original insertion order through cleanup");
+    for(U offset:{0x18u,0x78u})require(f.e.get(Fixture::frame+offset)==0&&f.e.get(Fixture::frame+offset+4)==0&&f.e.get(Fixture::frame+offset+8)==0,"real destruction clears physical local descriptor after cleanup");
 }
-int main(){try{for(bool trace:{false,true}){reader_native_fixture::early_routes(trace);reader_native_fixture::current_and_options(trace);reader_native_fixture::math_and_history(trace);reader_native_fixture::frames_and_failures(trace);reader_native_fixture::cold_properties_and_release(trace);reader_native_fixture::nonfinite_and_loop_routes(trace);}reader_native_fixture::connected_cache_miss();reader_native_fixture::connected_real_collection();reader_native_fixture::connected_real_predicate();
+}
+int main(){try{for(bool trace:{false,true}){reader_native_fixture::early_routes(trace);reader_native_fixture::current_and_options(trace);reader_native_fixture::math_and_history(trace);reader_native_fixture::frames_and_failures(trace);reader_native_fixture::cold_properties_and_release(trace);reader_native_fixture::nonfinite_and_loop_routes(trace);}reader_native_fixture::connected_cache_miss();reader_native_fixture::connected_real_collection();reader_native_fixture::connected_real_predicate();reader_native_fixture::connected_real_vectors();
     reader_native_fixture::require(reader_native_fixture::coverage.size()==1230,"all1230 selected native reader source rows must remain covered");
     std::ofstream out("feedback-reader-coverage.txt");for(U address:reader_native_fixture::coverage)out<<std::hex<<address<<'\n';
     std::cout<<"feedback reader native: "<<(reader_native_fixture::native_checks+checks)<<" checks passed; "<<reader_native_fixture::coverage.size()<<" of1230 selected rows reached\n";return 0;

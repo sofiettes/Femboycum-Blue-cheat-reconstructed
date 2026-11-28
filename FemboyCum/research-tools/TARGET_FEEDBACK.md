@@ -1,5 +1,11 @@
 # Target feedback and future pose selection
 
+The [native selection/update policy route](NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
+now enters selection852 and update761 through actual Feedback/cache/reader
+CALLs. Selection uses all five recovered math/policy helpers; update enters
+shared filter, resource, suppression, classifier, direction and cookie source.
+Remaining history, bounds adoption, scalar and runtime integration continue.
+
 The [native reader/shared-state checkpoint](NATIVE_FEEDBACK_READERS.md) now
 adds collector724 and larger-reader1230 source, direct shared classification
 and entity helpers, and a condition-preserving cookie entry. Required source

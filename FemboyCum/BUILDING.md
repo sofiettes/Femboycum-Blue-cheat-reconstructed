@@ -27,6 +27,21 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native selection, update and helper source
+
+The independent Win32 targets below exercise selection852, update761 and
+their required native source joins. Run from the `FemboyCum` directory:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_target_feedback_selection_native_tests fc_target_feedback_update_native_tests fc_feedback_policy_source_join_tests fc_feedback_update_source_join_tests fc_candidate_actor_resource_native_tests fc_candidate_feedback_bounds_native_tests fc_candidate_vector_rotation_native_tests fc_native_rsqrtss_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(target_feedback_selection_native|target_feedback_update_native|feedback_policy_source_join|feedback_update_source_join|candidate_actor_resource_native|candidate_feedback_bounds_native|candidate_vector_rotation_native|native_rsqrtss)$'
+```
+
+Each source/helper target builds without the original core or excluded table.
+The current combined focused record is 37 suites / 3,826,824 checks in
+[validation](VALIDATION.md), with
+the [source boundaries and remaining dependencies](research-tools/NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md).
+
 ## Native collector, larger reader and shared helpers
 
 From the `FemboyCum` directory after configuring the independent Win32 build:
@@ -37,7 +52,7 @@ ctest --test-dir build/independent -C Release --output-on-failure -R '^research\
 ```
 
 These targets build without the original core and excluded exponent table.
-The current combined focused record is 21 native suites / 3,732,211 checks.
+The preceding combined focused record was 21 native suites / 3,732,211 checks.
 See [validation](VALIDATION.md#native-collector-larger-reader-and-shared-helpers-2026-11-28)
 and [native reader scope](research-tools/NATIVE_FEEDBACK_READERS.md).
 

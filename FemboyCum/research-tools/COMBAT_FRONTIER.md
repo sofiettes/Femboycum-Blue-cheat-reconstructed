@@ -1,5 +1,14 @@
 # October 22 combat reconstruction frontier
 
+The current [native selection/update policy route](NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
+owns selection852 and update761, with required source dispatch through
+Feedback, caches and the reader. The selection helper graph is connected;
+update also uses real resource133, filter11 and shared direction/suppression.
+Bounds527/rotation106 have validated entries, with update adoption continuing
+alongside history/scalar closure. Earlier checkpoint counts below remain
+historical; the latest focused result passes 37 suites / 3,826,824 checks in
+[validation](../VALIDATION.md).
+
 The [native collector and larger reader](NATIVE_FEEDBACK_READERS.md) now own
 their selected 724/1,230-row graphs, including cold setup and physical returns.
 Shared classification37, entity76 and cookie4 entries retain actual condition

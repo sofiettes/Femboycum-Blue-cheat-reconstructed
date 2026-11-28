@@ -1,12 +1,17 @@
 # Native feedback readers and shared state
 
+The later [selection/update checkpoint](NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
+adds required source calls through Feedback, caches and the reader, together
+with direct vector append/destruction. The counts below retain the preceding
+reader/helper checkpoint's scope; current validation is recorded separately.
+
 The feedback graph now includes the complete selected native collector at
 `414C3840` and larger reader at `413FE970`. Separate source bundles enter these
 bodies through the actual cache CALLs. The older explicit-boundary APIs remain
 available for their own contracts; the required-source overloads do not fall
 back to completed collector or reader callbacks.
 
-| Component | Selected instructions | Current suite checks |
+| Component | Selected instructions | Reader checkpoint checks |
 | --- | ---: | ---: |
 | Collector `414C3840` | 724 | 6,567 |
 | Larger reader `413FE970` | 1,230 | 6,276 |
@@ -92,7 +97,7 @@ callback. Shared conditions retain their actual defined and undefined bits.
 
 ## Validation and evidence
 
-All 21 focused native suites pass **3,732,211 authored checks** with MSVC x86
+The 21-suite reader/helper checkpoint passed **3,732,211 authored checks** with MSVC x86
 19.44.35229 and strict SSE2 options. This is a focused combined record, not a
 rerun of all tests in the historical 80-suite checkpoint. Actual source traces
 match the selected graphs: collector724, reader1230, classifier37, entity76,
