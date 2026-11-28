@@ -27,9 +27,9 @@ void validate_packed_arithmetic_effects(const CandidateNativeFpInstruction& inst
         unsupported("packed arithmetic has no external, integer-condition or x87 effect");
 
     const bool advanced = effects.completion == Completion::Advanced;
-    const bool scalar = instruction.opcode == Op::Maxss || instruction.opcode == Op::Minss || instruction.opcode == Op::CmpNeqSs;
+    const bool scalar = instruction.opcode == Op::Maxss || instruction.opcode == Op::Minss || instruction.opcode == Op::CmpNeqSs || instruction.opcode == Op::CmpLeSs;
     const U destination_width = scalar ? 4u : 16u;
-    const U allowed_causes = scalar ? 3u : 0x3Bu;
+    const U allowed_causes = scalar || instruction.opcode == Op::CmpEqPs || instruction.opcode == Op::CmpLePs ? 3u : 0x3Bu;
     const CandidateNativeFpFieldWrite* mxcsr = nullptr;
     const CandidateNativeFpFieldWrite* destination = nullptr;
     for (std::size_t i = 0; i < effects.write_count; ++i) {

@@ -2,6 +2,7 @@
 #include "fc/candidate_native_abi.hpp"
 #include "fc/candidate_native_fp.hpp"
 #include "fc/candidate_resource_native.hpp"
+#include "fc/candidate_history_index_shared_native.hpp"
 namespace fc {
 class CandidateEntryCollectionEffects;
 class CandidateEntryStateNativeData;
@@ -31,6 +32,10 @@ struct CandidateEntryTestSharedNativeComponents {
     WrapperInstructionOperands& operands;
     CandidateNativeFpInstructionBackend& numeric;
 };
+struct CandidateEntryTestSourceNativeComponents {
+    CandidateEntryTestSharedNativeComponents& common;
+    CandidateHistoryIndexSharedNativeComponents& index;
+};
 // Complete 738-row successful-wrapper entry at 413FFE80: the existing 652 warm
 // rows plus 86 cold rows, with all 31 CALLs. Owns the aligned frame, FS0, current
 // GP/FP/conditions, physical formals, vector reduction, partial AL and RET8.
@@ -42,4 +47,10 @@ void candidate_entry_test_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateEntryTestSharedNativeComponents&);
+// Required child route: the actual index CALL enters recovered source with the
+// same CPU/FP/conditions; its cookie and plain RET belong to that child.
+void candidate_entry_test_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateEntryTestSourceNativeComponents&);
 }

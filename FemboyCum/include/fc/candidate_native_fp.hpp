@@ -80,6 +80,7 @@ enum class CandidateNativeFpOpcode {
     , CmpEqPs = 35
     , Rsqrtss = 36
     , CmpNeqSs = 37
+    , Rsqrtps = 38, CmpLePs = 39, CmpLeSs = 40
     // FC_SCALAR_MIN_MAX31_32_ADDITIVE_ENUM_END
 };
 

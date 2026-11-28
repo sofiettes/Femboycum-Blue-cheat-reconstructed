@@ -191,7 +191,9 @@ dependencies and runtime/gameplay integration continue.
 The required update route now enters real history634, bounds527 and scalar978
 source. [Entry test738 and time83](FemboyCum/research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md)
 also have independently tested shared-state entries. The current focused
-checkpoint passes **43 native suites / 3,843,815 checks**.
+checkpoint passes **49 native suites / 3,856,037 checks**. The required entry-test
+route also uses real history-index79; primary trace103 and matrix746 have
+independently reviewed source entries.
 
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).

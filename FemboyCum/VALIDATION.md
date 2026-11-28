@@ -1,8 +1,44 @@
 # Validation
 
+## Native index, primary trace and matrix helpers, 2026-11-28
+
+The current focused checkpoint passes **49 native suites / 3,856,037 checks**
+under strict MSVC 19.44 x86/SSE2. It reruns the preceding 43 focused suites
+and adds history index79 (657), the entry/index source join (198), primary
+trace103 (727), matrix746 plus its separate three-row terminal (3,878),
+RSQRTPS38 (4,094) and signaling CMPLEPS39/CMPLESS40 (2,668).
+
+The required entry-test source bundle enters the recovered index body before
+opaque-call handling. Six connected cached-index cases then reach the actual
+lookup and all five matrix-bank sequences, preserving source AL, generation
+publication, physical returns and FS0. The ordinary boundary overload remains
+available for its earlier fixtures. Independent byte/source/execution reviews
+match all new graphs exactly and found no actionable mismatch.
+
+Index tests include signed extremes, current returned ESP/ESI/EDI, lazy unused
+metadata, physical cookie/save/return aliases and partial/failing prefixes.
+Primary checks its Ray fields, untouched padding, captured engine target,
+physical arguments and cookie. Matrix checks vector policy, current frame/FS0,
+aliases, partial writes, failure prefixes and genuine angle-child origins.
+Its matched client target remains an exact native dependency; historical
+client755 bytes were not freshly reverified.
+
+RSQRTPS replaces the full destination without acquiring old destination or
+virtual MXCSR. The legacy predicate02 comparisons validate complete masks,
+preserve scalar upper lanes and model IE/DE with suppressed destination writes
+on mapped delivery. Nine test-only instruction adapters restore the saved
+host image. Unmasked delivery and returning terminal paths remain protocol
+probes. Five reviewed production archives contain no fixture/trace symbols.
+
+All 33 recovered and 225 third-party source hashes remain unchanged. No
+original core/game instructions were executed; the historical 80-suite record
+was not rerun. Primary/matrix parent adoption, nested history and runtime
+remain unfinished. Constructor and time-controller implementation work is
+excluded. See [helper scope](research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
+
 ## Connected native update helpers, 2026-11-28
 
-The current focused checkpoint passes **43 native suites / 3,843,815 checks**
+The preceding focused checkpoint passed **43 native suites / 3,843,815 checks**
 under strict MSVC 19.44 x86/SSE2. This reruns the preceding 37 focused suites
 and adds history634/context6 (5,217), entry test738 (3,365), time83 (897),
 scalar978 (3,371), CMPNEQSS37 (4,043) and direct update source joins (101).

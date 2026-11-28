@@ -51,10 +51,21 @@ ctest --test-dir build/independent -C Release --output-on-failure -R '^research\
 ```
 
 The latest connected-helper validation used MSVC 19.44 x86/SSE2 in Debug with
-`/W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2` and passes **43 suites /
-3,843,815 checks**. Source libraries do not
+`/W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2` and passes **49 suites /
+3,856,037 checks**. Source libraries do not
 link the one-instruction numerical adapters. See the
 [required bundles and still-external children](research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
+
+The index connection, primary trace, matrix body and their SIMD prerequisites
+also have separate targets in that configured Win32 tree:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_history_index_shared_native_tests fc_entry_history_index_source_join_tests fc_scalar_primary_trace_native_tests fc_candidate_matrix_processor_shared_native_tests fc_native_rsqrtps_tests fc_native_cmple_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_history_index_shared_native|entry_history_index_source_join|scalar_primary_trace_native|candidate_matrix_processor_shared_native|native_rsqrtps|native_cmple)$'
+```
+
+The matched client adjustment remains an explicit native dependency. No
+original client module is a build or test input.
 
 ## Native collector, larger reader and shared helpers
 
