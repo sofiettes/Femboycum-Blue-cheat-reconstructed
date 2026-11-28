@@ -12,6 +12,7 @@
 #include "fc/point_scalar_factor_shared_native.hpp"
 #include "fc/point_scalar_loss_shared_native.hpp"
 #include "fc/point_scalar_exit_shared_native.hpp"
+#include "fc/candidate_relation_shared_native.hpp"
 #include <bit>
 #include <functional>
 #include "native_rsqrtps_fixture.hpp"
@@ -26,7 +27,8 @@ struct Unreached final:fc::CandidateMatrixProcessorSharedNativeEffects,
  fc::ScalarWithoutTargetTraceNativeEffects,fc::CandidateHistoryGeneratorSharedNativeEffects,
  fc::CandidateHistoryGrowthSharedNativeEffects,
  fc::PointScalarTargetGateSharedNativeEffects,fc::PointScalarFactorSharedNativeEffects,
- fc::PointScalarLossSharedNativeEffects,fc::PointScalarExitSharedNativeEffects {
+ fc::PointScalarLossSharedNativeEffects,fc::PointScalarExitSharedNativeEffects,
+ fc::CandidateRelationSharedNativeEffects {
  [[noreturn]]static void unused(){throw fc::UnsupportedCandidateNativeAbiPath("outer policy acquired an unreached nested primitive");}
  std::function<void(const Entry&,const View&)> gate_pow;
  U gate_pow_calls{};
@@ -60,6 +62,9 @@ struct Unreached final:fc::CandidateMatrixProcessorSharedNativeEffects,
  void terminal_runtime_42028cef(const Entry&,const View&)override{unused();}
  void pow_42032780(const Entry& e,const View& v)override{if(!gate_pow)unused();++gate_pow_calls;gate_pow(e,v);}
  void integer_virtual34_from_target(const Entry&,const View&,U,U)override{unused();}
+ void network_virtual24_from_target(const Entry&,const View&,U,U)override{unused();}
+ void index_virtual28_from_target(const Entry&,const View&,U,U)override{unused();}
+ void find_variable_virtual40_from_target(const Entry&,const View&,U,U)override{unused();}
  void float_virtual30_from_target(const Entry&,const View&,U,U)override{unused();}
  void relation_41b70a30(const Entry&,const View&)override{unused();}
  void find_exit_413715b0(const Entry&,const View&)override{unused();}
@@ -98,6 +103,7 @@ struct Policy {
  fc::PointScalarFactorSharedNativeComponents factor;
  fc::PointScalarLossSharedNativeComponents loss_common;
  fc::PointScalarExitSharedNativeComponents exit;
+ fc::CandidateRelationSharedNativeComponents relation;
  fc::PointScalarLossSourceNativeComponents loss;
  fc::PointScalarConnectedNativeComponents scalar;
  fc::TargetFeedbackUpdateConnectedNativeComponents update;
@@ -113,7 +119,7 @@ struct Policy {
   traces{prior_update.scalar,without},gate_numeric{prior_update.scalar.common.numeric},gate{unused,gate_numeric,{}},
   factor{prior_update.scalar.common.common,prior_update.scalar.common.data,prior_update.scalar.common.crt,unused,prior_update.scalar.common.operands,prior_update.scalar.common.numeric},
   loss_common{prior_update.scalar.common.common,unused,prior_update.scalar.common.operands,prior_update.scalar.common.numeric},
-  exit{prior_update.scalar.common.common,unused,prior_update.scalar.common.operands,gate_numeric,prior_update.scalar.primary},loss{loss_common,exit},
+  exit{prior_update.scalar.common.common,unused,prior_update.scalar.common.operands,gate_numeric,prior_update.scalar.primary},relation{prior_update.scalar.common.common,prior_update.scalar.common.data,prior_update.scalar.common.crt,unused,prior_update.scalar.common.operands},loss{loss_common,exit,relation},
   scalar{traces,gate,factor,{},loss,{}},update{prior_update.common,prior_update.bounds,history,scalar,prior_update.scalar_origins},
   reader{previous.source,previous.selection,update,previous.selection_origins,previous.update_origins},cache{old.common,old.compact,reader,old.reader_origins}{}
 };

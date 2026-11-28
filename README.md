@@ -212,7 +212,7 @@ connected bundle also enters recovered Gate112, Factor338
 and Loss505. Its 1,172-check join includes one path through all three helpers;
 Update requires that bundle through the reader, caches and Feedback. Remaining
 native pow, relation/exit and runtime dependencies are explicit in that record.
-The newest checkpoint passes **21 affected suites / 52,228 checks**. Required
+The preceding growth/exit checkpoint passes **21 affected suites / 52,228 checks**. Required
 Lookup/Generator now enters recovered Growth106, and Scalar/Loss enters
 Exit532 with real Filter/Primary source. The full Scalar join passes 1,283
 checks and Lookup/Generator/Growth passes 2,969. See the
@@ -223,6 +223,13 @@ The standalone [movement trace helper](FemboyCum/research-tools/NATIVE_MOVEMENT_
 now passes **4,833 checks** across all 132 selected instructions. Its complete
 movement parent and Generator connection remain under reconstruction; this
 standalone run is separate from the connected checkpoint above.
+
+The complete [candidate relation941](FemboyCum/research-tools/NATIVE_CANDIDATE_RELATION.md)
+now passes **5,383 checks** and enters source at both of Loss's original CALL
+sites. The required bundle carries it through Scalar, Update, the reader,
+caches and Feedback. Its affected checkpoint passes **16 suites / 28,736
+checks**, including a 1,062-check Loss/Relation join. Native movement and
+remaining runtime helpers remain open.
 
 The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).

@@ -126,6 +126,17 @@ scope; these Release commands are reproduction instructions.
 
 ## Native collector, larger reader and shared helpers
 
+The required Loss bundle now includes the complete Relation941 source body:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_relation_shared_native_tests fc_loss_relation_source_join_tests fc_point_scalar_connected_source_join_tests fc_loss_exit_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_relation_shared_native|loss_relation_source_join|point_scalar_connected_source_join|loss_exit_source_join)$'
+```
+
+Relation's recorded strict Debug standalone run passes 5,383 checks. See the
+[relation record](research-tools/NATIVE_CANDIDATE_RELATION.md) for the source
+CALL/RET contract and separate parent validation scopes.
+
 The standalone movement trace helper also builds without the original core:
 
 ```powershell

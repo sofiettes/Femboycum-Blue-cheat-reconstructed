@@ -6,6 +6,7 @@ namespace fc {
 class CandidateEntryCollectionEffects;
 class WrapperInstructionOperands;
 struct PointScalarExitSharedNativeComponents;
+struct CandidateRelationSharedNativeComponents;
 // Exact named algorithms and captured virtual targets. Each result belongs to
 // its actual shared GP/FP/stack phase; no typed loss or completed exit result.
 class PointScalarLossSharedNativeEffects {
@@ -26,6 +27,7 @@ struct PointScalarLossSharedNativeComponents {
 struct PointScalarLossSourceNativeComponents {
     PointScalarLossSharedNativeComponents& common;
     PointScalarExitSharedNativeComponents& exit;
+    CandidateRelationSharedNativeComponents& relation;
 };
 struct PointScalarLossSharedNativeOrigins {
     // Separate genuine execution metadata for FSTP32 at 41371ECB, 41371EFE,
@@ -40,8 +42,8 @@ void apply_point_scalar_loss_41371d00_with_abi_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     PointScalarLossSharedNativeComponents&,PointScalarLossSharedNativeOrigins origins = {});
-// Required exit route enters recovered source at the issued CALL. The exit
-// owns RET16; the loss parent retains its actual post-call stack phase.
+// Required exit/relation route enters recovered source at each issued CALL.
+// Exit owns RET16 and relation owns RET4; Loss resumes its actual successor.
 void apply_point_scalar_loss_41371d00_with_abi_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,

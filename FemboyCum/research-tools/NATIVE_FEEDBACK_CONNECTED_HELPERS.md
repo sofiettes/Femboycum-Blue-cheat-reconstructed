@@ -31,6 +31,7 @@ suites and six added helper/join suites; it is separate from the historical
 | History growth `4134E3E0` | 106 | 293 | 8 | 11,533 |
 | Exit finding `413715B0` | 532 | 1,609 | 13 | 3,311 |
 | Movement trace `4146B100` | 132 | 436 | 2 | 4,833; standalone, parent adoption open |
+| Candidate relation `41B70A30` | 941 | 3,929 | 48 | 5,383 |
 
 Counts describe the selected ordinary successful-wrapper graphs, including
 their cold initializers. They exclude callee instructions. Executed address
@@ -39,6 +40,14 @@ core bytes, wrapper changes and source semantics. Unsupported opaque branches
 reject after their completed prefixes.
 
 ## Required update route
+
+The required Loss source bundle now also enters
+[Relation941](NATIVE_CANDIDATE_RELATION.md) at both actual CALL sites, with
+child-owned RET4. Its 5,383-check standalone suite covers the complete selected
+body; affected ordinary and connected parent regressions are recorded separately.
+The affected checkpoint passes 16 suites / 28,736 checks, including the
+1,062-check joined Loss/Relation fixture with both real CALLs and no completed
+relation/exit callback.
 
 The newest [growth and exit connections](NATIVE_HISTORY_GROWTH_AND_SCALAR_EXIT.md)
 extend the required generator and loss bundles and pass 21 affected suites /
@@ -64,8 +73,8 @@ calls. The earlier required source bundle below retains its narrower scope.
 | Entry-test connected | Matrix bundle plus source-owned Lookup278/Generator421 |
 | History connected | EntryTest's complete connected bundle |
 | Scalar trace pair | Primary103 and without-target768 |
-| Loss source | Exit532 with Filter11 and Primary103 |
-| Scalar connected | Trace pair, Gate112, Factor338 and source-owned Loss505/Exit532 |
+| Loss source | Exit532 with Filter11/Primary103, plus Relation941 |
+| Scalar connected | Trace pair, Gate112, Factor338 and source-owned Loss505/Exit532/Relation941 |
 | Update connected | Bounds527, connected History and Scalar connected |
 | Reader connected | Selection852, connected Update and baseline source children |
 | Cache connected | Connected reader and compact/collection source |
@@ -230,9 +239,9 @@ History's time, state-constructor and matrix-processing children still use
 exact named boundaries. Its required entry-test route now enters source.
 The outer time body has independent validation; its adoption and the
 controller/predicate/tick shared-state graph remain open.
-Scalar's connected route enters real Gate112, Factor338 and Loss505/Exit532,
-alongside the trace pair, property, adjustment and armor source. Native pow,
-loss's relation and actual virtual/client/CRT/formatter effects remain named
+Scalar's connected route enters real Gate112, Factor338 and
+Loss505/Exit532/Relation941, alongside the trace pair, property, adjustment and
+armor source. Native pow and actual virtual/client/CRT/formatter effects remain named
 dependencies. Older Scalar routes retain their stated narrower boundaries.
 The connected Feedback/cache/reader overloads
 require the newest update bundle; the older policy overload keeps its narrower

@@ -1,5 +1,51 @@
 # Validation
 
+## Candidate relation and Loss connection, 2026-11-28
+
+This checkpoint passes **16 affected suites / 28,736 authored checks**: the
+14-suite parent regression run / 22,291, standalone Relation / 5,383 and the
+dedicated Loss/Relation join / 1,062. These are three separate batches; earlier
+21-suite and standalone movement-trace records remain separate runs.
+
+Relation `41B70A30` passes **5,383 authored checks** under strict MSVC x86/SSE2.
+Fresh pinned-core traversal, source annotations and authored executed address
+sets agree for all 941 selected rows / 3,929 bytes / 48 CALLs, including eight
+guards and 72 wrapper NOP bytes. Independent review and a separate strict
+rebuild found no actionable source/fixture mismatch.
+
+Tests cover all six direct Property92 calls, 14 header/footer pairs, six atexit
+sites, 13 distinct FS2C reads, both complete decoded formatter argument sets,
+the live signature token's extra dereference and final convar policy. They
+include all offset endpoints on both occurrences, both PEB failure prefixes,
+42 named primitive CALL failures, raw BL/high EAX, unavailable high24 with
+known AL, current frames/FS0, late target aliases, partial stores and 16 caller
+residues. The source has no numeric backend or x87-origin argument.
+
+Loss's required source bundle now enters Relation941 at both `41371DFD` and
+`41372272`, immediately after the real CALL store and before opaque handling.
+Relation owns RET4. Earlier ordinary boundaries remain available, and both
+optional pointers initialize explicitly. Fourteen affected ordinary and
+connected Scalar/Loss/Update/Feedback suites pass **22,291 checks**. Their
+unreached relation primitives remain unavailable; standalone and joined
+fixtures establish different paths. Earlier checkpoint totals remain separate.
+
+The 1,062-check join enters real Relation at both Loss call sites through
+identity/null, mode6 and network/direct-team/final-convar paths. Whole Relation
+and Exit callbacks throw. It preserves raw high EAX with false AL and known AL
+with unavailable high24, both actual return words, RET4/current FS0 and the
+Loss caller's AL-only consumers. Real Exit/Filter/Primary/cookie source,
+independent four Loss FSTP origins, all 16 residues, missing first/second
+operands and early/late primitive failures are included. Independent source
+and joined fixture reviews found no actionable mismatch.
+
+Seven affected production archives contain no fixture/trace symbols. The exact
+staged source configures, builds and passes both new standalone/join tests.
+Bounded source/input checks pass for 939 files, all 33 recovered and 225
+third-party source hashes, and 57 staged compiler/link read logs. Movement,
+remaining runtime helpers, live bindings, native fault/unwind continuation and
+gameplay remain unfinished. Original core/game instructions were not executed.
+See the [relation and source connection record](research-tools/NATIVE_CANDIDATE_RELATION.md).
+
 ## Movement trace helper, 2026-11-28
 
 The standalone `4146B100` shared-state body passes **4,833 authored checks**

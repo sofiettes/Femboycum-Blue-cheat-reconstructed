@@ -9,8 +9,21 @@
 #include "fc/point_scalar_factor_shared_native.hpp"
 #include "fc/point_scalar_loss_shared_native.hpp"
 #include "fc/point_scalar_exit_shared_native.hpp"
+#include "fc/candidate_relation_shared_native.hpp"
 namespace scalar_connected_fixture {
 using namespace scalar_trace_source_fixture;
+struct UnreachedRelation final:fc::CandidateRelationSharedNativeEffects,fc::CandidateEntryStateNativeData,fc::CandidateResourceCrtNativeEffects {
+ [[noreturn]]static void unused(){throw Failure("unreached required relation dependency");}
+ U tls_array_word_for_fs2c_load(U)override{unused();}
+ void integer_virtual34_from_target(const Entry&,const View&,U,U)override{unused();}
+ void network_virtual24_from_target(const Entry&,const View&,U,U)override{unused();}
+ void index_virtual28_from_target(const Entry&,const View&,U,U)override{unused();}
+ void find_variable_virtual40_from_target(const Entry&,const View&,U,U)override{unused();}
+ void diagnostic_formatter_41bc0660(const Entry&,const View&)override{unused();}
+ void register_atexit_41da7e9b(const Entry&,const View&)override{unused();}
+ void thread_header_41da7c6a(const Entry&,const View&)override{unused();}
+ void thread_footer_41da7ce4(const Entry&,const View&)override{unused();}
+};
 struct Connected;
 struct Numeric final:fc::CandidateNativeFpInstructionBackend {
  Connected& s;fc::RuntimeMathFixtureFp ordinary;NativeFld32Fixture fld;std::vector<Request> requests;
@@ -57,13 +70,13 @@ struct Connected {
  Joined j;Numeric numeric;Bindings bindings;Primitives primitives;
  fc::PointScalarNativeComponents scalar;fc::ScalarPrimaryTraceNativeComponents primary;fc::PointScalarSourceNativeComponents primary_source;
  fc::ScalarWithoutTargetTraceNativeComponents without;fc::PointScalarTraceNativeComponents trace;
- fc::PointScalarTargetGateSharedNativeComponents gate;fc::PointScalarFactorSharedNativeComponents factor;fc::ScalarPrimaryTraceNativeComponents exit_primary;fc::PointScalarExitSharedNativeComponents exit;fc::PointScalarLossSharedNativeComponents loss;fc::PointScalarLossSourceNativeComponents loss_source;
+ fc::PointScalarTargetGateSharedNativeComponents gate;fc::PointScalarFactorSharedNativeComponents factor;fc::ScalarPrimaryTraceNativeComponents exit_primary;fc::PointScalarExitSharedNativeComponents exit;fc::PointScalarLossSharedNativeComponents loss;UnreachedRelation relation_unavailable;fc::CandidateRelationSharedNativeComponents relation;fc::PointScalarLossSourceNativeComponents loss_source;
  fc::PointScalarConnectedNativeComponents components;
  U primary_hit{},primary_fraction=0x3F000000,gate_factor=0x3F000000,factor_value=0x40800000,loss_frame{},gate_pow_count{},outer_pow_count{},factor_count{},exit_count{},exit_engine_count{},surface_count{},throw_site{};
  bool all_children{},origin_checks=true;std::vector<U> calls;
  std::function<void(const Entry&,Phase&,FpPhase&)> on_gate_pow;
  explicit Connected(U top=0x6000):j(top),numeric(*this),bindings(j),primitives(*this),
-  scalar{j.c.common,j.c.tls,j.c.effects,primitives,j.c.effects,bindings,numeric},primary{j.c.common,primitives,bindings,numeric},primary_source{scalar,primary},without{j.c.common,j.c.tls,j.c.effects,primitives,bindings,numeric},trace{primary_source,without},gate{primitives,numeric,{}},factor{j.c.common,j.c.tls,j.c.effects,primitives,bindings,numeric},exit_primary{j.c.common,primitives,bindings,numeric},exit{j.c.common,primitives,bindings,numeric,exit_primary},loss{j.c.common,primitives,bindings,numeric},loss_source{loss,exit},components{trace,gate,factor,{},loss_source,{}}{
+  scalar{j.c.common,j.c.tls,j.c.effects,primitives,j.c.effects,bindings,numeric},primary{j.c.common,primitives,bindings,numeric},primary_source{scalar,primary},without{j.c.common,j.c.tls,j.c.effects,primitives,bindings,numeric},trace{primary_source,without},gate{primitives,numeric,{}},factor{j.c.common,j.c.tls,j.c.effects,primitives,bindings,numeric},exit_primary{j.c.common,primitives,bindings,numeric},exit{j.c.common,primitives,bindings,numeric,exit_primary},loss{j.c.common,primitives,bindings,numeric},relation{j.c.common,relation_unavailable,relation_unavailable,relation_unavailable,bindings},loss_source{loss,exit,relation},components{trace,gate,factor,{},loss_source,{}}{
   auto& c=j.c;c.ray_fraction=0x3F400000;c.m.put(Case::context,Case::actor);c.m.put(Case::context+0xD4,Case::filter);c.m.put(Case::context+0x84,0x8123);c.m.put(0x360000,0x361000);c.m.put(0x361014,0x361114);c.m.put(0x380000,0x381000);c.m.put(0x381000,0x381100);c.m.put(0x390000,0x391000);c.m.put(0x39100C,0x39110C);
   c.m.put(0x4206CDF4,bits(0.25f));for(U n=0;n<4;++n)c.m.put(0x4206DB80+n*4,bits(4));
   c.m.put(0x42500A10,0);c.m.put(0x424FDD98,0);c.m.put(0x42500884,0);c.m.put(0x424FDDBC,0x200);c.m.put(0x42500850,0x400);c.m.put(Case::actor+0x200,3);c.m.byte(Case::actor+0x400,0);

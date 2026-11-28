@@ -58,7 +58,8 @@ void connected(){
   fc::PointScalarFactorSharedNativeComponents factor{c.common,c.resource_data,c.effects,unused,source.bindings,source.numeric};
   fc::PointScalarLossSharedNativeComponents loss_common{c.common,unused,source.bindings,source.numeric};
   fc::PointScalarExitSharedNativeComponents exit{c.common,unused,source.bindings,gate_numeric,source.primary};
-  fc::PointScalarLossSourceNativeComponents loss{loss_common,exit};
+  fc::CandidateRelationSharedNativeComponents relation{c.common,c.resource_data,c.effects,unused,source.bindings};
+  fc::PointScalarLossSourceNativeComponents loss{loss_common,exit,relation};
   fc::PointScalarConnectedNativeComponents scalar{traces,gate,factor,{},loss,{}};
   fc::TargetFeedbackUpdateConnectedNativeComponents components{source.common,source.bounds,history,scalar,source.components.scalar_origins};
   source.bindings.missing_primary=!positive;

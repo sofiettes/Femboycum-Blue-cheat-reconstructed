@@ -77,7 +77,10 @@ unreached factor/loss native primitives unavailable.
 The required Loss bundle now enters Exit532 source, which directly owns its
 Filter11 and Primary103 calls. The required Lookup/Generator bundle also
 enters Growth106 source. See the [growth and exit source record](NATIVE_HISTORY_GROWTH_AND_SCALAR_EXIT.md).
-Native pow, relation, movement and actual engine/client/CRT algorithms remain
+The required Loss bundle now also enters Relation941 at both original CALLs,
+retaining its physical RET4 and the caller's original successors. See the
+[relation source record](NATIVE_CANDIDATE_RELATION.md).
+Native pow, movement and actual engine/client/CRT algorithms remain
 named dependencies.
 See [connected helper behavior and remaining children](NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
 

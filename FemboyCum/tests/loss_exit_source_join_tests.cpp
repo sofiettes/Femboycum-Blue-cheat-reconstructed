@@ -30,11 +30,11 @@ struct Case {
  static constexpr U context=0x80000,actor=0x90000,weapon=0xA0000,surface=0xC0000,cookie=0xA1B2C3D4,fs=0x12349876;
  Memory m;Inputs inputs;FpInputs fpin;fc::CandidateNativeAbiState cpu;fc::CandidateNativeFpState fp;fc::CandidateNativeConditionState flags;
  Common common;Bindings bindings;Backend numeric;Effects effects;fc::ScalarPrimaryTraceNativeComponents primary;fc::PointScalarExitSharedNativeComponents exit;
- fc::PointScalarLossSharedNativeComponents loss;fc::PointScalarLossSourceNativeComponents components;fc::PointScalarLossSharedNativeOrigins origins;fc::CandidateNativeCallBoundary parent;
+ fc::PointScalarLossSharedNativeComponents loss;scalar_connected_fixture::UnreachedRelation relation_unavailable;fc::CandidateRelationSharedNativeComponents relation;fc::PointScalarLossSourceNativeComponents components;fc::PointScalarLossSharedNativeOrigins origins;fc::CandidateNativeCallBoundary parent;
  U q,frame,exit_frame{},last_phase{},contents_count{},engine_count{},surface_count{},class_count{},loss_contents_count{},contents_value{},loss_contents_value{},fraction=0x3F000000,throw_site{},expected_index=0xFFFFFFF9,contents_table=0x381000,contents_target=0x381100;
  bool write_index=true,write_endpoint=true,alias_observed{},capture_x87=true;std::vector<U> calls;std::vector<std::array<U,3>> points;
  std::function<void(const Entry&,Phase&,FpPhase&)> on_engine;
- explicit Case(U top=0x6000):cpu(m,{0x1000,0x10000,"authored Loss/Exit nested physical stack"},inputs,505532),fp(fpin,505532),flags(505532),effects(*this),primary{common,effects,bindings,numeric},exit{common,effects,bindings,numeric,primary},loss{common,effects,bindings,numeric},components{loss,exit},q(top),frame(top-0x8C){
+ explicit Case(U top=0x6000):cpu(m,{0x1000,0x10000,"authored Loss/Exit nested physical stack"},inputs,505532),fp(fpin,505532),flags(505532),effects(*this),primary{common,effects,bindings,numeric},exit{common,effects,bindings,numeric,primary},loss{common,effects,bindings,numeric},relation{common,relation_unavailable,relation_unavailable,relation_unavailable,bindings},components{loss,exit,relation},q(top),frame(top-0x8C){
   for(U n=0;n<8;++n)cpu.define_register(R(n),0x11111111u*(n+1));cpu.define_register(R::Ecx,context);cpu.define_register(R::Esp,q);cpu.define_exception_chain_head(fs);m.put(q,surface);parent=cpu.begin_call(0x4136E36F,5);
   for(U a=q-0x1000;a<q-4;++a)m.byte(a,0xA5);for(U a:{context,actor,weapon,surface})for(U n=0;n<0x200;++n)m.byte(a+n,0);
   m.put(context,actor);m.put(context+8,weapon);m.put(context+0x10,4);m.put(context+0x20,bits(100));m.put(context+0x38,bits(1));m.put(context+0x84,0xFFF9);m.put(weapon+0x100,bits(3));m.put(surface+0x58,bits(1));
