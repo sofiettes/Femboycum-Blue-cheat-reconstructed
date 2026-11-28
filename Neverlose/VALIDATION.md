@@ -20,6 +20,38 @@ copies are marked as changed. Historical archive member keys remain exact
 compatibility metadata, so the pinned extraction/preparation workflows continue
 to accept their original archives.
 
+## Reader, cache and feedback fmod connections, 2026-11-29
+
+Six strict MSVC 19.44 Win32 Debug suites pass **22,205 authored checks**.
+The three new joins contribute 8,829: Reader 2,924, Cache 2,983 and Feedback
+2,922. The three existing parent suites retain 13,376 checks: Reader 6,330,
+Cache 5,691 and Feedback 1,355, with all selected 1,230/67/83 rows.
+
+Reader cases reach all nine direct remainder CALLs and all ten parent FSTP32
+sites, including its separate atan2 store. Exact parent FOP19E/current ESI
+origins remain independent from child mappings; the fixed outgoing argument
+area follows current ESP without added cleanup. Tests cover 16 caller residues,
+literal wrap/nonfinite/raw-word cases, current ESI/control mutation, all nine
+checker failures, late missing inputs/origins and partial narrowing writes
+without committing any of the 25 FP fields.
+
+Both cache entries and the outer Feedback overload forward the same required
+math component. Their active compact miss reaches recovered Collector/remainder
+source; their larger miss reaches recovered Reader/remainder source. Tests
+check literal result/reason and current cache publication, physical Query/RET/GP/
+FS0, lazy hits, late Collector/Reader checker failures and explicitly authored
+checker stamp mutations. Real Update/History/Bounds/Resource source is composed
+in the selected Reader history corridor; its named engine phases remain authored.
+
+All 28 identified direct remainder calls in seven modern shared-state owners
+now have required-source routes. This is an available explicit API path, rather
+than a claim that every old typed/compatibility consumer has adopted it. Existing
+APIs remain available; the Reader fixture's old main macro gained include hygiene
+without changing its assertions or runtime cases. Live bindings, complete
+consumer adoption and the full reconstructed core remain unfinished. The original
+core/game was not executed. See [scope](research-tools/NATIVE_RUNTIME_MATH.md#required-fmod-source-connections)
+and [targets](BUILDING.md#required-fmod-source-join-targets).
+
 ## Additional double SSE contracts, 2026-11-29
 
 Nine strict MSVC 19.44 Win32 Debug suites pass **247,401 authored checks**.

@@ -385,9 +385,36 @@ all eight of its direct remainder callsites, and Compact reaches that collector
 through its actual source CALL. Their existing standalone bodies retain their
 own full selected-row coverage.
 
-The reader's nine direct remainder calls and the outer cache/feedback
-propagation remain unfinished. Live bindings and full runtime integration are
-also unfinished. These tests use reconstructed source and individual instruction
+Reader1230 now has a required connected overload for its nine direct remainder
+calls and its actual Collection/Compact/Selection/Update children. Both cache
+entries and Feedback83 propagate that same required math component. They retain
+current native arguments, fixed outgoing areas and independent parent origins.
+Reader's ten FSTP32 origins use genuine FOP19E; one belongs to atan2 and nine
+follow recovered remainder returns.
+
+| Further join suite | Authored checks |
+| --- | ---: |
+| Reader / required math | 2,924 |
+| Both cache entries / required math | 2,983 |
+| Feedback / caches / required math | 2,922 |
+
+These add **8,829 checks**. Active cache miss cases reach actual Collector or
+Reader remainder source, and cache hits leave it unused. Reader cases reach all
+nine direct callsites with all ten parent stores, current ESI/ESP separation,
+control-word mutation and exact failed-write FP noncommit. Outer suites check
+current publications and late primitive failure prefixes; named unrecovered
+algorithms remain explicit authored native phases.
+
+All **28 direct remainder calls across seven modern shared-state owners** now
+have required-source routes: Generator2, Normalization2, Difference3,
+Collector8, Selection2, Update2 and Reader9. Intervening Lookup/Entry/History,
+Compact, Cache and Feedback wrappers forward the same reference. Older typed
+or explicitly selected legacy boundaries retain their contracts; this does not
+claim all consumers or live runtime bindings have been migrated.
+
+The thirteen new joins total **39,613 authored checks** across their separate
+checkpoint runs. Full runtime integration and the remaining binary are still
+unfinished. These tests use reconstructed source and individual instruction
 fixtures; they do not execute the original core. See [the targets](../BUILDING.md#required-fmod-source-join-targets).
 
 ## Additional double SSE instruction contracts

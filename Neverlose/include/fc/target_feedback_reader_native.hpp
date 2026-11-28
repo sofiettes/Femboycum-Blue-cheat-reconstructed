@@ -11,6 +11,7 @@
 namespace fc {
 class CandidateEntryCollectionEffects;
 class WrapperInstructionOperands;
+struct NativeFmodSharedNativeComponents;
 
 // Exact native algorithms not yet adopted as shared-FP source entries. Each
 // receives its real physical arguments and immutable incoming register view;
@@ -76,6 +77,14 @@ void read_target_feedback_reader_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     TargetFeedbackReaderConnectedNativeComponents&,TargetFeedbackReaderNativeOrigins origins = {});
+// Required numerical source route: all nine direct fmod CALLs and reached
+// collection, compact, selection and update children share the same recovered
+// math component. Existing explicit-boundary overloads remain separate.
+void read_target_feedback_reader_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    TargetFeedbackReaderConnectedNativeComponents&,NativeFmodSharedNativeComponents&,
+    TargetFeedbackReaderNativeOrigins origins = {});
 // Required policy route: actual selection and update CALLs enter recovered
 // source with the same CPU/FP/conditions, alongside every baseline child.
 void read_target_feedback_reader_with_abi_baseline_ordinary(

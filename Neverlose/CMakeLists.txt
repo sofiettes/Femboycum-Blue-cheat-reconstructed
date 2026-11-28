@@ -1995,3 +1995,37 @@ if(BUILD_TESTING)
  add_test(NAME research.native_double_sse_protocol COMMAND fc_native_double_sse_protocol_tests)
 endif()
 # FC_DOUBLE_SSE_PROTOCOL_TEST_END
+
+# FC_READER_FMOD_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_target_feedback_reader_native PUBLIC fc_native_fmod_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_reader_fmod_source_join_tests tests/reader_fmod_source_join_tests.cpp tests/target_feedback_reader_native_trace.cpp tests/native_fmod_x87_fixture.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp tests/native_cmpeqps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp)
+ target_link_libraries(fc_reader_fmod_source_join_tests PRIVATE fc_target_feedback_reader_native fc_target_feedback_reader fc_candidate_feedback_cache_native)
+ if(MSVC)
+  target_compile_options(fc_reader_fmod_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.reader_fmod_source_join COMMAND fc_reader_fmod_source_join_tests)
+endif()
+# FC_READER_FMOD_SOURCE_JOIN_END
+
+# FC_CACHE_FMOD_SOURCE_JOIN_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_cache_fmod_source_join_tests tests/cache_fmod_source_join_tests.cpp tests/target_feedback_reader_native_trace.cpp tests/native_fmod_x87_fixture.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_cache_fmod_source_join_tests PRIVATE fc_candidate_feedback_cache_native fc_target_feedback_reader)
+ if(MSVC)
+  target_compile_options(fc_cache_fmod_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.cache_fmod_source_join COMMAND fc_cache_fmod_source_join_tests)
+endif()
+# FC_CACHE_FMOD_SOURCE_JOIN_END
+
+# FC_FEEDBACK_FMOD_SOURCE_JOIN_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_feedback_fmod_source_join_tests tests/feedback_fmod_source_join_tests.cpp tests/target_feedback_reader_native_trace.cpp tests/native_fmod_x87_fixture.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_feedback_fmod_source_join_tests PRIVATE fc_candidate_feedback_native fc_target_feedback_reader)
+ if(MSVC)
+  target_compile_options(fc_feedback_fmod_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.feedback_fmod_source_join COMMAND fc_feedback_fmod_source_join_tests)
+endif()
+# FC_FEEDBACK_FMOD_SOURCE_JOIN_END

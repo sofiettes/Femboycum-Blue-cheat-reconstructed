@@ -8,6 +8,7 @@
 #include "fc/candidate_feedback_predicate_native.hpp"
 #include "fc/candidate_feedback_vector_native.hpp"
 #include "fc/wrapper_instruction_operands.hpp"
+#include "fc/native_fmod_shared_native.hpp"
 #include <array>
 #include <bit>
 #ifndef FC_READER_NATIVE_TRACE
@@ -26,6 +27,7 @@ class ReaderSource {
  TargetFeedbackReaderBaselineNativeComponents* baseline;
  TargetFeedbackReaderPolicyNativeComponents* policy;
  TargetFeedbackReaderConnectedNativeComponents* connected;
+ NativeFmodSharedNativeComponents* fmod_source;
  U g(R r){return cpu.reg(r).read();}void set(R r,U value){cpu.define_register(r,value);}
  U load(U a,U n,bool stack){const auto bytes=stack?cpu.read_stack_bytes(a,n):cpu.storage().read_bytes(a,n);if(bytes.size()!=n)unsupported("reader short integer operand");U value=0;for(U i=0;i<n;++i)value|=U(bytes[i])<<(i*8);return value;}
  void store(U a,U value,U n,bool stack){std::array<std::uint8_t,4> bytes{};for(U i=0;i<n;++i)bytes[i]=static_cast<std::uint8_t>(value>>(i*8));if(stack)cpu.write_stack_bytes(a,{bytes.data(),n});else cpu.storage().write_bytes(a,{bytes.data(),n});}
@@ -52,15 +54,16 @@ class ReaderSource {
   if(opcode==Op::Fstp32){constexpr std::array<U,10> sites{0x413FEE48,0x413FEF77,0x413FF043,0x413FF1E2,0x413FF29F,0x413FF3B3,0x413FF431,0x413FF4FC,0x413FF5D4,0x413FF691};for(U n=0;n<sites.size();++n)if(site==sites[n])request.origin=origins.result_stores[n];request.origin.evidence_instruction=site;request.origin.memory_token=token;}
   auto prepared=fp.prepare_instruction(request,c.backend,flags);const auto completion=prepared.completion();if(opcode==Op::Fstp32&&prepared.writeback()==CandidateNativeFpWriteback::Produced){const auto bytes=prepared.result_bytes();if(stack)cpu.write_stack_bytes(token,{bytes.bytes.data(),bytes.size});else cpu.storage().write_bytes(token,{bytes.bytes.data(),bytes.size});}fp.commit_instruction(prepared,flags);if(completion==CandidateNativeFpCompletion::ExceptionDelivered)unsupported("reader FP exception delivered; native OS continuation unavailable");}
  void invoke(Algorithm algorithm,U site,U table=0,U target=0){const auto child=cpu.begin_call(site,algorithm==Algorithm::Virtual20?3u:5u);
- if(algorithm==Algorithm::Collect&&baseline){TargetFeedbackCollectionBaselineNativeComponents source{baseline->compact.collection,baseline->compact.growth};collect_target_feedback_414c3840_with_abi_ordinary(child,cpu,fp,flags,source);return;}
+ if(algorithm==Algorithm::Collect&&baseline){TargetFeedbackCollectionBaselineNativeComponents source{baseline->compact.collection,baseline->compact.growth};if(fmod_source)collect_target_feedback_414c3840_with_abi_ordinary(child,cpu,fp,flags,source,*fmod_source);else collect_target_feedback_414c3840_with_abi_ordinary(child,cpu,fp,flags,source);return;}
  if(algorithm==Algorithm::Grow&&baseline){insert_candidate_entry_pointer_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.growth);return;}
  if(algorithm==Algorithm::Predicate&&baseline){candidate_feedback_predicate_413353e0_with_abi_ordinary(child,cpu,fp,flags,c.backend);return;}
  if(algorithm==Algorithm::Append&&baseline){append_candidate_entry_pointer_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.growth);return;}
  if(algorithm==Algorithm::Destroy&&baseline){destroy_candidate_entry_pointer_vector_with_abi_ordinary(child,cpu,fp,flags,baseline->compact.growth);return;}
- if(algorithm==Algorithm::Selection&&connected){select_feedback_heading_41348a60_with_abi_baseline_ordinary(child,cpu,fp,flags,connected->selection,connected->selection_origins);return;}
- if(algorithm==Algorithm::Update&&connected){update_target_feedback_413fd8f0_with_abi_baseline_ordinary(child,cpu,fp,flags,connected->update,connected->update_origins);return;}
+ if(algorithm==Algorithm::Selection&&connected){if(fmod_source)select_feedback_heading_41348a60_with_abi_baseline_ordinary(child,cpu,fp,flags,connected->selection,*fmod_source,connected->selection_origins);else select_feedback_heading_41348a60_with_abi_baseline_ordinary(child,cpu,fp,flags,connected->selection,connected->selection_origins);return;}
+ if(algorithm==Algorithm::Update&&connected){if(fmod_source)update_target_feedback_413fd8f0_with_abi_baseline_ordinary(child,cpu,fp,flags,connected->update,*fmod_source,connected->update_origins);else update_target_feedback_413fd8f0_with_abi_baseline_ordinary(child,cpu,fp,flags,connected->update,connected->update_origins);return;}
  if(algorithm==Algorithm::Selection&&policy){select_feedback_heading_41348a60_with_abi_baseline_ordinary(child,cpu,fp,flags,policy->selection,policy->selection_origins);return;}
  if(algorithm==Algorithm::Update&&policy){update_target_feedback_413fd8f0_with_abi_baseline_ordinary(child,cpu,fp,flags,policy->update,policy->update_origins);return;}
+ if(algorithm==Algorithm::Fmod&&fmod_source){evaluate_native_fmod_42031040_with_abi_ordinary(child,cpu,fp,flags,*fmod_source);return;}
  CandidateNativeOpaqueFpCall joint(child,cpu,fp,flags);CandidateNativePrimitiveEntry entry(child,cpu);const auto& before=joint.context().entry_fp;auto& allocations=baseline?baseline->compact.allocation:c.compact_effects;switch(algorithm){
  case Algorithm::Virtual20:c.query_effects.virtual20_from_target(entry,before,table,target);break;
  case Algorithm::Selection:c.effects.selection_41348a60(entry,before);break;
@@ -79,13 +82,13 @@ class ReaderSource {
  case Algorithm::Atexit:c.property_effects.register_atexit_41da7e9b(entry,before);break;
  }joint.complete();}
  void gate(U site){const auto child=cpu.begin_call(site,5);candidate_feedback_gate_41b71c70_with_abi_ordinary(child,cpu,fp,flags,c.data,c.crt,c.property_effects);}
- void compact(U site){const auto child=cpu.begin_call(site,5);if(baseline)read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(child,cpu,fp,flags,baseline->compact);else read_target_feedback_compact_413fe770_with_abi_ordinary(child,cpu,fp,flags,c.compact_effects);}
+ void compact(U site){const auto child=cpu.begin_call(site,5);if(baseline){if(fmod_source)read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(child,cpu,fp,flags,baseline->compact,*fmod_source);else read_target_feedback_compact_413fe770_with_abi_baseline_ordinary(child,cpu,fp,flags,baseline->compact);}else read_target_feedback_compact_413fe770_with_abi_ordinary(child,cpu,fp,flags,c.compact_effects);}
  void context(U site){const auto child=cpu.begin_call(site,5);flags.apply({0,0,All});candidate_context_with_abi_ordinary(child,cpu);}
  void classify(U site){const auto child=cpu.begin_call(site,5);candidate_context_float_classification_with_abi_ordinary(child,cpu,flags);}
  void entity(U site){const auto child=cpu.begin_call(site,5);query_candidate_entity_handle_with_shared_fp_baseline_ordinary(child,cpu,fp,flags,c.common,c.entity_effects,c.operands);}
  void property(U site){const auto child=cpu.begin_call(site,5);lookup_property_41b89800_with_abi_ordinary(child,cpu,flags);}
 public:
- ReaderSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderNativeComponents& components,TargetFeedbackReaderNativeOrigins origins,TargetFeedbackReaderBaselineNativeComponents* source_baseline=nullptr,TargetFeedbackReaderPolicyNativeComponents* source_policy=nullptr,TargetFeedbackReaderConnectedNativeComponents* source_connected=nullptr):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),origins(origins),baseline(source_baseline),policy(source_policy),connected(source_connected){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("reader entry ESP differs from issued CALL");}
+ ReaderSource(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderNativeComponents& components,TargetFeedbackReaderNativeOrigins origins,TargetFeedbackReaderBaselineNativeComponents* source_baseline,TargetFeedbackReaderPolicyNativeComponents* source_policy,TargetFeedbackReaderConnectedNativeComponents* source_connected,NativeFmodSharedNativeComponents* source_fmod):parent(call),cpu(cpu),fp(fp),flags(flags),c(components),origins(origins),baseline(source_baseline),policy(source_policy),connected(source_connected),fmod_source(source_fmod){(void)cpu.primitive_context(parent);if(g(R::Esp)!=parent.entry_esp)unsupported("reader entry ESP differs from issued CALL");}
  void run(){goto L413FE970;
 L413FE970: FC_READER_NATIVE_TRACE(0x413FE970u,cpu,fp,flags); /* push ebp */ cpu.push_word(g(R::Ebp));
  goto L413FE971;
@@ -2383,8 +2386,9 @@ L413FFD92: FC_READER_NATIVE_TRACE(0x413FFD92u,cpu,fp,flags); /* jmp 0x413ffc6c *
  }
 };
 }
-void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components,origins).run();}
-void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderBaselineNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components.common,origins,&components).run();}
-void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderPolicyNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components.source.common,origins,&components.source,&components).run();}
-void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderConnectedNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components.source.common,origins,&components.source,nullptr,&components).run();}
+void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components,origins,nullptr,nullptr,nullptr,nullptr).run();}
+void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderBaselineNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components.common,origins,&components,nullptr,nullptr,nullptr).run();}
+void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderPolicyNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components.source.common,origins,&components.source,&components,nullptr,nullptr).run();}
+void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderConnectedNativeComponents& components,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components.source.common,origins,&components.source,nullptr,&components,nullptr).run();}
+void read_target_feedback_reader_with_abi_baseline_ordinary(const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,CandidateNativeConditionState& flags,TargetFeedbackReaderConnectedNativeComponents& components,NativeFmodSharedNativeComponents& fmod,TargetFeedbackReaderNativeOrigins origins){ReaderSource(call,cpu,fp,flags,components.source.common,origins,&components.source,nullptr,&components,&fmod).run();}
 }

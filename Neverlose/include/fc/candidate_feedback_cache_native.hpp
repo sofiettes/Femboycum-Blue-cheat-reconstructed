@@ -4,6 +4,7 @@
 #include "fc/target_feedback_reader_native_origins.hpp"
 
 namespace fc {
+struct NativeFmodSharedNativeComponents;
 struct TargetFeedbackReaderPolicyNativeComponents;
 struct TargetFeedbackReaderConnectedNativeComponents;
 struct TargetFeedbackReaderNativeComponents;
@@ -90,4 +91,15 @@ void read_target_feedback_cached_with_abi_baseline_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateFeedbackCacheBaselineNativeComponents&);
+// Required fmod route: both actual miss CALLs enter their recovered children
+// with the same math dependency, current state and physical arguments.
+void read_candidate_feedback_compact_cached_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateFeedbackCacheConnectedNativeComponents&,NativeFmodSharedNativeComponents&);
+void read_target_feedback_cached_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateFeedbackCacheConnectedNativeComponents&,NativeFmodSharedNativeComponents&);
+
 }

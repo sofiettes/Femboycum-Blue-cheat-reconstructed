@@ -3,6 +3,7 @@
 #include "fc/point_prescreen_native.hpp"
 
 namespace fc {
+struct NativeFmodSharedNativeComponents;
 struct CandidateFeedbackCacheNativeComponents;
 struct CandidateFeedbackCacheBaselineNativeComponents;
 struct CandidateFeedbackCachePolicyNativeComponents;
@@ -61,4 +62,16 @@ void prepare_candidate_feedback_with_abi_baseline_ordinary(
     CandidateFeedbackCachePolicyNativeComponents&, WrapperInstructionOperands&,
     CandidateNativeFpInstructionBackend&,
     CandidateFeedbackNativeOrigins origins = {});
+// Required fmod route propagates the same math source through both actual
+// connected cache CALLs. Existing origins remain independent parent metadata.
+void prepare_candidate_feedback_with_abi_baseline_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    CandidateEntryCollectionEffects&, CandidateFeedbackQueryNativeEffects&,
+    CandidateEntryStateNativeData&, CandidateResourceCrtNativeEffects&,
+    PointScalarArmorNativeEffects&, PointPrescreenNativeEffects&,
+    CandidateFeedbackCacheConnectedNativeComponents&, WrapperInstructionOperands&,
+    CandidateNativeFpInstructionBackend&, NativeFmodSharedNativeComponents&,
+    CandidateFeedbackNativeOrigins origins = {});
+
 }

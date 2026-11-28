@@ -28,8 +28,11 @@ slots, repeated remainder instructions and error postprocessing. Tests use
 individual instruction semantics with explicit native checker/reporting
 boundaries. I connected it to normalization, angular difference, generation,
 selection, collection, Compact and Update, with the required math component
-passed through Lookup, Entry and History. Ten join suites cover these routes.
-The reader's remaining calls and live runtime bindings are still in progress.
+passed through Lookup, Entry and History. Thirteen join suites cover these routes.
+I connected the Reader's nine remaining calls and propagated the required math
+component through both caches and the candidate feedback entry. The seven
+modern shared-state owners now have explicit source routes for all 28 identified
+remainder calls. Live runtime bindings and the full core remain unfinished.
 Updates are published directly to `main`.
 
 I also exposed the existing native classifier and rounding helpers as ordinary

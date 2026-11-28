@@ -1,8 +1,11 @@
 // Reuse the independently authored ordinary-policy fixture as primitive data.
 // Its renamed suite is not run here; native source owns all reader decisions.
+#pragma push_macro("main")
+#undef main
 #define main unused_ordinary_reader_suite
 #include "target_feedback_reader_tests.cpp"
 #undef main
+#pragma pop_macro("main")
 #include "target_feedback_reader_native_test_access.hpp"
 #include "candidate_feedback_query_native_fixture.hpp"
 #include "fc/candidate_entry_state.hpp"

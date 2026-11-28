@@ -109,8 +109,18 @@ ctest --test-dir build/independent -C Debug --output-on-failure -R '^research\.(
 These suites contribute 18,284 authored checks. The connected History bundle
 propagates required remainder source through EntryTest/Lookup/Generator, and
 Update's connected route forwards that same requirement. Compact enters the
-required-growth collector route. Existing overloads remain available. The reader
-and outer cache/feedback math adoption remain unfinished.
+required-growth collector route. Existing overloads remain available. The required Reader/cache/feedback routes are available through the following
+additional targets:
+
+```powershell
+cmake --build build/independent --config Debug --parallel 3 --target fc_reader_fmod_source_join_tests fc_cache_fmod_source_join_tests fc_feedback_fmod_source_join_tests
+ctest --test-dir build/independent -C Debug --output-on-failure -R '^research\.(reader_fmod_source_join|cache_fmod_source_join|feedback_fmod_source_join)$'
+```
+
+These three suites pass 8,829 authored checks. Their required overloads forward
+the same math component through the actual child calls; cache hits retain lazy
+dependencies. The existing typed/legacy boundaries remain separately available.
+Live runtime binding and further consumer adoption are still unfinished.
 
 ## Native selection, update and helper source
 
