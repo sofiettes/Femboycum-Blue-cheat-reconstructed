@@ -2,6 +2,7 @@
 #include "fc/candidate_native_abi.hpp"
 
 namespace fc {
+class CandidateNativeConditionState;
 class CandidateNativeLeafEffects {
 public:
     virtual ~CandidateNativeLeafEffects() = default;
@@ -25,4 +26,9 @@ void candidate_entry_geometry_with_abi_ordinary(
 // Complete37-row leaf, including saved BP/SI, NaN PUSH2/POP and plain RET.
 void candidate_context_float_classification_with_abi_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&);
+// Same complete37-row entry with every reached integer condition preserved in
+// shared state, including INC's retained CF and each distinct NaN return path.
+void candidate_context_float_classification_with_abi_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeConditionState&);
 } // namespace fc

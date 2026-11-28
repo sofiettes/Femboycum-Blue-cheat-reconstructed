@@ -142,9 +142,9 @@ void late_stack_and_cookie_failures(bool trace){
     }
     for(bool global:{false,true}){
         Case f(trace);f.on_second=[global](Case& c,const Entry& e){if(global)checked_put(e,0x42262700,Case::cookie+1);else checked_put(e,c.t+8,0);};
-        rejected<fc::UnsupportedCandidateContextGeneratorPath>([&]{f.run();});
+        rejected<fc::UnsupportedCandidateNativeAbiPath>([&]{f.run();});
         check(f.cpu.reg(R::Esp).read()==f.t-4&&f.storage.get(f.t-4)==0x41B72ADFu,"real cookie mismatch stops after same-issued CALL, no normal tail");
-        rejected<fc::UnsupportedCandidateNativeAbiPath>([&]{(void)f.flags.read(All);});
+        check(f.flags.read(All)==(global?0x95u:1u),"cookie mismatch retains literal current CMP flags on failure prefix");
     }
     Case bad_ret(trace);bad_ret.on_second=[](Case& c,const Entry& e){checked_put(e,c.p,0x11223344);};
     rejected<fc::UnsupportedCandidateNativeAbiPath>([&]{bad_ret.run();});check(bad_ret.cpu.reg(R::Esp).read()==bad_ret.p&&bad_ret.cpu.reg(R::Esi).read()==Case::old_si,"actual wrong RET follows completed POPs and leaves ESP unadvanced");

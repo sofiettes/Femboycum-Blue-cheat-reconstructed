@@ -27,6 +27,138 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native selection, update and helper source
+
+The independent Win32 targets below exercise selection852, update761 and
+their required native source joins. Run from the `FemboyCum` directory:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_target_feedback_selection_native_tests fc_target_feedback_update_native_tests fc_feedback_policy_source_join_tests fc_feedback_update_source_join_tests fc_candidate_actor_resource_native_tests fc_candidate_feedback_bounds_native_tests fc_candidate_vector_rotation_native_tests fc_native_rsqrtss_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(target_feedback_selection_native|target_feedback_update_native|feedback_policy_source_join|feedback_update_source_join|candidate_actor_resource_native|candidate_feedback_bounds_native|candidate_vector_rotation_native|native_rsqrtss)$'
+```
+
+Each source/helper target builds without the original core or excluded table.
+The preceding combined focused record is 37 suites / 3,826,824 checks in
+[validation](VALIDATION.md), with
+the [source boundaries and remaining dependencies](research-tools/NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md).
+
+The connected update helpers and independent history/entry/time bodies also
+build from the same configured Win32 tree:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_history_shared_native_tests fc_candidate_history_time_shared_native_tests fc_candidate_entry_test_shared_native_tests fc_point_scalar_native_tests fc_native_cmpneqss_tests fc_target_feedback_update_source_native_tests fc_feedback_update_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_history_shared_native|candidate_history_time_shared_native|candidate_entry_test_shared_native|point_scalar_native|native_cmpneqss|target_feedback_update_source_native|feedback_update_source_join)$'
+```
+
+The preceding combined validation used MSVC 19.44 x86/SSE2 in Debug with
+`/W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2` and passes **49 suites /
+3,856,037 checks**. Source libraries do not
+link the one-instruction numerical adapters. See the
+[required bundles and still-external children](research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
+
+The index connection, primary trace, matrix body and their SIMD prerequisites
+also have separate targets in that configured Win32 tree:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_history_index_shared_native_tests fc_entry_history_index_source_join_tests fc_scalar_primary_trace_native_tests fc_candidate_matrix_processor_shared_native_tests fc_native_rsqrtps_tests fc_native_cmple_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_history_index_shared_native|entry_history_index_source_join|scalar_primary_trace_native|candidate_matrix_processor_shared_native|native_rsqrtps|native_cmple)$'
+```
+
+The matched client adjustment remains an explicit native dependency. No
+original client module is a build or test input.
+
+The preceding nested-source connection checkpoint passes seven focused suites /
+13,951 checks. Its new history/entry fixture and required scalar/primary route
+build with these targets:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_history_entry_source_join_tests fc_target_feedback_update_source_native_tests fc_feedback_update_source_join_tests fc_feedback_policy_source_join_tests fc_candidate_history_shared_native_tests fc_point_scalar_native_tests fc_target_feedback_update_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(history_entry_source_join|target_feedback_update_source_native|feedback_update_source_join|feedback_policy_source_join|candidate_history_shared_native|point_scalar_native|target_feedback_update_native)$'
+```
+
+The newer connected lookup/matrix/trace checkpoint passes 20 focused suites /
+48,136 checks. Its new bodies and connected fixtures build independently:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_history_lookup_shared_native_tests fc_candidate_history_generator_shared_native_tests fc_scalar_without_target_trace_native_tests fc_point_scalar_trace_source_join_tests fc_entry_matrix_source_join_tests fc_entry_connected_source_join_tests fc_history_connected_source_join_tests fc_update_connected_history_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_history_lookup_shared_native|candidate_history_generator_shared_native|scalar_without_target_trace_native|point_scalar_trace_source_join|entry_matrix_source_join|entry_connected_source_join|history_connected_source_join|update_connected_history_source_join)$'
+```
+
+The checkpoint also reruns the seven preceding nested-source suites and
+entry/index/primary/matrix regressions. See the exact scope in
+[validation](VALIDATION.md).
+
+The preceding outer Feedback/generator checkpoint passes 17 affected suites /
+39,699 checks. Its added joins and target-gate body build from the same tree:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_lookup_generator_source_join_tests fc_point_scalar_target_gate_shared_native_tests fc_feedback_connected_policy_source_join_tests fc_feedback_connected_update_source_join_tests fc_entry_connected_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(lookup_generator_source_join|point_scalar_target_gate_shared_native|feedback_connected_policy_source_join|feedback_connected_update_source_join|entry_connected_source_join)$'
+```
+
+The full checkpoint also reruns ordinary Feedback/cache/reader, both earlier
+outer joins, lookup/generator and the affected EntryTest/History/Update joins.
+The new connected bundle requires generator-owned lookup through EntryTest.
+The subsequent Scalar bundle adopts Gate112, Factor338 and Loss505 directly.
+Its checkpoint passes 13 affected suites / 21,622 checks in strict x86 Debug.
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_point_scalar_factor_shared_native_tests fc_point_scalar_loss_shared_native_tests fc_point_scalar_connected_source_join_tests fc_update_connected_history_source_join_tests fc_feedback_connected_update_source_join_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(point_scalar_factor_shared_native|point_scalar_loss_shared_native|point_scalar_connected_source_join|update_connected_history_source_join|feedback_connected_update_source_join)$'
+```
+
+The full Scalar join passes 1,172 authored checks. Its independent bodies and
+the affected ordinary/outer APIs have separate regression suites; see
+[validation](VALIDATION.md) for the complete checkpoint scope.
+
+## Native collector, larger reader and shared helpers
+
+From the `FemboyCum` directory after configuring the independent Win32 build:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_target_feedback_collection_native_tests fc_target_feedback_reader_native_tests fc_candidate_float_classification_native_tests fc_candidate_entity_handle_native_tests fc_candidate_native_cookie_shared_tests fc_candidate_pointer_insert_native_tests fc_candidate_feedback_vector_native_tests fc_candidate_feedback_predicate_native_tests fc_candidate_history_suppression_native_tests fc_native_packed_add_sub_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(target_feedback_collection_native|target_feedback_reader_native|candidate_float_classification_native|candidate_entity_handle_native|candidate_native_cookie_shared|candidate_pointer_insert_native|candidate_feedback_vector_native|candidate_feedback_predicate_native|candidate_history_suppression_native|native_packed_add_sub)$'
+```
+
+These targets build without the original core and excluded exponent table.
+The preceding combined focused record was 21 native suites / 3,732,211 checks.
+See [validation](VALIDATION.md#native-collector-larger-reader-and-shared-helpers-2026-11-28)
+and [native reader scope](research-tools/NATIVE_FEEDBACK_READERS.md).
+
+## Native Feedback and cache targets
+
+These four independent targets require no original core or excluded exponent
+table. Run from the `FemboyCum` directory after configuring the Win32 build:
+
+```powershell
+cmake --build build/independent --config Release --parallel 3 --target fc_candidate_feedback_native_tests fc_candidate_feedback_cache_native_tests fc_target_feedback_compact_native_tests fc_candidate_feedback_gate_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.(candidate_feedback_native|candidate_feedback_cache_native|target_feedback_compact_native|candidate_feedback_gate_native)$'
+```
+
+The suites pass 19,946 checks over 387 selected source instructions. Collection
+and the larger reader remain named native boundaries in this checkpoint.
+See [native Feedback scope](research-tools/NATIVE_FEEDBACK_ENTRY.md) and
+[validation](VALIDATION.md#native-feedback-caches-compact-reader-and-gate-2026-11-28).
+
+## Native prescreen and secondary-factor targets
+
+From the `FemboyCum` directory, configure an independent Win32 build and build
+the two new entries:
+
+```powershell
+cmake -S . -B build/independent -G "Visual Studio 17 2022" -A Win32 -DBUILD_TESTING=ON
+cmake --build build/independent --config Release --parallel 3 --target fc_point_prescreen_native_tests fc_point_secondary_factor_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.point_(prescreen|secondary_factor)_native$'
+```
+
+Both production libraries link the real adjustment/property source. The
+numeric fixtures and supplementary traces are test-only. The two suites passed
+**2,321 checks**, reaching all 185/99 selected source instructions. The focused
+six-suite regression record uses MSVC 19.44.35229 and Windows SDK 10.0.26100.0;
+see [validation](VALIDATION.md#native-prescreen-and-secondary-factor-2026-11-28).
+No original core is a build or test input. Full DLL and gameplay integration
+remain unfinished. See the [entry scope](research-tools/NATIVE_PRESCREEN_AND_SECONDARY.md).
+
 ## Native adjustment and FP targets
 
 These four suites build independently of the excluded exponent table:

@@ -135,7 +135,7 @@ shared FP state. Its two suites contribute **1,692,962 checks**; together with
 the scalar checkpoint, the total is **72 suites / 2,084,601 checks**. The
 processor profile is explicit: observed AMD behavior at the proven normal
 source join, with genuine virtual origin and reserved-bit inputs. Complete
-native Feedback, prescreen, remaining math, Worker adoption, general unmasked
+native Feedback, remaining math, Worker adoption, general unmasked
 FP and runtime/gameplay integration remain unfinished.
 
 The [native resource getter](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-resource-getter)
@@ -154,10 +154,66 @@ return, with direct armor, resource and property source calls.
 adds opcode 28 for a single four-lane operation. [Memory UCOMISS](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#memory-ucomiss)
 extends the existing opcode 21 with captured four-byte operands and all three
 selected memory comparison sites. Shared input reads also retain their owners
-across callbacks while preserving lazy snapshot phases. Native prescreen,
-secondary-factor and Worker integration remain unfinished.
+across callbacks while preserving lazy snapshot phases.
 
-The combined source checkpoint passed **80 selected test suites /
+The [native prescreen and secondary factor](FemboyCum/research-tools/NATIVE_PRESCREEN_AND_SECONDARY.md)
+now own their 185/99 selected instructions, physical frames, FS0 state and
+returns. Both call the recovered adjustment and property source directly.
+The original core can be recovered for local static research from the pinned
+release using the [verified extractor](tools/extract_release_core.py), with
+output kept outside the source checkout. Native Feedback and Worker
+integration remain unfinished at that checkpoint. The two new suites pass 2,321 checks; together
+with four relevant regression suites, the focused pass totals **six suites /
+3,589,001 checks**. See the [current validation](FemboyCum/VALIDATION.md#native-prescreen-and-secondary-factor-2026-11-28).
+
+The [native Feedback and cache path](FemboyCum/research-tools/NATIVE_FEEDBACK_ENTRY.md)
+now adds Feedback83, both cache wrappers, compact149 and gate88 source, directly
+joined to the query and prescreens. Their four suites pass 19,946 checks over
+387 reached instructions. Native collector/larger-reader algorithms, Worker
+adoption and runtime/gameplay remain unfinished.
+
+The [native collector and larger reader](FemboyCum/research-tools/NATIVE_FEEDBACK_READERS.md)
+now own their selected 724/1,230-row graphs, including cold initialization and
+physical return paths. Required source bundles connect these entries through
+the caches. Shared classification/entity/cookie helpers preserve current
+condition and FP state. Pointer insertion is connected through the collector
+and reader; the reader also uses the real time predicate. Append/destruction,
+suppression and packed add/subtract have focused native validation.
+That focused checkpoint passed **21 native suites / 3,732,211 checks**.
+Remaining helper algorithms, Worker/runtime adoption and gameplay remain open.
+
+The [native selection/update policy route](FemboyCum/research-tools/NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
+now owns selection852 and update761, connected through Feedback, caches and
+the larger reader. Selection enters its recovered angle/direction helpers;
+update enters real filter, resource and shared policy helpers. Bounds527 and
+rotation106 also have validated source entries. The remaining history/scalar
+dependencies and runtime/gameplay integration continue.
+The required update route now enters real history634, bounds527 and scalar978
+source. [Entry test738 and time83](FemboyCum/research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md)
+also have independently tested shared-state entries. The preceding combined
+checkpoint passes **49 native suites / 3,856,037 checks**. The required entry-test
+route also uses real history-index79; primary trace103 and matrix746 have
+independently reviewed source entries.
+The preceding nested history/entry and scalar/primary connections pass **seven
+focused suites / 13,951 checks**.
+The preceding connected lookup/matrix/trace checkpoint passes **20 focused suites /
+48,136 checks**. Required connected routes enter real index, lookup and all
+five matrix children through History; Update also requires Scalar's recovered
+trace pair. Lookup278, generator421 and without-target768 have independently
+reviewed bodies. Their remaining native boundaries and each fixture's scope
+are recorded in [validation](FemboyCum/VALIDATION.md).
+The preceding outer/generator checkpoint passes **17 affected suites / 39,699
+checks**. It closes the required bundle through Feedback, both caches
+and the reader. EntryTest's connected route also requires the real generator;
+its generated-record case reaches all five matrix calls. The independent
+target-gate112 body is tested.
+The newest checkpoint passes **13 affected suites / 21,622 checks**. Its Scalar
+connected bundle also enters recovered Gate112, Factor338
+and Loss505. Its 1,172-check join includes one path through all three helpers;
+Update requires that bundle through the reader, caches and Feedback. Remaining
+native pow, relation/exit and runtime dependencies are explicit.
+
+The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).
 
 The complete ragebot, resolver, anti-aim and native input

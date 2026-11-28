@@ -1,5 +1,46 @@
 # October 22 combat reconstruction frontier
 
+The newest checkpoint passes 13 affected suites / 21,622 checks. Its Scalar
+connected route enters Gate112, Factor338 and Loss505 in
+addition to both traces and adjustment/armor. Its 1,172-check join includes a
+single path through all three helpers. Connected Update requires it through
+Feedback, both caches and the reader. Native pow, relation/exit finding and
+the remaining runtime/helper graph are still open.
+
+The [native selection/update policy route](NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
+owns selection852 and update761 through Feedback, caches and the reader.
+Selection's helper graph is connected; update requires real resource133,
+filter11, Bounds527, History634 and Scalar978. EntryTest's source-owned
+lookup/generator record also reaches all five matrix calls.
+
+The preceding outer Feedback/generator checkpoint passed 17 suites / 39,699
+checks; the earlier lookup/matrix/trace checkpoint passed 20 / 48,136. Earlier
+counts and frontier descriptions below are historical. Their separate scope,
+including the 49-suite combined record, remains in [validation](../VALIDATION.md).
+
+The [native collector and larger reader](NATIVE_FEEDBACK_READERS.md) now own
+their selected 724/1,230-row graphs, including cold setup and physical returns.
+Shared classification37, entity76 and cookie4 entries retain actual condition
+and FP phases. Required collector/reader routes use insertion117, and the
+reader consumes real predicate7. Append12/destruction27 and suppression10 have
+validated entries. The focused 21-suite record passes 3,732,211 checks;
+remaining selection/update bodies, vector adoption and Worker/runtime/gameplay
+remain open.
+
+The [native Feedback stage and cache path](NATIVE_FEEDBACK_ENTRY.md) now own
+another 387 selected instructions: Feedback83, cache34/33, compact149 and
+gate88. Query/prescreen and the gate/property source joins are direct. The
+complete native collector/larger-reader algorithms and Worker adoption remain
+open; named boundary fixtures do not establish those algorithms.
+
+The [native prescreen and secondary-factor entries](NATIVE_PRESCREEN_AND_SECONDARY.md)
+now own their complete selected 185/99-instruction graphs and 14/7 CALL sites,
+including direct source calls into adjustment and recursive property lookup.
+Their cold setup, current CPU/stack/FP state, FS0 and returns are source-owned.
+The pinned release provides the matching original core for local static work;
+the verified extractor keeps that binary outside the checkout. These entries
+do not complete native Feedback or Worker adoption.
+
 The native preparation dependencies now include the complete 481/99/10-row
 bank/growth/column graph, an 84-row native helper cluster and the initialized 64-row
 scale entry. Their shared call state and source return paths have authored
@@ -66,7 +107,7 @@ RET12/plain RET, integer flags and wrapped-to-zero continuation have
 **213,174 corrected checks**. Adding this component to the published
 73-suite checkpoint gives **74 suites / 2,300,846 checks**. Actual collection
 population, live engine bindings and full armor/adjustment remain open.
-Complete Feedback, prescreen and Worker adoption, remaining helper algorithms, general FP/runtime
+Complete Feedback and Worker adoption, remaining helper algorithms, general FP/runtime
 bindings and runtime/gameplay acceptance remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 

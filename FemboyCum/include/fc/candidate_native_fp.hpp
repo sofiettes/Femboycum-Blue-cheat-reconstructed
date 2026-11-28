@@ -70,6 +70,18 @@ enum class CandidateNativeFpOpcode {
     // FC_MULPS28_ADDITIVE_ENUM_BEGIN
     , Mulps = 28
     // FC_MULPS28_ADDITIVE_ENUM_END
+    // FC_PACKED_ADD_SUB29_30_ADDITIVE_ENUM_BEGIN
+    , Addps = 29, Subps = 30
+    // FC_PACKED_ADD_SUB29_30_ADDITIVE_ENUM_END
+    // FC_SCALAR_MIN_MAX31_32_ADDITIVE_ENUM_BEGIN
+    , Maxss = 31, Minss = 32
+    // Complete extended encodings, without m32/m64 narrowing semantics.
+    , Fld80 = 33, Fstp80 = 34
+    , CmpEqPs = 35
+    , Rsqrtss = 36
+    , CmpNeqSs = 37
+    , Rsqrtps = 38, CmpLePs = 39, CmpLeSs = 40
+    // FC_SCALAR_MIN_MAX31_32_ADDITIVE_ENUM_END
 };
 
 struct CandidateNativeFpInstructionOrigin {

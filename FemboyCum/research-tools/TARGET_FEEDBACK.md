@@ -1,5 +1,30 @@
 # Target feedback and future pose selection
 
+The [native selection/update policy route](NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md)
+now enters selection852 and update761 through actual Feedback/cache/reader
+CALLs. Selection uses all five recovered math/policy helpers; update enters
+shared filter, resource, suppression, classifier, direction and cookie source.
+Its required source bundle now also enters real History634, Bounds527 and
+Scalar978. The [connected helper record](NATIVE_FEEDBACK_CONNECTED_HELPERS.md)
+separates those tested joins from remaining named child and runtime work.
+
+The [native reader/shared-state checkpoint](NATIVE_FEEDBACK_READERS.md) now
+adds collector724 and larger-reader1230 source, direct shared classification
+and entity helpers, and a condition-preserving cookie entry. Required source
+overloads connect these bodies, real insertion and the time predicate.
+Append/destruction and shared suppression have validated native entries.
+Ordinary and legacy-boundary APIs retain the
+historical scope described below. Remaining helper algorithms and Worker/runtime
+integration remain open.
+
+The later [native Feedback and cache checkpoint](NATIVE_FEEDBACK_ENTRY.md)
+adds complete selected source for the 83-row candidate stage, both native
+cache wrappers, the 149 reachable compact-reader instructions and the 88-row
+gate/tail graph. It directly joins query and prescreen source. Native collector
+and larger-reader algorithms, Worker adoption and runtime/gameplay remain open.
+The earlier ordinary-source and historical checkpoints below retain their own
+support boundaries and counts.
+
 Static IDA evidence connects shot classification to later candidate pose
 selection. The collector, both ordinary readers and the cache wrapper now have
 tested source and connected fixtures. Pose/descriptor construction and the live

@@ -1,5 +1,366 @@
 # Validation
 
+## Scalar gate, factor and loss source, 2026-11-28
+
+This checkpoint passes **13 affected suites / 21,622 authored checks** under
+strict MSVC 19.44 x86/SSE2. It covers all three child bodies, the new full
+Scalar join, ordinary/earlier Scalar and update routes, and current outer
+connections. The preceding 17-suite / 39,699-check and 20-suite records are
+separate runs.
+
+The newest Scalar bundle requires the trace pair plus recovered Gate112,
+Factor338 and Loss505. Each reached child enters source immediately after its
+actual CALL store, before opaque handling. Gate owns RET32; factor owns plain
+RET followed by Scalar's ADD ESP0C; loss owns RET4. Earlier ordinary,
+primary-only and trace-pair APIs keep their separate boundaries.
+
+Factor's 3,229 checks cover all 338 selected rows, 1,167 bytes, 15 CALLs, eight
+switch slots, six guards and 85 wrapper NOP bytes. Body/head convar calls
+supply actual ST0; separate genuine origins cover both FSTPs and the final
+FLD. Property92 and CRT initialization remain source-owned.
+
+Loss's 3,857 checks cover all 505 selected rows, 1,765 bytes, ten CALLs, 20
+switch slots, four guards and 96 wrapper NOP bytes. They include the actual
+uninitialized signed surface-index WORD, current frames/targets/cookie, four
+genuine FSTP transactions and partial/failing prefixes. Unproved x87
+environment fields remain unbound. Relation and exit finding remain exact
+named native dependencies.
+
+The full Scalar join passes 1,172 checks. One path reaches all three helpers,
+both trace bodies and actual adjustment; separate cases check literal Gate
+50/current-state40/rounding results, factor4 into Scalar400, and numeric Loss
+result `0x429F5555`. Sixteen caller residues, missing operands and actual child
+primitive failures are included. Full child instruction coverage comes from
+the standalone suites, not the parent anchors alone.
+
+Connected Update now requires this Scalar bundle through reader, caches and
+Feedback. Direct Update passes 103 checks and the outer update fixture passes
+1,803, including real Gate pow/FSTP and current resource storage. The outer
+selection fixture passes 110. These cases keep Factor/Loss primitives
+unavailable; the full Scalar fixture exercises their distinct corridors.
+
+Independent reviews found no actionable mismatch. No original core/game code
+was executed. Native pow, relation/exit, remaining History/runtime helpers,
+fault continuation and the full DLL remain unfinished. Constructor and
+time-controller implementations remain excluded.
+
+## Outer Feedback and generated history, 2026-11-28
+
+That preceding checkpoint passed **17 affected suites / 39,699 authored checks** under
+strict MSVC 19.44 x86/SSE2. It reruns the ordinary Feedback/cache/reader APIs,
+the earlier outer policy joins, relevant EntryTest routes and generator bodies,
+plus the new connections and target gate. The preceding 20-suite / 48,136-check
+and 49-suite combined records remain separate runs.
+
+The connected source bundle now propagates through Feedback83, both cache
+wrappers and Reader1230. The new reader bundle requires connected Update,
+which retains the required History and Scalar trace-pair components. Selection
+and all baseline source children remain required. The earlier ordinary,
+baseline and policy APIs retain their separate scope.
+
+The outer update fixture passes 1,883 checks: 16 cache-to-update caller stack
+residues, 16 complete Feedback-to-update residues, and failure propagation from
+the actual Primary engine primitive. It checks physical saves and returns,
+literal compact/result/reason/stamp publication, current FS0 and shared
+CPU/FP/condition poisoning. The connected selection fixture passes 110 checks
+through cache and full Feedback. History takes its actual sentinel path in
+these outer update cases; the separate nested History fixture exercises the
+full index/lookup/matrix graph.
+
+EntryTest's connected bundle now requires source-owned lookup and generator.
+The lookup/generator fixture passes 1,405 checks, including both genuine FSTP
+origins, live movement, growth, complete generated records, returned frame/FP
+aliases, partial writes and failures. The strengthened EntryTest fixture
+passes 5,694 checks and includes a real generated record that feeds all five
+matrix calls. Its cached cases keep unused generator native effects unavailable.
+
+The independent target gate at 413724B0 matches all 112 source/executed rows,
+450 bytes and one actual pow CALL. Its 811 checks include physical RET32,
+partial AL, lazy formals/state, current ESP/ESI, supplied x87 metadata,
+exception/store prefixes and actual pow failures. This standalone body retains
+pow as an exact native boundary; Scalar's gate adoption remains open.
+
+Independent reviews found no actionable mismatch. No original core/game code
+was executed. Full runtime/gameplay, native fault continuation and the complete
+DLL remain unfinished. Constructor, time-controller and ongoing factor/loss
+implementations are excluded from this checkpoint.
+
+## Connected lookup, matrices and trace helpers, 2026-11-28
+
+That checkpoint passed **20 focused suites / 48,136 authored checks**
+under strict MSVC 19.44 x86/SSE2. It includes the previous seven nested-source
+suites, the relevant entry/index/primary/matrix regressions and the new lookup,
+generator, without-target trace and connected parent fixtures. The preceding
+49-suite combined record remains a separate run. The newest checks ran as a
+19-suite regression batch (45,687) and the added Scalar trace join (2,449).
+
+Fresh static decoding and executed address sets agree for lookup278 (899
+bytes, five CALLs), generator421 (1,857 bytes, nine CALLs) and without-target768
+(3,209 bytes, 20 CALLs). Independent source reviews found no actionable
+mismatch. No original core or game instructions were executed.
+
+The required connected EntryTest bundle enters recovered index, lookup and all
+five matrix children before opaque-call handling. Its fixture passes 5,445
+checks; the separate matrix join passes 6,157. The new History connection
+passes 3,939 checks across 16 stack residues, including literal matrix results,
+raw input high bytes, physical returns, FS0 and nested failure poisoning.
+
+The connected Update fixture passes 102 checks for History's actual sentinel
+return, real bounds/primary source and positive/fallback decisions. Its proof
+does not execute the full nested EntryTest path; the dedicated History fixture
+does. The new connected Update API also requires Scalar's recovered trace pair.
+Older source and ordinary overloads preserve their stated scope.
+
+The Scalar trace join forbids completed trace callbacks and genuinely enters
+both recovered trace bodies. Its 2,449 checks include all 84 published bytes,
+16 caller residues, current returned stack/register/FS0 phases, child plain
+returns and the caller's ADD ESP14, equality/NaN nonpublication, partial stores
+and nested failure poisoning. Child768's complete instruction coverage remains
+the separate standalone proof.
+
+At that checkpoint, lookup's generator call remained an explicit native
+boundary. Generator421 has
+an independently tested body with real classifier source and named growth,
+fill, movement and fmod boundaries. Without-target trace retains its named
+virtual/body/filter/clip effects and publishes through physical output storage.
+The complete runtime, native fault continuation and DLL remain unfinished;
+constructor and time-controller implementations remain excluded.
+
+## Nested history and primary source connections, 2026-11-28
+
+The newest connection checkpoint passes **7 focused suites / 13,951 checks**
+under strict MSVC x86/SSE2: ordinary update (4,231), history (5,217), scalar
+(3,371), direct update source joins (318), cache/update join (58), full
+Feedback/cache selection joins (110) and the new history/entry join (646).
+This focused rerun is separate from the preceding 49-suite combined record.
+
+Required update components now contain a history source bundle that enters
+EntryTest738 and index79, and a scalar source bundle that enters Primary103.
+Each dispatch follows the actual CALL store and precedes opaque-call handling;
+every recovered child owns its native frame, cleanup and return. The older
+ordinary boundary overloads retain their original scope.
+
+The history/entry fixture checks 16 caller stack residues, preserved raw pair
+high bytes, actual generation publication and all five matrix banks. An
+unavailable upper EAX word survives native MOV AL/TEST AL without acquisition.
+An actual nested matrix primitive failure preserves its checked store and
+poisons the shared CPU/FP/conditions through both source callers.
+
+The scalar/primary fixture rejects whole-primary callbacks and enters the
+actual engine virtual14 at 413700E6. It checks engine RET16, Primary's plain
+RET, Scalar's ADD ESP14 and final RET20, physical Ray/output fields, current
+frame redirects, target-slot aliases, partial failure prefixes and distinct
+x87 origins. The cache/update case now reaches the separate primary interface
+operand and still publishes action/result2, reason5 and the current stamp.
+
+Source hashes remain unchanged, and connected production archives contain no
+fixture/trace symbols. No original core/game instructions were executed.
+Remaining matrix/lookup, time, state-constructor and later scalar children
+remain bounded dependencies; full runtime/gameplay is unfinished. Constructor
+and time-controller implementations remain excluded. See
+[required source bundles](research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
+
+## Native index, primary trace and matrix helpers, 2026-11-28
+
+The current focused checkpoint passes **49 native suites / 3,856,037 checks**
+under strict MSVC 19.44 x86/SSE2. It reruns the preceding 43 focused suites
+and adds history index79 (657), the entry/index source join (198), primary
+trace103 (727), matrix746 plus its separate three-row terminal (3,878),
+RSQRTPS38 (4,094) and signaling CMPLEPS39/CMPLESS40 (2,668).
+
+The required entry-test source bundle enters the recovered index body before
+opaque-call handling. Six connected cached-index cases then reach the actual
+lookup and all five matrix-bank sequences, preserving source AL, generation
+publication, physical returns and FS0. The ordinary boundary overload remains
+available for its earlier fixtures. Independent byte/source/execution reviews
+match all new graphs exactly and found no actionable mismatch.
+
+Index tests include signed extremes, current returned ESP/ESI/EDI, lazy unused
+metadata, physical cookie/save/return aliases and partial/failing prefixes.
+Primary checks its Ray fields, untouched padding, captured engine target,
+physical arguments and cookie. Matrix checks vector policy, current frame/FS0,
+aliases, partial writes, failure prefixes and genuine angle-child origins.
+Its matched client target remains an exact native dependency; historical
+client755 bytes were not freshly reverified.
+
+RSQRTPS replaces the full destination without acquiring old destination or
+virtual MXCSR. The legacy predicate02 comparisons validate complete masks,
+preserve scalar upper lanes and model IE/DE with suppressed destination writes
+on mapped delivery. Nine test-only instruction adapters restore the saved
+host image. Unmasked delivery and returning terminal paths remain protocol
+probes. Five reviewed production archives contain no fixture/trace symbols.
+
+All 33 recovered and 225 third-party source hashes remain unchanged. No
+original core/game instructions were executed; the historical 80-suite record
+was not rerun. Primary/matrix parent adoption, nested history and runtime
+remain unfinished. Constructor and time-controller implementation work is
+excluded. See [helper scope](research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
+
+## Connected native update helpers, 2026-11-28
+
+The preceding focused checkpoint passed **43 native suites / 3,843,815 checks**
+under strict MSVC 19.44 x86/SSE2. This reruns the preceding 37 focused suites
+and adds history634/context6 (5,217), entry test738 (3,365), time83 (897),
+scalar978 (3,371), CMPNEQSS37 (4,043) and direct update source joins (101).
+Executed address sets match all declared new source graphs. Independent
+byte/source reviews found no mismatch within these supported bodies.
+
+The required reader policy now consumes an update source bundle that enters
+real history, bounds and scalar bodies before opaque-call handling. The
+cache/reader/update suite passes 47 checks through those children, resource133
+and the empty-ring collector, publishing action/result2, reason5 and the
+current stamp. Its whole-helper callbacks throw. The existing cache/full
+Feedback selection route retains 110 checks. The direct update fixture also
+checks action1 with both scalar values zero and distinct genuine x87 origins
+for the two scalar children.
+
+History and time include cold initialization, physical frame/FS0 restoration,
+lazy returned values, partial stores and failed primitive prefixes. The
+entry-test shuffle uses selected lanes, with unavailable unused lanes tested
+outside graph coverage. Scalar tests cover current-frame redirection, signed
+counter extremes, raw80 rounding, physical CALL aliases and partial FSTP.
+CMPNEQSS numerical adapters remain test-only; unmasked delivery is a protocol
+probe. Seven reviewed production archives contain no fixture/trace symbols.
+
+The source/input boundary passes with all 33 recovered and 225 third-party
+hashes unchanged. Original core/game instructions were not executed. The
+historical 80-suite record was not rerun. History's nested entry/time/state
+and matrix adoption, Scalar's named trace/gate/loss/factor children and native
+runtime/gameplay remain open. The incomplete constructor and time-controller
+work are excluded from this checkpoint. See
+[exact joins and remaining boundaries](research-tools/NATIVE_FEEDBACK_CONNECTED_HELPERS.md).
+
+## Native selection, update and source joins, 2026-11-28
+
+The preceding focused checkpoint passed **37 native suites / 3,826,824 checks**
+under strict MSVC x86/SSE2. Selection852 passes 4,761 checks and update761
+passes 4,231, with every selected instruction reached. Independent byte/source
+reviews match all 852/761 rows, 3,754/3,431 bytes and 43/29 physical CALL sites.
+
+Selection directly enters its five recovered policy/math helpers. Update
+enters real actor-resource133, filter11, suppression10, classifier37,
+direction67 and cookie4. Required source bundles connect Feedback, caches
+and the reader. Connected suites pass 110 checks through cache/full Feedback
+to selection and 50 through cache, reader, update, resource and empty collector.
+They check raw publication, physical returns and the actual incoming FS0.
+The reader's vector suite now passes 6,330 checks, including real append,
+insertion, copy/release operands and final descriptor cleanup.
+
+Additional helper suites cover angles105 (3,166), normalization98 (1,122),
+difference127 (2,910), direction67 (487), resource133 (829), filter11 (445),
+bounds527 (1,841) and rotation106 (687). FP protocol suites include raw80
+(37,080), MIN/MAX (7,269), quiet packed equality (4,057) and RSQRTSS (25,514).
+Review found and fixed the RSQRTSS fixture's optional DAZ-control test to
+respect the actual host MXCSR mask.
+
+This is a focused combined pass; the historical 80-suite record was not rerun.
+Original core/game instructions were not executed. Source/input checks pass
+with 33 recovered hashes and 225 third-party hashes; numerical adapters stay
+outside production archives. History/scalar reconstruction, bounds adoption,
+native runtime and gameplay remain unfinished. See
+[source graphs and primitive boundaries](research-tools/NATIVE_FEEDBACK_SELECTION_AND_UPDATE.md).
+
+## Native collector, larger reader and shared helpers, 2026-11-28
+
+The preceding focused checkpoint passed **21 native suites / 3,732,211 checks**
+under MSVC x86 19.44.35229, with strict SSE2 options. Added suites cover
+collector724 (6,567), reader1230 (6,276), shared classifier37 (92,965), entity76
+(1,055), cookie4 (125) and insertion117 (833). Existing Feedback now passes
+1,355 checks, including the required-source cache/reader route. Query retains
+its 4,445 checks with literal cookie-failure flag assertions. Additional suites
+cover append12/destruction27 (715), predicate7 (327), suppression10 (409), and
+the shared ADDPS/SUBPS numeric protocol (9,521).
+
+All declared new or modernized graph address sets are fully reached by authored
+fixtures and independently match the selected byte graphs. Modern cookie
+callers retain native success flags `44h` and actual mismatch flags. Required
+compact/cache/Feedback overloads enter recovered collector and larger-reader
+source, while legacy explicit-boundary APIs keep their own contracts. Modern
+collector/compact/reader routes enter real insertion117, and the reader uses
+real predicate7. Connected fixtures verify three real growth allocations and
+cleanup, an empty-ring reader/collector join and both predicate outcomes.
+
+The original core/game was not executed. The historical 80-suite record is
+not included as a newly rerun result. Source/input checks pass, and no original
+binary is a component build/test input. Remaining selection/update bodies,
+vector source adoption, Worker/runtime adoption and gameplay remain open. See
+[component scope and evidence](research-tools/NATIVE_FEEDBACK_READERS.md).
+
+## Native Feedback, caches, compact reader and gate, 2026-11-28
+
+| Added suite | Checks | Reached selected instructions |
+| --- | ---: | ---: |
+| `research.candidate_feedback_native` | 1,329 | 83 |
+| `research.candidate_feedback_cache_native` | 5,691 | 67 |
+| `research.target_feedback_compact_native` | 12,309 | 149 |
+| `research.candidate_feedback_gate_native` | 617 | 88 |
+
+The four native suites pass **19,946 checks**. Together with the six preceding
+focused suites, this checkpoint passes **ten suites / 3,608,947 checks**.
+Source and executed trace sets
+match the exact byte-selected graphs. The compact reader's earlier 151-row
+linear count includes two unreachable alignment NOPs; the new entry owns the
+149 reachable instructions, including its terminal call.
+
+Feedback directly calls recovered query74, both prescreen185 entries, both
+cache wrappers, gate88 and compact149. Its connected fixtures include cache
+hits, a nonempty compact miss, raw publications, current query/flag fields,
+kind-3/kind-2 qualification, NaN and infinity conversions, physical stack
+arguments, cookie failures, missing input and partial stores. Complete native
+collection and larger-reader algorithms remain exact named dependencies at
+this checkpoint. Authored results at those boundaries do not close them.
+
+Independent instruction and fixture review found no actionable mismatch in
+the selected source. The source/input boundary check passes; build logs contain
+no original research binary input. All checks use MSVC x86 19.44.35229 with
+strict SSE2 options. The original core and game instructions were not executed.
+Worker adoption, remaining runtime algorithms/bindings, native fault/unwind and
+gameplay remain unfinished. See [detailed scope](research-tools/NATIVE_FEEDBACK_ENTRY.md).
+
+## Native prescreen and secondary factor, 2026-11-28
+
+The two new native entries own their selected cold and warm graphs: prescreen
+`414793D0` has **185 instructions and 14 CALL sites**; secondary factor
+`4148C720` has **99 instructions and seven CALL sites**. Both enter the existing
+adjustment and recursive property source directly. Checked physical stack,
+registers, conditions, FS0 and raw80 returns remain shared across those calls.
+
+| Focused suite | Checks |
+| --- | ---: |
+| `research.point_prescreen_native` | 1,331 |
+| `research.point_secondary_factor_native` | 990 |
+| `research.point_scalar_adjustment_native` | 593,070 |
+| `research.native_mulps` | 201,655 |
+| `research.native_ucomiss_memory` | 2,780,723 |
+| `research.native_fp_input_lifetime` | 11,232 |
+
+All six passed, totaling **3,589,001 checks**, under MSVC x86 19.44.35229,
+Windows SDK 10.0.26100.0, `/W4 /WX /permissive- /EHsc /fp:strict /arch:SSE2`.
+The earlier 80-suite record below is historical; this pass did not rerun all
+80 suites or claim a new combined total.
+
+Public-entry assertions and supplementary source traces cover both final
+return routes, all 185/99 selected addresses, cold and skip-header setup,
+actual power-call binary64 arguments, signed scalar conversion, both unsigned
+property-offset guard domains, missing unreached formals, current stored
+operands, physical save/return cells, partial stores and failure poisoning.
+Distinct genuine origins reach the power FSTP32, direct FLD32 and adjustment
+child's FLD32. Supplemental trace copies and numeric adapters stay outside
+production archives.
+
+Static Capstone 5.0.9 inspection of the verified original core independently
+establishes the two selected graphs and their instruction operands. No
+original core or game instructions were executed. The standalone release-core
+extractor also passes six authored parser/preservation tests; all ten
+top-level Python utility tests pass. The actual pinned release extracts the
+matching core without execution, outside the checkout.
+
+Native Feedback, Worker integration, the power algorithm, runtime FP/environment
+and engine/CRT bindings, native fault/unwind behavior and gameplay remain open.
+The missing exponent table still blocks a complete reconstructed DLL. See
+[entry and input scope](research-tools/NATIVE_PRESCREEN_AND_SECONDARY.md) and
+[build commands](BUILDING.md#native-prescreen-and-secondary-factor-targets).
+
 ## Native adjustment and shared FP state
 
 The native `41370D00` adjustment owns all **402 selected cold and warm rows**,

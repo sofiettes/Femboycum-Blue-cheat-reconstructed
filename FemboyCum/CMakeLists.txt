@@ -785,3 +785,934 @@ if(BUILD_TESTING)
  endif()
  add_test(NAME research.native_fp_input_lifetime COMMAND fc_native_fp_input_lifetime_tests)
 endif()
+
+# FC_SECONDARY_NATIVE_ADDITIVE_BEGIN
+add_library(fc_point_secondary_factor_native STATIC src/point_secondary_factor_native.cpp)
+target_link_libraries(fc_point_secondary_factor_native PUBLIC fc_point_scalar_adjustment_native)
+if(MSVC)
+ target_compile_options(fc_point_secondary_factor_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_point_secondary_factor_native_tests tests/point_secondary_factor_native_tests.cpp tests/point_secondary_factor_native_trace.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_fld32_fixture.cpp)
+ target_link_libraries(fc_point_secondary_factor_native_tests PRIVATE fc_point_secondary_factor_native)
+ if(MSVC)
+  target_compile_options(fc_point_secondary_factor_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_secondary_factor_native COMMAND fc_point_secondary_factor_native_tests)
+endif()
+# FC_SECONDARY_NATIVE_ADDITIVE_END
+
+# FC_PRESCREEN_NATIVE_ADDITIVE_BEGIN
+add_library(fc_point_prescreen_native STATIC src/point_prescreen_native.cpp)
+target_link_libraries(fc_point_prescreen_native PUBLIC fc_point_scalar_adjustment_native)
+if(MSVC)
+ target_compile_options(fc_point_prescreen_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_point_prescreen_native_tests tests/point_prescreen_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_fld32_fixture.cpp)
+ target_link_libraries(fc_point_prescreen_native_tests PRIVATE fc_point_prescreen_native)
+ if(MSVC)
+  target_compile_options(fc_point_prescreen_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_prescreen_native COMMAND fc_point_prescreen_native_tests)
+endif()
+# FC_PRESCREEN_NATIVE_ADDITIVE_END
+
+# FC_COMPACT_FEEDBACK_NATIVE_ADDITIVE_BEGIN
+add_library(fc_target_feedback_compact_native STATIC src/target_feedback_compact_native.cpp)
+target_link_libraries(fc_target_feedback_compact_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_target_feedback_compact_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_target_feedback_compact_native_tests tests/target_feedback_compact_native_tests.cpp)
+ target_link_libraries(fc_target_feedback_compact_native_tests PRIVATE fc_target_feedback_compact_native)
+ if(MSVC)
+  target_compile_options(fc_target_feedback_compact_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.target_feedback_compact_native COMMAND fc_target_feedback_compact_native_tests)
+endif()
+# FC_COMPACT_FEEDBACK_NATIVE_ADDITIVE_END
+
+# FC_FEEDBACK_CACHE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_feedback_cache_native STATIC src/candidate_feedback_cache_native.cpp)
+target_link_libraries(fc_candidate_feedback_cache_native PUBLIC fc_candidate_feedback_gate_native fc_target_feedback_compact_native)
+if(MSVC)
+ target_compile_options(fc_candidate_feedback_cache_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_feedback_cache_native_tests tests/candidate_feedback_cache_native_tests.cpp tests/candidate_feedback_cache_native_trace.cpp)
+ target_link_libraries(fc_candidate_feedback_cache_native_tests PRIVATE fc_candidate_feedback_cache_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_feedback_cache_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_feedback_cache_native COMMAND fc_candidate_feedback_cache_native_tests)
+endif()
+# FC_FEEDBACK_CACHE_NATIVE_ADDITIVE_END
+
+# FC_FEEDBACK_GATE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_feedback_gate_native STATIC src/candidate_feedback_gate_native.cpp)
+target_link_libraries(fc_candidate_feedback_gate_native PUBLIC fc_candidate_property_lookup_native)
+if(MSVC)
+ target_compile_options(fc_candidate_feedback_gate_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_feedback_gate_native_tests tests/candidate_feedback_gate_native_tests.cpp)
+ target_link_libraries(fc_candidate_feedback_gate_native_tests PRIVATE fc_candidate_feedback_gate_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_feedback_gate_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_feedback_gate_native COMMAND fc_candidate_feedback_gate_native_tests)
+endif()
+# FC_FEEDBACK_GATE_NATIVE_ADDITIVE_END
+
+# FC_FEEDBACK_STAGE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_feedback_native STATIC src/candidate_feedback_native.cpp)
+target_link_libraries(fc_candidate_feedback_native PUBLIC fc_candidate_feedback_query_native fc_point_prescreen_native fc_candidate_feedback_cache_native)
+if(MSVC)
+ target_compile_options(fc_candidate_feedback_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_feedback_native_tests tests/candidate_feedback_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_fld32_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_feedback_native_tests PRIVATE fc_candidate_feedback_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_feedback_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_feedback_native COMMAND fc_candidate_feedback_native_tests)
+endif()
+# FC_FEEDBACK_STAGE_NATIVE_ADDITIVE_END
+
+# FC_ENTITY_HANDLE_SHARED_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_entity_handle_native STATIC src/candidate_entity_handle_native.cpp)
+target_link_libraries(fc_candidate_entity_handle_native PUBLIC fc_candidate_context_generator fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_candidate_entity_handle_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_entity_handle_native_tests tests/candidate_entity_handle_native_tests.cpp)
+ target_link_libraries(fc_candidate_entity_handle_native_tests PRIVATE fc_candidate_entity_handle_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_entity_handle_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_entity_handle_native COMMAND fc_candidate_entity_handle_native_tests)
+endif()
+# FC_ENTITY_HANDLE_SHARED_NATIVE_ADDITIVE_END
+
+# FC_COOKIE_SHARED_ADDITIVE_BEGIN
+add_library(fc_candidate_native_cookie_shared STATIC src/candidate_native_cookie_shared.cpp)
+target_link_libraries(fc_candidate_native_cookie_shared PUBLIC fc_candidate_native_fp_state)
+foreach(item fc_candidate_entity_handle_native fc_candidate_feedback_native fc_candidate_feedback_query_native)
+ target_link_libraries(${item} PUBLIC fc_candidate_native_cookie_shared)
+endforeach()
+if(MSVC)
+ target_compile_options(fc_candidate_native_cookie_shared PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_native_cookie_shared_tests tests/candidate_native_cookie_shared_tests.cpp)
+ target_link_libraries(fc_candidate_native_cookie_shared_tests PRIVATE fc_candidate_native_cookie_shared)
+ if(MSVC)
+  target_compile_options(fc_candidate_native_cookie_shared_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_native_cookie_shared COMMAND fc_candidate_native_cookie_shared_tests)
+endif()
+# FC_COOKIE_SHARED_ADDITIVE_END
+
+# FC_FEEDBACK_PREDICATE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_feedback_predicate_native STATIC src/candidate_feedback_predicate_native.cpp)
+target_link_libraries(fc_candidate_feedback_predicate_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_candidate_feedback_predicate_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_feedback_predicate_native_tests tests/candidate_feedback_predicate_native_tests.cpp tests/scalar_five_fixture_fp.cpp tests/native_ucomiss_memory_fixture.cpp)
+ target_link_libraries(fc_candidate_feedback_predicate_native_tests PRIVATE fc_candidate_feedback_predicate_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_feedback_predicate_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_feedback_predicate_native COMMAND fc_candidate_feedback_predicate_native_tests)
+endif()
+# FC_FEEDBACK_PREDICATE_NATIVE_ADDITIVE_END
+
+# FC_COLLECTION_FEEDBACK_NATIVE_ADDITIVE_BEGIN
+add_library(fc_target_feedback_collection_native STATIC src/target_feedback_collection_native.cpp)
+target_link_libraries(fc_target_feedback_collection_native PUBLIC fc_candidate_property_lookup_native fc_candidate_native_fp_state)
+target_link_libraries(fc_target_feedback_compact_native PUBLIC fc_target_feedback_collection_native)
+if(MSVC)
+ target_compile_options(fc_target_feedback_collection_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_COLLECTION_FEEDBACK_NATIVE_ADDITIVE_END
+
+# FC_FEEDBACK_READER_NATIVE_ADDITIVE_BEGIN
+add_library(fc_target_feedback_reader_native STATIC src/target_feedback_reader_native.cpp)
+target_link_libraries(fc_target_feedback_reader_native PUBLIC fc_candidate_feedback_gate_native fc_target_feedback_compact_native fc_candidate_feedback_query_native fc_candidate_context_history_native fc_candidate_native_leaf fc_candidate_entity_handle_native fc_candidate_float_classification_native fc_candidate_feedback_predicate_native)
+target_link_libraries(fc_candidate_feedback_cache_native PUBLIC fc_target_feedback_reader_native)
+if(MSVC)
+ target_compile_options(fc_target_feedback_reader_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_FEEDBACK_READER_NATIVE_ADDITIVE_END
+
+# FC_FEEDBACK_COLLECTION_NATIVE_TEST_ADDITIVE_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_target_feedback_collection_native_tests tests/target_feedback_collection_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_ucomiss_memory_fixture.cpp)
+ target_link_libraries(fc_target_feedback_collection_native_tests PRIVATE fc_target_feedback_collection_native fc_target_feedback_compact_native)
+ if(MSVC)
+  target_compile_options(fc_target_feedback_collection_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.target_feedback_collection_native COMMAND fc_target_feedback_collection_native_tests)
+endif()
+# FC_FEEDBACK_COLLECTION_NATIVE_TEST_ADDITIVE_END
+
+# FC_FLOAT_CLASSIFICATION_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_float_classification_native STATIC src/candidate_float_classification_native.cpp)
+target_link_libraries(fc_candidate_float_classification_native PUBLIC fc_candidate_native_fp_state)
+target_link_libraries(fc_target_feedback_collection_native PUBLIC fc_candidate_float_classification_native)
+if(MSVC)
+ target_compile_options(fc_candidate_float_classification_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_float_classification_native_tests tests/candidate_float_classification_native_tests.cpp)
+ target_link_libraries(fc_candidate_float_classification_native_tests PRIVATE fc_candidate_float_classification_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_float_classification_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_float_classification_native COMMAND fc_candidate_float_classification_native_tests)
+endif()
+# FC_FLOAT_CLASSIFICATION_NATIVE_ADDITIVE_END
+
+# FC_FEEDBACK_READER_NATIVE_TESTS_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_target_feedback_reader_native_tests tests/target_feedback_reader_native_tests.cpp tests/target_feedback_reader_native_trace.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_target_feedback_reader_native_tests PRIVATE fc_target_feedback_reader_native fc_target_feedback_reader fc_candidate_feedback_cache_native)
+ if(MSVC)
+  target_compile_options(fc_target_feedback_reader_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.target_feedback_reader_native COMMAND fc_target_feedback_reader_native_tests)
+endif()
+# FC_FEEDBACK_READER_NATIVE_TESTS_END
+
+# FC_POINTER_INSERT_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_pointer_insert_native STATIC src/candidate_pointer_insert_native.cpp)
+target_link_libraries(fc_candidate_pointer_insert_native PUBLIC fc_candidate_native_fp_state)
+target_link_libraries(fc_target_feedback_collection_native PUBLIC fc_candidate_pointer_insert_native)
+if(MSVC)
+ target_compile_options(fc_candidate_pointer_insert_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_pointer_insert_native_tests tests/candidate_pointer_insert_native_tests.cpp)
+ target_link_libraries(fc_candidate_pointer_insert_native_tests PRIVATE fc_candidate_pointer_insert_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_pointer_insert_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_pointer_insert_native COMMAND fc_candidate_pointer_insert_native_tests)
+endif()
+# FC_POINTER_INSERT_NATIVE_ADDITIVE_END
+
+# FC_FEEDBACK_VECTOR_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_feedback_vector_native STATIC src/candidate_feedback_vector_native.cpp)
+target_link_libraries(fc_candidate_feedback_vector_native PUBLIC fc_candidate_pointer_insert_native)
+target_link_libraries(fc_target_feedback_reader_native PUBLIC fc_candidate_feedback_vector_native)
+if(MSVC)
+ target_compile_options(fc_candidate_feedback_vector_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_feedback_vector_native_tests tests/candidate_feedback_vector_native_tests.cpp)
+ target_link_libraries(fc_candidate_feedback_vector_native_tests PRIVATE fc_candidate_feedback_vector_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_feedback_vector_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_feedback_vector_native COMMAND fc_candidate_feedback_vector_native_tests)
+endif()
+# FC_FEEDBACK_VECTOR_NATIVE_ADDITIVE_END
+
+# FC_ANGLE_VECTORS_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_angle_vectors_native STATIC src/candidate_angle_vectors_native.cpp)
+target_link_libraries(fc_candidate_angle_vectors_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_candidate_angle_vectors_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_angle_vectors_native_tests tests/candidate_angle_vectors_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp)
+ target_link_libraries(fc_candidate_angle_vectors_native_tests PRIVATE fc_candidate_angle_vectors_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_angle_vectors_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_angle_vectors_native COMMAND fc_candidate_angle_vectors_native_tests)
+endif()
+# FC_ANGLE_VECTORS_NATIVE_ADDITIVE_END
+
+# FC_RAW80_NATIVE_TESTS_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_raw80_tests tests/native_raw80_tests.cpp tests/native_raw80_fixture.cpp)
+ target_link_libraries(fc_native_raw80_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_raw80_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_raw80 COMMAND fc_native_raw80_tests)
+endif()
+# FC_RAW80_NATIVE_TESTS_END
+
+# FC_ANGLE_DIFFERENCE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_angle_difference_native STATIC src/candidate_angle_difference_native.cpp)
+target_link_libraries(fc_candidate_angle_difference_native PUBLIC fc_candidate_native_fp_state fc_candidate_float_classification_native fc_candidate_native_cookie_shared)
+if(MSVC)
+ target_compile_options(fc_candidate_angle_difference_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_angle_difference_native_tests tests/candidate_angle_difference_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_fld32_fixture.cpp tests/native_raw80_fixture.cpp)
+ target_link_libraries(fc_candidate_angle_difference_native_tests PRIVATE fc_candidate_angle_difference_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_angle_difference_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_angle_difference_native COMMAND fc_candidate_angle_difference_native_tests)
+endif()
+# FC_ANGLE_DIFFERENCE_NATIVE_ADDITIVE_END
+
+# FC_ACTOR_RESOURCE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_actor_resource_native STATIC src/candidate_actor_resource_native.cpp)
+target_link_libraries(fc_candidate_actor_resource_native PUBLIC fc_candidate_native_fp_state fc_candidate_property_lookup_native)
+if(MSVC)
+ target_compile_options(fc_candidate_actor_resource_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_actor_resource_native_tests tests/candidate_actor_resource_native_tests.cpp)
+ target_link_libraries(fc_candidate_actor_resource_native_tests PRIVATE fc_candidate_actor_resource_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_actor_resource_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_actor_resource_native COMMAND fc_candidate_actor_resource_native_tests)
+endif()
+# FC_ACTOR_RESOURCE_NATIVE_ADDITIVE_END
+
+# FC_HISTORY_SUPPRESSION_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_history_suppression_native STATIC src/candidate_history_suppression_native.cpp)
+target_link_libraries(fc_candidate_history_suppression_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_candidate_history_suppression_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_history_suppression_native_tests tests/candidate_history_suppression_native_tests.cpp)
+ target_link_libraries(fc_candidate_history_suppression_native_tests PRIVATE fc_candidate_history_suppression_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_history_suppression_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_history_suppression_native COMMAND fc_candidate_history_suppression_native_tests)
+endif()
+# FC_HISTORY_SUPPRESSION_NATIVE_ADDITIVE_END
+
+# FC_FILTER_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_filter_native STATIC src/candidate_filter_native.cpp)
+target_link_libraries(fc_candidate_filter_native PUBLIC fc_candidate_native_abi)
+if(MSVC)
+ target_compile_options(fc_candidate_filter_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_filter_native_tests tests/candidate_filter_native_tests.cpp)
+ target_link_libraries(fc_candidate_filter_native_tests PRIVATE fc_candidate_filter_native fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_candidate_filter_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_filter_native COMMAND fc_candidate_filter_native_tests)
+endif()
+# FC_FILTER_NATIVE_ADDITIVE_END
+
+# FC_FEEDBACK_SELECTION_NATIVE_ADDITIVE_BEGIN
+add_library(fc_target_feedback_selection_native STATIC src/target_feedback_selection_native.cpp)
+target_link_libraries(fc_target_feedback_selection_native PUBLIC fc_candidate_property_lookup_native fc_candidate_float_classification_native fc_candidate_history_suppression_native fc_candidate_angle_vectors_native fc_candidate_angle_normalization_native fc_candidate_angle_difference_native fc_candidate_direction_angles_native)
+if(MSVC)
+ target_compile_options(fc_target_feedback_selection_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_FEEDBACK_SELECTION_NATIVE_ADDITIVE_END
+
+# FC_PACKED_ADD_SUB29_30_TEST_BEGIN
+# Exact single-instruction ADDPS/SUBPS adapters remain test-only.
+if(BUILD_TESTING)
+ add_executable(fc_native_packed_add_sub_tests tests/native_packed_add_sub_tests.cpp tests/native_packed_add_sub_fixture.cpp)
+ target_link_libraries(fc_native_packed_add_sub_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_packed_add_sub_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_packed_add_sub COMMAND fc_native_packed_add_sub_tests)
+endif()
+# FC_PACKED_ADD_SUB29_30_TEST_END
+
+# FC_FEEDBACK_SELECTION_NATIVE_TESTS_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_target_feedback_selection_native_tests tests/target_feedback_selection_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_fld32_fixture.cpp tests/native_raw80_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_target_feedback_selection_native_tests PRIVATE fc_target_feedback_selection_native)
+ if(MSVC)
+  target_compile_options(fc_target_feedback_selection_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.target_feedback_selection_native COMMAND fc_target_feedback_selection_native_tests)
+endif()
+# FC_FEEDBACK_SELECTION_NATIVE_TESTS_END
+
+# FC_SCALAR_MIN_MAX31_32_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_scalar_min_max_tests tests/native_scalar_min_max_tests.cpp tests/native_scalar_min_max_fixture.cpp)
+ target_link_libraries(fc_native_scalar_min_max_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_scalar_min_max_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_scalar_min_max COMMAND fc_native_scalar_min_max_tests)
+endif()
+# FC_SCALAR_MIN_MAX31_32_TEST_END
+
+# FC_ANGLE_NORMALIZATION_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_angle_normalization_native STATIC src/candidate_angle_normalization_native.cpp)
+target_link_libraries(fc_candidate_angle_normalization_native PUBLIC fc_candidate_native_fp_state fc_candidate_float_classification_native fc_candidate_native_cookie_shared)
+if(MSVC)
+ target_compile_options(fc_candidate_angle_normalization_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_angle_normalization_native_tests tests/candidate_angle_normalization_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_scalar_min_max_fixture.cpp)
+ target_link_libraries(fc_candidate_angle_normalization_native_tests PRIVATE fc_candidate_angle_normalization_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_angle_normalization_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_angle_normalization_native COMMAND fc_candidate_angle_normalization_native_tests)
+endif()
+# FC_ANGLE_NORMALIZATION_NATIVE_ADDITIVE_END
+
+# FC_CMPEQPS35_NATIVE_TESTS_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_cmpeqps_tests tests/native_cmpeqps_tests.cpp tests/native_cmpeqps_fixture.cpp)
+ target_link_libraries(fc_native_cmpeqps_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_cmpeqps_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_cmpeqps COMMAND fc_native_cmpeqps_tests)
+endif()
+# FC_CMPEQPS35_NATIVE_TESTS_END
+
+# FC_TARGET_FEEDBACK_UPDATE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_target_feedback_update_native STATIC src/target_feedback_update_native.cpp)
+target_link_libraries(fc_target_feedback_update_native PUBLIC fc_candidate_native_fp_state fc_candidate_history_suppression_native fc_candidate_float_classification_native fc_candidate_native_cookie_shared fc_candidate_direction_angles_native fc_candidate_filter_native fc_candidate_actor_resource_native)
+if(MSVC)
+ target_compile_options(fc_target_feedback_update_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_TARGET_FEEDBACK_UPDATE_NATIVE_ADDITIVE_END
+
+# FC_FEEDBACK_POLICY_SOURCE_JOINS_BEGIN
+target_link_libraries(fc_target_feedback_reader_native PUBLIC fc_target_feedback_selection_native fc_target_feedback_update_native)
+# FC_FEEDBACK_POLICY_SOURCE_JOINS_END
+
+# FC_DIRECTION_ANGLES_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_direction_angles_native STATIC src/candidate_direction_angles_native.cpp)
+target_link_libraries(fc_candidate_direction_angles_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_candidate_direction_angles_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_direction_angles_native_tests tests/candidate_direction_angles_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_ucomiss_memory_fixture.cpp)
+ target_link_libraries(fc_candidate_direction_angles_native_tests PRIVATE fc_candidate_direction_angles_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_direction_angles_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_direction_angles_native COMMAND fc_candidate_direction_angles_native_tests)
+endif()
+# FC_DIRECTION_ANGLES_NATIVE_ADDITIVE_END
+
+# FC_TARGET_FEEDBACK_UPDATE_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_target_feedback_update_native_tests tests/target_feedback_update_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_target_feedback_update_native_tests PRIVATE fc_target_feedback_update_native)
+ if(MSVC)
+  target_compile_options(fc_target_feedback_update_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.target_feedback_update_native COMMAND fc_target_feedback_update_native_tests)
+endif()
+# FC_TARGET_FEEDBACK_UPDATE_NATIVE_TEST_END
+
+# FC_FEEDBACK_POLICY_SOURCE_JOIN_TESTS_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_feedback_policy_source_join_tests tests/feedback_policy_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_fld32_fixture.cpp tests/native_raw80_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_feedback_policy_source_join_tests PRIVATE fc_candidate_feedback_native fc_target_feedback_selection_native)
+ if(MSVC)
+  target_compile_options(fc_feedback_policy_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.feedback_policy_source_join COMMAND fc_feedback_policy_source_join_tests)
+endif()
+# FC_FEEDBACK_POLICY_SOURCE_JOIN_TESTS_END
+
+# FC_FEEDBACK_UPDATE_SOURCE_JOIN_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_feedback_update_source_join_tests tests/feedback_update_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_feedback_update_source_join_tests PRIVATE fc_target_feedback_update_native fc_candidate_feedback_cache_native)
+ target_sources(fc_feedback_update_source_join_tests PRIVATE tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_fld32_fixture.cpp)
+ if(MSVC)
+  target_compile_options(fc_feedback_update_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.feedback_update_source_join COMMAND fc_feedback_update_source_join_tests)
+endif()
+# FC_FEEDBACK_UPDATE_SOURCE_JOIN_TEST_END
+
+# FC_VECTOR_ROTATION_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_vector_rotation_native STATIC src/candidate_vector_rotation_native.cpp)
+target_link_libraries(fc_candidate_vector_rotation_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_candidate_vector_rotation_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_vector_rotation_native_tests tests/candidate_vector_rotation_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp)
+ target_link_libraries(fc_candidate_vector_rotation_native_tests PRIVATE fc_candidate_vector_rotation_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_vector_rotation_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_vector_rotation_native COMMAND fc_candidate_vector_rotation_native_tests)
+endif()
+# FC_VECTOR_ROTATION_NATIVE_ADDITIVE_END
+
+# FC_RSQRTSS36_NATIVE_TESTS_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_rsqrtss_tests tests/native_rsqrtss_tests.cpp tests/native_rsqrtss_fixture.cpp)
+ target_link_libraries(fc_native_rsqrtss_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_rsqrtss_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_rsqrtss COMMAND fc_native_rsqrtss_tests)
+endif()
+# FC_RSQRTSS36_NATIVE_TESTS_END
+
+# FC_FEEDBACK_BOUNDS_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_feedback_bounds_native STATIC src/candidate_feedback_bounds_native.cpp)
+target_link_libraries(fc_candidate_feedback_bounds_native PUBLIC fc_candidate_property_lookup_native fc_candidate_vector_rotation_native)
+if(MSVC)
+ target_compile_options(fc_candidate_feedback_bounds_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_candidate_feedback_bounds_native_tests tests/candidate_feedback_bounds_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_feedback_bounds_native_tests PRIVATE fc_candidate_feedback_bounds_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_feedback_bounds_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_feedback_bounds_native COMMAND fc_candidate_feedback_bounds_native_tests)
+endif()
+# FC_FEEDBACK_BOUNDS_NATIVE_ADDITIVE_END
+
+# FC_HISTORY_SHARED_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_context_shared_native STATIC src/candidate_context_shared_native.cpp)
+target_link_libraries(fc_candidate_context_shared_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_candidate_context_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+add_library(fc_candidate_history_shared_native STATIC src/candidate_history_shared_native.cpp)
+target_link_libraries(fc_candidate_history_shared_native PUBLIC fc_candidate_native_fp_state fc_candidate_history_suppression_native fc_candidate_property_lookup_native fc_candidate_context_shared_native)
+if(MSVC)
+ target_compile_options(fc_candidate_history_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_HISTORY_SHARED_NATIVE_ADDITIVE_END
+
+# FC_HISTORY_SHARED_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_candidate_history_shared_native_tests tests/candidate_history_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_history_shared_native_tests PRIVATE fc_candidate_history_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_history_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_history_shared_native COMMAND fc_candidate_history_shared_native_tests)
+endif()
+# FC_HISTORY_SHARED_NATIVE_TEST_END
+
+
+
+# FC_CMPNEQSS37_NATIVE_TESTS_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_cmpneqss_tests tests/native_cmpneqss_tests.cpp tests/native_cmpneqss_fixture.cpp)
+ target_link_libraries(fc_native_cmpneqss_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_cmpneqss_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_cmpneqss COMMAND fc_native_cmpneqss_tests)
+endif()
+# FC_CMPNEQSS37_NATIVE_TESTS_END
+
+# FC_POINT_SCALAR_NATIVE_ADDITIVE_BEGIN
+add_library(fc_point_scalar_native STATIC src/point_scalar_native.cpp)
+target_link_libraries(fc_point_scalar_native PUBLIC fc_point_scalar_adjustment_native fc_candidate_property_lookup_native)
+if(MSVC)
+ target_compile_options(fc_point_scalar_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_POINT_SCALAR_NATIVE_ADDITIVE_END
+
+# FC_HISTORY_TIME_SHARED_NATIVE_BEGIN
+add_library(fc_candidate_history_time_shared_native STATIC src/candidate_history_time_shared_native.cpp)
+target_link_libraries(fc_candidate_history_time_shared_native PUBLIC fc_candidate_entity_handle_native fc_candidate_property_lookup_native)
+if(MSVC)
+ target_compile_options(fc_candidate_history_time_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_HISTORY_TIME_SHARED_NATIVE_END
+
+# FC_HISTORY_TIME_SHARED_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_candidate_history_time_shared_native_tests tests/candidate_history_time_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_history_time_shared_native_tests PRIVATE fc_candidate_history_time_shared_native fc_candidate_history_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_history_time_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_history_time_shared_native COMMAND fc_candidate_history_time_shared_native_tests)
+endif()
+# FC_HISTORY_TIME_SHARED_NATIVE_TEST_END
+
+
+
+
+# FC_POINT_SCALAR_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_point_scalar_native_tests tests/point_scalar_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_point_scalar_native_tests PRIVATE fc_point_scalar_native)
+ if(MSVC)
+  target_compile_options(fc_point_scalar_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_scalar_native COMMAND fc_point_scalar_native_tests)
+endif()
+# FC_POINT_SCALAR_NATIVE_TEST_END
+
+# FC_UPDATE_RECOVERED_SOURCE_LINKS_BEGIN
+target_link_libraries(fc_target_feedback_update_native PUBLIC fc_candidate_feedback_bounds_native fc_candidate_history_shared_native fc_point_scalar_native)
+# FC_UPDATE_RECOVERED_SOURCE_LINKS_END
+
+# FC_UPDATE_RECOVERED_SOURCE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_target_feedback_update_source_native_tests tests/target_feedback_update_source_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_target_feedback_update_source_native_tests PRIVATE fc_target_feedback_update_native)
+ if(MSVC)
+  target_compile_options(fc_target_feedback_update_source_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.target_feedback_update_source_native COMMAND fc_target_feedback_update_source_native_tests)
+endif()
+# FC_UPDATE_RECOVERED_SOURCE_TEST_END
+
+# FC_SCALAR_PRIMARY_TRACE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_scalar_primary_trace_native STATIC src/scalar_primary_trace_native.cpp)
+target_link_libraries(fc_scalar_primary_trace_native PUBLIC fc_candidate_native_fp_state fc_candidate_native_cookie_shared)
+if(MSVC)
+ target_compile_options(fc_scalar_primary_trace_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_scalar_primary_trace_native_tests tests/scalar_primary_trace_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_scalar_primary_trace_native_tests PRIVATE fc_scalar_primary_trace_native)
+ if(MSVC)
+  target_compile_options(fc_scalar_primary_trace_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.scalar_primary_trace_native COMMAND fc_scalar_primary_trace_native_tests)
+endif()
+# FC_SCALAR_PRIMARY_TRACE_NATIVE_ADDITIVE_END
+
+# FC_SCALAR_PRIMARY_SOURCE_LINK_BEGIN
+target_link_libraries(fc_point_scalar_native PUBLIC fc_scalar_primary_trace_native)
+# FC_SCALAR_PRIMARY_SOURCE_LINK_END
+
+# FC_SIMD38_40_NATIVE_TESTS_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_cmple_tests tests/native_cmple_tests.cpp tests/native_cmple_fixture.cpp)
+ target_link_libraries(fc_native_cmple_tests PRIVATE fc_candidate_native_fp_state)
+ add_executable(fc_native_rsqrtps_tests tests/native_rsqrtps_tests.cpp tests/native_rsqrtps_fixture.cpp)
+ target_link_libraries(fc_native_rsqrtps_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_cmple_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+  target_compile_options(fc_native_rsqrtps_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_cmple COMMAND fc_native_cmple_tests)
+ add_test(NAME research.native_rsqrtps COMMAND fc_native_rsqrtps_tests)
+endif()
+# FC_SIMD38_40_NATIVE_TESTS_END
+
+# FC_ENTRY_TEST_SHARED_NATIVE_ADDITIVE_BEGIN
+add_library(fc_candidate_entry_test_shared_native STATIC src/candidate_entry_test_shared_native.cpp)
+target_link_libraries(fc_candidate_entry_test_shared_native PUBLIC fc_candidate_property_lookup_native fc_candidate_context_shared_native)
+if(MSVC)
+ target_compile_options(fc_candidate_entry_test_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_ENTRY_TEST_SHARED_NATIVE_ADDITIVE_END
+
+# FC_ENTRY_TEST_SHARED_NATIVE_TESTS_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_candidate_entry_test_shared_native_tests tests/candidate_entry_test_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_entry_test_shared_native_tests PRIVATE fc_candidate_entry_test_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_entry_test_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_entry_test_shared_native COMMAND fc_candidate_entry_test_shared_native_tests)
+endif()
+# FC_ENTRY_TEST_SHARED_NATIVE_TESTS_END
+
+# FC_HISTORY_INDEX_SHARED_NATIVE_BEGIN
+add_library(fc_candidate_history_index_shared_native STATIC src/candidate_history_index_shared_native.cpp)
+target_link_libraries(fc_candidate_history_index_shared_native PUBLIC fc_candidate_native_cookie_shared)
+if(MSVC)
+ target_compile_options(fc_candidate_history_index_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_HISTORY_INDEX_SHARED_NATIVE_END
+
+# FC_ENTRY_TEST_INDEX_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_candidate_entry_test_shared_native PUBLIC fc_candidate_history_index_shared_native)
+# FC_ENTRY_TEST_INDEX_SOURCE_JOIN_END
+
+# FC_ENTRY_TEST_INDEX_SOURCE_JOIN_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_entry_history_index_source_join_tests tests/entry_history_index_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_entry_history_index_source_join_tests PRIVATE fc_candidate_entry_test_shared_native)
+ if(MSVC)
+  target_compile_options(fc_entry_history_index_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.entry_history_index_source_join COMMAND fc_entry_history_index_source_join_tests)
+endif()
+# FC_ENTRY_TEST_INDEX_SOURCE_JOIN_TEST_END
+
+# FC_HISTORY_ENTRY_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_candidate_history_shared_native PUBLIC fc_candidate_entry_test_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_history_entry_source_join_tests tests/history_entry_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_history_entry_source_join_tests PRIVATE fc_candidate_history_shared_native)
+ if(MSVC)
+  target_compile_options(fc_history_entry_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.history_entry_source_join COMMAND fc_history_entry_source_join_tests)
+endif()
+# FC_HISTORY_ENTRY_SOURCE_JOIN_END
+
+# FC_HISTORY_INDEX_SHARED_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_candidate_history_index_shared_native_tests tests/candidate_history_index_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_history_index_shared_native_tests PRIVATE fc_candidate_history_index_shared_native fc_candidate_history_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_history_index_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_history_index_shared_native COMMAND fc_candidate_history_index_shared_native_tests)
+endif()
+# FC_HISTORY_INDEX_SHARED_NATIVE_TEST_END
+
+# FC_MATRIX_PROCESSOR_SHARED_NATIVE_BEGIN
+add_library(fc_candidate_matrix_processor_shared_native STATIC src/candidate_matrix_processor_shared_native.cpp)
+target_link_libraries(fc_candidate_matrix_processor_shared_native PUBLIC fc_candidate_history_suppression_native fc_candidate_angle_vectors_native fc_candidate_property_lookup_native)
+if(MSVC)
+ target_compile_options(fc_candidate_matrix_processor_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_MATRIX_PROCESSOR_SHARED_NATIVE_END
+
+# FC_MATRIX_PROCESSOR_SHARED_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_candidate_matrix_processor_shared_native_tests tests/candidate_matrix_processor_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmple_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_matrix_processor_shared_native_tests PRIVATE fc_candidate_matrix_processor_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_matrix_processor_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_matrix_processor_shared_native COMMAND fc_candidate_matrix_processor_shared_native_tests)
+endif()
+# FC_MATRIX_PROCESSOR_SHARED_NATIVE_TEST_END
+
+# FC_ENTRY_MATRIX_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_candidate_entry_test_shared_native PUBLIC fc_candidate_matrix_processor_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_entry_matrix_source_join_tests tests/entry_matrix_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmple_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_entry_matrix_source_join_tests PRIVATE fc_candidate_entry_test_shared_native)
+ if(MSVC)
+  target_compile_options(fc_entry_matrix_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.entry_matrix_source_join COMMAND fc_entry_matrix_source_join_tests)
+endif()
+# FC_ENTRY_MATRIX_SOURCE_JOIN_END
+
+# FC_SCALAR_WITHOUT_TRACE_NATIVE_ADDITIVE_BEGIN
+add_library(fc_scalar_without_target_trace_native STATIC src/scalar_without_target_trace_native.cpp)
+target_link_libraries(fc_scalar_without_target_trace_native PUBLIC fc_candidate_native_fp_state fc_candidate_property_lookup_native)
+if(MSVC)
+ target_compile_options(fc_scalar_without_target_trace_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_SCALAR_WITHOUT_TRACE_NATIVE_ADDITIVE_END
+
+# FC_SCALAR_TRACE_SOURCE_JOIN_LINK_BEGIN
+target_link_libraries(fc_point_scalar_native PUBLIC fc_scalar_without_target_trace_native)
+# FC_SCALAR_TRACE_SOURCE_JOIN_LINK_END
+
+# FC_SCALAR_TRACE_SOURCE_JOIN_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_point_scalar_trace_source_join_tests tests/point_scalar_trace_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_point_scalar_trace_source_join_tests PRIVATE fc_point_scalar_native)
+ if(MSVC)
+  target_compile_options(fc_point_scalar_trace_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_scalar_trace_source_join COMMAND fc_point_scalar_trace_source_join_tests)
+endif()
+# FC_SCALAR_TRACE_SOURCE_JOIN_TEST_END
+
+# FC_SCALAR_TARGET_GATE_SHARED_NATIVE_BEGIN
+add_library(fc_point_scalar_target_gate_shared_native STATIC src/point_scalar_target_gate_shared_native.cpp)
+target_link_libraries(fc_point_scalar_target_gate_shared_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_point_scalar_target_gate_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_point_scalar_target_gate_shared_native_tests tests/point_scalar_target_gate_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_point_scalar_target_gate_shared_native_tests PRIVATE fc_point_scalar_target_gate_shared_native)
+ if(MSVC)
+  target_compile_options(fc_point_scalar_target_gate_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_scalar_target_gate_shared_native COMMAND fc_point_scalar_target_gate_shared_native_tests)
+endif()
+# FC_SCALAR_TARGET_GATE_SHARED_NATIVE_END
+
+# FC_SCALAR_FACTOR_SHARED_NATIVE_BEGIN
+add_library(fc_point_scalar_factor_shared_native STATIC src/point_scalar_factor_shared_native.cpp)
+target_link_libraries(fc_point_scalar_factor_shared_native PUBLIC fc_candidate_native_fp_state fc_candidate_property_lookup_native)
+if(MSVC)
+ target_compile_options(fc_point_scalar_factor_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_point_scalar_factor_shared_native_tests tests/point_scalar_factor_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_point_scalar_factor_shared_native_tests PRIVATE fc_point_scalar_factor_shared_native)
+ if(MSVC)
+  target_compile_options(fc_point_scalar_factor_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_scalar_factor_shared_native COMMAND fc_point_scalar_factor_shared_native_tests)
+endif()
+# FC_SCALAR_FACTOR_SHARED_NATIVE_END
+
+# FC_SCALAR_CONNECTED_SOURCE_JOIN_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_point_scalar_connected_source_join_tests tests/point_scalar_connected_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_point_scalar_connected_source_join_tests PRIVATE fc_point_scalar_native fc_point_scalar_target_gate_shared_native fc_point_scalar_factor_shared_native fc_point_scalar_loss_shared_native)
+ if(MSVC)
+  target_compile_options(fc_point_scalar_connected_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_scalar_connected_source_join COMMAND fc_point_scalar_connected_source_join_tests)
+endif()
+# FC_SCALAR_CONNECTED_SOURCE_JOIN_TEST_END
+
+# FC_SCALAR_WITHOUT_TRACE_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_scalar_without_target_trace_native_tests tests/scalar_without_target_trace_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_scalar_without_target_trace_native_tests PRIVATE fc_scalar_without_target_trace_native)
+ if(MSVC)
+  target_compile_options(fc_scalar_without_target_trace_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.scalar_without_target_trace_native COMMAND fc_scalar_without_target_trace_native_tests)
+endif()
+# FC_SCALAR_WITHOUT_TRACE_NATIVE_TEST_END
+
+# FC_HISTORY_LOOKUP_SHARED_NATIVE_BEGIN
+add_library(fc_candidate_history_lookup_shared_native STATIC src/candidate_history_lookup_shared_native.cpp)
+target_link_libraries(fc_candidate_history_lookup_shared_native PUBLIC fc_candidate_native_cookie_shared)
+if(MSVC)
+ target_compile_options(fc_candidate_history_lookup_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_HISTORY_LOOKUP_SHARED_NATIVE_END
+
+# FC_HISTORY_LOOKUP_SHARED_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_candidate_history_lookup_shared_native_tests tests/candidate_history_lookup_shared_native_tests.cpp)
+ target_link_libraries(fc_candidate_history_lookup_shared_native_tests PRIVATE fc_candidate_history_lookup_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_history_lookup_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_history_lookup_shared_native COMMAND fc_candidate_history_lookup_shared_native_tests)
+endif()
+# FC_HISTORY_LOOKUP_SHARED_NATIVE_TEST_END
+
+# FC_UPDATE_CONNECTED_HISTORY_JOIN_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_update_connected_history_source_join_tests tests/update_connected_history_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_update_connected_history_source_join_tests PRIVATE fc_target_feedback_update_native)
+ if(MSVC)
+  target_compile_options(fc_update_connected_history_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.update_connected_history_source_join COMMAND fc_update_connected_history_source_join_tests)
+endif()
+# FC_UPDATE_CONNECTED_HISTORY_JOIN_END
+
+# FC_HISTORY_CONNECTED_SOURCE_JOIN_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_history_connected_source_join_tests tests/history_connected_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmple_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_history_connected_source_join_tests PRIVATE fc_candidate_history_shared_native)
+ if(MSVC)
+  target_compile_options(fc_history_connected_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.history_connected_source_join COMMAND fc_history_connected_source_join_tests)
+endif()
+# FC_HISTORY_CONNECTED_SOURCE_JOIN_END
+
+# FC_ENTRY_CONNECTED_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_candidate_entry_test_shared_native PUBLIC fc_candidate_history_lookup_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_entry_connected_source_join_tests tests/entry_connected_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmple_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_entry_connected_source_join_tests PRIVATE fc_candidate_entry_test_shared_native)
+ if(MSVC)
+  target_compile_options(fc_entry_connected_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.entry_connected_source_join COMMAND fc_entry_connected_source_join_tests)
+endif()
+# FC_ENTRY_CONNECTED_SOURCE_JOIN_END
+
+# FC_HISTORY_GENERATOR_SHARED_NATIVE_BEGIN
+add_library(fc_candidate_history_generator_shared_native STATIC src/candidate_history_generator_shared_native.cpp)
+target_link_libraries(fc_candidate_history_generator_shared_native PUBLIC fc_candidate_native_fp_state fc_candidate_float_classification_native)
+if(MSVC)
+ target_compile_options(fc_candidate_history_generator_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+# FC_HISTORY_GENERATOR_SHARED_NATIVE_END
+
+# FC_HISTORY_GENERATOR_SHARED_NATIVE_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_candidate_history_generator_shared_native_tests tests/candidate_history_generator_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_candidate_history_generator_shared_native_tests PRIVATE fc_candidate_history_generator_shared_native)
+ if(MSVC)
+  target_compile_options(fc_candidate_history_generator_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.candidate_history_generator_shared_native COMMAND fc_candidate_history_generator_shared_native_tests)
+endif()
+# FC_HISTORY_GENERATOR_SHARED_NATIVE_TEST_END
+
+# FC_LOOKUP_GENERATOR_SOURCE_JOIN_BEGIN
+target_link_libraries(fc_candidate_history_lookup_shared_native PUBLIC fc_candidate_history_generator_shared_native)
+if(BUILD_TESTING)
+ add_executable(fc_lookup_generator_source_join_tests tests/lookup_generator_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_lookup_generator_source_join_tests PRIVATE fc_candidate_history_lookup_shared_native)
+ if(MSVC)
+  target_compile_options(fc_lookup_generator_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.lookup_generator_source_join COMMAND fc_lookup_generator_source_join_tests)
+endif()
+# FC_LOOKUP_GENERATOR_SOURCE_JOIN_END
+
+# FC_POINT_SCALAR_LOSS_SHARED_NATIVE_BEGIN
+add_library(fc_point_scalar_loss_shared_native STATIC src/point_scalar_loss_shared_native.cpp)
+target_link_libraries(fc_point_scalar_loss_shared_native PUBLIC fc_candidate_native_fp_state fc_candidate_native_cookie_shared)
+if(MSVC)
+ target_compile_options(fc_point_scalar_loss_shared_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_point_scalar_loss_shared_native_tests tests/point_scalar_loss_shared_native_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_point_scalar_loss_shared_native_tests PRIVATE fc_point_scalar_loss_shared_native)
+ if(MSVC)
+  target_compile_options(fc_point_scalar_loss_shared_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.point_scalar_loss_shared_native COMMAND fc_point_scalar_loss_shared_native_tests)
+endif()
+# FC_POINT_SCALAR_LOSS_SHARED_NATIVE_END
+
+# FC_FEEDBACK_CONNECTED_POLICY_JOIN_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_feedback_connected_policy_source_join_tests tests/feedback_connected_policy_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_fld32_fixture.cpp tests/native_raw80_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_feedback_connected_policy_source_join_tests PRIVATE fc_candidate_feedback_native fc_target_feedback_selection_native)
+ add_executable(fc_feedback_connected_update_source_join_tests tests/feedback_connected_update_source_join_tests.cpp src/runtime_math_fixture_fp.cpp tests/scalar_five_fixture_fp.cpp tests/native_mulps_fixture.cpp tests/native_packed_add_sub_fixture.cpp tests/native_scalar_min_max_fixture.cpp tests/native_cmpeqps_fixture.cpp tests/native_cmpneqss_fixture.cpp tests/native_rsqrtss_fixture.cpp tests/native_fld32_fixture.cpp tests/native_ucomiss_memory_fixture.cpp tests/ucomiss_fixture_fp.cpp)
+ target_link_libraries(fc_feedback_connected_update_source_join_tests PRIVATE fc_target_feedback_update_native fc_candidate_feedback_cache_native fc_candidate_feedback_native)
+ if(MSVC)
+  target_compile_options(fc_feedback_connected_policy_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+  target_compile_options(fc_feedback_connected_update_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.feedback_connected_policy_source_join COMMAND fc_feedback_connected_policy_source_join_tests)
+ add_test(NAME research.feedback_connected_update_source_join COMMAND fc_feedback_connected_update_source_join_tests)
+endif()
+# FC_FEEDBACK_CONNECTED_POLICY_JOIN_END
+
+# FC_SCALAR_CONNECTED_SOURCE_LINK_BEGIN
+target_link_libraries(fc_point_scalar_native PUBLIC fc_point_scalar_target_gate_shared_native fc_point_scalar_factor_shared_native fc_point_scalar_loss_shared_native)
+# FC_SCALAR_CONNECTED_SOURCE_LINK_END
+
+# FC_SCALAR_CONNECTED_OUTER_TEST_ADAPTERS_BEGIN
+if(BUILD_TESTING)
+ foreach(connected_target fc_update_connected_history_source_join_tests fc_feedback_connected_policy_source_join_tests fc_feedback_connected_update_source_join_tests)
+  target_sources(${connected_target} PRIVATE tests/native_rsqrtps_fixture.cpp tests/native_cmple_fixture.cpp)
+ endforeach()
+endif()
+# FC_SCALAR_CONNECTED_OUTER_TEST_ADAPTERS_END
