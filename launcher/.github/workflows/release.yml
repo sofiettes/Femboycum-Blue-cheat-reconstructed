@@ -27,7 +27,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build standalone executable
-        run: bun run tauri build --no-bundle
+        run: bun run tauri build --features custom-protocol --no-bundle
 
       - name: Collect executable
         shell: pwsh
