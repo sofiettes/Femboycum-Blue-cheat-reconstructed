@@ -39,7 +39,7 @@ void validate_double_sse_effects(const CandidateNativeFpInstruction& instruction
     const U current=mulps_word(mxcsr->captured);
     const U allowed=gp?0x21u:instruction.opcode==Op::Divsd?0x3Fu:0x3Bu;
     if((previous|current)&~0xFFFFu)
-        unsupported("double SSE MXCSR contains reserved high bits");
+        unsupported("double SSE MXCSR is outside the supported low16 control profile");
     if(((previous^current)&~0x3Fu)||((previous&0x3Fu)&~current)||((current&~previous)&~allowed))
         unsupported("double SSE changed controls, cleared sticky flags or introduced an impossible cause");
     if(advanced){

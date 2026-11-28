@@ -20,6 +20,41 @@ copies are marked as changed. Historical archive member keys remain exact
 compatibility metadata, so the pinned extraction/preparation workflows continue
 to accept their original archives.
 
+## Double SSE numerical fixture, 2026-11-29
+
+Three strict MSVC 19.44 Win32 Debug suites pass **34,502 authored checks**:
+new numerical double SSE 8,278, separate constructed protocol 25,845 and shared
+FP state 379. The test-only backend covers the seven additive forms and existing
+ADDSD, including captured memory8 and preserved lazy high64. Existing numerical
+fixtures are unchanged; the sole production change narrows an unsupported-control
+diagnostic to the admitted low16 profile.
+
+All 23 isolated machine arms execute in the numerical cases: six binary forms
+with self/distinct/memory variants, three exact signed-pair conversion variants
+and two rounded GP-conversion variants. Independent COFF disassembly verifies
+one requested numeric instruction and only integer MOV/FXSAVE/FXRSTOR within
+request restoration through final restored-host capture. No CALL or unintended
+SSE/x87 occurs in that interval; Debug runtime checks are outside it. Each probe
+compares the complete saved/restored 512-byte host FX image.
+
+Tests check independent finite/sign/halfway/overflow/subnormal/NaN literals,
+all four rounding modes, supported DAZ/FTZ combinations, sparse and alias inputs,
+packed status aggregation and exact GP output. CVTDQ2PD reads only its two signed32
+source values, uses private masked scratch1F80 and acquires no virtual MXCSR or
+old destination. Every partially unmasked arithmetic/rounded-conversion profile rejects
+before operand acquisition or hardware execution; unmasked deliveries use
+constructed effects separately.
+
+The observed host was AuthenticAMD family26/model68/stepping0. Its hardware
+MXCSR mask was0x2FFFF, while the admitted control mask is0xFFFF. Wider hardware
+controls such as bit17 reject without normalization. Hardware capability and
+admitted inputs are reported separately in the emitted profile JSON. NaN
+payload/default-indefinite observations are qualified to that host rather than
+claimed universally. Original-core/game instructions were not executed.
+The remaining x87 forms, full power-function source and runtime binding remain
+unfinished. See [scope](research-tools/NATIVE_RUNTIME_MATH.md#double-sse-numerical-fixture)
+and [targets](BUILDING.md#double-sse-numerical-fixture).
+
 ## Reader, cache and feedback fmod connections, 2026-11-29
 
 Six strict MSVC 19.44 Win32 Debug suites pass **22,205 authored checks**.
@@ -76,9 +111,9 @@ invalidate stale tickets. The new forms use retained lazy snapshots; no old
 instruction route or x87 protocol is changed.
 
 These checks establish state contracts using constructed backend effects.
-Numerical double-instruction adapters, the existing ADDSD memory8/lazy-upper
-adapter extension and full power-function source remain unfinished. The new
-suite runs no unmasked instruction or original-core code. See
+The following numerical-fixture checkpoint covers double instructions and
+ADDSD memory8/lazy-upper handling separately. Full power-function source remains
+unfinished. This protocol suite runs no unmasked instruction or original-core code. See
 [contracts](research-tools/NATIVE_RUNTIME_MATH.md#additional-double-sse-instruction-contracts)
 and [target](BUILDING.md#additional-double-sse-instruction-protocol).
 

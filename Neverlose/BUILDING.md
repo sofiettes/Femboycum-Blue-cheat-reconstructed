@@ -27,6 +27,22 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `neverlose_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Double SSE numerical fixture
+
+From the `Neverlose` directory, use a configured Win32 independent tree:
+
+```powershell
+cmake --build build/independent --config Debug --parallel 3 --target fc_native_double_sse_tests fc_native_double_sse_protocol_tests fc_candidate_native_fp_state_tests
+ctest --test-dir build/independent -C Debug --output-on-failure -R '^research\.(native_double_sse|native_double_sse_protocol|candidate_native_fp_state)$'
+```
+
+The numerical suite passes 8,278 checks. With the separate protocol and shared
+FP-state suites, the focused total is 34,502. The fixture is test-only, uses
+masked supported low16 MXCSR controls and emits its observed hardware/admitted
+mask profile in the build directory. It includes exact memory8 ADDSD and lazy
+scalar high64 handling without changing the older fixture. See
+[numerical scope](research-tools/NATIVE_RUNTIME_MATH.md#double-sse-numerical-fixture).
+
 ## Additional double SSE instruction protocol
 
 From the `Neverlose` directory in a configured Win32 independent tree:

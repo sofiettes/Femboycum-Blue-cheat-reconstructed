@@ -452,11 +452,52 @@ MXCSR acquisition; scalar destinations preserve unavailable high64 metadata.
 
 The 25,845-check suite supplies constructed effects and adversarial input/output
 contracts. It does not provide numerical instruction implementations or execute
-unmasked hardware. A separate double backend, including existing ADDSD memory8
-and lazy-high64 handling, and the full power body remain unfinished. Existing
-ADDSD14 and every older opcode retain their prior routes. See
+unmasked hardware. The separate numerical fixture is described below. Existing
+ADDSD14 and every older opcode retain their production state routes; the full
+power body remains unfinished. See
 [validation](../VALIDATION.md#additional-double-sse-contracts-2026-11-29)
 and [target](../BUILDING.md#additional-double-sse-instruction-protocol).
+
+## Double SSE numerical fixture
+
+The test-only `NativeDoubleSseFixture` implements one requested instruction for
+ADDSD14 and the seven new forms52..58. Six binary forms have separate self,
+distinct-register and captured-memory arms; CVTDQ2PD has three arms and
+CVTSD2SI32 has register/memory arms. Independent compiled inspection verifies
+all **23 arms**, including their actual memory widths and integer-result pointer
+mappings. Between input FXRSTOR and final saved-host restoration capture, only
+the requested numerical instruction, integer MOV and FX image operations occur.
+Each arm captures the complete restored 512-byte host image before C++ resumes;
+the backend then compares it with the saved image.
+
+Scalar binary operations acquire low8 source/destination bytes and publish only
+low8 plus MXCSR, retaining lazy high64. Packed operations acquire/publish full16.
+Signed-pair conversion acquires low8 source only, publishes full16 and needs no
+virtual MXCSR or old destination; its private scratch control is fixed masked
+1F80. Rounded signed conversion follows supplied MXCSR RC and produces exactly
+four FullGp32 bytes plus MXCSR without writing an XMM destination.
+
+The backend records CPUID/vendor/family/model/stepping and actual hardware
+MXCSR mask. Arithmetic/rounded conversion accepts only fully masked supported
+controls inside the separate low16 admitted profile. Unsupported wider bits
+reject before operands and FXRSTOR, rather than being cleared. Validation on
+AuthenticAMD family26/model68/stepping0 observed hardware mask0x2FFFF and admitted
+mask0xFFFF; these are deliberately distinct fields in the generated profile.
+The production diagnostic names this supported profile instead of describing
+all wider hardware controls as universally reserved.
+
+The numerical suite passes **8,278 checks**, including literals, all RC modes,
+supported DAZ/FTZ combinations, alias/memory variants, sparse input widths,
+packed exceptions and signed conversion boundaries. Dual-NaN payload results
+are observed profile data, not universal payload-selection claims. Unmasked
+fault tests remain constructed protocol evidence; the fixture never executes
+unmasked numerical instructions or any original-core code.
+
+The new fixture leaves existing numerical adapters unchanged. Together with
+protocol25,845 and shared FP state379, three focused suites pass34,502. Remaining
+x87 forms, full power source, production instruction bindings and complete
+runtime integration remain unfinished. See [targets](../BUILDING.md#double-sse-numerical-fixture)
+and [validation](../VALIDATION.md#double-sse-numerical-fixture-2026-11-29).
 
 ## Ordinary classifier and round entries
 

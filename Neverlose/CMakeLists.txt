@@ -2029,3 +2029,14 @@ if(BUILD_TESTING)
  add_test(NAME research.feedback_fmod_source_join COMMAND fc_feedback_fmod_source_join_tests)
 endif()
 # FC_FEEDBACK_FMOD_SOURCE_JOIN_END
+
+# FC_NATIVE_DOUBLE_SSE_NUMERIC_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_double_sse_tests tests/native_double_sse_tests.cpp tests/native_double_sse_fixture.cpp)
+ target_link_libraries(fc_native_double_sse_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_double_sse_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_double_sse COMMAND fc_native_double_sse_tests)
+endif()
+# FC_NATIVE_DOUBLE_SSE_NUMERIC_TEST_END
