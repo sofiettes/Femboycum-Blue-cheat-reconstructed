@@ -69,8 +69,8 @@
   const localVersion: LauncherVersion = {
     tag: 'local',
     name: 'Latest local build',
-    changelog: 'Neverlose branding with an NL badge and matching application artwork.\nUpdated GitHub repository link and local runtime filenames.\nExisting profiles, cloud data and styles are preserved.',
-    updated_at: '2026-11-28T00:00:00Z',
+    changelog: 'Support me section with Litecoin, Bitcoin and Ethereum addresses.\nCopy addresses with visible confirmation and manual-copy fallback.\nNL branding and the existing GitHub link are preserved.\nManaged local server and existing profiles are unchanged.',
+    updated_at: '2026-11-01T00:00:00Z',
     url: '',
     assets: []
   };

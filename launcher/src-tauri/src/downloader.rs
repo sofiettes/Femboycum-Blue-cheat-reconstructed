@@ -33,8 +33,8 @@ pub async fn load_git_metadata() -> Result<LauncherGitMetadata, LauncherError> {
         releases: vec![LauncherVersion {
             tag: "local".into(),
             name: "Latest local build".into(),
-            changelog: "Neverlose branding with an NL badge and matching application artwork.\nUpdated GitHub repository link and local runtime filenames.\nExisting profiles, cloud data and styles are preserved.".into(),
-            updated_at: "2026-11-28T00:00:00Z".into(),
+            changelog: "Support me section with Litecoin, Bitcoin and Ethereum addresses.\nCopy addresses with visible confirmation and manual-copy fallback.\nNL branding and the existing GitHub link are preserved.\nManaged local server and existing profiles are unchanged.".into(),
+            updated_at: "2026-11-01T00:00:00Z".into(),
             url: String::new(), assets: Vec::new(),
         }],
         nightlies: Vec::new(),
