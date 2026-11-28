@@ -27,6 +27,20 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `neverlose_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Additional double SSE instruction protocol
+
+From the `Neverlose` directory in a configured Win32 independent tree:
+
+```powershell
+cmake --build build/independent --config Debug --target fc_native_double_sse_protocol_tests
+ctest --test-dir build/independent -C Debug --output-on-failure -R '^research\.native_double_sse_protocol$'
+```
+
+This suite passes 25,845 constructed protocol checks for seven additive forms.
+It validates request/result widths, lazy fields, control/status transitions and
+atomic exception publication. It supplies no new numerical instruction backend
+and does not execute unmasked hardware instructions. See [protocol scope](research-tools/NATIVE_RUNTIME_MATH.md#additional-double-sse-instruction-contracts).
+
 ## Ordinary classifier and round helpers
 
 From the `Neverlose` directory, use a configured Win32 independent tree:

@@ -187,6 +187,9 @@ struct ExpectedOutput { Destination destination; U width; };
 bool fmod_x87_opcode(Op opcode) {
     return opcode>=Op::FnstswMemory16&&opcode<=Op::FaddpSt;
 }
+bool double_sse_opcode(Op opcode) {
+    return opcode>=Op::Mulsd&&opcode<=Op::Cvtsd2si32;
+}
 bool packed_arithmetic(Op opcode) {
     return opcode == Op::Mulps || opcode == Op::Addps || opcode == Op::Subps ||
         opcode == Op::Maxss || opcode == Op::Minss || opcode == Op::CmpEqPs || opcode == Op::CmpNeqSs ||
@@ -194,6 +197,9 @@ bool packed_arithmetic(Op opcode) {
 }
 ExpectedOutput expected_output(Op opcode) {
     switch (opcode) {
+    case Op::Mulsd: case Op::Subsd: case Op::Divsd: case Op::Addpd:
+    case Op::Mulpd: case Op::Cvtdq2pd: return {Destination::None, 0};
+    case Op::Cvtsd2si32: return {Destination::FullGp32, 4};
     case Op::FnstswMemory16: return {Destination::MemoryOperand, 2};
     case Op::FldSt: case Op::Fldz: case Op::Fabs: case Op::Fchs:
     case Op::Fscale: case Op::Fxam: case Op::Fprem: case Op::Fcomp64:
@@ -227,6 +233,16 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
     (void)expected_output(instruction.opcode);
     if (instruction.xmm_destination >= 8 || instruction.xmm_source >= 8 || instruction.logical_st_index >= 8 ||
         instruction.captured_operand.size > 16) unsupported("invalid FP instruction register or operand extent");
+    if (double_sse_opcode(instruction.opcode)) {
+        const bool memory=instruction.operand_kind==CandidateNativeFpOperandKind::CapturedMemory;
+        const bool packed=instruction.opcode==Op::Addpd||instruction.opcode==Op::Mulpd;
+        if (instruction.logical_st_index||
+            (instruction.opcode==Op::Cvtsd2si32&&instruction.xmm_destination)||
+            (memory&&(instruction.xmm_source||instruction.captured_operand.size!=(packed?16u:8u)))||
+            (!memory&&(instruction.operand_kind!=CandidateNativeFpOperandKind::XmmRegister||instruction.captured_operand.size)))
+            unsupported("double SSE requires canonical register or exact captured memory operands");
+        return;
+    }
     if(fmod_x87_opcode(instruction.opcode)) {
         const bool memory=instruction.opcode==Op::Fcomp64||instruction.opcode==Op::Fmul64;
         const bool indexed=instruction.opcode==Op::FldSt||instruction.opcode==Op::FaddpSt;
@@ -457,6 +473,7 @@ void validate_effects(const CandidateNativeFpInstruction& instruction, const Can
 // FC_FLD32_ADDITIVE_VALIDATOR_BEGIN
     // FC_MULPS28_ADDITIVE_VALIDATOR_BEGIN
 #include "candidate_native_mulps_validation_detail.hpp"
+#include "candidate_native_double_sse_validation_detail.hpp"
 #include "candidate_native_cmpeqps_validation_detail.hpp"
     // FC_MULPS28_ADDITIVE_VALIDATOR_END
 #include "candidate_native_fld32_validation_detail.hpp"
@@ -578,7 +595,11 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     std::unique_ptr<CandidateNativeFpReadView> raw80_before;
     std::unique_ptr<CandidateNativeFpReadView> rsqrt_before;
     std::unique_ptr<CandidateNativeFpReadView> fmod_x87_before;
-    if(fmod_x87_opcode(instruction.opcode)){
+    std::unique_ptr<CandidateNativeFpReadView> double_sse_before;
+    if(double_sse_opcode(instruction.opcode)){
+        double_sse_before=snapshot_view();
+        prepared->effects=backend.prepare_instruction(instruction,*double_sse_before);
+    }else if(fmod_x87_opcode(instruction.opcode)){
         fmod_x87_before=snapshot_view();
         prepared->effects=backend.prepare_instruction(instruction,*fmod_x87_before);
     }else if(instruction.opcode==Op::Rsqrtss||instruction.opcode==Op::Rsqrtps){
@@ -596,6 +617,10 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     // FC_MULPS28_ADDITIVE_SNAPSHOT_END
     prepared->effects = backend.prepare_instruction(instruction, *this);
     prepared->validate(); validate_effects(instruction, prepared->effects);
+    if(double_sse_before){
+        validate_double_sse_effects(instruction,prepared->effects,*double_sse_before);
+        prepared->validate(); // both generations after every provider callback
+    }
     if(fmod_x87_before){
         validate_fmod_x87_effects(instruction,prepared->effects,*fmod_x87_before);
         prepared->validate();

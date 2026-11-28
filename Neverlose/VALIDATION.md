@@ -20,6 +20,36 @@ copies are marked as changed. Historical archive member keys remain exact
 compatibility metadata, so the pinned extraction/preparation workflows continue
 to accept their original archives.
 
+## Additional double SSE contracts, 2026-11-29
+
+Nine strict MSVC 19.44 Win32 Debug suites pass **247,401 authored checks**.
+The new protocol suite contributes 25,845 constructed checks; the eight existing
+suites retain 221,556 checks: shared FP state379, input lifetime11,232, scalar
+SSE605, packed MULPS201,655, fmod source5,020, fmod x87 protocol55, ordinary
+helpers2,332 and runtime math278. These are a focused run with overlapping
+historical coverage, not a new total for every project suite.
+
+Existing opcode values 0..51 remain stable. New forms52..58 are MULSD, SUBSD,
+DIVSD, ADDPD, MULPD, CVTDQ2PD and rounded CVTSD2SI32. Constructed effects test
+all request variants, output/canonical-index rejection, exhaustive sticky-status
+transitions, current RC/DAZ/FTZ preservation, documented per-form cause sets and
+immediate vector19 delivery. Scalar results preserve lazy high64; packed faults
+suppress the complete destination. CVTDQ2PD publishes full128 without acquiring
+MXCSR, while CVTSD2SI32 publishes a separate exact4 GP result.
+
+Malformed outputs, impossible causes, altered controls, stale origins and
+normal results accompanying a delivered fault reject before publication.
+Generation changes and provider replacement retain their actual mutations and
+invalidate stale tickets. The new forms use retained lazy snapshots; no old
+instruction route or x87 protocol is changed.
+
+These checks establish state contracts using constructed backend effects.
+Numerical double-instruction adapters, the existing ADDSD memory8/lazy-upper
+adapter extension and full power-function source remain unfinished. The new
+suite runs no unmasked instruction or original-core code. See
+[contracts](research-tools/NATIVE_RUNTIME_MATH.md#additional-double-sse-instruction-contracts)
+and [target](BUILDING.md#additional-double-sse-instruction-protocol).
+
 ## Ordinary classifier and round entries, 2026-11-29
 
 Three strict MSVC 19.44 Win32 Debug suites pass **3,827 authored checks**:

@@ -85,6 +85,9 @@ enum class CandidateNativeFpOpcode {
     // stay stable; these describe individual instructions, never whole fmod.
     , FnstswMemory16 = 41, FldSt = 42, Fldz = 43, Fabs = 44, Fchs = 45
     , Fscale = 46, Fxam = 47, Fprem = 48, Fcomp64 = 49, Fmul64 = 50, FaddpSt = 51
+    // Additive legacy SSE2 forms needed by the remaining double math source.
+    , Mulsd = 52, Subsd = 53, Divsd = 54, Addpd = 55, Mulpd = 56
+    , Cvtdq2pd = 57, Cvtsd2si32 = 58
     // FC_SCALAR_MIN_MAX31_32_ADDITIVE_ENUM_END
 };
 

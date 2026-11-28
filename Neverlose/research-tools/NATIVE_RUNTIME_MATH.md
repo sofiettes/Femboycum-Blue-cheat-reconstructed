@@ -390,6 +390,47 @@ propagation remain unfinished. Live bindings and full runtime integration are
 also unfinished. These tests use reconstructed source and individual instruction
 fixtures; they do not execute the original core. See [the targets](../BUILDING.md#required-fmod-source-join-targets).
 
+## Additional double SSE instruction contracts
+
+Seven additive opcode IDs52..58 preserve all existing values0..51. They describe
+individual legacy SSE2 instructions needed by the remaining power source.
+They add no whole-function or polynomial callback.
+
+| Form | Source | Produced destination | SIMD causes |
+| --- | --- | --- | --- |
+| MULSD / SUBSD | Low64 register or captured memory8 | Low64 XMM; high64 stays lazy | I/D/O/U/P |
+| DIVSD | Low64 register or captured memory8 | Low64 XMM; high64 stays lazy | I/D/Z/O/U/P |
+| ADDPD / MULPD | Register128 or captured memory16 | Full128 XMM | I/D/O/U/P |
+| CVTDQ2PD | Low64 containing two signed32 integers | Full128 XMM; no MXCSR input/output | None |
+| CVTSD2SI32 | Low64 register or captured memory8 | Separate FullGp32 result4 and MXCSR | I/P |
+
+The conversion to signed32 follows current MXCSR rounding, unlike the existing
+truncating single-precision conversion. These widths, exceptions and legacy
+preservation rules follow the [Intel SDM Volume2A](https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf)
+and [Volume2B](https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf).
+The current-control numerical behavior is still the matching one-instruction
+backend's responsibility.
+
+Validation requires exact atomic destination/MXCSR deltas, unchanged control
+bits, retained old sticky flags and only the instruction's possible new causes.
+An already set unmasked sticky flag does not by itself constitute a newly
+detected SIMD fault. Immediate delivery must identify vector19, the current
+instruction origin and matching unmasked causes/status; it suppresses all normal
+destinations. None of these forms changes integer conditions or x87 state.
+
+Each new request uses a retained lazy snapshot through backend and validator
+callbacks. Same-field provider replacement or a condition/FP generation change
+invalidates the prepared transaction. Exact signed-pair conversion needs no
+MXCSR acquisition; scalar destinations preserve unavailable high64 metadata.
+
+The 25,845-check suite supplies constructed effects and adversarial input/output
+contracts. It does not provide numerical instruction implementations or execute
+unmasked hardware. A separate double backend, including existing ADDSD memory8
+and lazy-high64 handling, and the full power body remain unfinished. Existing
+ADDSD14 and every older opcode retain their prior routes. See
+[validation](../VALIDATION.md#additional-double-sse-contracts-2026-11-29)
+and [target](../BUILDING.md#additional-double-sse-instruction-protocol).
+
 ## Ordinary classifier and round entries
 
 `runtime_math_helpers.hpp` exposes `classify_runtime_math_420447ef_ordinary`

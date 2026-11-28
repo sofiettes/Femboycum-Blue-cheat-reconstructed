@@ -1984,3 +1984,14 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_helpers COMMAND fc_runtime_math_helpers_tests)
 endif()
 # FC_RUNTIME_MATH_HELPERS_TEST_END
+
+# FC_DOUBLE_SSE_PROTOCOL_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_double_sse_protocol_tests tests/native_double_sse_protocol_tests.cpp)
+ target_link_libraries(fc_native_double_sse_protocol_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_double_sse_protocol_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_double_sse_protocol COMMAND fc_native_double_sse_protocol_tests)
+endif()
+# FC_DOUBLE_SSE_PROTOCOL_TEST_END
