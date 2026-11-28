@@ -1,4 +1,13 @@
 fn main() {
+    if std::env::var("PROFILE").as_deref() == Ok("release")
+        && std::env::var_os("CARGO_FEATURE_CUSTOM_PROTOCOL").is_none()
+    {
+        panic!(
+            "Release launcher builds require --features custom-protocol to embed the frontend. \
+             Run cargo build --release --locked --features custom-protocol."
+        );
+    }
+
     let windows = tauri_build::WindowsAttributes::new().app_manifest(
         r#"
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">

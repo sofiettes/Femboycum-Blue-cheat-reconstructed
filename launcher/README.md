@@ -12,10 +12,16 @@ Use Bun 1.4.3, Rust 1.88 or newer, the Microsoft C++ build tools, and a Windows 
 bun install --frozen-lockfile --ignore-scripts
 bun run check
 bun run build
-bun run tauri build --no-bundle --target x86_64-pc-windows-msvc
+bun run tauri build --features custom-protocol --no-bundle --target x86_64-pc-windows-msvc
 ```
 
 The first three commands validate and build the web frontend. Tauri compiles the Windows executable and requires the native toolchain. For a module-link verification after the frontend build, run `node tools/check-bundle.mjs <report.json>`.
+
+Release builds require the `custom-protocol` feature to embed the frontend.
+After building the frontend, run `cargo test --locked --features custom-protocol embedded_frontend`
+from `src-tauri` to verify the embedded entry page, application scripts and NL artwork.
+Direct Cargo release builds must also pass `--features custom-protocol`; the build
+script rejects a release without it. Development builds keep the Vite dev server.
 
 Rename the compiled launcher to `NeverloseLauncher.exe` and place it next to `neverlose-server.exe`, `neverlose.dll`, and `injector.exe`. The launcher supports the installed legacy CS:GO branch or a standalone legacy installation. It does not download a native core. The runtime companions are separate components; source for the original precompiled native core is not recovered here.
 

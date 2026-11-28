@@ -5,6 +5,7 @@
 - Renamed the launcher to Neverlose, with an NL badge and matching application artwork.
 - Updated the repository link and bundled runtime filenames while preserving existing profiles, cloud data, and style choices.
 - Updated the injector window title and translated display labels in imported languages to Neverlose.
+- Required embedded frontend assets in release builds and added an asset check before packaging.
 
 ## 1.1.5
 
