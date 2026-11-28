@@ -1,5 +1,49 @@
 # Validation
 
+## Native prescreen and secondary factor, 2026-11-28
+
+The two new native entries own their selected cold and warm graphs: prescreen
+`414793D0` has **185 instructions and 14 CALL sites**; secondary factor
+`4148C720` has **99 instructions and seven CALL sites**. Both enter the existing
+adjustment and recursive property source directly. Checked physical stack,
+registers, conditions, FS0 and raw80 returns remain shared across those calls.
+
+| Focused suite | Checks |
+| --- | ---: |
+| `research.point_prescreen_native` | 1,331 |
+| `research.point_secondary_factor_native` | 990 |
+| `research.point_scalar_adjustment_native` | 593,070 |
+| `research.native_mulps` | 201,655 |
+| `research.native_ucomiss_memory` | 2,780,723 |
+| `research.native_fp_input_lifetime` | 11,232 |
+
+All six passed, totaling **3,589,001 checks**, under MSVC x86 19.44.35229,
+Windows SDK 10.0.26100.0, `/W4 /WX /permissive- /EHsc /fp:strict /arch:SSE2`.
+The earlier 80-suite record below is historical; this pass did not rerun all
+80 suites or claim a new combined total.
+
+Public-entry assertions and supplementary source traces cover both final
+return routes, all 185/99 selected addresses, cold and skip-header setup,
+actual power-call binary64 arguments, signed scalar conversion, both unsigned
+property-offset guard domains, missing unreached formals, current stored
+operands, physical save/return cells, partial stores and failure poisoning.
+Distinct genuine origins reach the power FSTP32, direct FLD32 and adjustment
+child's FLD32. Supplemental trace copies and numeric adapters stay outside
+production archives.
+
+Static Capstone 5.0.9 inspection of the verified original core independently
+establishes the two selected graphs and their instruction operands. No
+original core or game instructions were executed. The standalone release-core
+extractor also passes six authored parser/preservation tests; all ten
+top-level Python utility tests pass. The actual pinned release extracts the
+matching core without execution, outside the checkout.
+
+Native Feedback, Worker integration, the power algorithm, runtime FP/environment
+and engine/CRT bindings, native fault/unwind behavior and gameplay remain open.
+The missing exponent table still blocks a complete reconstructed DLL. See
+[entry and input scope](research-tools/NATIVE_PRESCREEN_AND_SECONDARY.md) and
+[build commands](BUILDING.md#native-prescreen-and-secondary-factor-targets).
+
 ## Native adjustment and shared FP state
 
 The native `41370D00` adjustment owns all **402 selected cold and warm rows**,

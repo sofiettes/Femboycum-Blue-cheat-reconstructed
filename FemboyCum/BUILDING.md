@@ -27,6 +27,25 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `femboycum_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Native prescreen and secondary-factor targets
+
+From the `FemboyCum` directory, configure an independent Win32 build and build
+the two new entries:
+
+```powershell
+cmake -S . -B build/independent -G "Visual Studio 17 2022" -A Win32 -DBUILD_TESTING=ON
+cmake --build build/independent --config Release --parallel 3 --target fc_point_prescreen_native_tests fc_point_secondary_factor_native_tests
+ctest --test-dir build/independent -C Release --output-on-failure -R '^research\.point_(prescreen|secondary_factor)_native$'
+```
+
+Both production libraries link the real adjustment/property source. The
+numeric fixtures and supplementary traces are test-only. The two suites passed
+**2,321 checks**, reaching all 185/99 selected source instructions. The focused
+six-suite regression record uses MSVC 19.44.35229 and Windows SDK 10.0.26100.0;
+see [validation](VALIDATION.md#native-prescreen-and-secondary-factor-2026-11-28).
+No original core is a build or test input. Full DLL and gameplay integration
+remain unfinished. See the [entry scope](research-tools/NATIVE_PRESCREEN_AND_SECONDARY.md).
+
 ## Native adjustment and FP targets
 
 These four suites build independently of the excluded exponent table:

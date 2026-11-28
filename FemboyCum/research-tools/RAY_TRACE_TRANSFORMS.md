@@ -103,8 +103,9 @@ Cold initialization keeps the real three-zero shared-table clear and atexit
 registration. Diagnostic formatter returns of zero remain supported. Actual
 CRT, formatter and actor-virtual algorithms require their named bindings;
 the excluded false offset-guard paths and runtime fault/unwind remain open.
-Native prescreen185, secondary99 and full Worker integration remain separate
-work. See [validation](../VALIDATION.md#native-armor-and-fld32-2026-11-04).
+The later [native prescreen185 and secondary99 entries](NATIVE_PRESCREEN_AND_SECONDARY.md)
+now call this graph directly. Full Worker integration remains separate work.
+See [validation](../VALIDATION.md#native-armor-and-fld32-2026-11-04).
 
 ## Native adjustment entry
 
@@ -129,8 +130,9 @@ prior completed byte prefixes and both defined and undefined flag state.
 Idempotent stores use access/order observations rather than invented sentinels.
 
 The three guard domains remain explicit. Live bindings and native fault/unwind
-behavior are still open. Native prescreen, secondary factor, worker
-preparation, reference adjustment and policy factor entries remain unfinished. See
+behavior are still open. The later [native prescreen and secondary-factor entries](NATIVE_PRESCREEN_AND_SECONDARY.md)
+now call this source directly. Worker preparation, reference adjustment and
+policy factor entries remain unfinished. See
 [validation](../VALIDATION.md#native-adjustment-and-shared-fp-state) and
 [build commands](../BUILDING.md#native-adjustment-and-fp-targets).
 

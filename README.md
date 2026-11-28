@@ -135,7 +135,7 @@ shared FP state. Its two suites contribute **1,692,962 checks**; together with
 the scalar checkpoint, the total is **72 suites / 2,084,601 checks**. The
 processor profile is explicit: observed AMD behavior at the proven normal
 source join, with genuine virtual origin and reserved-bit inputs. Complete
-native Feedback, prescreen, remaining math, Worker adoption, general unmasked
+native Feedback, remaining math, Worker adoption, general unmasked
 FP and runtime/gameplay integration remain unfinished.
 
 The [native resource getter](FemboyCum/research-tools/TARGET_FEEDBACK.md#native-resource-getter)
@@ -154,10 +154,19 @@ return, with direct armor, resource and property source calls.
 adds opcode 28 for a single four-lane operation. [Memory UCOMISS](FemboyCum/research-tools/NATIVE_RUNTIME_MATH.md#memory-ucomiss)
 extends the existing opcode 21 with captured four-byte operands and all three
 selected memory comparison sites. Shared input reads also retain their owners
-across callbacks while preserving lazy snapshot phases. Native prescreen,
-secondary-factor and Worker integration remain unfinished.
+across callbacks while preserving lazy snapshot phases.
 
-The combined source checkpoint passed **80 selected test suites /
+The [native prescreen and secondary factor](FemboyCum/research-tools/NATIVE_PRESCREEN_AND_SECONDARY.md)
+now own their 185/99 selected instructions, physical frames, FS0 state and
+returns. Both call the recovered adjustment and property source directly.
+The original core can be recovered for local static research from the pinned
+release using the [verified extractor](tools/extract_release_core.py), with
+output kept outside the source checkout. Native Feedback and Worker
+integration remain unfinished. The two new suites pass 2,321 checks; together
+with four relevant regression suites, the focused pass totals **six suites /
+3,589,001 checks**. See the [current validation](FemboyCum/VALIDATION.md#native-prescreen-and-secondary-factor-2026-11-28).
+
+The preceding combined source checkpoint passed **80 selected test suites /
 8,075,041 checks**. See the [validation record](FemboyCum/VALIDATION.md#native-adjustment-and-shared-fp-state).
 
 The complete ragebot, resolver, anti-aim and native input

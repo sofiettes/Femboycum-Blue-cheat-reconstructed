@@ -1,5 +1,13 @@
 # October 22 combat reconstruction frontier
 
+The [native prescreen and secondary-factor entries](NATIVE_PRESCREEN_AND_SECONDARY.md)
+now own their complete selected 185/99-instruction graphs and 14/7 CALL sites,
+including direct source calls into adjustment and recursive property lookup.
+Their cold setup, current CPU/stack/FP state, FS0 and returns are source-owned.
+The pinned release provides the matching original core for local static work;
+the verified extractor keeps that binary outside the checkout. These entries
+do not complete native Feedback or Worker adoption.
+
 The native preparation dependencies now include the complete 481/99/10-row
 bank/growth/column graph, an 84-row native helper cluster and the initialized 64-row
 scale entry. Their shared call state and source return paths have authored
@@ -66,7 +74,7 @@ RET12/plain RET, integer flags and wrapped-to-zero continuation have
 **213,174 corrected checks**. Adding this component to the published
 73-suite checkpoint gives **74 suites / 2,300,846 checks**. Actual collection
 population, live engine bindings and full armor/adjustment remain open.
-Complete Feedback, prescreen and Worker adoption, remaining helper algorithms, general FP/runtime
+Complete Feedback and Worker adoption, remaining helper algorithms, general FP/runtime
 bindings and runtime/gameplay acceptance remain unfinished. See [bank](CANDIDATE_PRIMITIVES.md),
 [helpers](CANDIDATE_NATIVE_LEAVES.md) and [scale](POINT_CALCULATION.md).
 

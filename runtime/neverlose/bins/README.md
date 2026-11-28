@@ -8,3 +8,16 @@ has not been reconstructed in full.
 Use `python tools/prepare_runtime_inputs.py --archive <your-local-package.zip>`
 from the repository root to verify and prepare privately supplied dependencies.
 This does not establish redistribution rights or repair the original core.
+
+For static reconstruction work, the published portable 1.1.5 release also
+contains this exact core as resource `BINARY/101` of `femboycum.dll`. From the
+repository root, recover a local research copy with:
+
+```powershell
+python tools/extract_release_core.py --archive <Femboycum-1.1.5-Windows.zip> --output-dir <absolute-directory-outside-this-checkout>
+```
+
+The extractor checks the pinned release and core SHA-256 values, reads the PE
+resource as file bytes, and preserves an existing different `nl.bin`. It never
+loads or executes the DLL. The output remains a private analysis input, outside
+the Git source tree and independent of component builds and tests.
