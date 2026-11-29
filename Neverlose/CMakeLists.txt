@@ -2237,3 +2237,14 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_handle_native COMMAND fc_runtime_math_handle_native_tests)
 endif()
 # FC_RUNTIME_MATH_HANDLE_NATIVE_END
+
+# FC_RUNTIME_MATH_CONTROLWORD_ORDINARY_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_controlword_ordinary_tests tests/runtime_math_controlword_ordinary_tests.cpp)
+ target_link_libraries(fc_runtime_math_controlword_ordinary_tests PRIVATE fc_runtime_math_native)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_controlword_ordinary_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_controlword_ordinary COMMAND fc_runtime_math_controlword_ordinary_tests)
+endif()
+# FC_RUNTIME_MATH_CONTROLWORD_ORDINARY_END

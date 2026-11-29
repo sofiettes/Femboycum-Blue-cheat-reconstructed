@@ -776,12 +776,20 @@ void MathSource::run(U entry) {
             break;
         }
         case 0x42044948u: { // and cx, word ptr [ebp - 4]
-            bit_and(R::Ecx, static_cast<U>(memory(address(R::Ebp, 0xFFFFFFFCu), 2, true)), 16);
+            const CandidateNativeDeferredWord left(cpu.reg(R::Ecx));
+            const U token=address(R::Ebp,0xFFFFFFFCu);
+            const U right=static_cast<U>(memory(token,2,true))&0xFFFFu;
+            const U value=left.read_masked(right)&right;
+            put_part(R::Ecx,value,16,0);logical(value,16);
             pc = 0x4204494Cu;
             break;
         }
         case 0x4204494Cu: { // and eax, dword ptr [ebp + 0xc]
-            bit_and(R::Eax, static_cast<U>(memory(address(R::Ebp, 0xCu), 4, true)), 32);
+            const CandidateNativeDeferredWord left(cpu.reg(R::Eax));
+            const U token=address(R::Ebp,0xCu);
+            const U right=static_cast<U>(memory(token,4,true));
+            const U value=left.read_masked(right)&right;
+            set(R::Eax,value);logical(value,32);
             pc = 0x4204494Fu;
             break;
         }
@@ -1284,4 +1292,13 @@ void round_runtime_math_42051533_ordinary(const CandidateNativeCallBoundary& cal
     RuntimeMathRoundNativeOrigins origins) {
     MathSource(call, cpu, fp, conditions, instructions, reporters, nullptr, &origins).run(0x42051533u);
 }
+// FC_CONTROLWORD_ORDINARY_ADDITIVE_EXPORT_BEGIN
+void update_runtime_math_control_42044935_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    CandidateNativeFpInstructionBackend& instructions,
+    CandidateNativeMathReporterEffects& reporters) {
+    MathSource(call,cpu,fp,conditions,instructions,reporters,nullptr).run(0x42044935u);
+}
+// FC_CONTROLWORD_ORDINARY_ADDITIVE_EXPORT_END
 } // namespace fc

@@ -1,5 +1,25 @@
 # Validation
 
+## Ordinary x87 control-word helper, 2026-11-29
+
+The new ordinary export of the existing `42044935` body passes **1,633
+constructed checks**. Shared FP-state adds 379, for **2,012 checks across
+two focused suites**. The existing diagnostic entry records all **18 selected
+instructions / 42 bytes**; its trace is separate from the ordinary entry's
+physical-result checks. This exposes previously selected rows and adds no
+new instruction rows.
+
+The suite covers literal mask/flag results, all 16 stack residues, physical
+RET and caller-owned formals, two register-input snapshots, current mask and
+frame aliases, exact operand widths, two-byte write prefixes, stale tickets
+and pending WAIT delivery. The two AND rows capture their GP inputs before
+checked memory callbacks. Existing checked storage rejects incomplete or
+oversized reads. No native fixture, original binary or new arithmetic
+profile is used.
+
+See [ordinary control-word scope and build commands](research-tools/NATIVE_MATH_CONTROL_WORD.md).
+Complete reporters, live bindings and the standalone DLL remain unfinished.
+
 ## CRT math result handler source, 2026-11-29
 
 The ordinary `42027286` handler passes **10,034 checks**, reaching all

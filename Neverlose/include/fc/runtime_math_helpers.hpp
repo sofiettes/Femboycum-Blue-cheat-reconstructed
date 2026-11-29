@@ -26,4 +26,13 @@ void round_runtime_math_42051533_ordinary(
     CandidateNativeFpState&,CandidateNativeConditionState&,
     CandidateNativeFpInstructionBackend&,CandidateNativeMathReporterEffects&,
     RuntimeMathRoundNativeOrigins);
+// FC_CONTROLWORD_ORDINARY_ADDITIVE_DECLARE_BEGIN
+// Physical entryESP+4 requested-value DWORD, entryESP+8 mask DWORD; plain RET.
+// Uses the same18-row body and current CW. The required reporter reference is
+// constructor compatibility only and is never queried by this control entry.
+void update_runtime_math_control_42044935_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    CandidateNativeFpInstructionBackend&,CandidateNativeMathReporterEffects&);
+// FC_CONTROLWORD_ORDINARY_ADDITIVE_DECLARE_END
 } // namespace fc
