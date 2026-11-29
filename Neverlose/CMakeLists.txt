@@ -2503,3 +2503,27 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_record_value_native COMMAND fc_runtime_math_record_value_native_tests)
 endif()
 # FC_RUNTIME_MATH_RECORD_VALUE_NATIVE_END
+
+# FC_RUNTIME_MATH_RECORD_SLOT_FOLLOWUP_BEGIN
+if(BUILD_TESTING)
+ # The unchanged legacy observer includes the paired source and renames only A185.
+ # Isolate its otherwise unused A19C definition to this OBJECT target.
+ get_target_property(_slot_legacy_sources fc_runtime_math_record_slot_native_tests SOURCES)
+ list(REMOVE_ITEM _slot_legacy_sources tests/runtime_math_record_slot_observer.cpp "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_math_record_slot_observer.cpp")
+ set_property(TARGET fc_runtime_math_record_slot_native_tests PROPERTY SOURCES "${_slot_legacy_sources}")
+ add_library(fc_legacy_record_slot_observer OBJECT tests/runtime_math_record_slot_observer.cpp)
+ target_include_directories(fc_legacy_record_slot_observer PRIVATE src include)
+ target_compile_definitions(fc_legacy_record_slot_observer PRIVATE apply_runtime_math_record_slot_4202a19c_ordinary=legacy_slot_observer_unexercised_followup)
+ target_compile_features(fc_legacy_record_slot_observer PRIVATE cxx_std_20)
+ target_sources(fc_runtime_math_record_slot_native_tests PRIVATE $<TARGET_OBJECTS:fc_legacy_record_slot_observer>)
+ add_executable(fc_runtime_math_record_slot_followup_tests tests/runtime_math_record_slot_followup_tests.cpp tests/runtime_math_record_slot_followup_observer.cpp)
+ target_include_directories(fc_runtime_math_record_slot_followup_tests PRIVATE src)
+ target_link_libraries(fc_runtime_math_record_slot_followup_tests PRIVATE fc_runtime_math_record_slot_native)
+ target_compile_features(fc_runtime_math_record_slot_followup_tests PRIVATE cxx_std_20)
+ if(MSVC)
+  target_compile_options(fc_legacy_record_slot_observer PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+  target_compile_options(fc_runtime_math_record_slot_followup_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_record_slot_followup COMMAND fc_runtime_math_record_slot_followup_tests)
+endif()
+# FC_RUNTIME_MATH_RECORD_SLOT_FOLLOWUP_END

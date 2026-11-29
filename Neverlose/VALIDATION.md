@@ -1,5 +1,30 @@
 # Validation
 
+## Math record-slot followup caller, 2026-11-29
+
+The ordinary `4202A19C` source passes **2,311 software checks** across
+**9 instructions / 23 bytes**. Its eleven literal arithmetic vectors use
+27 uninstrumented positive anchors and 12 observer anchors; 33 constructed
+invocations remain separate. Both new raw exports contain the same nine
+unique selected rows, with no additional selections.
+
+The paired source preserves the earlier `4202A185` body and acquires the
+followup target from current cell `421B8EC4`. It captures that value before
+the actual CALL6 publishes return `4202A1B1`, including when the target cell
+is the physical return slot. Signed IMUL low32/CF/OF, the four undefined
+flags, all-six ADD flags, captured operands, sparse current POP/RET inputs,
+full retained write prefixes and coordinated lower-failure poison are checked.
+
+The clean LF archive passes **4,451 checks across three suites**: this
+2,311-check followup fixture, the unchanged 1,761-check earlier slot
+fixture and the 379-check shared FP-state suite. The old observer's otherwise
+unused followup definition is renamed only in its isolated OBJECT target;
+production retains both ordinary exports without observer symbols.
+
+No original module or native numerical fixture executes. The lower indirect
+algorithms and direct source adoption into the value/record callers remain
+unfinished. See [followup scope](research-tools/NATIVE_MATH_RECORD_SLOT_FOLLOWUP.md).
+
 ## Math record-value caller, 2026-11-29
 
 The ordinary `4203E007` source passes **1,048 software checks** across

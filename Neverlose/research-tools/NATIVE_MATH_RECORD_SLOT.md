@@ -57,3 +57,13 @@ native numerical fixture executes.
 cmake --build <build> --config Debug --target fc_runtime_math_record_slot_native_tests fc_candidate_native_fp_state_tests
 ctest --test-dir <build> -C Debug -R '^research\.(runtime_math_record_slot_native|candidate_native_fp_state)$' --output-on-failure
 ```
+
+## Paired followup caller
+
+The additive `4202A19C` source uses current target cell `421B8EC4` and has its
+own nine-row / 23-byte fixture. Its **2,311 checks** join this unchanged
+1,761-check suite and the 379-check shared FP-state suite for **4,451
+checks across three clean LF suites**. The earlier source body and all three
+earlier fixture files retain their bytes. The test build isolates the old
+observer's unused followup definition in an OBJECT target with a local rename.
+See [followup source and validation](NATIVE_MATH_RECORD_SLOT_FOLLOWUP.md).

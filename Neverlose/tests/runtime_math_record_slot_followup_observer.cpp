@@ -1,0 +1,5 @@
+#include "runtime_math_record_slot_followup_observer.hpp"
+#define FC_RUNTIME_MATH_RECORD_SLOT_FOLLOWUP_TRACE(pc,cpu,fp,flags) (::slot_followup_test::observe(pc,cpu,fp,flags))
+#define apply_runtime_math_record_slot_4202a185_ordinary unused_followup_observer_record_slot_a185
+#define apply_runtime_math_record_slot_4202a19c_ordinary observed_record_slot_followup
+#include "runtime_math_record_slot_native.cpp"
