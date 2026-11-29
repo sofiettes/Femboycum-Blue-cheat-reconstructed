@@ -1,5 +1,36 @@
 # Validation
 
+## Required record-value/slot source connection, 2026-11-30
+
+The additive required-source overload connects the value caller's actual
+`4203E00C` CALL5 to ordinary `4202A19C`. The child owns its checked RET0
+back to `4203E011`; only its nested indirect CALL6 remains unresolved.
+The legacy value-caller overload retains its explicit whole-child binding.
+This connection composes the already selected **5-instruction / 12-byte**
+parent and **9-instruction / 23-byte** child, adding no original selections.
+
+The private focused fixture passes **2,822 software checks** with **17
+uninstrumented positive anchors and two observer anchors**, plus 29 ordinary
+and 26 observer constructed invocations. Four raw exports are parsed
+separately: positive parent5/child9 form a disjoint **14-row** union;
+constructed sets are component subsets and add no original rows.
+
+Actual call identities, the child frame, five ordered source publications,
+captured operands, the target/return-slot alias, all four current return
+words and complete retained write prefixes have separate checks. Child and
+parent rejection retain their reached call and state; only the actual
+indirect lower failure triggers coordinated poison. Known FP/flag sentinels
+check that direct source entry inserts no whole-child opaque invalidation.
+
+The clean archive regression is scoped to this fixture and the unchanged
+1,048-check value, 2,311-check followup slot, 1,761-check earlier slot and
+379-check shared FP-state suites. The earlier standalone results below retain
+their original scope and counts. No original module or native numerical
+fixture executes. Higher record adoption, the
+indirect lower algorithm, native fault continuation, live bindings and the
+standalone DLL remain unfinished.
+See [required value/slot source connection](research-tools/NATIVE_MATH_RECORD_VALUE_SLOT_SOURCE_JOIN.md).
+
 ## Math context-range caller, 2026-11-30
 
 The ordinary `4204D775` source passes **5,280 software checks** across

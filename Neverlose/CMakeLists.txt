@@ -2548,3 +2548,42 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_context_range_native COMMAND fc_runtime_math_context_range_native_tests)
 endif()
 # FC_RUNTIME_MATH_CONTEXT_RANGE_NATIVE_END
+
+# FC_RUNTIME_MATH_RECORD_VALUE_SLOT_SOURCE_JOIN_BEGIN
+# The required value route enters ordinary A19C; only the nested CALL6 is opaque.
+target_link_libraries(fc_runtime_math_record_value_native PUBLIC fc_runtime_math_record_slot_native)
+if(BUILD_TESTING)
+ # The published followup block normally owns this isolated legacy adapter.
+ # Retain that OBJECT target when present; otherwise create it without editing fixtures.
+ if(NOT TARGET fc_legacy_record_slot_observer)
+  get_target_property(_value_slot_legacy_sources fc_runtime_math_record_slot_native_tests SOURCES)
+  list(REMOVE_ITEM _value_slot_legacy_sources
+   tests/runtime_math_record_slot_observer.cpp
+   "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_math_record_slot_observer.cpp")
+  set_property(TARGET fc_runtime_math_record_slot_native_tests PROPERTY SOURCES "${_value_slot_legacy_sources}")
+  add_library(fc_legacy_record_slot_observer OBJECT tests/runtime_math_record_slot_observer.cpp)
+  target_include_directories(fc_legacy_record_slot_observer PRIVATE src include)
+  target_compile_definitions(fc_legacy_record_slot_observer PRIVATE
+   apply_runtime_math_record_slot_4202a19c_ordinary=legacy_slot_observer_unexercised_followup)
+  target_compile_features(fc_legacy_record_slot_observer PRIVATE cxx_std_20)
+  if(MSVC)
+   target_compile_options(fc_legacy_record_slot_observer PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+  endif()
+  target_sources(fc_runtime_math_record_slot_native_tests PRIVATE $<TARGET_OBJECTS:fc_legacy_record_slot_observer>)
+ endif()
+ add_executable(fc_runtime_math_record_value_slot_source_join_tests
+  tests/runtime_math_record_value_slot_source_join_tests.cpp
+  tests/runtime_math_record_value_slot_parent_observer.cpp
+  tests/runtime_math_record_value_slot_child_observer.cpp)
+ target_include_directories(fc_runtime_math_record_value_slot_source_join_tests PRIVATE src)
+ target_compile_definitions(fc_runtime_math_record_value_slot_source_join_tests PRIVATE
+  FC_RECORD_VALUE_SLOT_PARENT_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/src/runtime_math_record_value_native.cpp"
+  FC_RECORD_VALUE_SLOT_CHILD_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/src/runtime_math_record_slot_native.cpp")
+ target_link_libraries(fc_runtime_math_record_value_slot_source_join_tests PRIVATE fc_runtime_math_record_value_native)
+ target_compile_features(fc_runtime_math_record_value_slot_source_join_tests PRIVATE cxx_std_20)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_record_value_slot_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_record_value_slot_source_join COMMAND fc_runtime_math_record_value_slot_source_join_tests)
+endif()
+# FC_RUNTIME_MATH_RECORD_VALUE_SLOT_SOURCE_JOIN_END

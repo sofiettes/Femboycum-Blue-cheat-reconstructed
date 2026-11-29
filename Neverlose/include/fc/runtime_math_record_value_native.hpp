@@ -21,4 +21,17 @@ void apply_runtime_math_record_value_4203e007_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     RuntimeMathRecordValueNativeUnresolvedCallBindings&);
+// FC_RECORD_VALUE_SLOT_COMPONENTS_BEGIN
+// Required source route; only the child's indirect call stays unresolved.
+class RuntimeMathRecordSlotNativeUnresolvedCallBindings;
+struct RuntimeMathRecordValueSlotSourceNativeComponents {
+    RuntimeMathRecordSlotNativeUnresolvedCallBindings& slot_calls;
+};
+// The issued CALL5 enters ordinary A19C and its checked RET0 directly.
+// No whole-child opaque phase or guessed returned packet is inserted.
+void apply_runtime_math_record_value_4203e007_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    const RuntimeMathRecordValueSlotSourceNativeComponents&);
+// FC_RECORD_VALUE_SLOT_COMPONENTS_END
 } // namespace fc

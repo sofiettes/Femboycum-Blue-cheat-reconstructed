@@ -3,8 +3,10 @@
 `apply_runtime_math_record_value_4203e007_ordinary` reconstructs the selected
 **5-instruction / 12-byte** body at `4203E007`. It has no own frame setup:
 current caller EBP supplies the reached DWORD at offset10h. The pointed-to
-DWORD is physically pushed, followed by the actual CALL5 to the unresolved
-`4202A19C` binding, current POP ECX and checked RET0.
+DWORD is physically pushed, followed by the actual CALL5, current POP ECX
+and checked RET0. The legacy overload uses an explicit unresolved `4202A19C`
+binding. The additive [required source connection](NATIVE_MATH_RECORD_VALUE_SLOT_SOURCE_JOIN.md)
+enters the reconstructed child directly and retains only its indirect call.
 
 Both ESP and pointee-address descriptors are copied before either PUSH
 operand is acquired. Source therefore retains captured operands across the

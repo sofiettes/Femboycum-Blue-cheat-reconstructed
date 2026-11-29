@@ -1,0 +1,8 @@
+#include "runtime_math_record_value_slot_observer.hpp"
+#ifndef FC_RECORD_VALUE_SLOT_PARENT_SOURCE
+#define FC_RECORD_VALUE_SLOT_PARENT_SOURCE "runtime_math_record_value_native.cpp"
+#endif
+#define FC_RUNTIME_MATH_RECORD_VALUE_TRACE(pc,cpu,fp,flags) (::value_slot_test::trace(false,pc,cpu,fp,flags,entered))
+#define apply_runtime_math_record_value_4203e007_ordinary observed_value_slot_parent
+#define apply_runtime_math_record_slot_4202a19c_ordinary observed_value_slot_child
+#include FC_RECORD_VALUE_SLOT_PARENT_SOURCE

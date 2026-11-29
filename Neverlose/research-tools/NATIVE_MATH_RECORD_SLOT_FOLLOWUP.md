@@ -47,10 +47,11 @@ earlier entry, so an isolated OBJECT target renames its unused followup
 definition locally. The new observer renames both source exports. Production
 retains exactly the two ordinary exports without observer or fixture symbols.
 
-The value caller still uses its explicit unresolved binding at `4203E00C`;
-the record caller's slot binding also remains unresolved. Source adoption,
-lower algorithms, native fault continuation, live bindings and the standalone
-DLL remain unfinished. No original module or native numerical fixture runs.
+The value caller now offers an additive [required source connection](NATIVE_MATH_RECORD_VALUE_SLOT_SOURCE_JOIN.md)
+at `4203E00C`; its legacy unresolved-binding overload remains available. The
+record caller's slot and value bindings, lower algorithms, native fault
+continuation, live bindings and standalone DLL remain unfinished. No original
+module or native numerical fixture runs.
 
 ```powershell
 cmake --build <build> --config Debug --target fc_runtime_math_record_slot_followup_tests fc_runtime_math_record_slot_native_tests fc_candidate_native_fp_state_tests
