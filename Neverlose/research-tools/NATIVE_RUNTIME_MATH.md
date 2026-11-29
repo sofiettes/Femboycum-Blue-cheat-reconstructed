@@ -653,6 +653,41 @@ power source and live runtime bindings remain unfinished. See
 [targets](../BUILDING.md#power-x87-numerical-fixture) and
 [validation](../VALIDATION.md#power-x87-numerical-fixture-and-observed-de-2026-11-29).
 
+## Power reporter source wrappers
+
+`runtime_power_report_helpers.hpp` exposes the two actual ordinary entries at
+`42050910` and `42050927`: 28/23 selected rows respectively, with 32 distinct
+rows / 83 bytes in their shared graph. Each builds the packed 32-byte record,
+performs the real five-byte CALL to the named `42051423` reporter, and owns
+its physical frame and plain RET.
+
+The record retains incoming EAX/ECX, the first binary64 argument and the FSTP
+result. Entry `50910` also copies the second argument; entry `50927` leaves
+record bytes 10h..17h untouched. Its three reporter formals are current EDX,
+the actual record pointer and the caller-owned saved-CW pointer. These are
+physical data, not a typed complete-wrapper result.
+
+The source's FSTP64 writes the checked eight-byte memory output before
+committing its FP result/pop. On a reporter normal return, cleanup uses
+current returned ESP, then FLD64 reloads current EBP-8 before comparing the
+current saved CW at EBP+8 against 027F. A different saved word causes a new
+physical two-byte read for FLDCW. LEAVE/RET consume current saved frame and
+return cells. The caller still owns its saved-CW dword and formal cleanup;
+there is no original-frame or fixed-control fallback.
+
+The actual reporter phase uses the shared joint CPU/FP/condition protocol.
+A throw retains memory prefixes and poisons uncertain state. Only the two
+reached computational FP sites request origin metadata; FLDCW remains
+control-only. Missing runtime mappings become unbound environment fields.
+The private trace macro is enabled only in a renamed test copy.
+
+The 21,446-check fixture supplies an authored named-reporter effect. It does
+not implement that reporter algorithm or prove ordinary reachability of
+`50927` from the complete power entry. The SSE reporter tail at `4204ADFE`
+remains part of the unfinished parent source; no synthetic ordinary callee
+was introduced for it. See [build commands](../BUILDING.md#power-reporter-wrappers)
+and [validation](../VALIDATION.md#power-reporter-source-wrappers-2026-11-29).
+
 ## Power special-case source helpers
 
 `runtime_power_special_helpers.hpp` exposes ordinary entries at `42049F50`,

@@ -1,5 +1,33 @@
 # Validation
 
+## Power reporter source wrappers, 2026-11-29
+
+The ordinary entries at `42050910` and `42050927` pass **21,446 checks**,
+covering all 32 distinct selected rows / 83 instruction bytes. The two entry
+graphs contain 28 and 23 rows with a shared tail. Strict MSVC Win32 Debug
+fixtures run both production entries and a renamed trace copy across all 16
+stack residues and eight TOP values. The shared FP-state suite remains 379
+checks.
+
+Tests verify literal record/formal/result bytes, source write order, the
+untouched second argument in `50927`, every distinct prologue/record/outgoing
+store prefix and all 25 FP fields remaining unchanged on a failed FSTP store.
+They distinguish ADD ESP,-20h addition flags from subtraction flags. Reporter
+returns independently redirect ESP and EBP; result, saved-CW, saved-EBP and
+return-cell loads use those actual current frames. Both CW branches, the
+separate CW reread, missing returned inputs, reached origins/unbinding,
+short reads, actual RET checks and coordinated poisoning on reporter throw
+are covered.
+
+Pending cases stop at the reached FSTP, returned FLD or conditional FLDCW
+prefix before unmasked host execution. Reserved PC01 is constructed control
+transport only. The named reporter is an authored fixture effect; its
+algorithm, full power control flow, native fault continuation and live
+adoption remain unfinished. Production exports the two source entries and
+contains no fixture or renamed trace-copy symbols. No original core/game is
+executed. See [build commands](BUILDING.md#power-reporter-wrappers) and
+[source contracts](research-tools/NATIVE_RUNTIME_MATH.md#power-reporter-source-wrappers).
+
 ## Power special-case source helpers, 2026-11-29
 
 The three ordinary entries at `42049F50`, `42050E46` and `42050EAE` pass
