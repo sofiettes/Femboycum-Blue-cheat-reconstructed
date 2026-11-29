@@ -1,5 +1,28 @@
 # Validation
 
+## CRT math error helper source, 2026-11-29
+
+The three ordinary helpers pass **44,433 checks** with strict MSVC 19.44
+Win32 Debug settings. Fresh static review matches **135 instructions / 344
+bytes**, two physical calls and three plain returns. Successful authored
+paths reach all 135 selected rows. The constructed/failure/current-state
+union covers 133 of those same rows and adds zero; the counts are not additive.
+
+The run makes **12,760 native instruction requests**: fmod fixture 10,048,
+power fixture 1,111 and additional x87 fixture 1,601. The power fixture's
+40 constructor admissions are separate. Two individual effects are supplied
+constructively. All native computation uses supported fully masked controls
+and PC00/10/11; pending and unmasked boundaries execute no unmasked arithmetic.
+
+Checks cover all status-mask combinations, current PC/RC, physical calls and
+cleanup, signed-zero/nonfinite rewrites, actual exponent overflow and flags,
+live output pointers, origins, sparse inputs, partial stores, stale tickets
+and pending delivery. Defined host FP fields are restored after native work.
+No original instructions or data image are needed. Complete reporters,
+ENV28, live bindings and the standalone DLL remain unfinished; these tests
+do not establish original-runtime parity or native fault continuation.
+See [helper scope and build commands](research-tools/NATIVE_REPORT_MATH_HELPERS.md).
+
 ## Additional x87 numerical fixture, 2026-11-29
 
 The five-form numerical fixture passes **33,487 checks**, executing **2,623

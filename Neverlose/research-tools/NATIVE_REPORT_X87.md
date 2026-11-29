@@ -115,3 +115,7 @@ ctest --test-dir build/report-x87 -C Debug --output-on-failure -R '^research\.(n
 
 The numerical test writes `native-report-x87-observed-profile.json` in its
 build working directory. No original module or external data image is needed.
+
+The separate [CRT math helper source](NATIVE_REPORT_MATH_HELPERS.md) connects
+FISTP32, FDIVRP and FLDPI to three selected ordinary entries. The complete reporter
+algorithms and ENV28 operations remain unfinished.

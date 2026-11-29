@@ -2172,3 +2172,21 @@ if(BUILD_TESTING AND MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4)
  add_test(NAME research.native_report_x87 COMMAND fc_native_report_x87_tests)
 endif()
 # FC_NATIVE_REPORT_X87_NUMERIC_TEST_END
+
+# FC_RUNTIME_MATH_ERROR_HELPERS_BEGIN
+add_library(fc_runtime_math_error_helpers STATIC src/runtime_math_error_helpers.cpp)
+target_include_directories(fc_runtime_math_error_helpers PUBLIC include)
+target_link_libraries(fc_runtime_math_error_helpers PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_runtime_math_error_helpers PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_error_helpers_tests tests/runtime_math_error_helpers_tests.cpp
+  tests/native_fmod_x87_fixture.cpp tests/native_pow_x87_fixture.cpp tests/native_report_x87_fixture.cpp)
+ target_link_libraries(fc_runtime_math_error_helpers_tests PRIVATE fc_runtime_math_error_helpers)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_error_helpers_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_error_helpers COMMAND fc_runtime_math_error_helpers_tests)
+endif()
+# FC_RUNTIME_MATH_ERROR_HELPERS_END
