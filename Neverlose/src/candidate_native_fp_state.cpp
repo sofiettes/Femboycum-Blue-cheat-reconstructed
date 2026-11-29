@@ -190,6 +190,9 @@ bool fmod_x87_opcode(Op opcode) {
 bool pow_x87_opcode(Op opcode) {
     return opcode>=Op::Fld1&&opcode<=Op::Fyl2x;
 }
+bool report_x87_opcode(Op opcode) {
+    return opcode>=Op::FucompSt&&opcode<=Op::Fldpi;
+}
 bool double_sse_opcode(Op opcode) {
     return opcode>=Op::Mulsd&&opcode<=Op::Cvtsd2si32;
 }
@@ -200,6 +203,9 @@ bool packed_arithmetic(Op opcode) {
 }
 ExpectedOutput expected_output(Op opcode) {
     switch (opcode) {
+    case Op::FucompSt: case Op::FmulpSt: case Op::FdivrpSt:
+    case Op::Fldpi: return {Destination::None, 0};
+    case Op::Fistp32: return {Destination::MemoryOperand, 4};
     case Op::Fld1: case Op::FcomSt: case Op::FcompSt: case Op::Fcompp:
     case Op::Fucompp: case Op::FucomipSt: case Op::FsubrSt:
     case Op::F2xm1: case Op::Fyl2x: return {Destination::None, 0};
@@ -244,6 +250,15 @@ void validate_instruction(const CandidateNativeFpInstruction& instruction) {
         unsupported("x87 compare status profile is unknown or unrelated to this opcode");
     if (instruction.xmm_destination >= 8 || instruction.xmm_source >= 8 || instruction.logical_st_index >= 8 ||
         instruction.captured_operand.size > 16) unsupported("invalid FP instruction register or operand extent");
+    if (report_x87_opcode(instruction.opcode)) {
+        const bool indexed=instruction.opcode==Op::FucompSt||instruction.opcode==Op::FmulpSt||
+            instruction.opcode==Op::FdivrpSt;
+        if(instruction.xmm_destination||instruction.xmm_source||
+            instruction.logical_st_index!=(indexed?1u:0u)||
+            instruction.operand_kind!=CandidateNativeFpOperandKind::None||instruction.captured_operand.size)
+            unsupported("selected math-report x87 form requires canonical indices and no external input");
+        return;
+    }
     if (pow_x87_opcode(instruction.opcode)) {
         const bool indexed=instruction.opcode==Op::FcomSt||instruction.opcode==Op::FcompSt||
             instruction.opcode==Op::FucomipSt||instruction.opcode==Op::FsubrSt;
@@ -500,6 +515,7 @@ void validate_effects(const CandidateNativeFpInstruction& instruction, const Can
 #include "candidate_native_raw80_validation_detail.hpp"
 #include "candidate_native_fmod_x87_validation_detail.hpp"
 #include "candidate_native_pow_x87_validation_detail.hpp"
+#include "candidate_native_report_x87_validation_detail.hpp"
 #include "candidate_native_rsqrtss_validation_detail.hpp"
 #include "candidate_native_rsqrtps_validation_detail.hpp"
 // FC_FLD32_ADDITIVE_VALIDATOR_END
@@ -618,7 +634,11 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     std::unique_ptr<CandidateNativeFpReadView> fmod_x87_before;
     std::unique_ptr<CandidateNativeFpReadView> double_sse_before;
     std::unique_ptr<CandidateNativeFpReadView> pow_x87_before;
-    if(pow_x87_opcode(instruction.opcode)){
+    std::unique_ptr<CandidateNativeFpReadView> report_x87_before;
+    if(report_x87_opcode(instruction.opcode)){
+        report_x87_before=snapshot_view();
+        prepared->effects=backend.prepare_instruction(instruction,*report_x87_before);
+    }else if(pow_x87_opcode(instruction.opcode)){
         pow_x87_before=snapshot_view();
         prepared->effects=backend.prepare_instruction(instruction,*pow_x87_before);
     }else if(double_sse_opcode(instruction.opcode)){
@@ -642,6 +662,10 @@ CandidateNativePreparedFpInstruction CandidateNativeFpState::prepare_instruction
     // FC_MULPS28_ADDITIVE_SNAPSHOT_END
     prepared->effects = backend.prepare_instruction(instruction, *this);
     prepared->validate(); validate_effects(instruction, prepared->effects);
+    if(report_x87_before){
+        validate_report_x87_effects(instruction,prepared->effects,*report_x87_before);
+        prepared->validate();
+    }
     if(pow_x87_before){
         validate_pow_x87_effects(instruction,prepared->effects,*pow_x87_before);
         prepared->validate();

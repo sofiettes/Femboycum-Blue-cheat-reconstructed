@@ -2152,3 +2152,14 @@ if(BUILD_TESTING)
  endif()
 endif()
 # FC_NATIVE_POWER_SHARED_NATIVE_END
+
+# FC_NATIVE_REPORT_X87_PROTOCOL_TEST_BEGIN
+if(BUILD_TESTING)
+ add_executable(fc_native_report_x87_protocol_tests tests/native_report_x87_protocol_tests.cpp)
+ target_link_libraries(fc_native_report_x87_protocol_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_report_x87_protocol_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_report_x87_protocol COMMAND fc_native_report_x87_protocol_tests)
+endif()
+# FC_NATIVE_REPORT_X87_PROTOCOL_TEST_END

@@ -1,5 +1,35 @@
 # Validation
 
+## Additional x87 math contracts, 2026-11-29
+
+The five added instruction forms pass **5,287 constructed checks**. Existing
+FP-state 379, power-protocol 4,619 and fmod-protocol 55 checks also pass,
+giving **10,340 checks across four focused suites** with strict MSVC 19.44
+Win32 Debug settings. Existing opcode values 0..67 and their dispatch paths
+remain unchanged; the new forms use IDs 68..72.
+
+The tests cover selected register/constant/integer-output shapes, physical
+ST1 destinations and pops, status/cause priorities, stack faults, PI rounding
+constants, genuine/unbound origins, lazy input acquisition and retained
+snapshots. FISTP32 distinguishes suppressed invalid from a committed rounded
+integer/pop with pending precision. Checked-output examples retain partial
+bytes without committing prepared FP state; actual helper memory stores
+remain the future source caller's responsibility. Stale and reentrant state
+changes invalidate prepared results.
+
+This is instruction-effect protocol validation. Ordinary arithmetic and
+integer-conversion numerical truth remains the individual backend's
+responsibility; constructed result literals are not native numerical
+execution evidence. No original module, numerical probe or reporter executes
+in these suites. A native numerical fixture, complete reporter algorithms,
+their source joins and the separate 28-byte environment instructions remain
+unfinished.
+
+FUCOMP's selected C1-zero interpretation is explicitly an inference from the
+FCOM cross-reference, with separately qualified masked observations; it is
+not presented as an explicit normal-case rule in the FUCOMP flags table.
+See [contracts and build commands](research-tools/NATIVE_REPORT_X87.md).
+
 ## Native power source graph, 2026-11-29
 
 The ordinary `42032780` power entry passes **62,923 assertions** with authored

@@ -91,6 +91,8 @@ enum class CandidateNativeFpOpcode {
     // Selected register/constant forms used by the remaining power source.
     , Fld1 = 59, FcomSt = 60, FcompSt = 61, Fcompp = 62, Fucompp = 63
     , FucomipSt = 64, FsubrSt = 65, F2xm1 = 66, Fyl2x = 67
+    // Additional individual x87 forms needed by the math error helpers.
+    , FucompSt = 68, FmulpSt = 69, Fistp32 = 70, FdivrpSt = 71, Fldpi = 72
     // FC_SCALAR_MIN_MAX31_32_ADDITIVE_ENUM_END
 };
 
