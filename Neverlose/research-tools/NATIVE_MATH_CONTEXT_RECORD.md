@@ -130,3 +130,14 @@ Source adoption must consume actual current returned ESI/EBP/ESP and ordered
 field/stack effects. The context-link and shared FP-state clean-archive suites
 pass **3,904 checks**; these results are separate from the record caller's
 earlier supplied-return evidence.
+
+## Standalone record-value source
+
+The fourth callee now has a separate [5-instruction / 12-byte source
+reconstruction](NATIVE_MATH_RECORD_VALUE.md), with 1,048 software checks.
+Both record routes retain their existing explicit unresolved last binding at
+`4203DFF0`; the required frame route owns only its first callee. This new
+source consumes current caller EBP and the actual third-formal pointee, then
+the lower call's sparse actual returned stack for POP ECX/RET0. Its lower
+algorithm remains unresolved. The value and shared FP-state clean-archive
+suites pass **1,427 checks**, separate from the frame-connection checkpoint.

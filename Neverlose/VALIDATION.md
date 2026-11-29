@@ -1,5 +1,25 @@
 # Validation
 
+## Math record-value caller, 2026-11-29
+
+The ordinary `4203E007` source passes **1,048 software checks** across
+**5 instructions / 12 bytes**. Seventeen uninstrumented positive anchors and
+two observer anchors use the actual caller frame, pointee PUSH, CALL5 packet,
+current POP ECX and checked RET0. Both raw exports contain the same complete,
+unique five rows; constructed cases overlap and add no selections.
+
+The fixture keeps the caller EBP distinct from the entry stack and supplies
+only the actual returned ESP/two DWORDs. Its historical PUSH events remain
+separate from legitimate normal-return imports that overwrite the argument
+cell. Bounded callbacks, genuine absent/short inputs, full prefix DWORDs,
+wrong RET and no-provider poison guards have independent oracles.
+
+The clean LF archive passes **1,427 checks across two suites**: this
+1,048-check fixture and the unchanged 379-check shared FP-state suite.
+No original module or native numerical fixture executes. Source adoption
+of the record caller's last binding and its lower algorithm remain open.
+See [record-value scope](research-tools/NATIVE_MATH_RECORD_VALUE.md).
+
 ## Required record/frame source connection, 2026-11-29
 
 The additive required-source overload now enters ordinary `41E02A10` at the
