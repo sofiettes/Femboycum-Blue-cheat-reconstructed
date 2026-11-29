@@ -174,6 +174,16 @@ public:
     // This writes [ESP-4], updates physical ESP and creates a unique phase.
     CandidateNativeCallBoundary begin_call(std::uint32_t instruction,
         std::uint32_t instruction_size);
+    // FC_CAPTURED_STACK_CALL_ADDITIVE_DECLARE_BEGIN
+    // Row-entry ESP and all other instruction operands must be captured by
+    // source before callback-backed operand acquisition. Never reacquires or
+    // temporarily replaces live ESP. The checked return-word store precedes
+    // ESP/call-ticket publication. Allocation is preflighted; structural call
+    // registry changes during the checked write reject before that publication.
+    CandidateNativeCallBoundary begin_call_with_captured_esp(
+        std::uint32_t instruction, std::uint32_t instruction_size,
+        std::uint32_t captured_esp);
+    // FC_CAPTURED_STACK_CALL_ADDITIVE_DECLARE_END
     CandidateNativePrimitiveCallContext primitive_context(
         const CandidateNativeCallBoundary& call);
 
@@ -191,6 +201,14 @@ public:
     // Closed helpers own the real source operations, including GP saved-cell
     // order and dynamic EBP/ESP epilogues. These helpers do not execute x86.
     void push_word(std::uint32_t captured);
+    // FC_CAPTURED_STACK_PUSH_ADDITIVE_DECLARE_BEGIN
+    // Both values are instruction-entry captures, not later live-register
+    // lookups. Failure leaves completed backing prefixes and explicit callback
+    // mutations; no temporary ESP replacement or rollback is performed. A
+    // structural call-registry change rejects before ESP publication.
+    void push_word_with_captured_esp(std::uint32_t captured_esp,
+        std::uint32_t captured_value);
+    // FC_CAPTURED_STACK_PUSH_ADDITIVE_DECLARE_END
     std::uint32_t pop_word();
     void return_from_closed(std::uint32_t expected_eip,
         std::uint32_t callee_argument_bytes);

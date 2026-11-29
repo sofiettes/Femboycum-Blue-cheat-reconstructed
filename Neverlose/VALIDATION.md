@@ -1,5 +1,27 @@
 # Validation
 
+## Math handler dispatch and captured stack inputs, 2026-11-29
+
+The ordinary `42041D42` caller passes **833 software checks**. Its separate
+test observer reaches all **21 selected instructions / 54 bytes**; the
+uninstrumented ordinary entry is checked against independent literal anchors.
+The constructed 21-row set overlaps and adds no rows. Both external callee
+algorithms remain explicit supplied bindings.
+
+Three PUSH rows and two indirect CALL rows retain their row-entry stack input
+alongside the value, base or target descriptors. New additive ABI operations
+reserve CALL capacity before checked writes and recheck lifecycle/registry
+state before publishing ESP or a ticket. Tests cover aliases, current GP/FP/stack captures, unknown
+opaque-return conditions, write prefixes, allocation failure and reentrant mutation rejection.
+Existing ABI methods and protected provenance recover unchanged after
+stripping the marked additions.
+
+The clean archive runs the new suite plus the existing ABI and shared FP-state
+software regressions. No original module or native numerical fixture executes.
+See [dispatch scope, failure semantics and build commands](research-tools/NATIVE_MATH_HANDLER_DISPATCH.md).
+Complete reporters, remaining callees, live bindings and the standalone DLL
+remain unfinished.
+
 ## CRT math handler predicate, 2026-11-29
 
 The ordinary `42041D25` leaf passes **726 pure integer checks**; shared

@@ -287,6 +287,32 @@ Call CandidateNativeAbiState::begin_call(U instruction, U size) {
     core.calls.push_back(call);
     return call;
 }
+// FC_CAPTURED_STACK_CALL_ADDITIVE_DEFINE_BEGIN
+Call CandidateNativeAbiState::begin_call_with_captured_esp(U instruction, U size, U captured_esp) {
+    auto& core = impl_->core; core.alive();
+    if (size == 0 || size > 15 || core.next_ordinal == std::numeric_limits<W>::max())
+        throw UnsupportedCandidateNativeAbiPath("invalid source CALL identity");
+    const auto esp = captured_esp;
+    require_stack(core, esp - 4, 4);
+    const auto ordinal = core.next_ordinal;
+    const auto depth = core.calls.size();
+    const auto top = depth ? std::optional<Call>{core.calls.back()} : std::optional<Call>{};
+    if (depth == core.calls.max_size())
+        throw UnsupportedCandidateNativeAbiPath("source CALL registry is exhausted");
+    core.calls.reserve(depth + 1);
+    const Call call{{core.invocation, ordinal + 1}, instruction, instruction + size, esp, esp - 4};
+    const auto captured = encode(call.return_eip);
+    write_stack_bytes(call.entry_esp, captured);
+    core.alive();
+    if (core.next_ordinal != ordinal || core.calls.size() != depth ||
+        (top && !same_call(core.calls.back(), *top)))
+        throw UnsupportedCandidateNativeAbiPath("captured source CALL registry changed during checked write");
+    reg(Register::Esp) = call.entry_esp;
+    core.next_ordinal = call.phase.ordinal;
+    core.calls.push_back(call);
+    return call;
+}
+// FC_CAPTURED_STACK_CALL_ADDITIVE_DEFINE_END
 CandidateNativePrimitiveCallContext CandidateNativeAbiState::primitive_context(const Call& call) {
     require_top(impl_->core, call); return {call, storage()};
 }
@@ -312,6 +338,24 @@ void CandidateNativeAbiState::push_word(U captured) {
     const auto bytes = encode(captured);
     write_stack_bytes(esp - 4, bytes); reg(Register::Esp) = esp - 4;
 }
+// FC_CAPTURED_STACK_PUSH_ADDITIVE_DEFINE_BEGIN
+void CandidateNativeAbiState::push_word_with_captured_esp(U captured_esp, U captured_value) {
+    impl_->core.alive();
+    const auto esp = captured_esp;
+    auto& core = impl_->core;
+    require_stack(core, esp - 4, 4);
+    const auto ordinal = core.next_ordinal;
+    const auto depth = core.calls.size();
+    const auto top = depth ? std::optional<Call>{core.calls.back()} : std::optional<Call>{};
+    const auto bytes = encode(captured_value);
+    write_stack_bytes(esp - 4, bytes);
+    core.alive();
+    if (core.next_ordinal != ordinal || core.calls.size() != depth ||
+        (top && !same_call(core.calls.back(), *top)))
+        throw UnsupportedCandidateNativeAbiPath("captured source PUSH registry changed during checked write");
+    reg(Register::Esp) = esp - 4;
+}
+// FC_CAPTURED_STACK_PUSH_ADDITIVE_DEFINE_END
 U CandidateNativeAbiState::pop_word() {
     const auto esp = reg(Register::Esp).read();
     const auto value = decode(read_stack_bytes(esp, 4));

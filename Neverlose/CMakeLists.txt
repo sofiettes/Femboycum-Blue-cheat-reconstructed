@@ -2268,3 +2268,23 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_handler_enabled_native COMMAND fc_runtime_math_handler_enabled_native_tests)
 endif()
 # FC_RUNTIME_MATH_HANDLER_ENABLED_NATIVE_END
+
+# FC_RUNTIME_MATH_HANDLER_DISPATCH_NATIVE_BEGIN
+add_library(fc_runtime_math_handler_dispatch_native STATIC src/runtime_math_handler_dispatch_native.cpp)
+target_include_directories(fc_runtime_math_handler_dispatch_native PUBLIC include)
+target_link_libraries(fc_runtime_math_handler_dispatch_native PUBLIC fc_candidate_native_fp_state)
+target_compile_features(fc_runtime_math_handler_dispatch_native PUBLIC cxx_std_20)
+if(MSVC)
+ target_compile_options(fc_runtime_math_handler_dispatch_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_handler_dispatch_native_tests tests/runtime_math_handler_dispatch_native_tests.cpp)
+ target_include_directories(fc_runtime_math_handler_dispatch_native_tests PRIVATE src)
+ target_link_libraries(fc_runtime_math_handler_dispatch_native_tests PRIVATE fc_runtime_math_handler_dispatch_native)
+ target_compile_features(fc_runtime_math_handler_dispatch_native_tests PRIVATE cxx_std_20)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_handler_dispatch_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_handler_dispatch_native COMMAND fc_runtime_math_handler_dispatch_native_tests)
+endif()
+# FC_RUNTIME_MATH_HANDLER_DISPATCH_NATIVE_END
