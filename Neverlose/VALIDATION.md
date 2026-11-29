@@ -1,8 +1,49 @@
 # Validation
 
+## Power x87 numerical fixture and observed DE, 2026-11-29
+
+The numerical suite passes **20,086 checks**, executing 2,329 requested
+instructions plus 40 separately counted masked host-admission probes. It
+exercises all eleven native arms: the nine power forms and existing
+FRNDINT/FUCOM ST1. Coverage includes all TOPs, supported PC00/10/11 and all RC,
+finite/special/empty operands, double pops, raw80/tag classes, operand and
+metadata laziness, supplied/unbound origins, sticky-status measurement,
+retained untouched fields, malformed inputs and stale-ticket rejection.
+
+Actual host qualification reports signature `00B40F40`, hypervisor bit set,
+VMM `Microsoft Hv` and maximum hypervisor leaf `4000000C`. The measured
+FUCOMIP profile preserves C1 for nonempty operands and reports DE for true
+and pseudo-denormal operands. Default `IntelSdm093` remains IE-only/C1-zero;
+the fixture rejects incompatible Intel inputs before numerical execution.
+The observed profile remains fully masked and is not a bare-silicon claim.
+
+Independent isolated controls distinguish instruction behavior from FRSTOR
+or save effects: 256 comparisons plus 256 restore-only controls pass 2,368
+record assertions. Immediately restored/no-op status has no causes; 64 normal
+denormal comparisons add DE, while 192 SNaN/unsupported/empty pairings report
+IE only. The production validator changes only the observed FUCOMIP cause
+mask. The protocol suite now passes **4,619 constructed checks**, retaining
+all 4,381 earlier assertions and adding 238 DE/profile/priority assertions.
+The default Intel, pending-prefix and other-opcode contracts are unchanged.
+
+All machine arms capture host state after restoring it, before returning to
+C++. The subsequent C++ check compares architecturally relevant FXSAVE fields,
+not all reserved bytes. Independent COFF inspection verifies each requested
+opcode and excludes calls, branches or unintended computation from the
+protected interval. Transcendental/NaN observations are environment-qualified;
+F2XM1 domain and directed-rounding endpoint limits are explicit.
+
+The earlier nine-suite / 55,911-check regression belongs to the preceding
+protocol checkpoint's frozen sources. This numerical/profile correction has
+its own focused validation. No original core/game or unmasked numerical
+instruction is executed. A complete native power body/helper graph,
+unmasked numerical binding, fault continuation and live adoption remain
+unfinished. See [build commands](BUILDING.md#power-x87-numerical-fixture) and
+[fixture scope](research-tools/NATIVE_RUNTIME_MATH.md#power-x87-numerical-fixture).
+
 ## Power x87 register instruction contracts, 2026-11-29
 
-The new constructed-effects suite passes **4,381 checks** for IDs 59 through
+At the initial protocol checkpoint, the constructed-effects suite passed **4,381 checks** for IDs 59 through
 67: FLD1, FCOM/FCOMP ST1, FCOMPP, FUCOMPP, FUCOMIP ST1, FSUBR ST1,ST0,
 F2XM1 and FYL2X. The physical protocol covers all TOPs, double-pop wrap and
 retained payloads, operand/tag laziness, status/cause masks, genuine or unbound
@@ -32,8 +73,9 @@ runtime math 278, scalar SSE 605, input lifetime 11,232, earlier x87 protocol
 These are separate runs. Production and tests use strict MSVC 19.44 Win32 Debug
 settings, including `/W4 /WX /fp:strict /arch:SSE2`.
 
-The nine-form numerical backend, full power source/helper graph, native fault
-continuation and live runtime adoption remain unfinished. Constructed unmasked
+That checkpoint did not include a numerical fixture for the nine new forms.
+Full power source/helper graph, native fault continuation and live runtime
+adoption remain unfinished. Constructed unmasked
 effects execute no unmasked host instruction. No original core/game was run
 or linked into these component tests. See
 [contracts](research-tools/NATIVE_RUNTIME_MATH.md#register-x87-forms-for-the-remaining-power-source)

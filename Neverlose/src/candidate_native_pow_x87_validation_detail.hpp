@@ -92,7 +92,7 @@ void validate_pow_x87_effects(const CandidateNativeFpInstruction& instruction,
     bool stack_fault=load?tags.slot(pushed)!=3u:tags.slot(top)==3u;
     if(!load&&op!=Op::F2xm1&&!stack_fault)stack_fault=tags.slot(other)==3u;
     const U detected=*effects.detected_x87_causes;
-    const U allowed=(load||flags_compare)?1u:compare?3u:op==Op::F2xm1?0x33u:
+    const U allowed=load?1u:flags_compare?(observed_amd?3u:1u):compare?3u:op==Op::F2xm1?0x33u:
         op==Op::Fyl2x?0x3Fu:0x3Bu;
     if((detected&~allowed)||(stack_fault&&detected!=1u)||(!stack_fault&&load&&detected)||
         ((detected&1u)&&detected!=1u))

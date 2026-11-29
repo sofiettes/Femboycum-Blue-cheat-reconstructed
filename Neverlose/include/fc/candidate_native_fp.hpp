@@ -108,8 +108,8 @@ struct CandidateNativeFpInstructionOrigin {
 };
 
 enum class CandidateNativeFpOperandKind { None, XmmRegister, CapturedMemory, CapturedSigned32 };
-// FUCOMIP's documented C1=0 differs from the preserved C1 observed with reported
-// CPUID00B40F40 under Microsoft Hv. This measured, fully masked profile is not
+// FUCOMIP's documented C1/cause behavior differs from preserved C1 and operand
+// DE observed with reported CPUID00B40F40 under Microsoft Hv. This masked profile is not
 // a guarantee about bare AMD silicon. The request selects the contract; no
 // backend silently normalizes captured status or infers its host profile.
 // Prior pending delivery performs no instruction or condition update.

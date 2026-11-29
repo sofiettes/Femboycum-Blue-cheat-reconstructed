@@ -580,6 +580,13 @@ reported CPUID `00B40F40` under `Microsoft Hv`, with all six exception masks
 set. In 7,408 masked comparison/load probes, nonempty FUCOMIP preserved C1,
 including newly masked invalid cases; stack underflow cleared it. This is an
 observation of that environment, not a guarantee about bare AMD silicon.
+The measured profile also admits DE for true and pseudo-denormal FUCOMIP
+operands; the default Intel contract retains its documented IE-only cause
+set. Separate controls capture zero causes immediately after FRSTOR and
+without a numerical instruction. Of 256 isolated comparisons, 64 normal
+denormal cases produce DE and complete the compare/pop; 192 paired
+SNaN/unsupported/empty cases retain IE priority. Neither C1 nor DE is silently
+normalized to a different processor contract.
 Advanced observed-profile requests require the actual CW; any missing mask
 is rejected before tag acquisition. Other opcodes require the default profile.
 The selected FUCOMIP follows FLD1, whose masked push overflow can set C1, so
@@ -598,10 +605,53 @@ execution. Static evidence addresses never become runtime pointers. A retained
 lazy snapshot spans backend preparation and effect validation; both FP and
 condition generations are checked before a prepared result can commit.
 
-`native_pow_x87_protocol_tests.cpp` uses constructed one-instruction effects,
-including deferred unmasked cases. It does not execute unmasked hardware or
-provide a numerical backend for the nine forms. The full native power body,
-its helper graph and live runtime adoption remain unfinished.
+`native_pow_x87_protocol_tests.cpp` passes 4,619 constructed-effect checks,
+including deferred unmasked cases and the observed DE extension. It does not
+execute unmasked hardware. The separate numerical fixture below covers a
+bounded masked profile. The full native power body, its helper graph and live
+runtime adoption remain unfinished.
+
+## Power x87 numerical fixture
+
+`NativePowX87Fixture` implements eleven individual forms: the nine new ones
+above plus existing FRNDINT and FUCOM ST1. The dedicated suite passes
+20,086 checks, with 2,329 requested native instructions and 40 separately
+counted constructor admission probes. All eleven machine arms are exercised.
+There is no complete pow/log/exp callback or host whole-function substitute.
+
+Each arm saves a 512-byte host FP image, initializes/restores a masked
+108-byte scratch image, executes one requested numerical opcode, captures
+its integer conditions immediately, saves the result image, restores the
+host image and captures it again. C++ compares the architecturally relevant
+FXSAVE fields after the arm returns: control/status/environment, all eight
+raw80 payloads, MXCSR and all eight XMM registers. Reserved padding is not an
+architectural-state comparison. Independent COFF review checks the protected
+instruction interval; Debug RTC calls occur after restore/capture.
+
+Arithmetic accepts masked PC00/10/11 and all four RC settings. Constant and
+provably nonfaulting comparison paths avoid unrelated CW/raw acquisition;
+the explicit observed comparison profile still requires actual masked CW.
+Prior pending delivery returns before numeric operands or hardware execution.
+Physical result and pop tags are overlaid on the virtual state without
+normalizing untouched virtual payloads or tag classes through scratch FRSTOR.
+Code origins use supplied virtual mappings; register FDP/DS remain preserved.
+
+Constructor probes qualify C1 and denormal behavior in addition to the
+reported CPU/VMM fingerprint. On the measured host, default Intel nonempty
+C1-one and denormal requests reject before numerical execution; compatible
+C1-zero and underflow cases remain available. The observed Microsoft Hv
+profile preserves the actual C1 and DE observations. No captured status flag
+is cleared merely to pass a different contract.
+
+Transcendental and NaN bit patterns are qualified to the recorded environment
+and RC. F2XM1's finite numerical domain is restricted to [-1,+1]; directed
+rounding of +1 can produce its predecessor with PE on this host. A mathematical
+endpoint identity is not a universal exact result/status oracle. Unsupported
+controls, missing operands, stale tickets and out-of-domain requests retain
+their tested failure prefixes. General unmasked numerical execution, full
+power source and live runtime bindings remain unfinished. See
+[targets](../BUILDING.md#power-x87-numerical-fixture) and
+[validation](../VALIDATION.md#power-x87-numerical-fixture-and-observed-de-2026-11-29).
 
 ## Diagnostic address trace
 

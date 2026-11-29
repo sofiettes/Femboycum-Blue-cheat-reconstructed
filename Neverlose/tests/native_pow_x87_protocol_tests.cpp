@@ -729,6 +729,76 @@ void transaction_atomicity() {
           check(word(c.fp.read_field(cw,0,2))==0x77F,"provider's real replacement is preserved without applying synthetic output"); }
     }
 }
+
+void observed_fucomip_denormal_causes() {
+    // The observed Microsoft-Hv profile preserves a measured DE cause that the
+    // Intel SDM093 contract does not list. These are constructed effects, not
+    // numerical denormal probes or a broadened default Intel contract.
+    for(U top=0;top<8;++top) for(U c1:{0u,0x200u}) for(U denormal_source:{0u,1u}) {
+        Case c;auto i=request(Op::FucomipSt);
+        i.x87_compare_status_profile=Profile::ObservedAmdFamily26Model68Stepping0MicrosoftHv;
+        const U old_tags=tag(0,(top+denormal_source)&7u,2),next=(top+1)&7u;
+        const U wanted_status=(next<<11)|0x4500|c1|2,wanted_tags=tag(old_tags,top,3);
+        c.initial((top<<11)|0x4500|c1,old_tags,0x37F);
+        c.backend.effect=effect(i,wanted_status,2);write(c.backend.effect,tw,bytes(wanted_tags));
+        c.backend.effect.conditions={native_flags,denormal_source?0u:1u,0};c.run(i);
+        check(word(c.fp.read_field(sw,0,2))==wanted_status,"observed FUCOMIP retains newly detected DE and its incoming nonempty C1");
+        check(word(c.fp.read_field(tw,0,2))==wanted_tags,"observed denormal FUCOMIP performs its one physical pop at every TOP");
+        check(c.flags.read(native_flags)==(denormal_source?0u:1u),"observed denormal comparison defines complete ordered integer flags");
+        only_status_tags(c,true);
+    }
+    { Case c;auto i=request(Op::FucomipSt);
+      i.x87_compare_status_profile=Profile::ObservedAmdFamily26Model68Stepping0MicrosoftHv;
+      c.initial(0,2,0x37F);c.backend.effect=effect(i,0x0802,2);write(c.backend.effect,tw,bytes(3));
+      c.backend.effect.conditions={native_flags,1,0};c.run(i);
+      check(word(c.fp.read_field(sw,0,2))==0x0802&&word(c.fp.read_field(tw,0,2))==3&&c.flags.read(native_flags)==1,
+          "literal observed denormal comparison SW0000 to0802 records DE instead of hiding it"); }
+    for(U causes=0;causes<64;++causes) {
+        Case c;auto i=request(Op::FucomipSt);
+        i.x87_compare_status_profile=Profile::ObservedAmdFamily26Model68Stepping0MicrosoftHv;
+        c.initial(0x4700,0,0x37F);c.backend.effect=effect(i,0x4F00|causes,causes);
+        write(c.backend.effect,tw,bytes(3));c.backend.effect.conditions={native_flags,(causes&1)?0x45u:1u,0};
+        if(causes<=2) {
+            c.run(i);check((word(c.fp.read_field(sw,0,2))&0x3F)==causes,"observed FUCOMIP admits only no cause, IE alone, or DE alone");
+        } else rejected([&]{(void)c.prepare(i);},"observed FUCOMIP rejects IE plus lower-priority DE and every unrelated cause class");
+    }
+    for(U top=0;top<8;++top) for(U c1:{0u,0x200u}) {
+        Case c;auto i=request(Op::FucomipSt);c.initial((top<<11)|0x4500|c1,0,0x37F);
+        c.backend.effect=effect(i,(((top+1)&7u)<<11)|0x4502,2);write(c.backend.effect,tw,bytes(tag(0,top,3)));
+        c.backend.effect.conditions={native_flags,1,0};
+        rejected([&]{(void)c.prepare(i);},"default Intel093 FUCOMIP still rejects newly detected DE despite a masked control");
+        check(word(c.fp.read_field(sw,0,2))==((top<<11)|0x4500|c1),"Intel DE rejection publishes no synthetic status or pop");
+    }
+    { Case c;auto i=request(Op::FucomipSt);c.initial(0x3802,0,0x37F);
+      c.backend.effect=effect(i,2);write(c.backend.effect,tw,bytes(0xC000));c.backend.effect.conditions={native_flags,1,0};c.run(i);
+      check(word(c.fp.read_field(sw,0,2))==2,"Intel profile preserves an earlier sticky DE when this comparison detects no new DE"); }
+    { Case c;auto i=request(Op::FucomipSt);
+      i.x87_compare_status_profile=Profile::ObservedAmdFamily26Model68Stepping0MicrosoftHv;
+      c.initial(0x4741,0,0x37F);c.backend.effect=effect(i,0x4F43,2);write(c.backend.effect,tw,bytes(3));
+      c.backend.effect.conditions={native_flags,1,0};c.run(i);
+      check(word(c.fp.read_field(sw,0,2))==0x4F43,"new observed DE preserves earlier sticky IE/SF without treating the old IE as a new priority conflict"); }
+    for(U fault=0;fault<4;++fault) {
+        Case c;auto i=request(Op::FucomipSt);
+        i.x87_compare_status_profile=Profile::ObservedAmdFamily26Model68Stepping0MicrosoftHv;
+        c.initial(0x4700,fault==0?3u:0u,fault==1?0x37Du:0x37Fu);
+        c.backend.effect=effect(i,0x4F02,2);write(c.backend.effect,tw,bytes(3));c.backend.effect.conditions={native_flags,1,0};
+        switch(fault) {
+        case 0:c.backend.effect.writes[0].captured=bytes(0x4D42);c.backend.effect.conditions.value=0x45;break;
+        case 1:break;
+        case 2:c.backend.effect.pending_x87_causes_after=std::uint16_t{2};break;
+        case 3:c.backend.effect.writes[0].captured=bytes(0x4D02);break;
+        }
+        rejected([&]{(void)c.prepare(i);},"observed DE cannot replace stack IE, run unmasked, invent pending DE, or normalize preserved C1");
+        untouched_native_flags(c);
+    }
+    { Case c;auto i=request(Op::FucomipSt);
+      i.x87_compare_status_profile=Profile::ObservedAmdFamily26Model68Stepping0MicrosoftHv;
+      c.input.set(sw,0,bytes(0x8282));c.input.set(cw,0,bytes(0x37D));
+      auto& e=c.backend.effect;e.completion=C::ExceptionDelivered;e.detected_x87_causes=std::uint16_t{0};
+      e.pending_x87_causes_after=std::uint16_t{2};e.delivery=CandidateNativeFpDelivery{16,0x8282,0,2,i.origin,{}};c.run(i);
+      check(word(c.fp.read_field(sw,0,2))==0x8282,"prior pending DE delivers before the observed masked-execution profile and preserves C1");
+      untouched_native_flags(c);check(c.input.reads.size()==2,"prior pending DE acquires only status/control and never normal operands"); }
+}
 }
 
 int main() {
@@ -743,6 +813,7 @@ int main() {
         stage="detector and origin adversaries"; detector_and_origin_adversaries();
         stage="result and commit boundaries"; exact_results_and_commit_boundaries();
         stage="atomicity"; transaction_atomicity();
+        stage="observed FUCOMIP denormal"; observed_fucomip_denormal_causes();
         std::cout<<"pow x87 protocol: "<<checks<<" checks passed; constructed effects only, no numerical hardware execution\n";
         return 0;
     } catch(const std::exception& e) {
