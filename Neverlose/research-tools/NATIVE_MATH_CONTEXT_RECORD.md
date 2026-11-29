@@ -103,3 +103,14 @@ indirect target, CALL6 packet and returned stack remain explicit inputs,
 with no inferred lower algorithm or cleanup ABI. The slot and shared FP-state
 clean-archive suites pass **2,140 checks**. These results are separate from
 the caller's earlier four-call supplied-return evidence.
+
+## Standalone context-link source
+
+The third callee now has a separate [30-instruction / 75-byte reconstruction](NATIVE_MATH_CONTEXT_LINK.md)
+and a 3,525-check software fixture. Its eight finite profiles cover 30 own rows
+and 34 own edges; the three lower algorithms remain unresolved. The record
+caller still uses its existing explicit unresolved binding at `4203DFE2`.
+Source adoption must consume actual current returned ESI/EBP/ESP and ordered
+field/stack effects. The context-link and shared FP-state clean-archive suites
+pass **3,904 checks**; these results are separate from the record caller's
+earlier supplied-return evidence.

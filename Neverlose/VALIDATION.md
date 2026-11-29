@@ -1,5 +1,28 @@
 # Validation
 
+## Math context-link caller, 2026-11-29
+
+The ordinary `4203DDB6` source passes **3,525 software checks** across
+**30 instructions / 75 bytes**. Eight finite positive profiles run through
+23 uninstrumented ordinary anchors and eight separate observer anchors.
+The positive exports contain all 30 unique rows and all 34 own control-flow
+edges. Constructed exports overlap with 30 rows and 31 edges; they add no
+selections. Each of the four raw files is inspected independently.
+
+Checks cover all five branch decisions and actual call order, sparse returned
+ESI/EBP/ESP, separate field CMP/PUSH/reload reads, current global/count/formal
+inputs, write-only field publication and POP ESI before TEST EAX. The alias
+case follows actual source/lower/input effects until the field holds the final
+CALL's real return word. Missing-input, full retained-prefix and all-three-lower
+poison guards distinguish failed acquisition from live unknown state.
+
+The clean LF archive passes **3,904 checks across two suites**: this
+3,525-check fixture and the unchanged 379-check shared FP-state suite.
+No original module or native numerical fixture executes. The record caller's
+third source binding, three lower algorithms, native fault continuation, live
+bindings and the standalone DLL remain unfinished.
+See [context-link scope](research-tools/NATIVE_MATH_CONTEXT_LINK.md).
+
 ## Math record-slot caller, 2026-11-29
 
 The ordinary `4202A185` source passes **1,761 software checks** across
