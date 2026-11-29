@@ -1,5 +1,26 @@
 # Validation
 
+## Math context-getter caller, 2026-11-29
+
+The ordinary `4203DC15` local caller passes **1,579 software checks**. Its
+separate observer covers all **67 selected instructions / 177 bytes**; the
+60-row constructed set overlaps and adds no rows. Uninstrumented ordinary
+results are checked separately against explicit literal per-call packets.
+Both exported coverage files are verified for complete, unique row sets.
+
+All 20 PUSH and 11 CALL rows use captured SP and operand descriptors. Checks
+retain five fresh global reads, two current indirect targets, physical packets
+and cleanup, local NEG/SBB/branch flags, current final EBX and lazy EAX output.
+Unused incoming-formal bytes are absent. Lower GP/FP/stack effects are supplied
+phase scenarios; all eleven lower calls remain unresolved. Opaque conditions
+are unknown, with reached branch flags produced locally.
+
+The clean archive also runs shared FP-state software regressions. No original
+module or native numerical fixture executes. See [context-getter scope and
+build commands](research-tools/NATIVE_MATH_CONTEXT_GETTER.md). The error-slot
+source connection, complete reporters, lower callee algorithms, live bindings
+and standalone DLL remain unfinished.
+
 ## Math error-code slot helpers, 2026-11-29
 
 Two ordinary entries pass **787 software checks**, reconstructing **25 selected
