@@ -1,5 +1,30 @@
 # Validation
 
+## Power vector source instructions, 2026-11-29
+
+The source-only vector suite passes **20,831 checks**, reaching exactly all
+207 selected raw XMM sites / 1,099 instruction bytes across 19 mnemonics.
+Independent literal outputs cover each site under two authored input patterns;
+these are individual source-fragment entries, not complete ordinary power
+paths. The suite checks actual fallthrough addresses, memory widths and
+directions, all eight GP registers and preservation of unrelated FP fields.
+
+Focused cases cover deferred EE/44 shuffles and self unpacking, selected-word
+availability, GP low16 insertion, logical identity/annihilator/mixed masks,
+both packed shift lanes, five variable-count shift sites and counts 0/63/64
+and large unsigned64. Signed maximum, equality masks and byte-sign extraction
+have explicit raw-bit cases. Initial full-width ANDPD rejects missing incoming
+upper halves before publishing a guessed partial result. Memory checks include
+short captures, aligned-load faults, SS bounds and every completed prefix of
+the reached eight-byte stores.
+
+Strict MSVC 19.44 Win32 Debug builds use `/W4 /WX /fp:strict /arch:SSE2`.
+The shared FP-state suite remains 379 checks. No numerical instruction backend,
+original core or game is executed by these source tests. Full power control
+flow, numerical paths, reporting/context joins, fault continuation and live
+adoption remain unfinished. See [build commands](BUILDING.md#power-vector-source-instructions)
+and [source contracts](research-tools/NATIVE_RUNTIME_MATH.md#power-vector-source-instructions).
+
 ## Power control and input source helpers, 2026-11-29
 
 The ordinary entries at `42050985` and `420509B5` pass **10,257 checks** across

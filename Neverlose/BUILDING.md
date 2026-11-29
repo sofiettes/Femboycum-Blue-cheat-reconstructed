@@ -27,6 +27,22 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `neverlose_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Power vector source instructions
+
+The internal source dispatcher covers 207 raw XMM instructions in the selected
+power graph, independently of its numerical instruction backend and Core:
+
+```powershell
+cmake -S . -B build/power-vector -G "Visual Studio 17 2022" -A Win32 -DBUILD_TESTING=ON
+cmake --build build/power-vector --config Debug --target fc_runtime_power_vector_tests fc_candidate_native_fp_state_tests
+ctest --test-dir build/power-vector -C Debug --output-on-failure -R '^research\.(runtime_power_vector|candidate_native_fp_state)$'
+```
+
+This is a source-owned move/integer/bit-operation component. It does not
+implement the enclosing power controller. Genuine incoming XMM upper halves
+remain required when full-width operations consume them. See
+[the vector contracts](research-tools/NATIVE_RUNTIME_MATH.md#power-vector-source-instructions).
+
 ## Power control and input helpers
 
 The two ordinary source entries build independently of Core. Their tests cover

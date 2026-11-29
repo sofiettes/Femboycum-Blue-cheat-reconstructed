@@ -2079,3 +2079,21 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_power_fp_helpers COMMAND fc_runtime_power_fp_helpers_tests)
 endif()
 # FC_RUNTIME_POWER_FP_HELPERS_END
+
+# FC_RUNTIME_POWER_VECTOR_SOURCE_BEGIN
+add_library(fc_runtime_power_vector_source STATIC src/runtime_power_vector_detail.cpp)
+target_include_directories(fc_runtime_power_vector_source PUBLIC include PRIVATE src)
+target_link_libraries(fc_runtime_power_vector_source PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_runtime_power_vector_source PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_runtime_power_vector_tests tests/runtime_power_vector_tests.cpp)
+ target_include_directories(fc_runtime_power_vector_tests PRIVATE src)
+ target_link_libraries(fc_runtime_power_vector_tests PRIVATE fc_runtime_power_vector_source)
+ if(MSVC)
+  target_compile_options(fc_runtime_power_vector_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_power_vector COMMAND fc_runtime_power_vector_tests)
+endif()
+# FC_RUNTIME_POWER_VECTOR_SOURCE_END

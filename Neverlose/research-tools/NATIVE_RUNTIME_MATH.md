@@ -653,6 +653,45 @@ power source and live runtime bindings remain unfinished. See
 [targets](../BUILDING.md#power-x87-numerical-fixture) and
 [validation](../VALIDATION.md#power-x87-numerical-fixture-and-observed-de-2026-11-29).
 
+## Power vector source instructions
+
+The internal vector dispatcher implements the selected power graph's 207 raw
+XMM rows / 1,099 instruction bytes across 19 mnemonics. It owns actual current
+GP addresses, directional checked memory, raw register bytes and exact next
+instruction addresses. No numerical backend, complete-power callback or
+synthetic CALL is involved. These rows preserve integer conditions, MXCSR and
+x87 state. The separate 119 numerical XMM rows remain outside this component.
+
+The earlier 194-row inventory omitted seven PCMPEQD, one PMAXSW and five
+PMOVMSKB instructions. All thirteen belong to this source group. Equality
+produces per-dword masks; PMAXSW compares signed 16-bit lanes; PMOVMSKB gathers
+each byte's sign bit and zero-extends the resulting mask into its GP output.
+
+MOVLPD and register MOVSD preserve upper-half metadata. Aligned MOVAPD loads
+check their actual 16-byte address before reading memory. MOVD writes the
+actual low dword and zeroes the XMM upper 96 bits. PEXTRW reads the selected
+two bytes only; PINSRW consumes only GP low16 and replaces its selected word.
+The reached EE/44 PSHUFD and self UNPCKLPD use alias-safe metadata copies, so
+unused source halves need not be acquired. Self XOR and self equality require
+no old numerical input. Logical identity and annihilator bytes retain their
+actual sparse dependencies, without inventing unavailable mask bits.
+
+Packed subtraction is unsigned modular arithmetic within each lane, with no
+carry between lanes. Register-count PSLLQ uses one unsigned source low64 count
+for both destination lanes; its source high64 is unused. Counts at least 64
+zero both lanes, while count zero preserves their metadata. No C++ shift by
+64 or larger is performed. Required operand reads precede destination writes;
+checked memory stores retain their actual completed prefixes on failure.
+Metadata-copy publication uses the existing state API and its generation
+guards; it does not add a general batch transaction API.
+
+The first MOVLPD loads leave incoming upper halves intact. Full-width ANDPD
+at `4204A63F` consumes those genuine high bytes; entry ABI and scalar use do
+not prove they are zero. Missing consumed bytes reject instead of being
+silently filled. This remains a bounded source component, with full power
+control flow, reporters, numeric acceptance and live adoption unfinished. See
+[build commands](../BUILDING.md#power-vector-source-instructions).
+
 ## Power control and input source helpers
 
 `runtime_power_fp_helpers.hpp` exposes two ordinary entries with the actual
