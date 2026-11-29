@@ -1,5 +1,28 @@
 # Validation
 
+## Math context field writer, 2026-11-29
+
+The ordinary `4203DE01` body passes **1,663 software checks**, reconstructing
+**54 selected instructions / 153 bytes**. Its separate positive and constructed
+exports each contain the same complete, unique 54-row set; the constructed set
+adds no rows. Seventeen uninstrumented positive anchors and two observer anchors
+are checked against literal field bytes and physical call records.
+
+The body retains seven fresh pointer loads, seven field writes (including two
+WORD stores), the checked memory-AND read/write, ten captured-SP PUSHes, both
+actual CALLs and current-frame LEAVE/RET0. Checks cover all 16 entry residues,
+aliases, narrow CX input, relocated frames, store prefixes and failures. Final
+EAX and the last returned ESP stay genuinely unavailable in the baseline; the
+source query set verifies neither is read. Live unknown conditions are checked
+separately from poison.
+
+The clean archive also passes shared FP-state software regressions (379):
+**2,042 checks across two suites**. No original module or native numerical
+fixture executes. Both lower calls and the getter's adoption of this ordinary
+body remain unresolved. See [field-writer scope and build commands](research-tools/NATIVE_MATH_CONTEXT_FIELDS.md).
+Complete reporters, lower algorithms, native fault continuation, live bindings
+and standalone DLL remain unfinished.
+
 ## Error-slot to context-getter source connection, 2026-11-29
 
 The required-source overloads now enter ordinary `4203DC15` at the actual
@@ -3045,7 +3068,7 @@ test, and the full native reconstruction remain outstanding.
 ## Native Lua arguments, handler and transport bridge, 2026-11-01
 
 Installed IDA pass 12 corroborated **1,041 selected instruction rows** for the
-method binding, incoming `{L,2,top}` descriptor, default `sol.🔩` handler lookup,
+method binding, incoming `{L,2,top}` descriptor, default `sol.ðŸ”©` handler lookup,
 protected-call arguments and status 5 error path. This establishes the selected
 callback slot and ignored extra arguments without emulating the complete native
 usertype registration maps. A separate userdata checkpoint corroborated **2,774

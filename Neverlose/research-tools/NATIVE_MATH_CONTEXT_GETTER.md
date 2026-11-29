@@ -28,4 +28,4 @@ cmake --build <build> --config Debug --target fc_runtime_math_context_getter_nat
 ctest --test-dir <build> -C Debug -R '^research\.(runtime_math_context_getter_native|candidate_native_fp_state)$' --output-on-failure
 ```
 
-The ordinary error-slot caller now has a separate [required-source connection](NATIVE_MATH_ERROR_SLOT_CONTEXT_JOIN.md). Complete reporters, lower callee algorithms, native fault continuation, live bindings and standalone DLL remain unfinished.
+The ordinary error-slot caller now has a separate [required-source connection](NATIVE_MATH_ERROR_SLOT_CONTEXT_JOIN.md). The `4203DE01` [field-writing body](NATIVE_MATH_CONTEXT_FIELDS.md) is reconstructed separately; this getter's direct call still uses its unresolved binding until a separate source adoption. Complete reporters, lower callee algorithms, native fault continuation, live bindings and standalone DLL remain unfinished.
