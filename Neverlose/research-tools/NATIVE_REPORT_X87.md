@@ -59,7 +59,7 @@ must retain completed model bytes without committing the prepared FP state.
 This protocol does not provide native page-fault
 continuation or establish competing page-fault/pending-exception priority.
 
-## Independent build
+## Protocol build
 
 From the `Neverlose` source directory:
 
@@ -72,8 +72,46 @@ ctest --test-dir build/report-x87 -C Debug --output-on-failure -R '^research\.(n
 The focused tests supply constructed instruction effects. They contain no
 original-module execution, native numerical probe, whole helper or reporter.
 Numerical results remain the responsibility of an individual-instruction
-backend; this checkpoint does not supply its native numerical fixture.
+backend; the protocol suite supplies no numerical instruction implementation.
 Constructed literal results are contract examples, not numerical execution
 evidence. Ignored PC does not qualify a reserved-PC native arithmetic profile.
 The complete reporter algorithms, their source joins and the separate 28-byte
 environment instructions still require implementation and validation.
+
+## Native numerical fixture
+
+The separate test-only adapter executes the five fixed authored instruction
+forms in saved/restored local x86 state. Its measured corpus passes **33,487
+checks**, with **2,623 requested instructions** and zero constructor numerical
+admissions. The per-arm counts are 195 FUCOMP, 157 FMULP, 1,976 FISTP32, 158
+FDIVRP and 137 FLDPI. These counts are distinct from constructed protocol checks.
+
+Native requests require all six current exception masks, supported control
+bits and PC00/10/11. Consumed nonempty tags must match their raw80 class;
+malformed FOPs, missing required inputs and unsupported controls reject before
+execution. Prior pending delivery remains constructed and executes no arm.
+The emitted instruction intervals are audited before execution and restore
+the defined host FXSAVE fields; reserved bytes are outside that comparison.
+
+Literal tests include direct raw80 integer rounding and boundary neighbors,
+INT_MIN versus invalid indefinite, both arithmetic orientations, PI under all
+RC modes, stack faults, masked special/range behavior, sparse inputs, origins,
+partial checked publication and stale tickets. Captured causes and payloads
+are retained rather than normalized to fit expected outputs.
+
+The recorded host reports AuthenticAMD family 26/model 68/stepping 0,
+signature `00B40F40`, under Microsoft Hv. Its hardware MXCSR mask is `2FFFF`;
+this x87 fixture does not consume virtual MXCSR. Numerical observations,
+including NaN behavior, are qualified to that environment. They do not prove
+original-runtime parity or implement a complete reporter.
+
+From the `Neverlose` source directory with MSVC Win32:
+
+```powershell
+cmake -S . -B build/report-x87 -G "Visual Studio 17 2022" -A Win32 -DBUILD_TESTING=ON
+cmake --build build/report-x87 --config Debug --target fc_native_report_x87_tests fc_native_report_x87_protocol_tests fc_candidate_native_fp_state_tests
+ctest --test-dir build/report-x87 -C Debug --output-on-failure -R '^research\.(native_report_x87|native_report_x87_protocol|candidate_native_fp_state)$'
+```
+
+The numerical test writes `native-report-x87-observed-profile.json` in its
+build working directory. No original module or external data image is needed.

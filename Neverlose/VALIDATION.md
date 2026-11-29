@@ -1,5 +1,31 @@
 # Validation
 
+## Additional x87 numerical fixture, 2026-11-29
+
+The five-form numerical fixture passes **33,487 checks**, executing **2,623
+requested instructions** with zero constructor numerical admissions. The
+per-form counts are FUCOMP 195, FMULP 157, FISTP32 1,976, FDIVRP 158 and
+FLDPI 137. Each successful request checks restoration of the defined host
+FXSAVE fields; reserved bytes are excluded. The independently audited fixed
+intervals contain one requested opcode and no intervening calls or unrelated
+numerical instructions.
+
+Tests exercise supported fully masked PC00/10/11 controls, all RC/TOP values,
+direct raw80 integer half/boundary values, PI constants, finite/special/empty
+operands, masked range causes, sparse fields, genuine/unbound origins and
+checked publication/ticket failures. Required output-tag preservation bytes,
+consumed tag/raw coherence and malformed FOP checks precede execution.
+Unmasked and prior-pending effects remain constructed; no unmasked numerical
+instruction or reserved-PC01 computation is executed.
+
+The observed profile is reported CPUID `00B40F40`, AuthenticAMD family
+26/model 68/stepping 0 under Microsoft Hv, hardware MXCSR mask `2FFFF`.
+Captured causes and payloads are not cleared or normalized to satisfy tests.
+These are individual-instruction observations, not original-runtime parity.
+Together with protocol 5,287 and FP-state 379, the focused total is **39,153**.
+The reporter algorithms, ENV28, live bindings and standalone DLL remain
+unfinished. See [scope and build commands](research-tools/NATIVE_REPORT_X87.md#native-numerical-fixture).
+
 ## Additional x87 math contracts, 2026-11-29
 
 The five added instruction forms pass **5,287 constructed checks**. Existing
