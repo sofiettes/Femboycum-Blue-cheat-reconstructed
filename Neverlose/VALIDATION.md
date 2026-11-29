@@ -1,5 +1,23 @@
 # Validation
 
+## CRT math handler predicate, 2026-11-29
+
+The ordinary `42041D25` leaf passes **726 pure integer checks**; shared
+FP-state adds 379, for **1,105 checks across two focused suites**. Its test
+observer reaches all **8 selected instructions / 29 bytes**. The uninstrumented
+ordinary export is checked separately against literal anchors; the constructed
+eight-row set overlaps and adds no rows.
+
+Checks retain three separate current DWORD acquisitions, both cookie reads,
+XOR and rotate input snapshots, zero/one/multiple rotate flags, final TEST
+conditions, partial AL and unknown high-bit metadata, exact read failures,
+all 16 stack residues and actual returns. No FP backend, native numerical
+fixture or original module executes.
+
+See [handler predicate scope and build commands](research-tools/NATIVE_MATH_HANDLER_ENABLED.md).
+Complete reporters, remaining callees, live bindings and the standalone DLL
+remain unfinished.
+
 ## Ordinary x87 control-word helper, 2026-11-29
 
 The new ordinary export of the existing `42044935` body passes **1,633
