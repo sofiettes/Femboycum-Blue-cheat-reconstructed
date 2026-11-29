@@ -2288,3 +2288,21 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_handler_dispatch_native COMMAND fc_runtime_math_handler_dispatch_native_tests)
 endif()
 # FC_RUNTIME_MATH_HANDLER_DISPATCH_NATIVE_END
+
+# FC_RUNTIME_MATH_ERROR_SLOT_NATIVE_BEGIN
+add_library(fc_runtime_math_error_slot_native STATIC src/runtime_math_error_slot_native.cpp)
+target_include_directories(fc_runtime_math_error_slot_native PUBLIC include)
+target_compile_features(fc_runtime_math_error_slot_native PUBLIC cxx_std_20)
+target_link_libraries(fc_runtime_math_error_slot_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_runtime_math_error_slot_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_error_slot_native_tests tests/runtime_math_error_slot_native_tests.cpp)
+ target_link_libraries(fc_runtime_math_error_slot_native_tests PRIVATE fc_runtime_math_error_slot_native)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_error_slot_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_error_slot_native COMMAND fc_runtime_math_error_slot_native_tests)
+endif()
+# FC_RUNTIME_MATH_ERROR_SLOT_NATIVE_END

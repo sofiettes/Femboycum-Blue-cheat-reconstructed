@@ -1,5 +1,25 @@
 # Validation
 
+## Math error-code slot helpers, 2026-11-29
+
+Two ordinary entries pass **787 software checks**, reconstructing **25 selected
+instructions / 68 bytes**. The separate positive observer covers all 25 rows;
+the 23-row constructed set overlaps and adds no rows. Both exported coverage
+files are inspected for their complete, unique row sets. The uninstrumented
+ordinary exports are checked separately against literal anchors.
+
+The setter retains sequential subtraction flags, both physical calls to its
+ordinary child, conditional DWORD `21h`/`22h` stores and its actual returns.
+The resolver preserves the zero-pointer fallback and nonzero wrapping `+10h`.
+One explicit joint call to `4203DC15` remains unresolved. Opaque conditions are
+unknown until source TEST/ADD instructions define them. Checked store prefixes,
+current stack/formal aliases and the captured ESP/EBP PUSH are covered.
+
+The clean archive also runs shared FP-state software regressions. No original
+module or native numerical fixture executes. See [slot-helper scope and build
+commands](research-tools/NATIVE_MATH_ERROR_SLOTS.md). Complete reporters,
+remaining callees, live bindings and the standalone DLL remain unfinished.
+
 ## Math handler dispatch and captured stack inputs, 2026-11-29
 
 The ordinary `42041D42` caller passes **833 software checks**. Its separate

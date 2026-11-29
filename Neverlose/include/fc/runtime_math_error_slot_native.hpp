@@ -1,0 +1,31 @@
+#pragma once
+#include "fc/candidate_native_fp.hpp"
+
+namespace fc {
+// The one algorithm which remains unresolved in these two caller bodies.
+// This is the actual CALL42026FB4 ->4203DC15, not a typed pointer provider,
+// host error/TLS substitute, inferred SDK routine or fallback calling ABI.
+class RuntimeMathErrorSlotNativeUnresolvedCallBindings {
+public:
+    virtual ~RuntimeMathErrorSlotNativeUnresolvedCallBindings() = default;
+    virtual void unresolved_call_4203dc15(
+        const CandidateNativeMathReporterContext& actual_call) = 0;
+};
+
+// No incoming formals. Consumes the actual returned machine state of the
+// unresolved call, selects literal424ADF20 for returnedEAX0 or adds10h to
+// nonzero currentEAX modulo32, and owns its actual current-stack plainRET.
+void resolve_runtime_math_error_slot_42026fb4_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    RuntimeMathErrorSlotNativeUnresolvedCallBindings&);
+
+// One physical typeDWORD at entryESP+4. Types1/2/3 issue their real CALL to
+// the resolver source above and publish21h/22h through actual returnedEAX.
+// Other types retain the source SUB-chain result/flags. The entry owns RET0;
+// its caller owns the incoming formal. No full reporter/OS policy is claimed.
+void set_runtime_math_error_code_42027255_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    RuntimeMathErrorSlotNativeUnresolvedCallBindings&);
+} // namespace fc
