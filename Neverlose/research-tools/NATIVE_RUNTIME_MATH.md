@@ -653,6 +653,45 @@ power source and live runtime bindings remain unfinished. See
 [targets](../BUILDING.md#power-x87-numerical-fixture) and
 [validation](../VALIDATION.md#power-x87-numerical-fixture-and-observed-de-2026-11-29).
 
+## Power special-case source helpers
+
+`runtime_power_special_helpers.hpp` exposes ordinary entries at `42049F50`,
+`42050E46` and `42050EAE`, covering 67/52/111 selected rows respectively:
+230 new rows / 567 instruction bytes. Their closed static graph includes the
+existing 41-row classifier and 11-row rounding helper, giving 282 rows / 686
+bytes. The new source performs all five actual nested CALLs; it does not
+replace classification, parity or the complete special-result helper with a
+host algorithm.
+
+The first two entries return their actual classification or parity in EAX.
+The third consumes two physical binary64 formals and a pointer at entry
+ESP+14h. Its reached output store uses the current DS-addressed pointer;
+source writes the produced eight bytes before committing the corresponding
+FP result/pop. Each entry owns its physical frame and plain RET, with formal
+cleanup retained by the caller.
+
+Partial AX/AH/CX operations preserve unrelated register metadata. Literal TEST
+masks consume only the relevant GP bits, INC preserves CF, SBB of a register
+with itself consumes CF only, and LEA preserves conditions. Computational
+origin metadata is requested only at 60 reached direct sites; the eleven
+FNSTSW AX sites do not query it. Round11 receives its separately supplied four
+origin records only at a reached nested CALL. Missing execution mappings
+remain unbound instead of using evidence VAs as runtime instruction pointers.
+
+Ordinary masked SNaN input to `42049F50` is quieted by FLD64/FSTP64 before the
+real classifier reads its argument. It returns classification 02 with IE in
+the tested profile. Four fallback rows are exercised separately by a labeled
+post-real-classifier EAX mutation; this is constructed coverage, not evidence
+that the ordinary masked SNaN path reaches them. The fixture's observed
+230-row union belongs to the new bodies; the static 282-row closure is a
+separate statement about the reused source.
+
+No general reporter is reachable in these closed helpers. A private rejecting
+adapter satisfies the reused math interface without exposing another reporter
+callback. General unmasked numerical execution, OS continuation, complete
+power control flow and live adoption remain unfinished. See
+[build commands](../BUILDING.md#power-special-case-helpers).
+
 ## Power vector source instructions
 
 The internal vector dispatcher implements the selected power graph's 207 raw

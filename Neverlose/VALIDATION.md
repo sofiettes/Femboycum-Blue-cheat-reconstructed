@@ -1,5 +1,35 @@
 # Validation
 
+## Power special-case source helpers, 2026-11-29
+
+The three ordinary entries at `42049F50`, `42050E46` and `42050EAE` pass
+**87,817 checks** with strict MSVC 19.44 Win32 Debug settings. The observed
+union covers all 230 new selected rows: 226 through ordinary successful input
+paths and four through an explicitly constructed post-real-classifier EAX
+mutation. The existing classifier and round bodies execute at their five real
+nested CALL sites. The 282-row / 686-byte closed graph is static evidence;
+it is not an observed ordinary 282-row coverage claim.
+
+The numerical router executes **27,728 requested single instructions**, with
+40 separately counted host-admission probes. Tests cover all three physical
+entries, partial-register masks, CF-preserving INC, CF-only self SBB, actual
+CALL/RET and cleanup, current frames, DS output pointers and aliases. All 60
+direct computational-origin failure points, all 30 explicit memory-read short
+captures, each byte prefix of seven direct stores and the real Round store,
+prologue/LEAVE/RET failures, pending-exception prefixes and unbound metadata
+are exercised. The shared FP-state suite remains 379 checks.
+
+Ordinary masked raw SNaN is quieted before the classifier and returns 02 with
+IE in the tested profile. The separately labeled fallback mutation does not
+establish an ordinary masked SNaN route. Numeric fixtures retain their masked
+supported control profiles; reserved PC01 is not admitted for arithmetic.
+Production uses the recovered helpers and individual-instruction interface,
+with no complete classification/parity/special-result host callback.
+Full power control flow, general unmasked numerical execution, OS continuation
+and live adoption remain unfinished. No original core/game is executed. See
+[build commands](BUILDING.md#power-special-case-helpers) and
+[source contracts](research-tools/NATIVE_RUNTIME_MATH.md#power-special-case-source-helpers).
+
 ## Power vector source instructions, 2026-11-29
 
 The source-only vector suite passes **20,831 checks**, reaching exactly all
