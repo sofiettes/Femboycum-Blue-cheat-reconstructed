@@ -1,5 +1,31 @@
 # Validation
 
+## Math context record caller, 2026-11-29
+
+The standalone ordinary `4203DFB9` body passes **847 software checks**,
+reconstructing **27 selected instructions / 78 bytes**. Seventeen uninstrumented
+positive anchors and two observer anchors check literal four-call packets and
+current returned frames. The separately inspected positive and constructed
+exports each contain the same unique 27-row set; they overlap completely and
+add no rows to each other.
+
+The body retains five PUSHes, four five-byte direct CALLs, seven explicit POPs,
+LEAVE and RET12. It establishes no own EBP frame before the first lower call.
+Checks use the actual returned EBP/ESP and stack cells, current pointer chains,
+captured memory-PUSH operands, checked AND read/write order, the write-only
+`FFFFFFFEh` store and current FS0 restoration. The last returned ESP is required
+for the four final POPs before current-frame LEAVE and the actual checked
+RET12. Final EAX and unused FP fields remain unavailable in the baseline.
+
+The clean LF archive passes **1,226 checks across two suites**: this
+847-check suite and the unchanged 379-check shared FP-state software suite.
+No original module or native numerical fixture executes.
+See [record-caller scope and build commands](research-tools/NATIVE_MATH_CONTEXT_RECORD.md).
+All four lower algorithms remain unresolved. The first helper's actual frame
+behavior is supplied evidence, with no claim of frame-helper equivalence.
+The field writer's source adoption of this caller, complete reporters, native
+fault continuation, live bindings and standalone DLL remain unfinished.
+
 ## Required getter/field/error source chain, 2026-11-29
 
 The new required-source route now connects both error-setter CALL sites,

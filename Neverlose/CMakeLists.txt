@@ -2383,3 +2383,23 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_getter_fields_source_join COMMAND fc_runtime_math_getter_fields_source_join_tests)
 endif()
 # FC_RUNTIME_MATH_GETTER_FIELDS_SOURCE_JOIN_END
+
+# FC_RUNTIME_MATH_CONTEXT_RECORD_NATIVE_BEGIN
+add_library(fc_runtime_math_context_record_native STATIC src/runtime_math_context_record_native.cpp)
+target_include_directories(fc_runtime_math_context_record_native PUBLIC include)
+target_compile_features(fc_runtime_math_context_record_native PUBLIC cxx_std_20)
+target_link_libraries(fc_runtime_math_context_record_native PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_runtime_math_context_record_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_context_record_native_tests tests/runtime_math_context_record_native_tests.cpp tests/runtime_math_context_record_observer.cpp)
+ target_include_directories(fc_runtime_math_context_record_native_tests PRIVATE src)
+ target_link_libraries(fc_runtime_math_context_record_native_tests PRIVATE fc_runtime_math_context_record_native)
+ target_compile_features(fc_runtime_math_context_record_native_tests PRIVATE cxx_std_20)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_context_record_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_context_record_native COMMAND fc_runtime_math_context_record_native_tests)
+endif()
+# FC_RUNTIME_MATH_CONTEXT_RECORD_NATIVE_END

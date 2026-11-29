@@ -40,3 +40,16 @@ The clean archive also runs the shared FP-state software suite. No original modu
 cmake --build <build> --config Debug --target fc_runtime_math_context_fields_native_tests fc_candidate_native_fp_state_tests
 ctest --test-dir <build> -C Debug -R '^research\.(runtime_math_context_fields_native|candidate_native_fp_state)$' --output-on-failure
 ```
+
+## Standalone second-callee source
+
+The second call's selected `4203DFB9` caller now has a separate
+[27-instruction / 78-byte source reconstruction](NATIVE_MATH_CONTEXT_RECORD.md)
+and an 847-check private software fixture. Its four lower algorithms remain
+unresolved. The field writer still uses its existing explicit unresolved
+binding at `4203DE93`; entering the new body from this call is a separate
+source-adoption step. The earlier field-writer results above remain their
+original run record. The new caller's last returned ESP is required for four
+final POPs; the field writer's own unused last returned ESP remains lazy.
+The clean LF-archive record-caller and shared FP-state suites pass
+**1,226 checks**.
