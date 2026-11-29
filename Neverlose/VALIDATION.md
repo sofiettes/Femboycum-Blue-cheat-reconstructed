@@ -1,5 +1,28 @@
 # Validation
 
+## Math context-range caller, 2026-11-30
+
+The ordinary `4204D775` source passes **5,280 software checks** across
+**19 instructions / 37 bytes**. Twelve fixed profiles run as twelve
+uninstrumented ordinary anchors and twelve observer anchors. Zero, one and
+two lower calls produce exact 15-, 21- and 27-visit traces; the positive
+exports select all **19 unique rows and 19 internal edges**. Constructed
+profiles overlap and add no original selections.
+
+The source preserves genuine entry reads, three saved-register PUSHes,
+wrapping LEA, the actual CALL5 and current POP/RET packet. Current returned
+ESI and EDI control ADD/CMP/JNE; no cached count, saved iterator or cleanup
+ABI substitutes for reached evidence. The five current final stack words,
+full retained write prefixes, captured operands, aliases and coordinated
+lower failure are checked separately from historical source publications.
+
+The clean LF archive passes **6,707 checks across three suites**: this
+5,280-check fixture, the unchanged 1,048-check value caller suite and
+379-check shared FP-state suite. No original module or native numerical
+fixture executes. The lower algorithm, source adoption, native fault
+continuation, live bindings and standalone DLL remain unfinished.
+See [range caller scope](research-tools/NATIVE_MATH_CONTEXT_RANGE.md).
+
 ## Math record-slot followup caller, 2026-11-29
 
 The ordinary `4202A19C` source passes **2,311 software checks** across
