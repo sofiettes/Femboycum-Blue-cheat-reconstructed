@@ -1,5 +1,29 @@
 # Validation
 
+## Math record-slot caller, 2026-11-29
+
+The ordinary `4202A185` source passes **1,761 software checks** across
+**9 instructions / 23 bytes**, including two PUSHes, the actual indirect
+CALL6, one POP and RET0. Eleven literal arithmetic vectors run through
+27 uninstrumented positive anchors and 12 separate observer anchors. Both
+raw coverage exports contain the same nine unique rows and add no rows to
+each other. Intermediate IMUL flag checks belong to the observer; ordinary
+callback packets check the later ADD flags and pushed result.
+
+The source genuinely acquires initial EDI, preserves signed IMUL low32 and
+CF/OF with the other four flags unknown, performs modulo32 ADD, captures the
+current target from `421B8D4C`, and consumes the actual returned ESP/two stack
+words for POP/RET0. Cases include the target/return-slot alias, stable source
+buffers, missing inputs, full retained byte prefixes and coordinated lower
+failure poison without provider queries. Final EAX/FP/old FS0 remain unused.
+
+The clean LF archive passes **2,140 checks across two suites**: this
+1,761-check fixture and the unchanged 379-check shared FP-state suite.
+No original module or native numerical fixture executes. The record caller
+still uses its explicit unresolved second-callee binding; lower algorithms,
+source adoption, native fault continuation, live bindings and the standalone
+DLL remain unfinished. See [record-slot scope](research-tools/NATIVE_MATH_RECORD_SLOT.md).
+
 ## Math exception frame helper, 2026-11-29
 
 The ordinary `41E02A10` source passes **2,297 software checks** across

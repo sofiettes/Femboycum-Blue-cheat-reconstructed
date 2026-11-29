@@ -92,3 +92,14 @@ EBP=S-4 and ESP=S-2Ch. Source adoption must use that actual result and new
 integration checks; the caller's earlier supplied normal-return packet is
 not proof of frame-helper equivalence. The separate frame and shared FP-state
 clean-archive suites pass **2,676 checks**.
+
+## Standalone record-slot source
+
+The second callee now has a separate [9-instruction / 23-byte source
+reconstruction](NATIVE_MATH_RECORD_SLOT.md), with 1,761 software checks.
+The record caller still uses its explicit unresolved binding at `4203DFCA`;
+this standalone source has not been substituted into that route. Its actual
+indirect target, CALL6 packet and returned stack remain explicit inputs,
+with no inferred lower algorithm or cleanup ABI. The slot and shared FP-state
+clean-archive suites pass **2,140 checks**. These results are separate from
+the caller's earlier four-call supplied-return evidence.
