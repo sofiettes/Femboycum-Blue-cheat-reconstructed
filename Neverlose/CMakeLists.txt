@@ -2463,3 +2463,23 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_context_link_native COMMAND fc_runtime_math_context_link_native_tests)
 endif()
 # FC_RUNTIME_MATH_CONTEXT_LINK_NATIVE_END
+
+# FC_RUNTIME_MATH_RECORD_FRAME_SOURCE_JOIN_BEGIN
+# Required frame source remains an explicit additive caller route.
+target_link_libraries(fc_runtime_math_context_record_native PUBLIC fc_runtime_math_exception_frame_native)
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_record_frame_source_join_tests
+  tests/runtime_math_record_frame_adoption_tests.cpp
+  tests/runtime_math_record_frame_adoption_parent_observer.cpp
+  tests/runtime_math_record_frame_adoption_frame_observer.cpp)
+ target_link_libraries(fc_runtime_math_record_frame_source_join_tests PRIVATE fc_runtime_math_context_record_native)
+ target_compile_features(fc_runtime_math_record_frame_source_join_tests PRIVATE cxx_std_20)
+ target_compile_definitions(fc_runtime_math_record_frame_source_join_tests PRIVATE
+  FC_RECORD_FRAME_PARENT_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/src/runtime_math_context_record_native.cpp"
+  FC_RECORD_FRAME_CHILD_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/src/runtime_math_exception_frame_native.cpp")
+ if(MSVC)
+  target_compile_options(fc_runtime_math_record_frame_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_record_frame_source_join COMMAND fc_runtime_math_record_frame_source_join_tests)
+endif()
+# FC_RUNTIME_MATH_RECORD_FRAME_SOURCE_JOIN_END

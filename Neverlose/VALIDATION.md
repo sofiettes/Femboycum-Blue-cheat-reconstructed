@@ -1,5 +1,36 @@
 # Validation
 
+## Required record/frame source connection, 2026-11-29
+
+The additive required-source overload now enters ordinary `41E02A10` at the
+record caller's real `4203DFC0` CALL5. The child owns its checked RET0 before
+the parent continues; no whole-frame opaque call or supplied first-child
+return packet intervenes. The legacy four-binding overload remains available.
+Only the three later calls retain explicit unresolved normal-return evidence.
+
+The integration fixture passes **5,087 software checks**, with **17
+uninstrumented positive anchors and two observer anchors**. Four raw exports
+are inspected independently: positive parent27/child21 form a disjoint
+**48-row** union; constructed parent22/child21 overlap and add no rows. The
+already selected static union is **48 instructions / 147 bytes**; this
+connection selects no new original instructions.
+
+Checks derive the real child frame and copied-return reuse, actual issued
+call identities, sparse remaining return packets, live child-source failures,
+full retained prefixes and coordinated remaining-lower poison. A known FP
+sentinel survives the call-free child without provider input; baseline final
+EAX/FP stay lazy. Missing returned EBP rejects before an AND span is acquired.
+The existing modeled FS0 getter's cache, reentry and lifetime limits remain.
+
+The clean LF archive passes **8,610 checks across four suites**: this
+5,087-check integration, the unchanged 847-check legacy record suite,
+2,297-check standalone frame suite and 379-check shared FP-state suite.
+No original module or native numerical fixture executes.
+See [source connection, current-state geometry and limits](research-tools/NATIVE_MATH_RECORD_FRAME_SOURCE_JOIN.md).
+Remaining lower algorithms, field-writer adoption of the record caller,
+complete reporters, native fault continuation, live bindings and the
+standalone DLL remain unfinished.
+
 ## Math context-link caller, 2026-11-29
 
 The ordinary `4203DDB6` source passes **3,525 software checks** across
@@ -66,12 +97,13 @@ cache, reentry and lifetime profile remains explicitly bounded.
 
 The clean LF archive passes **2,676 checks across two suites**: this
 2,297-check fixture and the unchanged 379-check shared FP-state suite.
-No original module or native numerical fixture executes. This source is still
-separate from the record caller's first unresolved binding; that connection
-must validate its actual returned frame rather than reuse an earlier supplied
-packet. See [frame scope and current limits](research-tools/NATIVE_MATH_EXCEPTION_FRAME.md).
-Other lower algorithms, source adoption, native fault continuation, live
-bindings and the standalone DLL remain unfinished.
+No original module or native numerical fixture executes. These standalone
+results are retained separately from the required record/frame source
+connection above. The legacy record overload still supplies its first
+return packet; the additive overload uses the actual source child's frame.
+See [frame scope and current limits](research-tools/NATIVE_MATH_EXCEPTION_FRAME.md).
+Remaining lower algorithms, field-writer adoption, native fault continuation,
+live bindings and the standalone DLL remain unfinished.
 
 ## Math context record caller, 2026-11-29
 
@@ -94,9 +126,11 @@ The clean LF archive passes **1,226 checks across two suites**: this
 847-check suite and the unchanged 379-check shared FP-state software suite.
 No original module or native numerical fixture executes.
 See [record-caller scope and build commands](research-tools/NATIVE_MATH_CONTEXT_RECORD.md).
-All four lower algorithms remain unresolved. The first helper's actual frame
-behavior is supplied evidence, with no claim of frame-helper equivalence.
-The field writer's source adoption of this caller, complete reporters, native
+The legacy overload retains four unresolved evidence bindings and its supplied
+first-return packet. The additive required-source overload separately
+validates the actual frame child, as described above; it does not reinterpret
+these earlier supplied-return results. The three remaining lower algorithms,
+the field writer's source adoption of this caller, complete reporters, native
 fault continuation, live bindings and standalone DLL remain unfinished.
 
 ## Required getter/field/error source chain, 2026-11-29

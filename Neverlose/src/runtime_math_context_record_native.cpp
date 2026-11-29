@@ -1,4 +1,7 @@
 #include "fc/runtime_math_context_record_native.hpp"
+// FC_RECORD_FRAME_INCLUDE_BEGIN
+#include "fc/runtime_math_exception_frame_native.hpp"
+// FC_RECORD_FRAME_INCLUDE_END
 #include <array>
 #include <bit>
 
@@ -22,6 +25,9 @@ class ContextRecordCallerSource {
     CandidateNativeFpState& fp;
     CandidateNativeConditionState& conditions;
     RuntimeMathContextRecordNativeUnresolvedCallBindings& unresolved;
+// FC_RECORD_FRAME_SELECTOR_BEGIN
+    bool use_frame_source{false};
+// FC_RECORD_FRAME_SELECTOR_END
 
     void set(R reg,U value) { cpu.define_register(reg,value); }
     void copy(R destination,R source) { cpu.reg(destination)=cpu.reg(source); }
@@ -59,6 +65,12 @@ class ContextRecordCallerSource {
         const CandidateNativeDeferredWord saved_sp(cpu.reg(R::Esp));
         const U sp=saved_sp.read();
         const auto call=cpu.begin_call_with_captured_esp(site,5,sp);
+// FC_RECORD_FRAME_DIRECT_ROUTE_BEGIN
+        if(use_frame_source&&evidence_callee==Direct::Direct41e02a10) {
+            apply_runtime_math_exception_frame_41e02a10_ordinary(call,cpu,fp,conditions);
+            return;
+        }
+// FC_RECORD_FRAME_DIRECT_ROUTE_END
         CandidateNativeOpaqueFpCall joint(call,cpu,fp,conditions);
         unresolved.unresolved_direct_call(evidence_callee,joint.context());
         joint.complete();
@@ -78,6 +90,15 @@ public:
         if(cpu.reg(R::Esp).read()!=entered.entry_esp)
             unsupported("context-record caller entry ESP differs from its issued CALL");
     }
+// FC_RECORD_FRAME_CTOR_BEGIN
+    ContextRecordCallerSource(const CandidateNativeCallBoundary& call,
+        CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
+        CandidateNativeConditionState& conditions,
+        const RuntimeMathContextRecordFrameSourceNativeComponents& components)
+        :ContextRecordCallerSource(call,cpu,fp,conditions,components.remaining_calls) {
+        use_frame_source=true;
+    }
+// FC_RECORD_FRAME_CTOR_END
     void run() {
         U pc=0x4203DFB9u;
         for(;;) {
@@ -185,4 +206,12 @@ void apply_runtime_math_context_record_4203dfb9_ordinary(
     RuntimeMathContextRecordNativeUnresolvedCallBindings& bindings) {
     ContextRecordCallerSource(call,cpu,fp,conditions,bindings).run();
 }
+// FC_RECORD_FRAME_OVERLOAD_DEF_BEGIN
+void apply_runtime_math_context_record_4203dfb9_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const RuntimeMathContextRecordFrameSourceNativeComponents& components) {
+    ContextRecordCallerSource(call,cpu,fp,conditions,components).run();
+}
+// FC_RECORD_FRAME_OVERLOAD_DEF_END
 } // namespace fc

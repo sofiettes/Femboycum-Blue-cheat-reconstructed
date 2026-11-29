@@ -2,8 +2,8 @@
 
 `apply_runtime_math_context_record_4203dfb9_ordinary` reconstructs the bounded
 **27-instruction / 78-byte** source body at `4203DFB9`. It retains five PUSHes,
-four five-byte direct CALLs, seven explicit POPs, LEAVE and RET12. Its current
-route uses four distinct unresolved evidence bindings:
+four five-byte direct CALLs, seven explicit POPs, LEAVE and RET12. Its retained
+legacy overload uses four distinct unresolved evidence bindings:
 
 | CALL instruction | Unresolved callee | Physical return word |
 | --- | --- | --- |
@@ -12,13 +12,21 @@ route uses four distinct unresolved evidence bindings:
 | `4203DFE2` | `4203DDB6` | `4203DFE7` |
 | `4203DFF0` | `4203E007` | `4203DFF5` |
 
+The additive overload accepting
+`RuntimeMathContextRecordFrameSourceNativeComponents` instead requires the
+ordinary frame source at the first CALL and keeps only the three later
+unresolved calls. The [required source connection](NATIVE_MATH_RECORD_FRAME_SOURCE_JOIN.md)
+has separate integration evidence; the legacy interface and route remain
+available.
+
 The entry PUSHes literal `8` then `422381E0h` before the first CALL. It
 establishes no own EBP frame before that call. Later accesses consume the
 actual returned EBP, ESP and stack data, without substituting entry EBP or
 inferring a conventional prologue, saved-cell layout or lower cleanup ABI.
-The first helper's normal-return packet is explicit supplied evidence;
-neither these tests nor the selected caller prove its identity or equivalence
-to a particular frame helper.
+On the legacy overload, the first helper's normal-return packet remains
+explicit supplied evidence. Those standalone tests do not prove frame-helper
+equivalence. The required-source overload instead executes the actual child
+and continues from its real current EBP, ESP, memory and modeled FS0.
 
 ## Current operands and return state
 
@@ -49,7 +57,7 @@ fields remain lazy and are genuinely unavailable in the baseline.
 
 ## Focused validation
 
-The frozen private suite passes **847 software checks**, including
+The retained standalone legacy suite passes **847 software checks**, including
 **17 uninstrumented positive anchors and two observer anchors**. The baseline
 runs at all 16 entry-stack residues; an independent redirected-frame anchor
 uses four different returned frame/stack packets. Both raw coverage exports
@@ -68,30 +76,38 @@ unknown flags from poison before individual flag-bit checks.
 
 The clean LF archive passes **1,226 checks across two suites**: this
 847-check suite and the unchanged 379-check shared FP-state software suite.
-No original module or native numerical fixture executes. All four lower
-normal-return effects remain explicit software packets.
+No original module or native numerical fixture executes. In this legacy
+suite, all four lower normal-return effects remain explicit software packets.
 
 The field writer still reaches its existing unresolved binding at
-`4203DE93`; adoption of this source caller is separate work. Lower source
-adoption, remaining algorithms, complete reporters, native fault continuation, live bindings and
-standalone DLL remain unfinished.
+`4203DE93`; adoption of this source caller is separate work. Adoption of the
+three remaining lower sources, their algorithms, complete reporters, native
+fault continuation, live bindings and standalone DLL remain unfinished.
 
 ```powershell
 cmake --build <build> --config Debug --target fc_runtime_math_context_record_native_tests fc_candidate_native_fp_state_tests
 ctest --test-dir <build> -C Debug -R '^research\.(runtime_math_context_record_native|candidate_native_fp_state)$' --output-on-failure
 ```
 
-## Standalone frame-helper source
+## Required frame-helper source route
 
-The first callee now has a separate [21-instruction / 69-byte source
-reconstruction](NATIVE_MATH_EXCEPTION_FRAME.md), with 2,297 software checks.
-The record caller still uses its existing explicit unresolved binding at
-`4203DFC0`; the new source has not been substituted into that route. With the
-caller's first actual packet, its ordinary unredirected frame helper returns
-EBP=S-4 and ESP=S-2Ch. Source adoption must use that actual result and new
-integration checks; the caller's earlier supplied normal-return packet is
-not proof of frame-helper equivalence. The separate frame and shared FP-state
-clean-archive suites pass **2,676 checks**.
+The first callee's [21-instruction / 69-byte source](NATIVE_MATH_EXCEPTION_FRAME.md)
+retains its standalone 2,297-check result and separate **2,676-check** frame/FP
+clean-archive result. The new required overload enters that ordinary source
+after the real `4203DFC0` CALL5. Its checked RET0 returns to the caller before
+any whole-first-child opaque joint or supplied post-frame packet.
+
+With caller entry S, the unredirected first packet has H=S-0Ch and N=8;
+the actual child leaves EBP=S-4 and ESP=S-2Ch. Its copied return at S-30h is
+consumed before the parent's next PUSH legitimately reuses that cell; the
+next CALL writes its own return at S-34h. These are derived fixture results,
+not formulas used to replace current source operands.
+
+The [separate integration fixture](NATIVE_MATH_RECORD_FRAME_SOURCE_JOIN.md)
+passes **5,087 software checks** with parent27/child21 positive rows and
+constructed parent22/child21 subsets, adding no selected rows. The four-suite clean LF archive passes **8,610 checks**. The old four-packet overload remains
+unchanged, and the three later lower calls remain unresolved on the required
+route. No first-frame returned packet or absolute phase ordinal is invented.
 
 ## Standalone record-slot source
 

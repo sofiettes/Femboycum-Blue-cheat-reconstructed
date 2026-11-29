@@ -23,8 +23,9 @@ be the reached reservation value. EBP becomes H+8, the copied return cell is
 H-1Ch-N, and post-RET ESP is H-18h-N, all modulo32. Production source evaluates
 each instruction's current operands and does not cache this geometric oracle.
 With the record caller's first packet H=S-0Ch and N=8, the helper returns
-EBP=S-4 and ESP=S-2Ch. The standalone record caller's earlier supplied return
-packet is separate evidence; it does not establish this helper's equivalence.
+EBP=S-4 and ESP=S-2Ch. The legacy record caller's supplied first-return
+packet remains separate evidence. The additive [required-source route](NATIVE_MATH_RECORD_FRAME_SOURCE_JOIN.md)
+now executes this helper and consumes its actual current frame directly.
 
 Every PUSH uses captured instruction operands. For the FS0 PUSH, source
 copies the ESP descriptor before acquiring the existing FS0 scalar, then
@@ -61,10 +62,15 @@ The clean LF archive passes **2,676 checks across two suites**: this
 2,297-check fixture and the unchanged 379-check shared FP-state suite. No
 original module or native numerical fixture executes.
 
-The record caller still uses its explicit first unresolved binding at
-`4203DFC0`. Source adoption is separate work and must validate the actual
-new frame geometry. Other lower algorithms, complete reporters, native fault
-continuation, live bindings and the standalone DLL remain unfinished.
+The record caller's legacy overload retains its explicit first unresolved
+binding at `4203DFC0`. Its additive required-source overload now enters this
+actual child, with **5,087 separate integration checks**. Child own-body
+failures retain the current child and live CPU/FP/conditions; only later
+opaque lower failures use coordinated poison. The existing FS0 getter profile
+is unchanged. The four-suite clean integration archive passes **8,610 checks**.
+See [source connection and current limits](NATIVE_MATH_RECORD_FRAME_SOURCE_JOIN.md).
+The three remaining lower algorithms, field-writer adoption, complete reporters,
+native fault continuation, live bindings and the standalone DLL remain unfinished.
 
 ```powershell
 cmake --build <build> --config Debug --target fc_runtime_math_exception_frame_native_tests fc_candidate_native_fp_state_tests
