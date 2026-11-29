@@ -2326,3 +2326,21 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_context_getter_native COMMAND fc_runtime_math_context_getter_native_tests)
 endif()
 # FC_RUNTIME_MATH_CONTEXT_GETTER_NATIVE_END
+
+# FC_RUNTIME_MATH_ERROR_SLOT_CONTEXT_SOURCE_JOIN_BEGIN
+# Required production source linkage is unconditional, including tests-off builds.
+target_link_libraries(fc_runtime_math_error_slot_native PUBLIC fc_runtime_math_context_getter_native)
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_error_slot_context_join_tests
+  tests/runtime_math_error_slot_context_join_tests.cpp
+  tests/runtime_math_error_slot_context_join_slot_observer.cpp
+  tests/runtime_math_error_slot_context_join_getter_observer.cpp)
+ target_include_directories(fc_runtime_math_error_slot_context_join_tests PRIVATE src)
+ target_link_libraries(fc_runtime_math_error_slot_context_join_tests PRIVATE fc_runtime_math_error_slot_native)
+ target_compile_features(fc_runtime_math_error_slot_context_join_tests PRIVATE cxx_std_20)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_error_slot_context_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_error_slot_context_join COMMAND fc_runtime_math_error_slot_context_join_tests)
+endif()
+# FC_RUNTIME_MATH_ERROR_SLOT_CONTEXT_SOURCE_JOIN_END

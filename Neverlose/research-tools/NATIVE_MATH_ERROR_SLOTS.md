@@ -1,5 +1,10 @@
 # Math error-code slot helpers
 
+This page describes the retained legacy binding route. The additive
+[`RuntimeMathErrorSlotSourceNativeComponents` route](NATIVE_MATH_ERROR_SLOT_CONTEXT_JOIN.md)
+enters the ordinary context-getter source and supplies only its lower unresolved
+calls. Both ordinary overload families remain available.
+
 Two ordinary entries reconstruct **25 selected instructions / 68 bytes** while retaining physical registers, stack cells and returns.
 
 | Entry | Local rows / bytes | Physical formals |

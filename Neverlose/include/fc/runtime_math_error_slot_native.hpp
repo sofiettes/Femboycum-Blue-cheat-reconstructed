@@ -28,4 +28,23 @@ void set_runtime_math_error_code_42027255_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     RuntimeMathErrorSlotNativeUnresolvedCallBindings&);
+// FC_ERROR_SLOT_CONTEXT_SOURCE_API_BEGIN
+// The required route supplies only the lower unresolved CALL bindings.
+// It enters ordinary context-getter source at the actual CALL before any
+// legacy whole-call joint. Incoming EBX/EDI/ESP remain genuine reached inputs;
+// no defaults or whole-getter callback are supplied by this component.
+class RuntimeMathContextGetterNativeUnresolvedCallBindings;
+struct RuntimeMathErrorSlotSourceNativeComponents {
+    RuntimeMathContextGetterNativeUnresolvedCallBindings& context_getter;
+};
+
+void resolve_runtime_math_error_slot_42026fb4_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    RuntimeMathErrorSlotSourceNativeComponents&);
+void set_runtime_math_error_code_42027255_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    RuntimeMathErrorSlotSourceNativeComponents&);
+// FC_ERROR_SLOT_CONTEXT_SOURCE_API_END
 } // namespace fc

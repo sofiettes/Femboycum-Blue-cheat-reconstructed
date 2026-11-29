@@ -1,4 +1,7 @@
 #include "fc/runtime_math_error_slot_native.hpp"
+// FC_ERROR_SLOT_CONTEXT_SOURCE_INCLUDE_BEGIN
+#include "fc/runtime_math_context_getter_native.hpp"
+// FC_ERROR_SLOT_CONTEXT_SOURCE_INCLUDE_END
 #include <array>
 #include <bit>
 
@@ -6,6 +9,14 @@
 #define FC_RUNTIME_MATH_ERROR_SLOT_TRACE(va,cpu,fp,conditions) ((void)0)
 #endif
 
+// FC_ERROR_SLOT_CONTEXT_SOURCE_OBSERVER_DECL_BEGIN
+namespace fc {
+void resolve_runtime_math_error_slot_42026fb4_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    RuntimeMathErrorSlotSourceNativeComponents&);
+} // namespace fc
+// FC_ERROR_SLOT_CONTEXT_SOURCE_OBSERVER_DECL_END
 namespace fc { namespace {
 using U=std::uint32_t;
 using W=std::uint64_t;
@@ -21,7 +32,10 @@ class ErrorSlotCallerSource {
     CandidateNativeAbiState& cpu;
     CandidateNativeFpState& fp;
     CandidateNativeConditionState& conditions;
-    RuntimeMathErrorSlotNativeUnresolvedCallBindings& unresolved;
+    RuntimeMathErrorSlotNativeUnresolvedCallBindings* unresolved;
+    // FC_ERROR_SLOT_CONTEXT_SOURCE_MODE_FIELD_BEGIN
+    RuntimeMathErrorSlotSourceNativeComponents* source_components;
+    // FC_ERROR_SLOT_CONTEXT_SOURCE_MODE_FIELD_END
 
     U g(R reg) { return cpu.reg(reg).read(); }
     void set(R reg,U value) { cpu.define_register(reg,value); }
@@ -57,17 +71,37 @@ class ErrorSlotCallerSource {
         arithmetic(left,right,result,false);
     }
 
+    // FC_ERROR_SLOT_CONTEXT_SOURCE_FORWARDING_HELPER_BEGIN
+    void enter_slot_child(const CandidateNativeCallBoundary& call) {
+        if(source_components) {
+            resolve_runtime_math_error_slot_42026fb4_ordinary(call,cpu,fp,conditions,*source_components);
+            return;
+        }
+        resolve_runtime_math_error_slot_42026fb4_ordinary(call,cpu,fp,conditions,*unresolved);
+    }
+    // FC_ERROR_SLOT_CONTEXT_SOURCE_FORWARDING_HELPER_END
 public:
     ErrorSlotCallerSource(const CandidateNativeCallBoundary& call,
         CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
         CandidateNativeConditionState& conditions,
         RuntimeMathErrorSlotNativeUnresolvedCallBindings& unresolved)
-        :entered(call),cpu(cpu),fp(fp),conditions(conditions),unresolved(unresolved) {
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),unresolved(&unresolved),source_components(nullptr) {
         (void)cpu.primitive_context(entered);
         if(g(R::Esp)!=entered.entry_esp)
             unsupported("error-slot caller entry ESP differs from issued CALL");
     }
 
+    // FC_ERROR_SLOT_CONTEXT_SOURCE_SOURCE_CONSTRUCTOR_BEGIN
+    ErrorSlotCallerSource(const CandidateNativeCallBoundary& call,
+        CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
+        CandidateNativeConditionState& conditions,
+        RuntimeMathErrorSlotSourceNativeComponents& components)
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),unresolved(nullptr),source_components(&components) {
+        (void)cpu.primitive_context(entered);
+        if(g(R::Esp)!=entered.entry_esp)
+            unsupported("error-slot caller entry ESP differs from issued CALL");
+    }
+    // FC_ERROR_SLOT_CONTEXT_SOURCE_SOURCE_CONSTRUCTOR_END
     void run(U pc) {
         for(;;) {
             FC_RUNTIME_MATH_ERROR_SLOT_TRACE(pc,cpu,fp,conditions);
@@ -108,7 +142,7 @@ public:
             }
             case 0x4202726Cu: { // call 0x42026fb4
                 const auto call=cpu.begin_call(pc,5);
-                resolve_runtime_math_error_slot_42026fb4_ordinary(call,cpu,fp,conditions,unresolved);
+                enter_slot_child(call);
                 pc=0x42027271u;break;
             }
             case 0x42027271u: { // mov dword ptr [eax], 0x22
@@ -123,7 +157,7 @@ public:
             }
             case 0x42027279u: { // call 0x42026fb4
                 const auto call=cpu.begin_call(pc,5);
-                resolve_runtime_math_error_slot_42026fb4_ordinary(call,cpu,fp,conditions,unresolved);
+                enter_slot_child(call);
                 pc=0x4202727Eu;break;
             }
             case 0x4202727Eu: { // mov dword ptr [eax], 0x21
@@ -138,8 +172,15 @@ public:
             }
             case 0x42026FB4u: { // call 0x4203dc15
                 const auto call=cpu.begin_call(pc,5);
+                // FC_ERROR_SLOT_CONTEXT_SOURCE_DIRECT_CHILD_BEGIN
+                if(source_components) {
+                    resolve_runtime_math_context_4203dc15_ordinary(
+                        call,cpu,fp,conditions,source_components->context_getter);
+                    pc=0x42026FB9u;break;
+                }
+                // FC_ERROR_SLOT_CONTEXT_SOURCE_DIRECT_CHILD_END
                 CandidateNativeOpaqueFpCall joint(call,cpu,fp,conditions);
-                unresolved.unresolved_call_4203dc15(joint.context());
+                unresolved->unresolved_call_4203dc15(joint.context());
                 joint.complete();pc=0x42026FB9u;break;
             }
             case 0x42026FB9u: { // test eax, eax
@@ -184,4 +225,19 @@ void set_runtime_math_error_code_42027255_ordinary(
     RuntimeMathErrorSlotNativeUnresolvedCallBindings& bindings) {
     ErrorSlotCallerSource(call,cpu,fp,conditions,bindings).run(0x42027255u);
 }
+// FC_ERROR_SLOT_CONTEXT_SOURCE_OVERLOADS_BEGIN
+void resolve_runtime_math_error_slot_42026fb4_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    RuntimeMathErrorSlotSourceNativeComponents& components) {
+    ErrorSlotCallerSource(call,cpu,fp,conditions,components).run(0x42026FB4u);
+}
+
+void set_runtime_math_error_code_42027255_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    RuntimeMathErrorSlotSourceNativeComponents& components) {
+    ErrorSlotCallerSource(call,cpu,fp,conditions,components).run(0x42027255u);
+}
+// FC_ERROR_SLOT_CONTEXT_SOURCE_OVERLOADS_END
 } // namespace fc

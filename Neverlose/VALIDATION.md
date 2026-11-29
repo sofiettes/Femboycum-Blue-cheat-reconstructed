@@ -1,5 +1,29 @@
 # Validation
 
+## Error-slot to context-getter source connection, 2026-11-29
+
+The required-source overloads now enter ordinary `4203DC15` at the actual
+resolver CALL, with no whole-getter joint or callback on this route. Each
+source child owns its RET; the retained legacy overloads remain available.
+The static caller union is **92 instructions / 245 bytes**, with eleven lower
+calls still unresolved. This connection adds no new instruction selection.
+
+The new suite passes **2,289 software checks**: 23 uninstrumented normal
+invocations and seven observer invocations. The inspected exports separately
+cover all 25 upper rows and 21 getter rows for the chosen paths; they do not
+claim 92 dynamically executed rows. Checks include one route at all 16 stack
+residues, both setter store prefixes 0..3, current aliases/frames and final EBX,
+missing inputs, failed lower calls, captured-SP mutation and target-read failure
+before the lower joint.
+
+The clean archive also passes the unchanged legacy error-slot suite (787)
+and shared FP-state suite (379): **3,455 checks across three suites**. No
+original module or native numerical fixture executes. The standalone getter
+suite retains its separate full 67-row branch matrix. See [source-connection
+scope and build commands](research-tools/NATIVE_MATH_ERROR_SLOT_CONTEXT_JOIN.md).
+Complete reporters, lower callee algorithms, native fault continuation, live
+bindings and standalone DLL remain unfinished.
+
 ## Math context-getter caller, 2026-11-29
 
 The ordinary `4203DC15` local caller passes **1,579 software checks**. Its
@@ -18,8 +42,8 @@ are unknown, with reached branch flags produced locally.
 The clean archive also runs shared FP-state software regressions. No original
 module or native numerical fixture executes. See [context-getter scope and
 build commands](research-tools/NATIVE_MATH_CONTEXT_GETTER.md). The error-slot
-source connection, complete reporters, lower callee algorithms, live bindings
-and standalone DLL remain unfinished.
+source connection is validated above. Complete reporters, lower callee algorithms,
+live bindings and standalone DLL remain unfinished.
 
 ## Math error-code slot helpers, 2026-11-29
 
@@ -32,7 +56,7 @@ ordinary exports are checked separately against literal anchors.
 The setter retains sequential subtraction flags, both physical calls to its
 ordinary child, conditional DWORD `21h`/`22h` stores and its actual returns.
 The resolver preserves the zero-pointer fallback and nonzero wrapping `+10h`.
-One explicit joint call to `4203DC15` remains unresolved. Opaque conditions are
+The legacy route retains an explicit joint call to `4203DC15`. Opaque conditions are
 unknown until source TEST/ADD instructions define them. Checked store prefixes,
 current stack/formal aliases and the captured ESP/EBP PUSH are covered.
 
