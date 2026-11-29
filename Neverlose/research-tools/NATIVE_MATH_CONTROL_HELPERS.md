@@ -93,7 +93,8 @@ ctest --test-dir build/math-control -C Debug --output-on-failure -R '^research\.
 ```
 
 Tests use constructed ENV effects and individual STMXCSR bit transport.
-They execute no native fixture or original instructions. The handle/reporter
+They execute no native fixture or original instructions. The separate
+[result handler](NATIVE_MATH_HANDLE.md) composes these helpers. Complete reporter
 algorithms, wider CPU profiles, live bindings and standalone DLL remain
 unfinished; this component does not establish original-runtime parity or
 native fault continuation.

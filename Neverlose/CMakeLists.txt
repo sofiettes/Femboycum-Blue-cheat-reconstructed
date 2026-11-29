@@ -2219,3 +2219,21 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_control_helpers COMMAND fc_runtime_math_control_helpers_tests)
 endif()
 # FC_RUNTIME_MATH_CONTROL_HELPERS_END
+
+# FC_RUNTIME_MATH_HANDLE_NATIVE_BEGIN
+add_library(fc_runtime_math_handle_native STATIC src/runtime_math_handle_native.cpp)
+target_include_directories(fc_runtime_math_handle_native PUBLIC include)
+target_link_libraries(fc_runtime_math_handle_native PUBLIC fc_runtime_math_error_helpers fc_runtime_math_control_helpers)
+if(MSVC)
+ target_compile_options(fc_runtime_math_handle_native PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_handle_native_tests tests/runtime_math_handle_native_tests.cpp
+  tests/native_fmod_x87_fixture.cpp tests/native_pow_x87_fixture.cpp tests/native_report_x87_fixture.cpp)
+ target_link_libraries(fc_runtime_math_handle_native_tests PRIVATE fc_runtime_math_handle_native)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_handle_native_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_handle_native COMMAND fc_runtime_math_handle_native_tests)
+endif()
+# FC_RUNTIME_MATH_HANDLE_NATIVE_END

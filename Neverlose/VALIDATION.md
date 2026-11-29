@@ -1,5 +1,34 @@
 # Validation
 
+## CRT math result handler source, 2026-11-29
+
+The ordinary `42027286` handler passes **10,034 checks**, reaching all
+**232 selected instructions / 640 bytes** on successful authored paths.
+The constructed/current/failure union is an overlapping 212-row subset and
+adds no rows. Seven physical child calls compose the published status,
+decomposition and control helpers; one plain RET leaves the three physical
+caller formals untouched.
+
+The suite verifies literal priority/residual and overflow behavior,
+underflow threshold/guard/sticky/tie/carry paths, NaN rewriting, all 33 own
+computational origins, six status sites, seven supplied child-WAIT records,
+current frame/formal/global aliases, genuine scratch holes and each own
+eight-byte publication prefix. Masked snapshot work after a live-state
+mutation is distinguished from its rejected publication/commit.
+
+Native requests total **2,780**: fmod 2,377, power 229 and additional x87
+174, plus **40 separate power constructor admissions**. The compiled reused
+intervals and relocations match the approved fixtures. All actual numerical
+work uses supported fully masked current controls and PC00/10/11; unmasked
+and pending cases use supported constructed effects or pre-kernel rejection.
+Defined host state is restored after native work. The recorded host reports
+AuthenticAMD family 26/model 68/stepping 0 under Microsoft Hv.
+
+These are authored source observations with explicit profile/input limits,
+not original-runtime parity. Complete reporters, wider CPU profiles, native
+fault continuation, live bindings and the standalone DLL remain unfinished.
+See [handler scope and build commands](research-tools/NATIVE_MATH_HANDLE.md).
+
 ## CRT control helper source, 2026-11-29
 
 Five ordinary entries pass **7,906 constructed checks**; shared FP-state
