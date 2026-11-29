@@ -1,5 +1,29 @@
 # Validation
 
+## Power control and input source helpers, 2026-11-29
+
+The ordinary entries at `42050985` and `420509B5` pass **10,257 checks** across
+all 27 selected source rows. Fresh static traversal verifies 90 instruction
+bytes, both loader returns and the control helper's return. Strict MSVC Win32
+Debug tests cover all 16 stack residues, saved-CW low-word retention, temporary
+high-word writes, exact raw80 special-value construction, current EDX input,
+all three overlapping scratch stores and every partial-write prefix.
+
+The tests also cover input/scratch aliases, repeated current input reads,
+returned EAX/ECX and integer conditions, independent DS/SS origins, unavailable
+inputs, short reads, actual return words and pending-exception prefixes.
+Authored trace mutations test late-read dependencies; they are not additional
+original reachable-path claims. An independent build repeats the 10,257 checks.
+The shared FP-state suite remains 379 checks.
+
+PC00/01/10/11 control images are transported; reserved PC01 has constructed
+control effects only. Numeric FLD transfers use the existing masked test
+fixture. The production library contains neither fixture nor trace-copy
+symbols. No original core/game or unmasked numeric instruction is executed.
+Full power source, its reporting/context joins, fault continuation and live
+adoption remain unfinished. See [build commands](BUILDING.md#power-control-and-input-helpers)
+and [source contracts](research-tools/NATIVE_RUNTIME_MATH.md#power-control-and-input-source-helpers).
+
 ## Power x87 numerical fixture and observed DE, 2026-11-29
 
 The numerical suite passes **20,086 checks**, executing 2,329 requested

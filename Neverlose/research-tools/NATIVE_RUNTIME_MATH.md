@@ -653,6 +653,46 @@ power source and live runtime bindings remain unfinished. See
 [targets](../BUILDING.md#power-x87-numerical-fixture) and
 [validation](../VALIDATION.md#power-x87-numerical-fixture-and-observed-de-2026-11-29).
 
+## Power control and input source helpers
+
+`runtime_power_fp_helpers.hpp` exposes two ordinary entries with the actual
+issued CALL boundary, shared integer/FP state and plain RET. They introduce no
+synthetic frame or complete-helper callback. The complete selected bodies are
+6 rows / 23 bytes at `42050985` and 21 rows / 67 bytes at `420509B5`.
+
+The control entry reads the full dword at entry ESP+4, sets EDX to
+`(input & 0x300) | 0x7F`, writes only WORD at entry ESP+6 and FLDCW-loads that
+same current memory. Its caller's saved CW low word remains intact. Returned
+CF/PF/ZF/SF/OF are zero and AF is undefined. The four possible CW images are
+`007F/017F/027F/037F`; this proves reserved PC01 transport, not PC01 arithmetic.
+
+The loader reads binary64 through current EDX, independently of stack memory's
+SS mapping. Finite/zero/denormal input takes FLD64 and returns its masked
+exponent in EAX, with integer conditions `0x85`. Exponent-all-ones input takes
+the source's three ordered, overlapping dword scratch stores, with intervening
+current input reloads, then FLD80 from the actual ten-byte scratch image.
+It restores ESP, executes TEST EAX,0 and reloads current input high32 into EAX;
+ECX returns captured low32 shifted left11. Returned known conditions are
+`0x8C5`, value `0x44`, with AF undefined. Input aliases must retain this order;
+a formula derived from a single stable input read cannot replace the stores.
+
+Only reached FLD sites request origin metadata. Supplied runtime CS/FIP and
+DS-or-SS mappings remain distinct; evidence VAs do not invent runtime origins.
+Missing mappings use the shared unbound-origin contract. Numeric work delegates
+one existing FLD instruction at a time. Delivered pending exceptions retain
+the preceding integer/memory prefix and stop before a fabricated return;
+general OS continuation is unfinished.
+
+Five parent CALLs in the selected power graph are statically proven: loader
+sites `42046168/42046197/42046208/42046244` and control site `4204617C`.
+Their parent power body is not yet implemented. The older general math control
+and fmod input helpers have different physical ABIs and remain separate.
+The 10,257-check suite covers all 27 rows, including alias and partial-failure
+effects. The private diagnostic trace is compiled only into a renamed test
+copy; the production library has no trace API. See
+[build commands](../BUILDING.md#power-control-and-input-helpers) and
+[validation](../VALIDATION.md#power-control-and-input-source-helpers-2026-11-29).
+
 ## Diagnostic address trace
 
 `runtime_math_trace.hpp` deliberately exposes `RuntimeMathSourceTrace` and

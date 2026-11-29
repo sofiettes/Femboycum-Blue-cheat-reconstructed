@@ -2062,3 +2062,20 @@ if(BUILD_TESTING)
  add_test(NAME research.native_pow_x87 COMMAND fc_native_pow_x87_tests)
 endif()
 # FC_NATIVE_POW_X87_NUMERIC_TEST_END
+
+# FC_RUNTIME_POWER_FP_HELPERS_BEGIN
+add_library(fc_runtime_power_fp_helpers STATIC src/runtime_power_fp_helpers.cpp)
+target_include_directories(fc_runtime_power_fp_helpers PUBLIC include)
+target_link_libraries(fc_runtime_power_fp_helpers PUBLIC fc_candidate_native_fp_state)
+if(MSVC)
+ target_compile_options(fc_runtime_power_fp_helpers PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+endif()
+if(BUILD_TESTING)
+ add_executable(fc_runtime_power_fp_helpers_tests tests/runtime_power_fp_helpers_tests.cpp tests/native_fmod_x87_fixture.cpp)
+ target_link_libraries(fc_runtime_power_fp_helpers_tests PRIVATE fc_runtime_power_fp_helpers)
+ if(MSVC)
+  target_compile_options(fc_runtime_power_fp_helpers_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_power_fp_helpers COMMAND fc_runtime_power_fp_helpers_tests)
+endif()
+# FC_RUNTIME_POWER_FP_HELPERS_END

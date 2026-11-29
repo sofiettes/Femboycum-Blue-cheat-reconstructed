@@ -27,6 +27,24 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `neverlose_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
 
+## Power control and input helpers
+
+The two ordinary source entries build independently of Core. Their tests cover
+all 27 selected instructions and use the existing masked FLD fixture only for
+individual numeric transfers:
+
+```powershell
+cmake -S . -B build/power-fp-helpers -G "Visual Studio 17 2022" -A Win32 -DBUILD_TESTING=ON
+cmake --build build/power-fp-helpers --config Debug --target fc_runtime_power_fp_helpers_tests fc_candidate_native_fp_state_tests
+ctest --test-dir build/power-fp-helpers -C Debug --output-on-failure -R '^research\.(runtime_power_fp_helpers|candidate_native_fp_state)$'
+```
+
+`fc_runtime_power_fp_helpers` contains the source-owned control and input
+entries, with actual CALL/RET, ordered memory effects and returned conditions.
+Reserved PC01 is covered as control-word transport with constructed effects;
+no PC01 numeric operation is executed. See
+[the helper contracts](research-tools/NATIVE_RUNTIME_MATH.md#power-control-and-input-source-helpers).
+
 ## Power x87 numerical fixture
 
 The test-only x86 MSVC backend observes eleven individual x87 forms, including
