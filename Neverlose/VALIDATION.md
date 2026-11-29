@@ -1,5 +1,31 @@
 # Validation
 
+## Math exception frame helper, 2026-11-29
+
+The ordinary `41E02A10` source passes **2,297 software checks** across
+**21 instructions / 69 bytes**, including seven PUSHes and its actual RET0.
+Eighteen uninstrumented positive anchors cover all sixteen entry-stack
+residues, a zero-reservation alias and a wrapping stack profile; two separate
+observer anchors check intermediate states. Both raw coverage exports contain
+the same 21 unique rows and add no rows to each other.
+
+The call-free helper uses current registers, reservation count, the reached
+cookie DWORD and modeled FS0. Checks independently derive frame geometry,
+logical/arithmetic flags and the copied real return word, including current
+operand callbacks, absent write-only cells, full retained write prefixes and
+a corrupted copied return. Own-body failures leave reached CPU/FP/condition
+states live; FP field providers are never queried. The existing FS0 getter's
+cache, reentry and lifetime profile remains explicitly bounded.
+
+The clean LF archive passes **2,676 checks across two suites**: this
+2,297-check fixture and the unchanged 379-check shared FP-state suite.
+No original module or native numerical fixture executes. This source is still
+separate from the record caller's first unresolved binding; that connection
+must validate its actual returned frame rather than reuse an earlier supplied
+packet. See [frame scope and current limits](research-tools/NATIVE_MATH_EXCEPTION_FRAME.md).
+Other lower algorithms, source adoption, native fault continuation, live
+bindings and the standalone DLL remain unfinished.
+
 ## Math context record caller, 2026-11-29
 
 The standalone ordinary `4203DFB9` body passes **847 software checks**,

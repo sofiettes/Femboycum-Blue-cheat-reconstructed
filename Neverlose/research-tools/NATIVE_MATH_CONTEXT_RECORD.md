@@ -2,8 +2,8 @@
 
 `apply_runtime_math_context_record_4203dfb9_ordinary` reconstructs the bounded
 **27-instruction / 78-byte** source body at `4203DFB9`. It retains five PUSHes,
-four five-byte direct CALLs, seven explicit POPs, LEAVE and RET12. The four
-lower algorithms remain distinct unresolved evidence bindings:
+four five-byte direct CALLs, seven explicit POPs, LEAVE and RET12. Its current
+route uses four distinct unresolved evidence bindings:
 
 | CALL instruction | Unresolved callee | Physical return word |
 | --- | --- | --- |
@@ -72,11 +72,23 @@ No original module or native numerical fixture executes. All four lower
 normal-return effects remain explicit software packets.
 
 The field writer still reaches its existing unresolved binding at
-`4203DE93`; adoption of this source caller is separate work. The four lower
-algorithms, complete reporters, native fault continuation, live bindings and
+`4203DE93`; adoption of this source caller is separate work. Lower source
+adoption, remaining algorithms, complete reporters, native fault continuation, live bindings and
 standalone DLL remain unfinished.
 
 ```powershell
 cmake --build <build> --config Debug --target fc_runtime_math_context_record_native_tests fc_candidate_native_fp_state_tests
 ctest --test-dir <build> -C Debug -R '^research\.(runtime_math_context_record_native|candidate_native_fp_state)$' --output-on-failure
 ```
+
+## Standalone frame-helper source
+
+The first callee now has a separate [21-instruction / 69-byte source
+reconstruction](NATIVE_MATH_EXCEPTION_FRAME.md), with 2,297 software checks.
+The record caller still uses its existing explicit unresolved binding at
+`4203DFC0`; the new source has not been substituted into that route. With the
+caller's first actual packet, its ordinary unredirected frame helper returns
+EBP=S-4 and ESP=S-2Ch. Source adoption must use that actual result and new
+integration checks; the caller's earlier supplied normal-return packet is
+not proof of frame-helper equivalence. The separate frame and shared FP-state
+clean-archive suites pass **2,676 checks**.
