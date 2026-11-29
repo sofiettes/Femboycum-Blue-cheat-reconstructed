@@ -11,7 +11,8 @@ The development environment used Visual Studio 2026, MSVC 19.51.36260 and Window
 
 ## Full build: currently blocked by an excluded dependency
 
-Run from the repository root in PowerShell with CMake on `PATH`:
+Run from the `Neverlose` source directory (containing this file and
+`CMakeLists.txt`) in PowerShell with CMake on `PATH`:
 
 ```powershell
 cmake -S . -B build/full -G "Visual Studio 18 2026" -A Win32 -DBUILD_TESTING=ON
@@ -26,6 +27,34 @@ For Visual Studio 2022, use `-G "Visual Studio 17 2022"` with an appropriate CMa
 ```
 
 Configuration can succeed while compilation fails: `src/uniform_random_exp.cpp` includes the intentionally excluded `src/uniform_random_exp_tables.inc`. That file contains exact proprietary-module data whose redistribution rights remain unresolved. Consequently `fc_core`, `neverlose_experimental.dll`, the mock application and dependent full-suite tests are not standalone buildable in this candidate. Supplying a private file to make them compile would not validate the public source closure. No approximation or replacement implementation has been inserted.
+
+## Native power source graph
+
+From the `Neverlose` directory, the ordinary power entry and its recovered
+source children build independently of Core. The default fixture uses
+authored data and supported masked single-instruction backends:
+
+```powershell
+cmake -S . -B build/native-power -G "Visual Studio 17 2022" -A Win32 -DBUILD_TESTING=ON
+cmake --build build/native-power --config Debug --target fc_native_power_shared_native_tests fc_candidate_native_fp_state_tests
+ctest --test-dir build/native-power -C Debug --output-on-failure -R '^research\.(native_power_shared_native|candidate_native_fp_state)$'
+```
+
+For the separate optional constant-binding corpus, explicitly reconfigure
+the same build directory and run:
+
+```powershell
+cmake -S . -B build/native-power -DNATIVE_POWER_TEST_DATA_IMAGE="C:/path/to/matching-core-image.bin"
+cmake --build build/native-power --config Debug --target fc_native_power_shared_native_tests
+ctest --test-dir build/native-power -C Debug --output-on-failure -R '^research\.native_power_shared_native_bound_data$'
+```
+
+That fixture verifies the supplied image's exact size and SHA-256, then exposes
+only 19 approved data ranges totaling 14,724 bytes from the verified snapshot.
+It never executes or maps the original core as code. The default fixture needs
+no private image; optional results have separate data provenance and coverage.
+The reporter algorithms remain required external contracts. See
+[source and numerical scope](research-tools/NATIVE_RUNTIME_MATH.md#native-power-source-graph).
 
 ## Power reporter wrappers
 
@@ -71,8 +100,9 @@ ctest --test-dir build/power-vector -C Debug --output-on-failure -R '^research\.
 ```
 
 This is a source-owned move/integer/bit-operation component. It does not
-implement the enclosing power controller. Genuine incoming XMM upper halves
-remain required when full-width operations consume them. See
+implement the enclosing power controller; the native power target above now
+connects it. Genuine incoming XMM upper halves remain required when full-width
+operations consume them. See
 [the vector contracts](research-tools/NATIVE_RUNTIME_MATH.md#power-vector-source-instructions).
 
 ## Power control and input helpers
@@ -122,7 +152,7 @@ cmake --build build/pow-x87 --config Debug --target fc_native_pow_x87_protocol_t
 ctest --test-dir build/pow-x87 -C Debug --output-on-failure -R '^research\.(native_pow_x87_protocol|candidate_native_fp_state)$'
 ```
 
-The numerical fixture above is separate from the unfinished full power body.
+The numerical fixture above is separate from the native power source target.
 The Microsoft Hv comparison profile requires all six exception masks; default
 Intel-contract tests also construct deferred unmasked effects without executing
 an unmasked host instruction. See the

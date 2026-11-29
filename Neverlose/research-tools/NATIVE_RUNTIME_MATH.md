@@ -453,8 +453,8 @@ MXCSR acquisition; scalar destinations preserve unavailable high64 metadata.
 The 25,845-check suite supplies constructed effects and adversarial input/output
 contracts. It does not provide numerical instruction implementations or execute
 unmasked hardware. The separate numerical fixture is described below. Existing
-ADDSD14 and every older opcode retain their production state routes; the full
-power body remains unfinished. See
+ADDSD14 and every older opcode retain their production state routes. The
+native power graph below now connects these forms. See
 [validation](../VALIDATION.md#additional-double-sse-contracts-2026-11-29)
 and [target](../BUILDING.md#additional-double-sse-instruction-protocol).
 
@@ -494,9 +494,10 @@ fault tests remain constructed protocol evidence; the fixture never executes
 unmasked numerical instructions or any original-core code.
 
 The new fixture leaves existing numerical adapters unchanged. Together with
-protocol25,845 and shared FP state379, three focused suites pass34,502. Remaining
-x87 forms, full power source, production instruction bindings and complete
-runtime integration remain unfinished. See [targets](../BUILDING.md#double-sse-numerical-fixture)
+protocol25,845 and shared FP state379, three focused suites pass34,502. The
+native power graph below now connects the required numerical forms; reporter
+algorithms, production instruction bindings and complete runtime integration
+remain unfinished. See [targets](../BUILDING.md#double-sse-numerical-fixture)
 and [validation](../VALIDATION.md#double-sse-numerical-fixture-2026-11-29).
 
 ## Ordinary classifier and round entries
@@ -537,8 +538,8 @@ The new helper suite passes 2,332 checks. With unchanged runtime math 278 and
 Settings 1,217, the focused total is 3,827. Numerical cases use individual native
 instruction fixtures with fully masked PC00/10/11 and all four rounding modes;
 this is a bounded test profile, not general unmasked or live runtime acceptance.
-The full power function and its additional numerical instructions remain
-unfinished. See [targets](../BUILDING.md#ordinary-classifier-and-round-helpers)
+The native power graph below now calls both ordinary helpers. Reporter
+algorithms and live bindings remain unfinished. See [targets](../BUILDING.md#ordinary-classifier-and-round-helpers)
 and [validation](../VALIDATION.md#ordinary-classifier-and-round-entries-2026-11-29).
 
 ## Register x87 forms for the remaining power source
@@ -649,9 +650,65 @@ rounding of +1 can produce its predecessor with PE on this host. A mathematical
 endpoint identity is not a universal exact result/status oracle. Unsupported
 controls, missing operands, stale tickets and out-of-domain requests retain
 their tested failure prefixes. General unmasked numerical execution, full
-power source and live runtime bindings remain unfinished. See
+reporter algorithms and live runtime bindings remain unfinished. See
 [targets](../BUILDING.md#power-x87-numerical-fixture) and
 [validation](../VALIDATION.md#power-x87-numerical-fixture-and-observed-de-2026-11-29).
+
+## Native power source graph
+
+`native_power_shared_native.hpp` exposes the ordinary `42032780` entry with two
+physical binary64 formals, the shared CPU/FP/condition state and actual ST0/plain
+RET. The complete selected static graph contains 1,221 rows / 4,446 instruction
+bytes: 673 new main rows, 207 delegated vector rows and 341 rows in the existing
+input/control, special-case, reporter, classifier and round source bodies.
+The graph has 19 CALL and 45 RET sites; the main component owns 13 and 26 of
+those respectively. These static counts remain separate from observed fixture
+coverage.
+
+Source owns each branch, current memory operand, integer/bit operation, actual
+CALL and return. The two local callees are leaves, so the main component's
+local frame stack has capacity two including its outer entry. Other recovered
+children receive the actually issued call and close their own physical RET.
+The SSE reporter tail stays inside this parent body and uses its existing
+outer call, with no synthetic native callee boundary.
+
+Required components include a single-instruction numeric backend, reached-site
+computational origins, the explicit four-record Round metadata bundle, the
+108-byte source-join backend, optional genuine reserved save bits, a selected
+FUCOMIP comparison profile and the two named reporter contracts. The main
+source issues 76 computational x87 sites and 119 numerical SSE sites. Its
+SAHF/partial-register/shift conditions and the two memory ADDPD alignment
+checks remain source-owned. No whole power, logarithm or polynomial-result
+callback supplies this graph.
+
+At the save/restore corridor, source writes the checked 108-byte FNSAVE output
+before committing reset. The closed child runs with reset CW037F; its result
+buffer precedes and does not overlap the saved image. FRSTOR captures actual
+current memory at ECX+8 after the returned child and current POP. The explicit
+processor/source-join profile still requires genuine payload, pointer and
+reserved inputs; it grants no arbitrary pending-before-FRSTOR or reserved-PC01
+arithmetic behavior.
+
+The default public fixture uses authored literal and structural data. The
+optional `--data-image` corpus verifies the complete 55,578,624-byte image with
+SHA-256 `682ce73b371349f87da6fd9365f8550e240dcdb97951e80445e70286275ad96e`
+before exposing only seven table ranges and twelve scalar/control ranges:
+14,724 bytes total. All other module-data gaps remain unbound. Gate/report-mode
+overrides are explicitly authored. This tests matching data bindings with
+authored source execution; it does not execute the original module or prove
+historical runtime/processor bit parity or correctly rounded general power
+results. Captured operand bytes remain required
+model inputs; missing/short captures do not represent native page faults.
+
+The two reporter algorithms are still unresolved dependencies. In particular,
+the x87 overflow/underflow paths can pass rescaled intermediates to their
+reporter. A fixture that leaves that record unchanged validates the proposal
+and call protocol, without establishing the final mathematical error result.
+Full reporter source, native fault continuation, live bindings and consumer
+adoption require separate work. The portable release continues to use the
+original compiled core, and the excluded exponent table still blocks the full
+standalone reconstructed DLL. See
+[build commands](../BUILDING.md#native-power-source-graph).
 
 ## Power reporter source wrappers
 
@@ -684,8 +741,8 @@ The private trace macro is enabled only in a renamed test copy.
 The 21,446-check fixture supplies an authored named-reporter effect. It does
 not implement that reporter algorithm or prove ordinary reachability of
 `50927` from the complete power entry. The SSE reporter tail at `4204ADFE`
-remains part of the unfinished parent source; no synthetic ordinary callee
-was introduced for it. See [build commands](../BUILDING.md#power-reporter-wrappers)
+is now recovered inside the native power parent source; no synthetic ordinary
+callee was introduced for it. See [build commands](../BUILDING.md#power-reporter-wrappers)
 and [validation](../VALIDATION.md#power-reporter-source-wrappers-2026-11-29).
 
 ## Power special-case source helpers
@@ -723,8 +780,9 @@ separate statement about the reused source.
 
 No general reporter is reachable in these closed helpers. A private rejecting
 adapter satisfies the reused math interface without exposing another reporter
-callback. General unmasked numerical execution, OS continuation, complete
-power control flow and live adoption remain unfinished. See
+callback. The native power graph now calls these source children. General
+unmasked numerical execution, OS continuation and live adoption remain
+unfinished. See
 [build commands](../BUILDING.md#power-special-case-helpers).
 
 ## Power vector source instructions
@@ -762,8 +820,9 @@ guards; it does not add a general batch transaction API.
 The first MOVLPD loads leave incoming upper halves intact. Full-width ANDPD
 at `4204A63F` consumes those genuine high bytes; entry ABI and scalar use do
 not prove they are zero. Missing consumed bytes reject instead of being
-silently filled. This remains a bounded source component, with full power
-control flow, reporters, numeric acceptance and live adoption unfinished. See
+silently filled. The native power graph now connects this bounded source
+component. Reporters, general numerical acceptance and live adoption remain
+unfinished. See
 [build commands](../BUILDING.md#power-vector-source-instructions).
 
 ## Power control and input source helpers
@@ -798,7 +857,7 @@ general OS continuation is unfinished.
 
 Five parent CALLs in the selected power graph are statically proven: loader
 sites `42046168/42046197/42046208/42046244` and control site `4204617C`.
-Their parent power body is not yet implemented. The older general math control
+The native power graph now issues those calls. The older general math control
 and fmod input helpers have different physical ABIs and remain separate.
 The 10,257-check suite covers all 27 rows, including alias and partial-failure
 effects. The private diagnostic trace is compiled only into a renamed test
@@ -816,6 +875,9 @@ entry uses the same source body with a null trace; the diagnostic API remains
 available in the math library.
 
 ## Tests and limits
+
+This table preserves historical component checkpoints. Newer instruction,
+FP-state and power-entry counts appear in the dated validation records above.
 
 | Suite | Checks | Dynamic coverage |
 | --- | ---: | --- |

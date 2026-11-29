@@ -1,5 +1,47 @@
 # Validation
 
+## Native power source graph, 2026-11-29
+
+The ordinary `42032780` power entry passes **62,923 assertions** with authored
+data and **95,046 assertions** in the separate optional matching-data run.
+The optional run repeats and extends the default corpus; these counts are
+not additive. Both use strict MSVC 19.44 Win32 Debug settings and supported
+masked single-instruction fixtures. The shared FP-state suite remains 379
+checks.
+
+The optional runtime union covers exactly **880 main/vector rows**: 868 on
+ordinary successful paths and twelve additional rows through explicitly
+constructed states. Its main CALL/RET unions are 13/26, compared with 12/24
+on ordinary successful paths. The complete selected graph has 1,221 rows /
+4,446 instruction bytes, including 341 rows in previously tested children.
+Those static and component counts are not an observed 1,221-row runtime
+coverage claim.
+
+Tests cover actual formals, frames, ST0 and plain RET; supported CW/MXCSR
+controls; finite and nonfinite paths; current reporter frames and result
+reloads; partial registers, flags, origins and unbound inputs; and raw XMM
+upper-half requirements. The save/restore corridor checks the real 108-byte
+image, reset CW037F, every partial save prefix, all short restore captures
+and current DS-addressed pointers. Memory alignment, read/store prefixes,
+all 25 FP fields, stale prepared results and coordinated poisoning have
+separate assertions. Constructed coverage includes post-child EAX, sign and
+saved-control mutations; it does not establish ordinary reachability.
+
+The optional fixture verifies one complete immutable image snapshot by exact
+size and SHA-256 before exposing only 19 data ranges / 14,724 bytes. Gate and
+report-policy overrides, stack, origins and processor state remain authored.
+The default fixture needs no original image. Neither run executes the
+original core or establishes historical processor/runtime bit parity.
+
+The two reporter algorithms remain named dependencies. In particular, x87
+error paths can propose rescaled intermediates; a no-op reporter fixture
+does not establish the final overflow/underflow result. Captured input and
+pending-exception tests do not prove native page-fault priority or OS
+continuation. Full reporter source, live bindings, consumer adoption and the
+standalone DLL remain unfinished. The sections below record separate component
+checkpoints and their then-current limits. See [build commands](BUILDING.md#native-power-source-graph)
+and [source contracts](research-tools/NATIVE_RUNTIME_MATH.md#native-power-source-graph).
+
 ## Power reporter source wrappers, 2026-11-29
 
 The ordinary entries at `42050910` and `42050927` pass **21,446 checks**,
