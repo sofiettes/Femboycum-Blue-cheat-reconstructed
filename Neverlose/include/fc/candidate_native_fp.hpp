@@ -88,6 +88,9 @@ enum class CandidateNativeFpOpcode {
     // Additive legacy SSE2 forms needed by the remaining double math source.
     , Mulsd = 52, Subsd = 53, Divsd = 54, Addpd = 55, Mulpd = 56
     , Cvtdq2pd = 57, Cvtsd2si32 = 58
+    // Selected register/constant forms used by the remaining power source.
+    , Fld1 = 59, FcomSt = 60, FcompSt = 61, Fcompp = 62, Fucompp = 63
+    , FucomipSt = 64, FsubrSt = 65, F2xm1 = 66, Fyl2x = 67
     // FC_SCALAR_MIN_MAX31_32_ADDITIVE_ENUM_END
 };
 
@@ -105,6 +108,14 @@ struct CandidateNativeFpInstructionOrigin {
 };
 
 enum class CandidateNativeFpOperandKind { None, XmmRegister, CapturedMemory, CapturedSigned32 };
+// FUCOMIP's documented C1=0 differs from the preserved C1 observed with reported
+// CPUID00B40F40 under Microsoft Hv. This measured, fully masked profile is not
+// a guarantee about bare AMD silicon. The request selects the contract; no
+// backend silently normalizes captured status or infers its host profile.
+// Prior pending delivery performs no instruction or condition update.
+enum class CandidateNativeFpX87CompareStatusProfile {
+    IntelSdm093, ObservedAmdFamily26Model68Stepping0MicrosoftHv
+};
 struct CandidateNativeFpInstruction {
     CandidateNativeFpOpcode opcode;
     CandidateNativeFpInstructionOrigin origin;
@@ -113,6 +124,8 @@ struct CandidateNativeFpInstruction {
     std::uint8_t logical_st_index;
     CandidateNativeFpOperandKind operand_kind;
     CandidateNativeFpBytes captured_operand;
+    CandidateNativeFpX87CompareStatusProfile x87_compare_status_profile =
+        CandidateNativeFpX87CompareStatusProfile::IntelSdm093;
 };
 
 struct CandidateNativeConditionWrites {

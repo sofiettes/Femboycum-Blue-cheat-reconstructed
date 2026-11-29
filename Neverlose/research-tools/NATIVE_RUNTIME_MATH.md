@@ -541,6 +541,68 @@ The full power function and its additional numerical instructions remain
 unfinished. See [targets](../BUILDING.md#ordinary-classifier-and-round-helpers)
 and [validation](../VALIDATION.md#ordinary-classifier-and-round-entries-2026-11-29).
 
+## Register x87 forms for the remaining power source
+
+The shared instruction protocol adds IDs 59 through 67 without renumbering
+0 through 58. Static inspection of the pinned core identifies 26 selected
+sites / 52 bytes for these nine forms. Indexed requests accept exactly ST1;
+the other forms require canonical logical index zero and no captured operand.
+Let T be old TOP, O=(T+1)&7 and P=(T+7)&7.
+
+| ID | Selected form | Physical result | Completed stack change |
+| ---: | --- | --- | --- |
+| 59 | FLD1 | P, exact positive extended one | Push to P |
+| 60 | FCOM ST1 | None | None |
+| 61 | FCOMP ST1 | None | Pop T |
+| 62 | FCOMPP | None | Pop T and O |
+| 63 | FUCOMPP | None | Pop T and O |
+| 64 | FUCOMIP ST1 | Integer conditions | Pop T |
+| 65 | FSUBR ST1,ST0 (`DC E1`) | O = old ST0 - old ST1 | None |
+| 66 | F2XM1 | T | None |
+| 67 | FYL2X | O = old ST1 * log2(old ST0) | Pop T |
+
+The validator checks full raw80 numeric destinations, classification tags,
+sticky causes/SF, TOP, pop count, pending status and preserved fields. Pops
+empty only the corresponding tags; they retain the physical raw80 bytes.
+New unmasked I/D/Z suppress results and pops. Register O/U/P retain their
+adjusted/rounded result and associated pop while recording the pending cause.
+Undefined C0/C2/C3 bits are not forced to their old values. The comparison
+forms enforce their defined condition outputs and masked-invalid unordered
+result. These contracts follow the specific instruction entries in
+[Intel SDM093 Volume 2A](https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf)
+and the register-exception rules in
+[Volume 1](https://cdrdv2-public.intel.com/929351/253665-093-sdm-vol-1.pdf).
+
+FUCOMIP has an explicit `x87_compare_status_profile` request field. The default
+`IntelSdm093` clears C1 and preserves the x87 comparison bits. The separately
+admitted `ObservedAmdFamily26Model68Stepping0MicrosoftHv` profile describes
+reported CPUID `00B40F40` under `Microsoft Hv`, with all six exception masks
+set. In 7,408 masked comparison/load probes, nonempty FUCOMIP preserved C1,
+including newly masked invalid cases; stack underflow cleared it. This is an
+observation of that environment, not a guarantee about bare AMD silicon.
+Advanced observed-profile requests require the actual CW; any missing mask
+is rejected before tag acquisition. Other opcodes require the default profile.
+The selected FUCOMIP follows FLD1, whose masked push overflow can set C1, so
+that predecessor alone does not prove incoming C1 zero.
+
+Completed FUCOMIP defines CF/PF/ZF and clears OF/SF/AF (`known_mask=0x8D5`).
+New unmasked invalid under the Intel contract clears only OF/SF/AF
+(`known_mask=0x890`), retaining CF/PF/ZF availability and suppressing its pop.
+A preexisting pending exception performs no new instruction or condition
+update in either profile and demands no normal tags or raw operands.
+Optional prior-detector metadata must match the retained FP environment.
+
+Executed register forms require genuine FIP/CS/FOP mappings or explicitly
+unbind those fields. They preserve FDP/DS without acquiring them for normal
+execution. Static evidence addresses never become runtime pointers. A retained
+lazy snapshot spans backend preparation and effect validation; both FP and
+condition generations are checked before a prepared result can commit.
+
+`native_pow_x87_protocol_tests.cpp` uses constructed one-instruction effects,
+including deferred unmasked cases. It does not execute unmasked hardware or
+provide a numerical backend for the nine forms. The full native power body,
+its helper graph and live runtime adoption remain unfinished.
+
 ## Diagnostic address trace
 
 `runtime_math_trace.hpp` deliberately exposes `RuntimeMathSourceTrace` and

@@ -1,5 +1,44 @@
 # Validation
 
+## Power x87 register instruction contracts, 2026-11-29
+
+The new constructed-effects suite passes **4,381 checks** for IDs 59 through
+67: FLD1, FCOM/FCOMP ST1, FCOMPP, FUCOMPP, FUCOMIP ST1, FSUBR ST1,ST0,
+F2XM1 and FYL2X. The physical protocol covers all TOPs, double-pop wrap and
+retained payloads, operand/tag laziness, status/cause masks, genuine or unbound
+origins, prior-detector provenance, condition availability and generation
+invalidation. Independent static inspection verifies 26 selected sites / 52
+bytes in the unchanged pinned core; this is not full power-body coverage.
+
+Literal cases include FLD1 collision status `0x3A41` followed by FUCOMIP status
+`0x0241` under the measured profile or `0x0041` under the Intel contract.
+They also distinguish FYL2X newly unmasked zero-divide suppression from
+register overflow/underflow/precision result-and-pop commitment. Newly unmasked
+Intel FUCOMIP defines only cleared OF/SF/AF (`0x890`), while a prior pending
+delivery preserves every condition and does not demand normal operands.
+
+The default `IntelSdm093` C1 rule remains separate from the explicitly selected
+fully masked `ObservedAmdFamily26Model68Stepping0MicrosoftHv` profile. Its
+reported CPU signature is `00B40F40`, with hypervisor bit set and VMM vendor
+`Microsoft Hv`. A separate private masked comparison probe records 7,408
+one-instruction executions and 23,768 record assertions. These observations
+do not establish bare AMD or unmasked numeric behavior.
+
+The existing FP-state suite passes 379 checks. A separate nine-suite regression
+run passes **55,911 checks** with the same three production source files:
+runtime math 278, scalar SSE 605, input lifetime 11,232, earlier x87 protocol
+55, fmod instruction fixture 2,266, fmod source 5,020, ordinary math helpers
+2,332, double SSE protocol 25,845 and double SSE numeric fixture 8,278.
+These are separate runs. Production and tests use strict MSVC 19.44 Win32 Debug
+settings, including `/W4 /WX /fp:strict /arch:SSE2`.
+
+The nine-form numerical backend, full power source/helper graph, native fault
+continuation and live runtime adoption remain unfinished. Constructed unmasked
+effects execute no unmasked host instruction. No original core/game was run
+or linked into these component tests. See
+[contracts](research-tools/NATIVE_RUNTIME_MATH.md#register-x87-forms-for-the-remaining-power-source)
+and [build commands](BUILDING.md#power-x87-instruction-protocol).
+
 ## Neverlose name restoration, 2026-11-28
 
 The current source directory, visible product names, launcher artwork, runtime
