@@ -118,4 +118,6 @@ build working directory. No original module or external data image is needed.
 
 The separate [CRT math helper source](NATIVE_REPORT_MATH_HELPERS.md) connects
 FISTP32, FDIVRP and FLDPI to three selected ordinary entries. The complete reporter
-algorithms and ENV28 operations remain unfinished.
+algorithms and environment-query source remain unfinished. A separate
+[ENV28 contract](NATIVE_FP_ENVIRONMENT.md) supplies bounded, constructed
+save/load semantics without a native environment fixture.

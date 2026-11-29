@@ -3,6 +3,10 @@
 #include "fc/candidate_native_fp_large_image.hpp"
 #include "candidate_native_fp_large_image_detail.hpp"
 // FC_LARGE108_ADDITIVE_INCLUDE_END
+// FC_ENV28_ADDITIVE_INCLUDE_BEGIN
+#include "fc/candidate_native_fp_environment.hpp"
+#include "candidate_native_fp_environment_detail.hpp"
+// FC_ENV28_ADDITIVE_INCLUDE_END
 #include <algorithm>
 #include <limits>
 #include <utility>
@@ -911,3 +915,84 @@ void commit_native_large_fp_instruction(CandidateNativeFpState& fp,
 }
 } // namespace fc
 // FC_LARGE108_ADDITIVE_STATE_END
+// FC_ENV28_ADDITIVE_STATE_BEGIN
+namespace fc {
+struct CandidateNativeEnvFpPrepared::Impl {
+    std::weak_ptr<Guard> fp,conditions;
+    W fp_generation=0,condition_generation=0;
+    Fields staged;
+    CandidateNativeEnvFpEffects effects;
+    bool committed=false;
+    void validate()const{
+        const auto f=live(fp),c=live(conditions);
+        if(committed||f->generation!=fp_generation||c->generation!=condition_generation)
+            unsupported("prepared ENV28 instruction is stale or already committed");
+    }
+    struct Read final:CandidateNativeFpReadView {
+        std::unique_ptr<CandidateNativeFpReadView> owned;
+        const Impl& ticket;
+        Read(std::unique_ptr<CandidateNativeFpReadView> snapshot,const Impl& owner)
+            :owned(std::move(snapshot)),ticket(owner){}
+        Bytes read_field(Key key,U offset,U count)const override{
+            ticket.validate();const Bytes value=owned->read_field(key,offset,count);ticket.validate();return value;
+        }
+    };
+};
+CandidateNativeEnvFpPrepared::CandidateNativeEnvFpPrepared(std::unique_ptr<Impl> impl)noexcept:impl_(std::move(impl)){}
+CandidateNativeEnvFpPrepared::~CandidateNativeEnvFpPrepared()=default;
+CandidateNativeEnvFpPrepared::CandidateNativeEnvFpPrepared(CandidateNativeEnvFpPrepared&&)noexcept=default;
+CandidateNativeEnvFpPrepared& CandidateNativeEnvFpPrepared::operator=(CandidateNativeEnvFpPrepared&&)noexcept=default;
+CandidateNativeFpCompletion CandidateNativeEnvFpPrepared::completion()const{
+    if(!impl_)unsupported("consumed a moved ENV28 instruction");impl_->validate();return impl_->effects.completion;
+}
+CandidateNativeFpWriteback CandidateNativeEnvFpPrepared::writeback()const{
+    if(!impl_)unsupported("consumed a moved ENV28 instruction");impl_->validate();return impl_->effects.writeback;
+}
+CandidateNativeFpResultDestination CandidateNativeEnvFpPrepared::result_destination()const{
+    if(!impl_)unsupported("consumed a moved ENV28 instruction");impl_->validate();return impl_->effects.result_destination;
+}
+std::optional<CandidateNativeEnvFpStore> CandidateNativeEnvFpPrepared::captured_output()const{
+    if(!impl_)unsupported("consumed a moved ENV28 instruction");impl_->validate();return impl_->effects.memory_output;
+}
+std::uint16_t CandidateNativeEnvFpPrepared::pending_x87_causes_after()const{
+    if(!impl_)unsupported("consumed a moved ENV28 instruction");impl_->validate();return impl_->effects.pending_x87_causes_after;
+}
+std::optional<CandidateNativeFpDelivery> CandidateNativeEnvFpPrepared::delivery()const{
+    if(!impl_)unsupported("consumed a moved ENV28 instruction");impl_->validate();return impl_->effects.delivery;
+}
+CandidateNativeEnvFpPrepared prepare_native_environment_fp_instruction(
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const CandidateNativeEnvFpInstruction& instruction,CandidateNativeEnvFpInstructionBackend& backend){
+    // The caller's const reference may alias storage changed by callbacks.
+    // Capture the entire packet once, before preflight or any provider read.
+    const CandidateNativeEnvFpInstruction request=instruction;
+    can_advance(*fp.impl_->guard);can_advance(*conditions.impl_->guard);
+    if(fp.impl_->guard->invocation!=conditions.impl_->guard->invocation)
+        unsupported("ENV28 preparation crosses condition invocation");
+    environment_fp_detail::validate_instruction(request);
+    auto ticket=std::make_unique<CandidateNativeEnvFpPrepared::Impl>();
+    ticket->fp=fp.impl_->guard;ticket->conditions=conditions.impl_->guard;
+    ticket->fp_generation=fp.impl_->guard->generation;ticket->condition_generation=conditions.impl_->guard->generation;
+    CandidateNativeEnvFpPrepared::Impl::Read before(fp.snapshot_view(),*ticket);
+    environment_fp_detail::validate_current(before);
+    ticket->validate();ticket->effects=backend.prepare_environment_instruction(request,before);ticket->validate();
+    environment_fp_detail::validate_effects(request,ticket->effects,before);ticket->validate();
+    ticket->staged=fp.impl_->fields;
+    for(std::size_t n=0;n<ticket->effects.write_count;++n){const auto& write=ticket->effects.writes[n];
+        assign(ticket->staged,write.field,write.offset,{write.captured.bytes.data(),write.captured.size});}
+    return CandidateNativeEnvFpPrepared(std::move(ticket));
+}
+void commit_native_environment_fp_instruction(CandidateNativeFpState& fp,
+    CandidateNativeConditionState& conditions,CandidateNativeEnvFpPrepared& prepared){
+    if(!prepared.impl_)unsupported("committed a moved ENV28 instruction");
+    auto& ticket=*prepared.impl_;ticket.validate();
+    if(ticket.fp.lock()!=fp.impl_->guard||ticket.conditions.lock()!=conditions.impl_->guard)
+        unsupported("prepared ENV28 instruction belongs to foreign states");
+    can_advance(*fp.impl_->guard);can_advance(*conditions.impl_->guard);
+    // All failures, allocation, input callbacks and output publication precede
+    // this fixed nonthrowing swap. Integer condition values remain unchanged.
+    fp.impl_->fields.swap(ticket.staged);++fp.impl_->guard->generation;++conditions.impl_->guard->generation;
+    ticket.committed=true;
+}
+} // namespace fc
+// FC_ENV28_ADDITIVE_STATE_END

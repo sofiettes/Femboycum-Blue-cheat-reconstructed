@@ -1,5 +1,27 @@
 # Validation
 
+## Protected32 x87 environment protocol, 2026-11-29
+
+The ENV28 suite passes **6,960 constructed checks**; shared FP-state adds
+379, giving **7,339 checks across two focused suites** with strict MSVC
+19.44 Win32 Debug settings. No native fixture, original module, data image
+or hardware environment instruction is used.
+
+The tests cover literal pre-save versus post-save state, all twelve admitted
+current CWs and 768 load CWs, TOP/physical tags, written and retained gaps,
+every full-output store prefix, malformed effects, immutable request/input
+snapshots, reentrant and foreign owners, stale/expired tickets and a pending
+load followed by a separate constructed WAIT. Removing only the marked
+additions recovers the previous shared header/state exactly; numerical IDs
+0..72, their layouts, the 25 fields and Large108 remain unchanged.
+
+This explicitly supplied legacy selector-transport profile requires a
+warranted source CPUID.07H.00H:EBX[13]=0 binding and complete retained raw80
+values for loaded-nonempty slots. It does not infer historical or host CPU
+support. The CRT environment-query source, complete reporters, native
+profile evidence, live bindings and standalone DLL remain unfinished.
+See [contract, limitations and build commands](research-tools/NATIVE_FP_ENVIRONMENT.md).
+
 ## CRT math error helper source, 2026-11-29
 
 The three ordinary helpers pass **44,433 checks** with strict MSVC 19.44

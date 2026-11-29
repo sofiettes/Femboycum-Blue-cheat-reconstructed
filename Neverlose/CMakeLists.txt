@@ -2190,3 +2190,15 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_error_helpers COMMAND fc_runtime_math_error_helpers_tests)
 endif()
 # FC_RUNTIME_MATH_ERROR_HELPERS_END
+
+# FC_NATIVE_FP_ENVIRONMENT_BEGIN
+target_sources(fc_candidate_native_fp_state PRIVATE src/candidate_native_fp_environment.cpp)
+if(BUILD_TESTING)
+ add_executable(fc_native_fp_environment_tests tests/native_fp_environment_tests.cpp)
+ target_link_libraries(fc_native_fp_environment_tests PRIVATE fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(fc_native_fp_environment_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.native_fp_environment COMMAND fc_native_fp_environment_tests)
+endif()
+# FC_NATIVE_FP_ENVIRONMENT_END

@@ -194,6 +194,16 @@ public:
 class CandidateNativeFpState;
 class CandidateNativeConditionState;
 class CandidateNativeOpaqueFpCall;
+// FC_ENV28_ADDITIVE_FORWARD_BEGIN
+struct CandidateNativeEnvFpInstruction;
+class CandidateNativeEnvFpInstructionBackend;
+class CandidateNativeEnvFpPrepared;
+CandidateNativeEnvFpPrepared prepare_native_environment_fp_instruction(
+    CandidateNativeFpState&,CandidateNativeConditionState&,
+    const CandidateNativeEnvFpInstruction&,CandidateNativeEnvFpInstructionBackend&);
+void commit_native_environment_fp_instruction(
+    CandidateNativeFpState&,CandidateNativeConditionState&,CandidateNativeEnvFpPrepared&);
+// FC_ENV28_ADDITIVE_FORWARD_END
 // FC_LARGE108_ADDITIVE_FORWARD_BEGIN
 struct CandidateNativeLargeFpInstruction;
 class CandidateNativeLargeFpInstructionBackend;
@@ -273,6 +283,13 @@ private:
     friend void commit_native_large_fp_instruction(CandidateNativeFpState&,
         CandidateNativeConditionState&, CandidateNativeLargeFpPrepared&);
     // FC_LARGE108_ADDITIVE_FRIEND_END
+    // FC_ENV28_ADDITIVE_FRIEND_BEGIN
+    friend CandidateNativeEnvFpPrepared prepare_native_environment_fp_instruction(
+        CandidateNativeFpState&,CandidateNativeConditionState&,
+        const CandidateNativeEnvFpInstruction&,CandidateNativeEnvFpInstructionBackend&);
+    friend void commit_native_environment_fp_instruction(
+        CandidateNativeFpState&,CandidateNativeConditionState&,CandidateNativeEnvFpPrepared&);
+    // FC_ENV28_ADDITIVE_FRIEND_END
     // Issued call identity/nesting, not increasing completion ordinals.
     void begin_opaque_call(const CandidateNativeCallBoundary& call);
     void validate_opaque_call(const CandidateNativeCallBoundary& call) const;
@@ -330,6 +347,13 @@ private:
         CandidateNativeConditionState&, CandidateNativeLargeFpPrepared&);
     // FC_LARGE108_ADDITIVE_FRIEND_END
     void begin_opaque_call(const CandidateNativeCallBoundary& call);
+    // FC_ENV28_ADDITIVE_FRIEND_BEGIN
+    friend CandidateNativeEnvFpPrepared prepare_native_environment_fp_instruction(
+        CandidateNativeFpState&,CandidateNativeConditionState&,
+        const CandidateNativeEnvFpInstruction&,CandidateNativeEnvFpInstructionBackend&);
+    friend void commit_native_environment_fp_instruction(
+        CandidateNativeFpState&,CandidateNativeConditionState&,CandidateNativeEnvFpPrepared&);
+    // FC_ENV28_ADDITIVE_FRIEND_END
     void validate_opaque_call(const CandidateNativeCallBoundary& call) const;
     void complete_opaque_call_validated(const CandidateNativeCallBoundary& call) noexcept;
     void fail_opaque_call(const CandidateNativeCallBoundary& call) noexcept;
