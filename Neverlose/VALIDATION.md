@@ -1,5 +1,30 @@
 # Validation
 
+## CRT control helper source, 2026-11-29
+
+Five ordinary entries pass **7,906 constructed checks**; shared FP-state
+adds 379, for **8,285 checks across two focused suites** with strict MSVC
+19.44 Win32 Debug settings. Fresh static review matches **204 instructions /
+524 bytes**, four direct source calls and five plain returns. Successful
+authored paths reach all 204 rows. The constructed/current/failure union is
+an overlapping 181-row subset and adds zero rows. No native fixture or
+original instructions execute.
+
+Checks cover integer mask/rounding/precision encodings, partial GP and flags,
+physical nested calls, REP element/byte prefixes, reached ABI/ENV admission,
+written/retained environment bytes, fresh loads and aliases, signed live
+global selection, MXCSR transport, checked stores and stale tickets. A
+focused regression verifies that a memory callback cannot replace the
+register operand of the same OR instruction; its owned snapshot retains
+masked-input laziness.
+
+Together with the earlier disjoint 135 rows, these entries implement the
+selected **339-row / 868-byte CRT prerequisite source closure**. This is
+not a completed reporter or original-runtime validation. Explicit DF/ES and
+legacy ENV profile restrictions, remaining reporter algorithms, wider CPU
+profiles, live bindings and the standalone DLL remain material limits.
+See [source scope and build commands](research-tools/NATIVE_MATH_CONTROL_HELPERS.md).
+
 ## Protected32 x87 environment protocol, 2026-11-29
 
 The ENV28 suite passes **6,960 constructed checks**; shared FP-state adds

@@ -117,7 +117,8 @@ The numerical test writes `native-report-x87-observed-profile.json` in its
 build working directory. No original module or external data image is needed.
 
 The separate [CRT math helper source](NATIVE_REPORT_MATH_HELPERS.md) connects
-FISTP32, FDIVRP and FLDPI to three selected ordinary entries. The complete reporter
-algorithms and environment-query source remain unfinished. A separate
+FISTP32, FDIVRP and FLDPI to three selected ordinary entries. A separate
 [ENV28 contract](NATIVE_FP_ENVIRONMENT.md) supplies bounded, constructed
-save/load semantics without a native environment fixture.
+save/load semantics without a native environment fixture. The
+[CRT control helpers](NATIVE_MATH_CONTROL_HELPERS.md) implement the selected
+query and integer leaves; complete reporter algorithms remain unfinished.

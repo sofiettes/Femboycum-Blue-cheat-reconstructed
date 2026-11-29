@@ -99,7 +99,8 @@ cmake --build build/environment --config Debug --target fc_native_fp_environment
 ctest --test-dir build/environment -C Debug --output-on-failure -R '^research\.(native_fp_environment|candidate_native_fp_state)$'
 ```
 
-The CRT environment-query source, its REP stores and DF precondition,
-remaining reporters, live bindings and standalone DLL require separate
-implementation and validation. This protocol establishes neither historical
-CPU parity nor complete runtime behavior.
+The separate [CRT control helper source](NATIVE_MATH_CONTROL_HELPERS.md)
+implements the selected query, REP stores and surrounding integer leaves
+within explicit ABI/profile premises. Remaining reporters, wider profiles,
+live bindings and the standalone DLL are unfinished. This protocol establishes
+neither historical CPU parity nor complete runtime behavior.
