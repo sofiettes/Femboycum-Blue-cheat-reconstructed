@@ -36,4 +36,19 @@ void resolve_runtime_math_context_4203dc15_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     RuntimeMathContextGetterNativeUnresolvedCallBindings&);
+// FC_GETTER_FIELDS_SOURCE_API_BEGIN
+// The required route owns ordinary4203DE01 source at its actual CALL and
+// supplies only that child's remaining lower bindings. Other getter calls
+// retain the existing evidence/indirect interface. No whole-field callback,
+// default EBP, cleanup policy or fallback is part of this component.
+class RuntimeMathContextFieldsNativeUnresolvedCallBindings;
+struct RuntimeMathContextGetterSourceNativeComponents {
+    RuntimeMathContextGetterNativeUnresolvedCallBindings& remaining_calls;
+    RuntimeMathContextFieldsNativeUnresolvedCallBindings& fields;
+};
+void resolve_runtime_math_context_4203dc15_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    RuntimeMathContextGetterSourceNativeComponents&);
+// FC_GETTER_FIELDS_SOURCE_API_END
 } // namespace fc

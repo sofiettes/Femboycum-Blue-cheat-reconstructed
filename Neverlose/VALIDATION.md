@@ -1,5 +1,28 @@
 # Validation
 
+## Required getter/field/error source chain, 2026-11-29
+
+The new required-source route now connects both error-setter CALL sites,
+the resolver, ordinary getter and field writer. The getter dispatches source
+at its actual `4203DCA8` CALL before any whole-field joint. The child owns RET0;
+the parent retains its late current-ESP cleanup. Earlier routes, bundles,
+interfaces and ordinary exports remain available.
+
+The integration suite passes **2,088 software checks**, with 24 uninstrumented
+positive anchors and eight observer anchors. Inspected positive row sets are
+upper25/getter43/fields54 (122 disjoint reached rows); constructed11/30/52 are
+overlapping subsets and add no rows. These are distinct from the conditional
+**146-instruction / 398-byte** static union. No new selected rows are claimed.
+
+Genuine EBP, sparse unused data, nested physical records, source-only ordinal
+gaps, current frames/cleanup, captured operands, callback/input failures and
+a field-write prefix are checked. The unchanged legacy suites retain parent
+store-prefix coverage; shared FP-state regressions also pass: **7,122 checks across five suites**.
+No original module or native numerical fixture executes. See [source adoption,
+limits and build commands](research-tools/NATIVE_MATH_CONTEXT_SOURCE_ADOPTION.md).
+Twelve lower CALL sites, their algorithms, complete reporters, native fault
+continuation, live bindings and standalone DLL remain unfinished.
+
 ## Math context field writer, 2026-11-29
 
 The ordinary `4203DE01` body passes **1,663 software checks**, reconstructing
@@ -3068,7 +3091,7 @@ test, and the full native reconstruction remain outstanding.
 ## Native Lua arguments, handler and transport bridge, 2026-11-01
 
 Installed IDA pass 12 corroborated **1,041 selected instruction rows** for the
-method binding, incoming `{L,2,top}` descriptor, default `sol.ðŸ”©` handler lookup,
+method binding, incoming `{L,2,top}` descriptor, default `sol.🔩` handler lookup,
 protected-call arguments and status 5 error path. This establishes the selected
 callback slot and ignored extra arguments without emulating the complete native
 usertype registration maps. A separate userdata checkpoint corroborated **2,774

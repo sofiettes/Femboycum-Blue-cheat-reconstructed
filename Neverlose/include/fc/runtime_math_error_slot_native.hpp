@@ -47,4 +47,20 @@ void set_runtime_math_error_code_42027255_ordinary(
     CandidateNativeFpState&, CandidateNativeConditionState&,
     RuntimeMathErrorSlotSourceNativeComponents&);
 // FC_ERROR_SLOT_CONTEXT_SOURCE_API_END
+// FC_ERROR_SLOT_CONTEXT_FIELDS_SOURCE_API_BEGIN
+// A distinct bundle preserves the existing one-reference required67 route.
+// This route additionally requires getter4203DCA8 -> ordinary4203DE01 source.
+struct RuntimeMathContextGetterSourceNativeComponents;
+struct RuntimeMathErrorSlotContextFieldsSourceNativeComponents {
+    RuntimeMathContextGetterSourceNativeComponents& context_getter;
+};
+void resolve_runtime_math_error_slot_42026fb4_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    RuntimeMathErrorSlotContextFieldsSourceNativeComponents&);
+void set_runtime_math_error_code_42027255_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    RuntimeMathErrorSlotContextFieldsSourceNativeComponents&);
+// FC_ERROR_SLOT_CONTEXT_FIELDS_SOURCE_API_END
 } // namespace fc

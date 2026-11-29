@@ -1,0 +1,6 @@
+#include "runtime_math_getter_fields_adoption_observer.hpp"
+#define FC_RUNTIME_MATH_ERROR_SLOT_TRACE(pc,cpu,fp,flags) (::adoption_test::observe(0,pc,cpu,fp,flags))
+#define resolve_runtime_math_error_slot_42026fb4_ordinary observed_adoption_resolver
+#define set_runtime_math_error_code_42027255_ordinary observed_adoption_setter
+#define resolve_runtime_math_context_4203dc15_ordinary observed_adoption_getter
+#include "runtime_math_error_slot_native.cpp"

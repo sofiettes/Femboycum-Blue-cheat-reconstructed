@@ -2364,3 +2364,22 @@ if(BUILD_TESTING)
  add_test(NAME research.runtime_math_context_fields_native COMMAND fc_runtime_math_context_fields_native_tests)
 endif()
 # FC_RUNTIME_MATH_CONTEXT_FIELDS_NATIVE_END
+
+# FC_RUNTIME_MATH_GETTER_FIELDS_SOURCE_JOIN_BEGIN
+# Required field-source linkage remains available when tests are disabled.
+target_link_libraries(fc_runtime_math_context_getter_native PUBLIC fc_runtime_math_context_fields_native)
+if(BUILD_TESTING)
+ add_executable(fc_runtime_math_getter_fields_source_join_tests
+  tests/runtime_math_getter_fields_adoption_tests.cpp
+  tests/runtime_math_getter_fields_adoption_getter_observer.cpp
+  tests/runtime_math_getter_fields_adoption_fields_observer.cpp
+  tests/runtime_math_getter_fields_adoption_upper_observer.cpp)
+ target_include_directories(fc_runtime_math_getter_fields_source_join_tests PRIVATE src)
+ target_link_libraries(fc_runtime_math_getter_fields_source_join_tests PRIVATE fc_runtime_math_error_slot_native)
+ target_compile_features(fc_runtime_math_getter_fields_source_join_tests PRIVATE cxx_std_20)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_getter_fields_source_join_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_getter_fields_source_join COMMAND fc_runtime_math_getter_fields_source_join_tests)
+endif()
+# FC_RUNTIME_MATH_GETTER_FIELDS_SOURCE_JOIN_END

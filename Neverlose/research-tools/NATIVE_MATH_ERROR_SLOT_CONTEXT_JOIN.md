@@ -1,5 +1,9 @@
 # Required context source for error-slot helpers
 
+This page covers the retained one-reference getter-source bundle. The newer
+[end-to-end field-source route](NATIVE_MATH_CONTEXT_SOURCE_ADOPTION.md) has a
+distinct bundle and preserves this API and behavior.
+
 `RuntimeMathErrorSlotSourceNativeComponents` holds one required reference to the context getter's lower-call bindings. New overloads of both error-slot ordinary entries accept this bundle. The earlier overloads accepting `RuntimeMathErrorSlotNativeUnresolvedCallBindings` retain their legacy route.
 
 ```cpp

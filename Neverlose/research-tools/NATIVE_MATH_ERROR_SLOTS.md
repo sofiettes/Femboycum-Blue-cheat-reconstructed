@@ -3,7 +3,9 @@
 This page describes the retained legacy binding route. The additive
 [`RuntimeMathErrorSlotSourceNativeComponents` route](NATIVE_MATH_ERROR_SLOT_CONTEXT_JOIN.md)
 enters the ordinary context-getter source and supplies only its lower unresolved
-calls. Both ordinary overload families remain available.
+calls. Those overload families remain available. A distinct
+[context-field source bundle](NATIVE_MATH_CONTEXT_SOURCE_ADOPTION.md) additionally
+connects the getter to its ordinary field-writing child.
 
 Two ordinary entries reconstruct **25 selected instructions / 68 bytes** while retaining physical registers, stack cells and returns.
 
