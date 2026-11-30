@@ -1,5 +1,6 @@
 #pragma once
 #include "fc/candidate_native_fp.hpp"
+#include "fc/runtime_math_error_context_source_components.hpp"
 
 namespace fc {
 // The one algorithm which remains unresolved in these two caller bodies.
@@ -63,4 +64,13 @@ void set_runtime_math_error_code_42027255_ordinary(
     CandidateNativeFpState&, CandidateNativeConditionState&,
     RuntimeMathErrorSlotContextFieldsSourceNativeComponents&);
 // FC_ERROR_SLOT_CONTEXT_FIELDS_SOURCE_API_END
+// Required full getter/fields route sharing lower bindings with storage.
+void resolve_runtime_math_error_slot_42026fb4_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    const RuntimeMathErrorContextNativeComponents&);
+void set_runtime_math_error_code_42027255_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    const RuntimeMathErrorContextNativeComponents&);
 } // namespace fc

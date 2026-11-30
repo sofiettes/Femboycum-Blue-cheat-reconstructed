@@ -19,7 +19,8 @@ class ContextRangeSource {
     CandidateNativeAbiState& cpu;
     CandidateNativeFpState& fp;
     CandidateNativeConditionState& conditions;
-    RuntimeMathContextRangeNativeUnresolvedCallBindings& unresolved;
+    const RuntimeMathErrorContextNativeComponents* const storage_calls;
+    RuntimeMathContextRangeNativeUnresolvedCallBindings* const unresolved;
 
     void set(R destination,U value) { cpu.define_register(destination,value); }
     U word(U address,bool stack) {
@@ -49,8 +50,13 @@ class ContextRangeSource {
         const CandidateNativeDeferredWord saved_sp(cpu.reg(R::Esp));
         const U sp=saved_sp.read();
         const auto call=cpu.begin_call_with_captured_esp(site,5,sp);
+        if(storage_calls) {
+            apply_runtime_math_context_storage_release_4203d838_ordinary(
+                call,cpu,fp,conditions,*storage_calls);
+            return;
+        }
         CandidateNativeOpaqueFpCall joint(call,cpu,fp,conditions);
-        unresolved.unresolved_direct_call(RuntimeMathContextRangeNativeEvidenceCallee::Direct4203d838,joint.context());
+        unresolved->unresolved_direct_call(RuntimeMathContextRangeNativeEvidenceCallee::Direct4203d838,joint.context());
         joint.complete();
     }
     U result_flags(U result) {
@@ -77,8 +83,17 @@ public:
     ContextRangeSource(const CandidateNativeCallBoundary& call,
         CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
         CandidateNativeConditionState& conditions,
-        RuntimeMathContextRangeNativeUnresolvedCallBindings& unresolved)
-        :entered(call),cpu(cpu),fp(fp),conditions(conditions),unresolved(unresolved) {
+        const RuntimeMathContextRangeNativeComponents& components)
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),storage_calls(&components.storage_calls),unresolved(nullptr) {
+        (void)cpu.primitive_context(entered);
+        if(cpu.reg(R::Esp).read()!=entered.entry_esp)
+            unsupported("context-range entry ESP differs from its issued CALL");
+    }
+    ContextRangeSource(const CandidateNativeCallBoundary& call,
+        CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
+        CandidateNativeConditionState& conditions,
+        RuntimeMathContextRangeNativeUnresolvedCallBindings& bindings)
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),storage_calls(nullptr),unresolved(&bindings) {
         (void)cpu.primitive_context(entered);
         if(cpu.reg(R::Esp).read()!=entered.entry_esp)
             unsupported("context-range entry ESP differs from its issued CALL");
@@ -90,7 +105,7 @@ public:
             switch(pc) {
             case 0x4204D775u: { // mov edi, edi
                 const CandidateNativeDeferredWord saved_edi(cpu.reg(R::Edi));
-                set(R::Edi,saved_edi.read());pc=0x4204D777u;break;
+                cpu.reg(R::Edi)=saved_edi;pc=0x4204D777u;break;
             }
             case 0x4204D777u: { // push ebp
                 push_register(R::Ebp);pc=0x4204D778u;break;
@@ -155,6 +170,13 @@ public:
     }
 };
 } // namespace
+
+void apply_runtime_math_context_range_4204d775_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const RuntimeMathContextRangeNativeComponents& components) {
+    ContextRangeSource(call,cpu,fp,conditions,components).run();
+}
 
 void apply_runtime_math_context_range_4204d775_ordinary(
     const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,

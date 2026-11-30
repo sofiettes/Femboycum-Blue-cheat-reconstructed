@@ -359,7 +359,14 @@ void rejected_inputs(){
    if(id==18)c.input.short_stack=sp+12;
    if(id==19)r.gp[Reg::Esi]=0;
   };
-  c.enter();bool hit=false;
+  c.enter();
+  if(id==1){
+   // MOV EDI,EDI copies metadata. Unavailable unused EDI is no source guard.
+   c.run(watch);c.final();
+   require(!c.actual_calls.empty(),"N01 reaches its authored normal lower packet without eager EDI acquisition");
+   continue;
+  }
+  bool hit=false;
   try{c.run(watch);}catch(const UnsupportedCandidateNativeAbiPath&){hit=id<=20;}catch(const LowerFailure&){hit=id>=21;}
   require(hit,"exact authored guard/lower exception reached rather than silent completion or another failure");
   if(watch)require(c.last_pc==rejection_pcs[id-1],"exact independent rejection PC");
@@ -405,4 +412,4 @@ void exports(){
 }
 void trace(U pc,CandidateNativeAbiState&,CandidateNativeFpState&,CandidateNativeConditionState&,const Call& actual){require(bool(observer_callback),"observer belongs to active isolated fixture invocation");observer_callback(pc,actual);}
 } // namespace cleanup_fixture
-int main(){using namespace cleanup_fixture;try{stage="twelve fixed positive profiles";positives();stage="five actual capture and alias constructions";callbacks();stage="twenty-two guard and lower rejections";rejected_inputs();stage="five exact two-byte publication failures";partial_writes();stage="four actual raw coverage exports";exports();std::cout<<"Context cleanup: "<<checks<<" checks passed; ordinary anchors "<<ordinary_anchors<<" / observer anchors "<<observer_anchors<<"; constructed ordinary "<<ordinary_cases<<" / observer "<<observer_cases<<"; positive rows "<<positive_rows.size()<<" / edges "<<positive_edges.size()<<"; native0\n";return 0;}catch(const std::exception& error){std::cerr<<"Context cleanup "<<stage<<" after "<<checks<<": "<<error.what()<<'\n';return 1;}catch(...){std::cerr<<"Context cleanup "<<stage<<" after "<<checks<<": unexpected fixture control exception\n";return 1;}}
+int main(){using namespace cleanup_fixture;try{stage="twelve fixed positive profiles";positives();stage="five actual capture and alias constructions";callbacks();stage="twenty-two input, guard and lower profiles";rejected_inputs();stage="five exact two-byte publication failures";partial_writes();stage="four actual raw coverage exports";exports();std::cout<<"Context cleanup: "<<checks<<" checks passed; ordinary anchors "<<ordinary_anchors<<" / observer anchors "<<observer_anchors<<"; constructed ordinary "<<ordinary_cases<<" / observer "<<observer_cases<<"; positive rows "<<positive_rows.size()<<" / edges "<<positive_edges.size()<<"; native0\n";return 0;}catch(const std::exception& error){std::cerr<<"Context cleanup "<<stage<<" after "<<checks<<": "<<error.what()<<'\n';return 1;}catch(...){std::cerr<<"Context cleanup "<<stage<<" after "<<checks<<": unexpected fixture control exception\n";return 1;}}

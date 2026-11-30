@@ -1,5 +1,6 @@
 #pragma once
 #include "fc/candidate_native_fp.hpp"
+#include "fc/runtime_math_context_storage_release_native.hpp"
 
 namespace fc {
 enum class RuntimeMathContextCleanupD016NativeEvidenceCallee : std::uint32_t {
@@ -21,4 +22,17 @@ void apply_runtime_math_context_cleanup_4204d016_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     RuntimeMathContextCleanupD016NativeUnresolvedCallBindings&);
+
+struct RuntimeMathContextCleanupD016NativeComponents {
+    const RuntimeMathErrorContextNativeComponents& storage_calls;
+    explicit constexpr RuntimeMathContextCleanupD016NativeComponents(
+        const RuntimeMathErrorContextNativeComponents& calls) noexcept
+        :storage_calls(calls) {}
+};
+// Complete original caller rows. Every real D838 CALL5 enters its required
+// ordinary source on the same CPU, FP and condition state. Only D838's actual
+// unresolved callees introduce opaque returned phases; no outer joint is made.
+void apply_runtime_math_context_cleanup_4204d016_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,
+    CandidateNativeConditionState&,const RuntimeMathContextCleanupD016NativeComponents&);
 } // namespace fc

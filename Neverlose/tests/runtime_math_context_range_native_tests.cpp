@@ -254,13 +254,14 @@ void rejection_catalog(){construction=true;
   }
   if(id>=22&&id<=26){bool caught=false;try{c.run(watch);}catch(const WriteFailure&){caught=true;}require(caught,"exact injected source write failure type");}
   else missing([&]{c.run(watch);},"specific authored unavailable source operand");
-  const U reached[]={0,0x4204D775,0x4204D777,0x4204D77D,0,0,0x4204D77A,0x4204D77A,0x4204D77E,0x4204D77E,0x4204D787,0x4204D787,0x4204D78E,0x4204D78F,0x4204D792,0x4204D78E,0x4204D78E,0x4204D796,0x4204D797,0x4204D798,0x4204D799,0x4204D799,0x4204D777,0x4204D77D,0x4204D781,0x4204D787,0x4204D789};
+  const U reached[]={0,0x4204D781,0x4204D777,0x4204D77D,0,0,0x4204D77A,0x4204D77A,0x4204D77E,0x4204D77E,0x4204D787,0x4204D787,0x4204D78E,0x4204D78F,0x4204D792,0x4204D78E,0x4204D78E,0x4204D796,0x4204D797,0x4204D798,0x4204D799,0x4204D799,0x4204D777,0x4204D77D,0x4204D781,0x4204D787,0x4204D789};
   if(reached[id])c.at(reached[id]);else require(c.last_pc==0&&c.visits.empty(),"constructor rejection has no own row");
   require(c.actual_calls.size()==((id>=12&&id<=21)?1u:0u),"only reached normal return profiles have one lower callback");
   if(id<=11){
-   const U complete=id==3||id==6||id==7?1:id==8||id==9?2:id==10||id==11?3:0;c.source_prefix(complete);c.exact_queries(0);
+   const U complete=id==1?2:id==3||id==6||id==7?1:id==8||id==9?2:id==10||id==11?3:0;c.source_prefix(complete);c.exact_queries(0);
    const Status expected=id==10||id==11?Status{All,c.profile.initial_cmp}:Status{c.profile.entry_known,c.profile.entry_value};require(status(c.flags)==expected,"source-local missing input retains exact preceding flags");
    if(id!=4)require(c.cpu.reg(Reg::Esp).read()==(id==5?S+4:S-4*complete),"no unperformed source stack effect");
+   if(id==1){require(c.cpu.reg(Reg::Ebp).read()==S-4&&c.cpu.reg(Reg::Esi).read()==P&&c.cpu.reg(Reg::Eax).read()==1,"R01 retains the completed frame and both formal loads before the real PUSH EDI guard");missing([&]{(void)c.cpu.reg(Reg::Edi).read();},"R01 unavailable EDI remains unavailable after metadata self-MOV");}
    if(id==3)require(c.cpu.reg(Reg::Ebp).read()==S-4&&c.cpu.reg(Reg::Eax).read()==1,"R03 completed frame/count before missing initial ESI");
    if(id>=6&&id<=9)require(c.cpu.reg(Reg::Ebp).read()==S-4,"formal failure retains real source frame");
    if(id>=8&&id<=9)require(c.cpu.reg(Reg::Esi).read()==SI0&&c.cpu.reg(Reg::Eax).read()==1,"begin read failure does not replace initial ESI");

@@ -2,12 +2,19 @@
 // FC_GETTER_FIELDS_SOURCE_INCLUDE_BEGIN
 #include "fc/runtime_math_context_fields_native.hpp"
 // FC_GETTER_FIELDS_SOURCE_INCLUDE_END
+#include "fc/runtime_math_context_storage_release_native.hpp"
 #include <bit>
 
 #ifndef FC_RUNTIME_MATH_CONTEXT_GETTER_TRACE
 #define FC_RUNTIME_MATH_CONTEXT_GETTER_TRACE(va,cpu,fp,conditions) ((void)0)
 #endif
 
+namespace fc {
+void resolve_runtime_math_context_4203dc15_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    const RuntimeMathErrorContextNativeComponents&);
+} // namespace fc
 namespace fc { namespace {
 using U=std::uint32_t;
 using W=std::uint64_t;
@@ -27,6 +34,7 @@ class ContextGetterCallerSource {
     RuntimeMathContextGetterNativeUnresolvedCallBindings& unresolved;
     // FC_GETTER_FIELDS_SOURCE_MODE_FIELD_BEGIN
     RuntimeMathContextGetterSourceNativeComponents* fields_components = nullptr;
+    const RuntimeMathErrorContextNativeComponents* runtime_components = nullptr;
     // FC_GETTER_FIELDS_SOURCE_MODE_FIELD_END
 
     U g(R reg) { return cpu.reg(reg).read(); }
@@ -74,6 +82,11 @@ class ContextGetterCallerSource {
         const CandidateNativeDeferredWord saved_sp(cpu.reg(R::Esp));
         const U sp=saved_sp.read();
         const auto call=cpu.begin_call_with_captured_esp(site,5,sp);
+        if(runtime_components && evidence_callee==Direct::Direct4203d838) {
+            apply_runtime_math_context_storage_release_4203d838_ordinary(
+                call,cpu,fp,conditions,*runtime_components);
+            return;
+        }
         CandidateNativeOpaqueFpCall joint(call,cpu,fp,conditions);
         unresolved.unresolved_direct_call(evidence_callee,joint.context());
         joint.complete();
@@ -92,6 +105,11 @@ class ContextGetterCallerSource {
         const CandidateNativeDeferredWord saved_sp(cpu.reg(R::Esp));
         const U sp=saved_sp.read();
         const auto call=cpu.begin_call_with_captured_esp(site,5,sp);
+        if(runtime_components) {
+            apply_runtime_math_context_fields_4203de01_ordinary(
+                call,cpu,fp,conditions,runtime_components->fields_calls);
+            return;
+        }
         if(fields_components) {
             apply_runtime_math_context_fields_4203de01_ordinary(
                 call,cpu,fp,conditions,fields_components->fields);
@@ -126,6 +144,17 @@ public:
             unsupported("context-getter caller entry ESP differs from issued CALL");
     }
     // FC_GETTER_FIELDS_SOURCE_CONSTRUCTOR_END
+
+    ContextGetterCallerSource(const CandidateNativeCallBoundary& call,
+        CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
+        CandidateNativeConditionState& conditions,
+        const RuntimeMathErrorContextNativeComponents& components)
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),
+         unresolved(components.getter_calls),runtime_components(&components) {
+        (void)cpu.primitive_context(entered);
+        if(g(R::Esp)!=entered.entry_esp)
+            unsupported("context-getter caller entry ESP differs from issued CALL");
+    }
 
     void run() {
         U pc=0x4203DC15u;
@@ -366,4 +395,10 @@ void resolve_runtime_math_context_4203dc15_ordinary(
     ContextGetterCallerSource(call,cpu,fp,conditions,components).run();
 }
 // FC_GETTER_FIELDS_SOURCE_OVERLOAD_END
+void resolve_runtime_math_context_4203dc15_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const RuntimeMathErrorContextNativeComponents& components) {
+    ContextGetterCallerSource(call,cpu,fp,conditions,components).run();
+}
 } // namespace fc

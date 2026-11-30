@@ -1,5 +1,6 @@
 #pragma once
 #include "fc/candidate_native_fp.hpp"
+#include "fc/runtime_math_error_context_source_components.hpp"
 
 namespace fc {
 // Positive values identify the selected direct CALL evidence targets. They
@@ -51,4 +52,9 @@ void resolve_runtime_math_context_4203dc15_ordinary(
     CandidateNativeFpState&, CandidateNativeConditionState&,
     RuntimeMathContextGetterSourceNativeComponents&);
 // FC_GETTER_FIELDS_SOURCE_API_END
+// Required storage/getter/fields source cycle with caller-lived leaf bindings.
+void resolve_runtime_math_context_4203dc15_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    const RuntimeMathErrorContextNativeComponents&);
 } // namespace fc

@@ -216,10 +216,12 @@ U CandidateNativeDeferredWord::read_masked(U mask) const {
     const auto lifetime = value_->lifetime.lock();
     if (!lifetime) throw UnsupportedCandidateNativeAbiPath("consumed ABI word belongs to an expired invocation");
     value_->owner->alive();
+    const U known = value_->known_bits & mask;
     const U unknown = mask & ~value_->known_mask;
-    if (unknown == 0) return value_->known_bits & mask;
-    if (value_->pending)
-        return (value_->known_bits & mask) | (value_->pending->read() & unknown);
+    if (unknown == 0) return known;
+    const auto pending = value_->pending;
+    if (pending)
+        return known | (pending->read() & unknown);
     throw UnsupportedCandidateNativeAbiPath("consumed ABI register bits have no actual source input");
 }
 void CandidateNativeDeferredWord::write_masked(U mask, U captured) {

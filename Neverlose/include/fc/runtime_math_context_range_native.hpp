@@ -1,5 +1,6 @@
 #pragma once
 #include "fc/candidate_native_fp.hpp"
+#include "fc/runtime_math_context_storage_release_native.hpp"
 
 namespace fc {
 enum class RuntimeMathContextRangeNativeEvidenceCallee : std::uint32_t {
@@ -21,4 +22,15 @@ void apply_runtime_math_context_range_4204d775_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     RuntimeMathContextRangeNativeUnresolvedCallBindings&);
+
+struct RuntimeMathContextRangeNativeComponents {
+    const RuntimeMathErrorContextNativeComponents& storage_calls;
+};
+
+// Own nineteen-row range caller with required ordinary D838 source. Current
+// returned ESI and EDI drive ADD/CMP/JNE; no lower preservation is inferred.
+void apply_runtime_math_context_range_4204d775_ordinary(
+    const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
+    CandidateNativeFpState&, CandidateNativeConditionState&,
+    const RuntimeMathContextRangeNativeComponents&);
 } // namespace fc
