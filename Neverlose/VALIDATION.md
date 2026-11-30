@@ -1,5 +1,33 @@
 # Validation
 
+## Conditional context cleanup caller, 2026-11-30
+
+The ordinary `4204D331` source passes **8,365 private software checks**
+across **40 instructions / 105 bytes**. Twelve profiles run as twelve
+uninstrumented ordinary and twelve observer anchors; 32 constructed
+invocations in each mode check current operands, guards and retained effects.
+Four raw files independently select all **40 positive rows / 45 own edges**;
+constructed sets are subsets and add no original selections.
+
+The source keeps its genuine EDI entry read, saved-register PUSHes and
+current formal. Each of five conditional stages reads its current ESI field
+and separate current comparison cell. Its actual CALL5 returns through the
+reached POP ECX; later stages reacquire ESI and globals. TEST/CMP flags,
+ZF-only branches, current epilogue words and checked RET0 are explicit.
+
+Guard tests check retained GP values/availability and condition packets,
+exact source storage-read cutoffs and current-phase query prefixes before
+separate inspectors. Five partial writes verify complete committed prefixes,
+two-byte failures and untouched suffixes. Real lower failures alone poison
+CPU, FP and conditions. Genuine setup-descriptor reentry, return-slot aliasing,
+returned ESI=0 and a redirected final packet have separate constructions.
+
+A clean archive regression will select this suite, the published 5,280-check
+range suite and the 379-check shared FP suite. No combined clean count is
+claimed here. All five lower sites still bind explicit unresolved `4203D838`
+evidence. Lower algorithms, native fault continuation, live bindings and the
+standalone DLL remain unfinished. See [context cleanup](research-tools/NATIVE_MATH_CONTEXT_CLEANUP.md).
+
 ## Required record-value/slot source connection, 2026-11-30
 
 The additive required-source overload connects the value caller's actual
