@@ -1,5 +1,36 @@
 # Validation
 
+## Thirteen-field context cleanup at 0x4204D016
+
+The isolated software fixture passed **14,856 checks**: 20 ordinary and 20
+observer positive cases, plus 34 constructed cases in each mode (108 total).
+Positive observer traces cover all 88 selected rows and 101 normal-flow edges;
+constructed traces are checked as subsets of those sets. Four separately named
+row/edge exports are checked individually.
+
+This reconstructs the 254-byte caller and its thirteen current-field/current-
+global comparisons. Each reached CALL5 to 0x4203D838 still uses an explicit
+unresolved lower binding. The source consumes current returned ESI and stack
+words, including the mandatory POP ECX, without assuming a cleanup convention.
+
+The fixture checks null/equal/single/all-call paths, changed current ESI,
+relocated normal stacks, high and wrapping flat addresses, operand-capture
+callbacks, missing/short inputs, wrong RET words, coordinated lower failures,
+and two-byte source-publication failures. Retained registers, condition bits,
+ordered memory reads, source/import/effect journals, and inspector-only queries
+are checked against upfront literal tables.
+
+Build the isolated target with:
+
+```powershell
+cmake --build build --config Debug --target fc_runtime_math_context_cleanup_d016_native_tests
+ctest --test-dir build -C Debug -R '^research\.runtime_math_context_cleanup_d016_native$' --output-on-failure
+```
+
+These are software-model results. The original module, live game behavior,
+lower callee algorithms, and native hardware equivalence remain unverified.
+See [the reconstruction notes](research-tools/NATIVE_MATH_CONTEXT_CLEANUP_D016.md).
+
 ## Conditional context cleanup caller, 2026-11-30
 
 The ordinary `4204D331` source passes **8,365 private software checks**
