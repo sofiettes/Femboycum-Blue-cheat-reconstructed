@@ -110,9 +110,7 @@ public:
             FC_RUNTIME_MATH_CONTEXT_LINK_TRACE(pc,cpu,fp,conditions);
             switch(pc) {
             case 0x4203DDB6u: { // mov edi, edi
-                const CandidateNativeDeferredWord saved_edi(cpu.reg(R::Edi));
-                const U value=saved_edi.read();
-                set(R::Edi,value);pc=0x4203DDB8u;break;
+                cpu.reg(R::Edi)=cpu.reg(R::Edi);pc=0x4203DDB8u;break;
             }
             case 0x4203DDB8u: { // push ebp
                 push_register(R::Ebp);pc=0x4203DDB9u;break;

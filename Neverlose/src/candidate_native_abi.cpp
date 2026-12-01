@@ -376,9 +376,16 @@ void CandidateNativeAbiState::return_from_closed(U expected, U arguments) {
 }
 U CandidateNativeAbiState::exception_chain_head() {
     auto& core = impl_->core; core.alive();
-    if (!core.fs_known) core.fs_known = core.fs_phase ?
-        core.inputs.exception_chain_head_after_call(*core.fs_phase) : core.inputs.exception_chain_head_at_entry();
-    return *core.fs_known;
+    if (core.fs_known) return *core.fs_known;
+    const auto captured_phase = core.fs_phase;
+    const U captured = captured_phase ?
+        core.inputs.exception_chain_head_after_call(*captured_phase) : core.inputs.exception_chain_head_at_entry();
+    // A provider can synchronously install a different current FS0 word or
+    // complete another opaque phase. Preserve that new metadata while this
+    // reached read still returns its own captured reply. Only an unchanged,
+    // still-unknown current source may cache the reply.
+    if (!core.fs_known && core.fs_phase == captured_phase) core.fs_known = captured;
+    return captured;
 }
 void CandidateNativeAbiState::define_exception_chain_head(U value) {
     auto& core = impl_->core; core.alive(); core.fs_known = value; core.fs_phase.reset();

@@ -234,8 +234,8 @@ void callback_and_alias_cases(){constructed=true;
 }
 
 void missing_inputs(){constructed=true;
- for(R missing:{R::Edi,R::Ebp,R::Esi}){Case c;c.cpu.reg(missing)=c.cpu.reg(R::Eax);c.enter();rejected([&]{c.run(true);},"genuine initial hotpatch/saved register is required when reached");
-  const U pc=missing==R::Edi?0x4203DDB6u:(missing==R::Ebp?0x4203DDB8u:0x4203DDBBu);const std::size_t writes=missing==R::Esi?1u:0u;c.source_prefix(writes);
+ for(R missing:{R::Ebp,R::Esi}){Case c;c.cpu.reg(missing)=c.cpu.reg(R::Eax);c.enter();rejected([&]{c.run(true);},"genuine initial saved register is required when reached");
+  const U pc=missing==R::Ebp?0x4203DDB8u:0x4203DDBBu;const std::size_t writes=missing==R::Esi?1u:0u;c.source_prefix(writes);
   check(c.last_pc==pc&&c.children.empty()&&c.cpu.reg(R::Esp).read()==c.S-U(writes)*4&&flags_of(c.flags)==Flags{},"initial missing register stops exactly before its own uncommitted PUSH");if(missing==R::Esi)check(c.cpu.reg(R::Ebp).read()==c.S-4,"missing saved ESI retains the completed current EBP assignment");c.open();}
  {Case c;c.memory.erase(c.S+4);c.enter();rejected([&]{c.run(true);},"first physical formal has genuinely absent bytes");c.source_prefix(2);check(c.last_pc==0x4203DDBC&&c.cpu.reg(R::Esp).read()==c.S-8&&c.cpu.reg(R::Esi).read()==SI&&c.cpu.reg(R::Ebp).read()==c.S-4&&flags_of(c.flags)==Flags{},"missing first formal retains two prologue PUSHes and original ESI");c.open();}
  {Case c;c.memory.short_token=c.R0+0x4C;c.memory.short_site=0x4203DDBF;c.enter();rejected([&]{c.run(true);},"initial CMP field requires the full checked DWORD");c.source_prefix(2);check(c.last_pc==0x4203DDBF&&c.children.empty()&&flags_of(c.flags)==Flags{},"short initial field changes no CMP flags or later source packet");c.open();}
@@ -295,6 +295,84 @@ void literal_oracle_checks(){
  check(logical(0x00336789u)==Flags{0x8C5u,0x000u},"independent literal TEST mask/value includes unknown AF");
  check(logical(0x00000000u)==Flags{0x8C5u,0x044u},"independent literal TEST mask/value includes unknown AF");
 }
+
+// MOV EDI,EDI copies metadata. These four real source invocations must finish
+// while the unused EDI input is unavailable at entry or an actual prior phase.
+void unused_edi_metadata_regressions(){
+ struct NoLower final:RuntimeMathContextLinkNativeUnresolvedCallBindings{
+  U calls{};
+  void unresolved_direct_call(Evidence,const Context&)override{++calls;throw AssertionFailure("null Link path reached an unexpected lower call");}
+ };
+ constexpr U Stack=0x1800u,ContextToken=0x200000u;
+ const std::vector<U> expected_path{0x4203DDB6u,0x4203DDB8u,0x4203DDB9u,0x4203DDBBu,
+   0x4203DDBCu,0x4203DDBFu,0x4203DDC3u,0x4203DDEDu,0x4203DDF0u,0x4203DDF3u,
+   0x4203DDF4u,0x4203DDF6u,0x4203DDFFu,0x4203DE00u};
+ U invocations=0;
+ for(bool phase_entry:{false,true})for(bool observed:{false,true}){
+  Memory memory;Inputs inputs(memory);
+  const W identity=9350u+(phase_entry?2u:0u)+(observed?1u:0u);
+  CandidateNativeAbiState cpu(memory,{0x1000,0x3000,"explicit null Link regression envelope"},inputs,identity);
+  CandidateNativeFpState fp(inputs,identity);CandidateNativeConditionState flags(identity);NoLower lower;
+  memory.seed(Stack+4,ContextToken);memory.seed(Stack+8,0);memory.seed(ContextToken+0x4C,0);
+  PhaseId prior{};
+  if(phase_entry){
+   cpu.define_register(R::Esp,Stack+8);
+   const auto outside=cpu.begin_call(0x42110000u,5);prior=outside.phase;
+   Phase p;p.identity=prior;p.gp={{R::Esp,Stack+4},{R::Ebp,BP},{R::Esi,SI}};
+   phase_word(p,Stack+4,ContextToken);phase_word(p,Stack+8,0);
+   check(inputs.phases.emplace(prior.ordinal,std::move(p)).second,"explicit predecessor installs one sparse returned packet");
+   {CandidateNativeOpaqueFpCall joint(outside,cpu,fp,flags);joint.complete();}
+  }else{
+   cpu.define_register(R::Esp,Stack+4);cpu.define_register(R::Ebp,BP);cpu.define_register(R::Esi,SI);
+  }
+  const auto entered=cpu.begin_call(0x4203DFE2u,5);
+  check(entered.entry_esp==Stack&&memory.peek(Stack)==Return,"real Link incoming CALL writes its reached return");
+  inputs.gp_queries.clear();inputs.stack_queries.clear();inputs.timeline.clear();
+  memory.events.clear();memory.import_events.clear();memory.source_reads.clear();
+  std::vector<U> path;
+  active_trace=[&](U pc){path.push_back(pc);memory.site=pc;
+   if(pc==0x4203DDC3u)check(flags_of(flags)==Flags{All,0x44u},"null field CMP has literal flags");
+   if(pc==0x4203DDF6u)check(flags_of(flags)==Flags{Logical,0x44u},"null current EAX TEST preserves unknown AF");
+  };
+  struct ClearTrace{~ClearTrace(){active_trace={};}}clear;
+  if(observed)fc::observed_context_link(entered,cpu,fp,flags,lower);
+  else apply_runtime_math_context_link_4203ddb6_ordinary(entered,cpu,fp,flags,lower);
+  active_trace={};++invocations;
+  check(path==(observed?expected_path:std::vector<U>{}),"ordinary/observed null paths retain exactly14 original rows");
+  check(lower.calls==0,"null field/new value path has no lower calls");
+  check(cpu.reg(R::Eax).read()==0&&cpu.reg(R::Ebp).read()==BP&&cpu.reg(R::Esi).read()==SI&&cpu.reg(R::Esp).read()==Stack+4,"source returns current EAX and physically saved frame");
+  check(flags_of(flags)==Flags{Logical,0x44u},"return retains actual TEST flags");
+  check(memory.peek(ContextToken+0x4C)==0,"current field receives literal zero");
+  const std::vector<U> reads{Stack+4,ContextToken+0x4C,Stack+8,Stack-8,Stack-4,Stack};
+  std::vector<U> actual_reads;std::vector<const Event*> writes;
+  for(const auto& e:memory.events){if(!e.write)actual_reads.push_back(e.token);else if(!e.inspection&&!e.materialization&&!e.external)writes.push_back(&e);}
+  check(actual_reads==reads,"six actual source reads include the real return word");
+  const std::array<Write,3> publications{{{Stack-4,BP},{Stack-8,SI},{ContextToken+0x4C,0}}};
+  check(writes.size()==publications.size(),"two physical saves and one field publication only");
+  for(std::size_t i=0;i<publications.size();++i)check(writes[i]->token==publications[i].token&&writes[i]->data==bytes(publications[i].value)&&writes[i]->completed==4,"exact ordered source publications");
+  check(inputs.gp_queries.size()==(phase_entry?2u:0u),"source demands only reached BP/SI inputs");
+  if(phase_entry){
+   check(inputs.gp_queries[0]==std::pair<PhaseId,R>{prior,R::Ebp}&&inputs.gp_queries[1]==std::pair<PhaseId,R>{prior,R::Esi},"source GP demands retain exact predecessor identity/order");
+   check(inputs.stack_queries.size()==2&&inputs.stack_queries[0]==std::array<W,4>{identity,prior.ordinal,Stack+4,4}&&inputs.stack_queries[1]==std::array<W,4>{identity,prior.ordinal,Stack+8,4},"only two current formals are imported");
+  }else check(inputs.stack_queries.empty(),"known entry backing needs no phase imports");
+  check(inputs.entry_fs==0&&inputs.phase_fs==0&&inputs.entry_fp==0&&inputs.phase_fp==0,"null source never acquires FS0 or FP fields");
+  rejected([&]{(void)cpu.primitive_context(entered);},"actual root ticket closes at its physical RET0");
+  const auto source_gp=inputs.gp_queries.size(),source_stack=inputs.stack_queries.size(),source_events=memory.events.size();
+  // Deliberate inspectors start only after all source observations freeze.
+  const CandidateNativeDeferredWord retained_a(cpu.reg(R::Edi)),retained_b(cpu.reg(R::Edi));
+  cpu.define_register(R::Edi,0xA1B2C3D4u);
+  rejected([&]{(void)retained_a.read();},"retained unavailable EDI is not rebound by a current definition");
+  rejected([&]{(void)retained_b.read();},"second retained descriptor keeps its original unavailability");
+  check(cpu.reg(R::Edi).read()==0xA1B2C3D4u,"current EDI definition remains independent of old snapshots");
+  check(inputs.gp_queries.size()-source_gp==(phase_entry?2u:0u),"missing retained pending queries are separate from source and retry without fake caching");
+  if(phase_entry)check(inputs.gp_queries[source_gp]==std::pair<PhaseId,R>{prior,R::Edi}&&inputs.gp_queries[source_gp+1]==std::pair<PhaseId,R>{prior,R::Edi},"post-source inspectors request the original missing EDI identity");
+  check(inputs.stack_queries.size()==source_stack&&memory.events.size()==source_events,"inspectors do not alter source storage observations");
+  check(inputs.entry_fs==0&&inputs.phase_fs==0&&inputs.entry_fp==0&&inputs.phase_fp==0,"retained inspection acquires no FS0/FP data");
+  check(flags.read(0)==0&&bool(fp.snapshot_view()),"source and unavailable inspectors leave coupled state live");
+ }
+ check(invocations==4,"exact unbound/pending ordinary/observed regression invocations");
+}
+
 void coverage(){
  const std::set<U> expected_rows{0x4203DDB6u,0x4203DDB8u,0x4203DDB9u,0x4203DDBBu,0x4203DDBCu,0x4203DDBFu,0x4203DDC3u,0x4203DDC5u,0x4203DDC8u,0x4203DDCDu,0x4203DDD0u,0x4203DDD1u,0x4203DDD7u,0x4203DDD9u,0x4203DDDEu,0x4203DDE0u,0x4203DDE4u,0x4203DDE6u,0x4203DDE7u,0x4203DDECu,0x4203DDEDu,0x4203DDF0u,0x4203DDF3u,0x4203DDF4u,0x4203DDF6u,0x4203DDF8u,0x4203DDF9u,0x4203DDFEu,0x4203DDFFu,0x4203DE00u};
  const std::set<Edge> expected_edges{
@@ -346,4 +424,4 @@ void coverage(){
 }
 } // namespace link_test
 
-int main(){using namespace link_test;try{stage="literal flag table";literal_oracle_checks();stage="finite normal call profiles";normal_cases();stage="current operands and aliases";callback_and_alias_cases();stage="actual missing inputs";missing_inputs();stage="retained prefixes and lower failures";prefixes_and_lower_throws();stage="four row/edge exports";coverage();std::cout<<"Context link: "<<checks<<" checks passed; actual anchors "<<ordinary_anchors<<" / observer anchors "<<observer_anchors<<"; positive rows "<<positive_rows.size()<<"; own edges "<<positive_edges.size()<<"; native0\n";return 0;}catch(const std::exception& e){std::cerr<<"Context link "<<stage<<" after "<<checks<<": "<<e.what()<<'\n';return 1;}catch(...){std::cerr<<"Context link "<<stage<<" after "<<checks<<": unexpected control exception\n";return 1;}}
+int main(){using namespace link_test;try{stage="literal flag table";literal_oracle_checks();stage="finite normal call profiles";normal_cases();stage="current operands and aliases";callback_and_alias_cases();stage="actual missing inputs";missing_inputs();stage="retained prefixes and lower failures";prefixes_and_lower_throws();stage="unused EDI metadata";unused_edi_metadata_regressions();stage="four row/edge exports";coverage();std::cout<<"Context link: "<<checks<<" checks passed; actual anchors "<<ordinary_anchors<<" / observer anchors "<<observer_anchors<<"; positive rows "<<positive_rows.size()<<"; own edges "<<positive_edges.size()<<"; native0\n";return 0;}catch(const std::exception& e){std::cerr<<"Context link "<<stage<<" after "<<checks<<": "<<e.what()<<'\n';return 1;}catch(...){std::cerr<<"Context link "<<stage<<" after "<<checks<<": unexpected control exception\n";return 1;}}

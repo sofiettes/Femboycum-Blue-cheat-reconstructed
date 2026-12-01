@@ -39,6 +39,14 @@ modern shared-state owners now have explicit source routes for all 28 identified
 remainder calls. Live runtime bindings and the full core remain unfinished.
 Updates are published directly to `main`.
 
+I connected the native error-context allocation route through handler lookup,
+decoding, indexed helpers, frame/record cleanup and conditional linking. Its
+[source and validation record](Neverlose/research-tools/ERROR_CONTEXT_COMPOSED_EVIDENCE.md)
+covers 611 selected instructions in 22 entries, with a 479,052-check paired
+source pass. The repository compatibility pass completed 17 software-only
+programs and 1,527,601 checks, with testing-on and testing-off builds verified. Remaining lower routines and live runtime integration are explicit
+dependencies.
+
 I also exposed the existing native classifier and rounding helpers as ordinary
 source entries for the remaining math reconstruction, with explicit rounding
 instruction metadata and checked physical frames.
