@@ -1,0 +1,41 @@
+{
+  "status": "paused work-in-progress research snapshot",
+  "active_implementation_parent": "5dcd3634e58da2838330cf6c10f7404631558ec3",
+  "new_routines": {
+    "4204CA19": {
+      "rows": 113,
+      "bytes": 328,
+      "local_edges": 129
+    },
+    "4204CBB3": {
+      "rows": 22,
+      "bytes": 49,
+      "local_edges": 24
+    }
+  },
+  "draft_selection": {
+    "entries": 24,
+    "rows": 746,
+    "bytes": 2059,
+    "local_edges": 786,
+    "typed_calls": 78,
+    "actual_opaque_sites": 17
+  },
+  "completed_validation": {
+    "source_review": "passed",
+    "strict_Win32_compile_link_translation_units": 27,
+    "compiled_test_entry_execution": false,
+    "Python_reference_profiles": 20,
+    "literal_checks": 286,
+    "normal_returns": 10,
+    "source_guards": 10,
+    "new_rows_reached_by_reference_profiles": 68,
+    "new_rows_selected": 135
+  },
+  "unevaluated_inputs": 33,
+  "planned_combined_cases": 346,
+  "full_Cplusplus_behavior_validation": "pending",
+  "full_core_game_integration": "unfinished",
+  "whole_binary_completion_percent": null,
+  "full_reconstruction_ETA": null
+}

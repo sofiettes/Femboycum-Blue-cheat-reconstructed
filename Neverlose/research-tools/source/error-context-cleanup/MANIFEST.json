@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "status": "paused research snapshot; not active integration",
+  "files": [
+    {
+      "path": "include/fc/runtime_math_error_context_composed_source.hpp",
+      "bytes": 6054,
+      "sha256": "cc5e237ef4afd80449cf7ad68c6c0146dc4d8ac5c3d576ae371d3221acab9bf1"
+    },
+    {
+      "path": "include/fc/runtime_math_error_context_composed_source_components.hpp",
+      "bytes": 1447,
+      "sha256": "0322d69b92b34ff17fdd442191fed37db0f47a66e4ab5426647415418680f89f"
+    },
+    {
+      "path": "src/runtime_math_composed_context_link_native.cpp",
+      "bytes": 9267,
+      "sha256": "d89375f33c688cee7b52e4d1cd6ec0ea5016ceaae8b59ec35c82807981417e6f"
+    },
+    {
+      "path": "src/runtime_math_composed_context_record_native.cpp",
+      "bytes": 8333,
+      "sha256": "30931d03a05efd0bb9f993ac658dc90f5dc68772046d7aa2292d866a966eb5b1"
+    },
+    {
+      "path": "src/runtime_math_error_context_composed_calls.cpp",
+      "bytes": 10204,
+      "sha256": "6f2cee4ff6f0630cf83872cf319d2be56d74a9c03fe493d9b90e8b0682e0cba1"
+    },
+    {
+      "path": "src/runtime_math_error_context_composed_calls.hpp",
+      "bytes": 1018,
+      "sha256": "859940f58fd46d0e9257ed46987c1c836bbe43c6443893bbfe959657fa3460c1"
+    },
+    {
+      "path": "src/runtime_math_composed_context_cleanup_d016_native.cpp",
+      "bytes": 16562,
+      "sha256": "476ff692118895673eedf46126f1fad5730742a39242c00581a2dff6af9bf38b"
+    },
+    {
+      "path": "src/runtime_math_composed_context_cleanup_native.cpp",
+      "bytes": 9470,
+      "sha256": "a10d1780432527611f8eb34aca82ba1d51e03008e0738b772f27251f38f6958d"
+    },
+    {
+      "path": "src/runtime_math_composed_context_range_native.cpp",
+      "bytes": 6892,
+      "sha256": "03554cf267fa0112e9dc05afd54b236bbdb6d273ca712daa69498107c2f4f127"
+    },
+    {
+      "path": "src/runtime_math_composed_context_range_cleanup_native.cpp",
+      "bytes": 13893,
+      "sha256": "4581144a62a153f087063ec545e769ae7c29bd57f1796e1c10bd7199875bf131"
+    },
+    {
+      "path": "src/runtime_math_composed_context_storage_release_native.cpp",
+      "bytes": 8099,
+      "sha256": "69265cb0cbafb69e6b25f65917d13a4b1ae3ff6bffcd4aeff871c8b5a7464bf2"
+    },
+    {
+      "path": "src/runtime_math_composed_context_getter_native.cpp",
+      "bytes": 14485,
+      "sha256": "87c1d6d052bd4540f0114374a7452937f098f434b51325252b90d831760b818b"
+    },
+    {
+      "path": "src/runtime_math_composed_error_slot_native.cpp",
+      "bytes": 8266,
+      "sha256": "3f5797d888a989ad136f727908890e5e11beca082b005d35e2797b7ef1775aa6"
+    },
+    {
+      "path": "src/runtime_math_composed_context_fields_native.cpp",
+      "bytes": 13180,
+      "sha256": "9f55468997cd474832c26a7dc078577118e8ccfe3a96187eca09dbb9285dc49c"
+    },
+    {
+      "path": "src/runtime_math_composed_context_allocation_native.cpp",
+      "bytes": 11881,
+      "sha256": "19c776805098fefcb2a1f275777f9099c608c963aa89d1451c6db23368af1e60"
+    },
+    {
+      "path": "src/runtime_math_composed_allocation_handler_native.cpp",
+      "bytes": 7747,
+      "sha256": "254ffc06b9cb0a6c84da9835bcc179cec5505127229239b55d77435247a05a87"
+    },
+    {
+      "path": "src/runtime_math_composed_handler_getter_native.cpp",
+      "bytes": 8520,
+      "sha256": "12013baca1c2353352914fbb1285a732a4d088d32705434315b36342dbb2977a"
+    },
+    {
+      "path": "src/runtime_math_composed_handler_decoder_native.cpp",
+      "bytes": 5019,
+      "sha256": "e14b4c0aba391942da59879d7331ca61cab06bffc30301345b833537d15a2a2c"
+    },
+    {
+      "path": "src/runtime_math_composed_indexed_state_calls_native.cpp",
+      "bytes": 7373,
+      "sha256": "6176cb0b3a8a82edb307a3965bc807e0de9ded679704e07a20df5791b02b5ae6"
+    },
+    {
+      "path": "src/runtime_math_composed_context_record_cleanup_native.cpp",
+      "bytes": 4678,
+      "sha256": "b06627fbf2262f337a4792aaa64da062a05d6c028d75c9170b946515f3d73bad"
+    },
+    {
+      "path": "src/runtime_math_composed_nested_cleanup_native.cpp",
+      "bytes": 20155,
+      "sha256": "548d64ec992a23f1eb32d86eda670c123a455d312d8aa93820b62da09a341ca4"
+    },
+    {
+      "path": "src/runtime_math_composed_reference_block_cleanup_native.cpp",
+      "bytes": 8298,
+      "sha256": "817bef9e4e819a534b6f8f9c469c6ae9c36ee00e3d139ab49fb4e9fc81533b0e"
+    },
+    {
+      "path": "reference-model-source/context-cleanup746-original-reference-core-r1.py",
+      "bytes": 2951,
+      "sha256": "f11084104f2c41c5a91dac86fe83e8ca540ce1476afd6d14103140348375bb0c"
+    },
+    {
+      "path": "reference-model-source/context-composed611-original-reference-core-r2.py",
+      "bytes": 18560,
+      "sha256": "bcab5f89710285d431fa0cd55016ab765f8a83513c89f168305152bf0e858a3f"
+    },
+    {
+      "path": "reference-model-source/context-allocation451-original-reference-core-r1.py",
+      "bytes": 20141,
+      "sha256": "7080cfaa74b8098676b95fe86c5af897fd399585d5c79cd0da2f6cac46dc7456"
+    },
+    {
+      "path": "reference-model-source/context-cleanup-cohort263-original-reference-core.py",
+      "bytes": 10159,
+      "sha256": "7634559e69bd294f1a3656a4bafcabef763a097f6aa54dcd88b7fcf632b2fb0a"
+    },
+    {
+      "path": "reference-model-source/context-cleanup-storage-r4-original-reference-core.py",
+      "bytes": 16578,
+      "sha256": "c28246d4b412ce28c31dab091aae09ae6d1a909f2518f37c6e073c2694e377eb"
+    },
+    {
+      "path": "reference-foundation.json",
+      "bytes": 3371576,
+      "sha256": "33615d273c67fdd294eafc0778d3fac46383cdf8832aa2465d463ae46e2e51dc"
+    },
+    {
+      "path": "unevaluated-inputs.json",
+      "bytes": 669425,
+      "sha256": "0667684596bd7cc7fd21e16e49e4c300ddf28f9dbaa041e6fcf6c5c50a58a3cb"
+    },
+    {
+      "path": "unevaluated-checks.json",
+      "bytes": 22580,
+      "sha256": "60970128a3dd1bf61b5405429f0b088148a0c9a881ee5ac1f369903318e78575"
+    },
+    {
+      "path": "original-scope.json",
+      "bytes": 167579,
+      "sha256": "d5b3c8f8df61e46600e205917478d9dfa5bb9d6653c92181a5da18b363f12225"
+    },
+    {
+      "path": "coverage-audit.py",
+      "bytes": 4038,
+      "sha256": "d7fbedf2779f4076245cdff5fdd096717a4c71a77fa82c5ea783a36c84a6e854"
+    },
+    {
+      "path": "STATUS.json",
+      "bytes": 1090,
+      "sha256": "2694c0de74144658f8ae2a676b6e13c81d8d0ad6d8dd0d7b319659e5c277984e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3257,
+      "sha256": "0008b063e72f7064e2b9171a22b2e918107a8677911c9290ada4c752347e67ef"
+    }
+  ],
+  "Cpp_sources_exact_reviewed_bytes": true,
+  "reference_model_sources_exact_archival_bytes": true,
+  "original_binary_included": false
+}

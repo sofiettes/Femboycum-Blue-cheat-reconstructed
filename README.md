@@ -270,6 +270,11 @@ The [wrapper baseline audit](Neverlose/research-tools/WRAPPER_BASELINE.md)
 records how startup patches and runtime bindings affect the raw-core component
 proofs. Those changes are being reconciled before native integration claims.
 
+I paused the next cleanup extension after its source review, strict compile/link and
+20 Python reference profiles. The [paused research snapshot](Neverlose/research-tools/source/error-context-cleanup/README.md)
+includes the draft source, saved results and 33 unevaluated input profiles.
+Full C++ behavior validation remains pending.
+
 ## Build
 
 The launcher requires Bun, Rust, the Windows SDK, and MSVC C++ build tools:
