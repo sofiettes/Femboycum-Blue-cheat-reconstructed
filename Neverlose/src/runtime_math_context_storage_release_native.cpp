@@ -22,6 +22,7 @@ class ContextStorageReleaseSource {
     CandidateNativeAbiState& cpu;
     CandidateNativeFpState& fp;
     CandidateNativeConditionState& conditions;
+    const RuntimeMathErrorContextAllocationSourceNativeComponents* const allocation_components = nullptr;
     const RuntimeMathErrorContextNativeComponents& components;
 
     void set(R destination,U value) { cpu.define_register(destination,value); }
@@ -72,6 +73,10 @@ class ContextStorageReleaseSource {
             return;
         }
         if(callee==Direct::Direct42026fb4) {
+            if(allocation_components) {
+                resolve_runtime_math_error_slot_42026fb4_ordinary(call,cpu,fp,conditions,*allocation_components);
+                return;
+            }
             resolve_runtime_math_error_slot_42026fb4_ordinary(call,cpu,fp,conditions,components);
             return;
         }
@@ -90,6 +95,15 @@ public:
         CandidateNativeConditionState& conditions,
         const RuntimeMathErrorContextNativeComponents& components)
         :entered(call),cpu(cpu),fp(fp),conditions(conditions),components(components) {
+        (void)cpu.primitive_context(entered);
+        if(cpu.reg(R::Esp).read()!=entered.entry_esp)
+            unsupported("storage-release entry ESP differs from its issued CALL");
+    }
+    ContextStorageReleaseSource(const CandidateNativeCallBoundary& call,
+        CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
+        CandidateNativeConditionState& conditions,
+        const RuntimeMathErrorContextAllocationSourceNativeComponents& components)
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),allocation_components(&components),components(components.context_calls) {
         (void)cpu.primitive_context(entered);
         if(cpu.reg(R::Esp).read()!=entered.entry_esp)
             unsupported("storage-release entry ESP differs from its issued CALL");
@@ -181,6 +195,13 @@ void apply_runtime_math_context_storage_release_4203d838_ordinary(
     const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
     CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
     const RuntimeMathErrorContextNativeComponents& components) {
+    ContextStorageReleaseSource(call,cpu,fp,conditions,components).run();
+}
+
+void apply_runtime_math_context_storage_release_4203d838_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const RuntimeMathErrorContextAllocationSourceNativeComponents& components) {
     ContextStorageReleaseSource(call,cpu,fp,conditions,components).run();
 }
 } // namespace fc

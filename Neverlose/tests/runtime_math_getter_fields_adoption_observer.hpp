@@ -4,6 +4,8 @@
 #include "fc/runtime_math_error_slot_native.hpp"
 namespace adoption_test {void observe(std::uint32_t,std::uint32_t,fc::CandidateNativeAbiState&,fc::CandidateNativeFpState&,fc::CandidateNativeConditionState&);}
 namespace fc {
+void observed_adoption_getter(const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,CandidateNativeConditionState&,const RuntimeMathErrorContextAllocationSourceNativeComponents&);
+void observed_adoption_resolver(const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,CandidateNativeConditionState&,const RuntimeMathErrorContextAllocationSourceNativeComponents&);
 void observed_adoption_getter(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,
     CandidateNativeConditionState&,const RuntimeMathErrorContextNativeComponents&);

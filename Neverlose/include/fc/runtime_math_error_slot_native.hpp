@@ -73,4 +73,12 @@ void set_runtime_math_error_code_42027255_ordinary(
     const CandidateNativeCallBoundary&, CandidateNativeAbiState&,
     CandidateNativeFpState&, CandidateNativeConditionState&,
     const RuntimeMathErrorContextNativeComponents&);
+// Required allocation-aware route. The caller keeps the extended bundle
+// and all borrowed bindings alive through the synchronous source cycle.
+void resolve_runtime_math_error_slot_42026fb4_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,
+    CandidateNativeConditionState&,const RuntimeMathErrorContextAllocationSourceNativeComponents&);
+void set_runtime_math_error_code_42027255_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,
+    CandidateNativeConditionState&,const RuntimeMathErrorContextAllocationSourceNativeComponents&);
 } // namespace fc

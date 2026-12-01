@@ -19,6 +19,7 @@ class ContextRangeSource {
     CandidateNativeAbiState& cpu;
     CandidateNativeFpState& fp;
     CandidateNativeConditionState& conditions;
+    const RuntimeMathErrorContextAllocationSourceNativeComponents* const allocation_components = nullptr;
     const RuntimeMathErrorContextNativeComponents* const storage_calls;
     RuntimeMathContextRangeNativeUnresolvedCallBindings* const unresolved;
 
@@ -50,6 +51,11 @@ class ContextRangeSource {
         const CandidateNativeDeferredWord saved_sp(cpu.reg(R::Esp));
         const U sp=saved_sp.read();
         const auto call=cpu.begin_call_with_captured_esp(site,5,sp);
+        if(allocation_components) {
+            apply_runtime_math_context_storage_release_4203d838_ordinary(
+                call,cpu,fp,conditions,*allocation_components);
+            return;
+        }
         if(storage_calls) {
             apply_runtime_math_context_storage_release_4203d838_ordinary(
                 call,cpu,fp,conditions,*storage_calls);
@@ -94,6 +100,15 @@ public:
         CandidateNativeConditionState& conditions,
         RuntimeMathContextRangeNativeUnresolvedCallBindings& bindings)
         :entered(call),cpu(cpu),fp(fp),conditions(conditions),storage_calls(nullptr),unresolved(&bindings) {
+        (void)cpu.primitive_context(entered);
+        if(cpu.reg(R::Esp).read()!=entered.entry_esp)
+            unsupported("context-range entry ESP differs from its issued CALL");
+    }
+    ContextRangeSource(const CandidateNativeCallBoundary& call,
+        CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
+        CandidateNativeConditionState& conditions,
+        const RuntimeMathErrorContextAllocationSourceNativeComponents& components)
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),allocation_components(&components),storage_calls(&components.context_calls),unresolved(nullptr) {
         (void)cpu.primitive_context(entered);
         if(cpu.reg(R::Esp).read()!=entered.entry_esp)
             unsupported("context-range entry ESP differs from its issued CALL");
@@ -183,5 +198,12 @@ void apply_runtime_math_context_range_4204d775_ordinary(
     CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
     RuntimeMathContextRangeNativeUnresolvedCallBindings& bindings) {
     ContextRangeSource(call,cpu,fp,conditions,bindings).run();
+}
+
+void apply_runtime_math_context_range_4204d775_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const RuntimeMathErrorContextAllocationSourceNativeComponents& components) {
+    ContextRangeSource(call,cpu,fp,conditions,components).run();
 }
 } // namespace fc

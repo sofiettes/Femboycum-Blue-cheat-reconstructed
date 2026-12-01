@@ -105,6 +105,7 @@ void observe(U pc,CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,Candid
 } // namespace slot_test
 
 namespace fc {
+void resolve_error_slot_observed(const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,CandidateNativeConditionState&,const RuntimeMathErrorContextAllocationSourceNativeComponents&);
 void resolve_error_slot_observed(const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,CandidateNativeConditionState&,RuntimeMathErrorSlotNativeUnresolvedCallBindings&);
 void set_error_code_observed(const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,CandidateNativeConditionState&,RuntimeMathErrorSlotNativeUnresolvedCallBindings&);
 }

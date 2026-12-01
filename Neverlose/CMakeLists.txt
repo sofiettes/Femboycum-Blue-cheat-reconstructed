@@ -2678,3 +2678,50 @@ if(BUILD_TESTING)
  set_tests_properties(research.runtime_math_error_context_cycle_native PROPERTIES TIMEOUT 120)
 endif()
 # FC_RUNTIME_MATH_ERROR_CONTEXT_CYCLE_END
+
+# FC_RUNTIME_MATH_CONTEXT_ALLOCATION_SOURCE_BEGIN
+add_library(fc_runtime_math_context_allocation_mode_native STATIC src/runtime_math_context_allocation_mode_native.cpp)
+add_library(fc_runtime_math_context_allocation_native STATIC src/runtime_math_context_allocation_native.cpp)
+foreach(item fc_runtime_math_context_allocation_mode_native fc_runtime_math_context_allocation_native)
+ target_include_directories(${item} PUBLIC include)
+ target_compile_features(${item} PUBLIC cxx_std_20)
+ target_link_libraries(${item} PUBLIC fc_candidate_native_fp_state)
+ if(MSVC)
+  target_compile_options(${item} PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+endforeach()
+# Required source edges remain linked with testing disabled.
+target_link_libraries(fc_runtime_math_context_allocation_native PUBLIC fc_runtime_math_context_allocation_mode_native fc_runtime_math_error_slot_native)
+target_link_libraries(fc_runtime_math_context_getter_native PUBLIC fc_runtime_math_context_allocation_native)
+if(BUILD_TESTING)
+ # Existing base-route checks compile all newly declared observer overloads.
+ target_sources(fc_runtime_math_error_context_cycle_native_tests PRIVATE
+  tests/runtime_math_error_context_cycle/observers/runtime_math_context_allocation_observer.cpp
+  tests/runtime_math_error_context_cycle/observers/runtime_math_context_allocation_mode_observer.cpp)
+ add_executable(fc_runtime_math_context_allocation_source_tests
+  tests/runtime_math_context_allocation/fixture.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_context_allocation_mode_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_context_allocation_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_context_cleanup_d016_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_context_cleanup_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_context_fields_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_context_getter_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_context_range_cleanup_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_context_range_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_context_storage_release_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_error_code_map_observer.cpp
+  tests/runtime_math_context_allocation/observers/runtime_math_error_slot_observer.cpp
+ )
+ target_link_libraries(fc_runtime_math_context_allocation_source_tests PRIVATE
+  fc_runtime_math_context_cleanup_d016_native fc_runtime_math_context_cleanup_native
+  fc_runtime_math_context_range_cleanup_native fc_runtime_math_context_allocation_native)
+ target_include_directories(fc_runtime_math_context_allocation_source_tests SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../runtime/neverlose")
+ target_compile_features(fc_runtime_math_context_allocation_source_tests PRIVATE cxx_std_20)
+ if(MSVC)
+  target_compile_options(fc_runtime_math_context_allocation_source_tests PRIVATE /W4 /WX /permissive- /EHsc /Zi /fp:strict /arch:SSE2)
+ endif()
+ add_test(NAME research.runtime_math_context_allocation_source
+  COMMAND fc_runtime_math_context_allocation_source_tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_math_context_allocation/inputs.json")
+ set_tests_properties(research.runtime_math_context_allocation_source PROPERTIES TIMEOUT 120)
+endif()
+# FC_RUNTIME_MATH_CONTEXT_ALLOCATION_SOURCE_END

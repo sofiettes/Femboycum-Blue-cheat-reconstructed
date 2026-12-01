@@ -24,4 +24,14 @@ struct RuntimeMathErrorContextNativeComponents {
     RuntimeMathContextGetterNativeUnresolvedCallBindings& getter_calls;
     RuntimeMathContextFieldsNativeUnresolvedCallBindings& fields_calls;
 };
+
+class RuntimeMathContextAllocationNativeUnresolvedCallBindings;
+// Every reference is required. The caller owns this bundle, its base bundle
+// and all four actual-lower binding objects throughout synchronous recursion.
+// Source children are fixed ordinary functions; no temporary adapter, source
+// callback, default allocation outcome, native global or retry cap is supplied.
+struct RuntimeMathErrorContextAllocationSourceNativeComponents {
+    const RuntimeMathErrorContextNativeComponents& context_calls;
+    RuntimeMathContextAllocationNativeUnresolvedCallBindings& allocation_calls;
+};
 } // namespace fc

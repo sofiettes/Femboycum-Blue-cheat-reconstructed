@@ -56,6 +56,7 @@ class ErrorSlotCallerSource {
     // FC_ERROR_SLOT_CONTEXT_SOURCE_MODE_FIELD_END
     // FC_ERROR_SLOT_CONTEXT_FIELDS_SOURCE_MODE_FIELD_BEGIN
     RuntimeMathErrorSlotContextFieldsSourceNativeComponents* fields_components = nullptr;
+    const RuntimeMathErrorContextAllocationSourceNativeComponents* const allocation_components = nullptr;
     const RuntimeMathErrorContextNativeComponents* runtime_components = nullptr;
     // FC_ERROR_SLOT_CONTEXT_FIELDS_SOURCE_MODE_FIELD_END
 
@@ -95,6 +96,10 @@ class ErrorSlotCallerSource {
 
     // FC_ERROR_SLOT_CONTEXT_SOURCE_FORWARDING_HELPER_BEGIN
     void enter_slot_child(const CandidateNativeCallBoundary& call) {
+        if(allocation_components) {
+            resolve_runtime_math_error_slot_42026fb4_ordinary(call,cpu,fp,conditions,*allocation_components);
+            return;
+        }
         if(runtime_components) {
             resolve_runtime_math_error_slot_42026fb4_ordinary(call,cpu,fp,conditions,*runtime_components);
             return;
@@ -152,6 +157,16 @@ public:
         const RuntimeMathErrorContextNativeComponents& components)
         :entered(call),cpu(cpu),fp(fp),conditions(conditions),unresolved(nullptr),
          source_components(nullptr),runtime_components(&components) {
+        (void)cpu.primitive_context(entered);
+        if(g(R::Esp)!=entered.entry_esp)
+            unsupported("error-slot caller entry ESP differs from issued CALL");
+    }
+    ErrorSlotCallerSource(const CandidateNativeCallBoundary& call,
+        CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
+        CandidateNativeConditionState& conditions,
+        const RuntimeMathErrorContextAllocationSourceNativeComponents& components)
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),unresolved(nullptr),
+         source_components(nullptr),allocation_components(&components),runtime_components(&components.context_calls) {
         (void)cpu.primitive_context(entered);
         if(g(R::Esp)!=entered.entry_esp)
             unsupported("error-slot caller entry ESP differs from issued CALL");
@@ -226,6 +241,10 @@ public:
             }
             case 0x42026FB4u: { // call 0x4203dc15
                 const auto call=cpu.begin_call(pc,5);
+                if(allocation_components) {
+                    resolve_runtime_math_context_4203dc15_ordinary(call,cpu,fp,conditions,*allocation_components);
+                    pc=0x42026FB9u;break;
+                }
                 if(runtime_components) {
                     resolve_runtime_math_context_4203dc15_ordinary(
                         call,cpu,fp,conditions,*runtime_components);
@@ -331,6 +350,20 @@ void set_runtime_math_error_code_42027255_ordinary(
     const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
     CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
     const RuntimeMathErrorContextNativeComponents& components) {
+    ErrorSlotCallerSource(call,cpu,fp,conditions,components).run(0x42027255u);
+}
+
+void resolve_runtime_math_error_slot_42026fb4_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const RuntimeMathErrorContextAllocationSourceNativeComponents& components) {
+    ErrorSlotCallerSource(call,cpu,fp,conditions,components).run(0x42026FB4u);
+}
+
+void set_runtime_math_error_code_42027255_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const RuntimeMathErrorContextAllocationSourceNativeComponents& components) {
     ErrorSlotCallerSource(call,cpu,fp,conditions,components).run(0x42027255u);
 }
 } // namespace fc

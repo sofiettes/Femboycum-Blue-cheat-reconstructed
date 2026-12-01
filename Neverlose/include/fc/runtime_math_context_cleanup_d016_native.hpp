@@ -35,4 +35,9 @@ struct RuntimeMathContextCleanupD016NativeComponents {
 void apply_runtime_math_context_cleanup_4204d016_ordinary(
     const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,
     CandidateNativeConditionState&,const RuntimeMathContextCleanupD016NativeComponents&);
+// Required allocation-aware route. The caller keeps the extended bundle
+// and all borrowed bindings alive through the synchronous source cycle.
+void apply_runtime_math_context_cleanup_4204d016_ordinary(
+    const CandidateNativeCallBoundary&,CandidateNativeAbiState&,CandidateNativeFpState&,
+    CandidateNativeConditionState&,const RuntimeMathErrorContextAllocationSourceNativeComponents&);
 } // namespace fc

@@ -18,6 +18,7 @@ class ContextCleanupD016Source {
     CandidateNativeAbiState& cpu;
     CandidateNativeFpState& fp;
     CandidateNativeConditionState& conditions;
+    const RuntimeMathErrorContextAllocationSourceNativeComponents* const allocation_components = nullptr;
     const RuntimeMathErrorContextNativeComponents* const storage_calls;
     RuntimeMathContextCleanupD016NativeUnresolvedCallBindings* const unresolved;
 
@@ -43,6 +44,11 @@ class ContextCleanupD016Source {
         const CandidateNativeDeferredWord saved_sp(cpu.reg(R::Esp));
         const U sp=saved_sp.read();
         const auto call=cpu.begin_call_with_captured_esp(site,5,sp);
+        if(allocation_components) {
+            apply_runtime_math_context_storage_release_4203d838_ordinary(
+                call,cpu,fp,conditions,*allocation_components);
+            return;
+        }
         if(storage_calls) {
             apply_runtime_math_context_storage_release_4203d838_ordinary(
                 call,cpu,fp,conditions,*storage_calls);
@@ -85,6 +91,15 @@ public:
         CandidateNativeConditionState& conditions,
         RuntimeMathContextCleanupD016NativeUnresolvedCallBindings& bindings)
         :entered(call),cpu(cpu),fp(fp),conditions(conditions),storage_calls(nullptr),unresolved(&bindings) {
+        (void)cpu.primitive_context(entered);
+        if(cpu.reg(R::Esp).read()!=entered.entry_esp)
+            unsupported("context-cleanup-d016 entry ESP differs from its issued CALL");
+    }
+    ContextCleanupD016Source(const CandidateNativeCallBoundary& call,
+        CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
+        CandidateNativeConditionState& conditions,
+        const RuntimeMathErrorContextAllocationSourceNativeComponents& components)
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),allocation_components(&components),storage_calls(&components.context_calls),unresolved(nullptr) {
         (void)cpu.primitive_context(entered);
         if(cpu.reg(R::Esp).read()!=entered.entry_esp)
             unsupported("context-cleanup-d016 entry ESP differs from its issued CALL");
@@ -379,5 +394,12 @@ void apply_runtime_math_context_cleanup_4204d016_ordinary(
     CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
     RuntimeMathContextCleanupD016NativeUnresolvedCallBindings& bindings) {
     ContextCleanupD016Source(call,cpu,fp,conditions,bindings).run();
+}
+
+void apply_runtime_math_context_cleanup_4204d016_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const RuntimeMathErrorContextAllocationSourceNativeComponents& components) {
+    ContextCleanupD016Source(call,cpu,fp,conditions,components).run();
 }
 } // namespace fc

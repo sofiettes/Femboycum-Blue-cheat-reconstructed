@@ -20,6 +20,7 @@ class ContextRangeCleanupSource {
     CandidateNativeAbiState& cpu;
     CandidateNativeFpState& fp;
     CandidateNativeConditionState& conditions;
+    const RuntimeMathErrorContextAllocationSourceNativeComponents* const allocation_components = nullptr;
     RuntimeMathContextRangeNativeComponents range_components;
     const RuntimeMathErrorContextNativeComponents& storage_calls;
 
@@ -61,6 +62,10 @@ class ContextRangeCleanupSource {
         const CandidateNativeDeferredWord saved_sp(cpu.reg(R::Esp));
         const U sp=saved_sp.read();
         const auto call=cpu.begin_call_with_captured_esp(site,5,sp);
+        if(allocation_components) {
+            apply_runtime_math_context_range_4204d775_ordinary(call,cpu,fp,conditions,*allocation_components);
+            return;
+        }
         apply_runtime_math_context_range_4204d775_ordinary(
             call,cpu,fp,conditions,range_components);
     }
@@ -68,6 +73,10 @@ class ContextRangeCleanupSource {
         const CandidateNativeDeferredWord saved_sp(cpu.reg(R::Esp));
         const U sp=saved_sp.read();
         const auto call=cpu.begin_call_with_captured_esp(site,5,sp);
+        if(allocation_components) {
+            apply_runtime_math_context_storage_release_4203d838_ordinary(call,cpu,fp,conditions,*allocation_components);
+            return;
+        }
         apply_runtime_math_context_storage_release_4203d838_ordinary(
             call,cpu,fp,conditions,storage_calls);
     }
@@ -95,6 +104,16 @@ public:
         const RuntimeMathContextRangeCleanupNativeComponents& components)
         :entered(call),cpu(cpu),fp(fp),conditions(conditions),
          range_components{components.storage_calls},storage_calls(components.storage_calls) {
+        (void)cpu.primitive_context(entered);
+        if(cpu.reg(R::Esp).read()!=entered.entry_esp)
+            unsupported("context-range-cleanup entry ESP differs from its issued CALL");
+    }
+    ContextRangeCleanupSource(const CandidateNativeCallBoundary& call,
+        CandidateNativeAbiState& cpu,CandidateNativeFpState& fp,
+        CandidateNativeConditionState& conditions,
+        const RuntimeMathErrorContextAllocationSourceNativeComponents& components)
+        :entered(call),cpu(cpu),fp(fp),conditions(conditions),
+         allocation_components(&components),range_components{components.context_calls},storage_calls(components.context_calls) {
         (void)cpu.primitive_context(entered);
         if(cpu.reg(R::Esp).read()!=entered.entry_esp)
             unsupported("context-range-cleanup entry ESP differs from its issued CALL");
@@ -312,6 +331,13 @@ void apply_runtime_math_context_range_cleanup_4204d415_ordinary(
     const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
     CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
     const RuntimeMathContextRangeCleanupNativeComponents& components) {
+    ContextRangeCleanupSource(call,cpu,fp,conditions,components).run();
+}
+
+void apply_runtime_math_context_range_cleanup_4204d415_ordinary(
+    const CandidateNativeCallBoundary& call,CandidateNativeAbiState& cpu,
+    CandidateNativeFpState& fp,CandidateNativeConditionState& conditions,
+    const RuntimeMathErrorContextAllocationSourceNativeComponents& components) {
     ContextRangeCleanupSource(call,cpu,fp,conditions,components).run();
 }
 } // namespace fc
